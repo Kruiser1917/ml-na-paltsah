@@ -16593,7 +16593,309 @@ DL_LESSONS.push({ short:'Transformers', title:'Attention и Transformers',
   cheat:DL7_CHEAT,
   scenes:DL7_SCENES });
 
-const DL_UPCOMING = [[8, 'DL-эксперименты и воспроизводимость']];
+/* =========================================================================
+   DL — Lesson 8: experiments & reproducibility (CIFAR-10, illustrative numbers)
+   ========================================================================= */
+// кривая val/train по эпохам: рост к A с постоянной tau, после 12 эпохи — переобучение over
+const dl8Acc = (e, A, tau, over = 0) => .35 + (A - .35) * (1 - Math.exp(-e / tau)) - over * Math.pow(Math.max(0, e - 12), 1.3);
+const DL8_EP = Array.from({ length:20 }, (_, i) => i + 1);
+// пустой плоский box + текст поверх (без label у плоских box)
+function dl8Tag(D, x, y, w, text, a, o = {}){
+  if (a < .01) return;
+  D.box({ x, y, z:0, w, h:o.h ?? .46, d:.08, round:.3, shadow:false, color:o.fill ?? 0xC9D6F7, alpha:a });
+  D.text({ x, y, z:.12, text, size:o.size ?? 11.5, mono:o.mono ?? false, weight:700, color:o.color ?? C.ink, alpha:a });
+}
+
+const DL8_SCENES = [
+{ title:'Эксперимент и сид', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Финальная цифра точности без конфигурации, графиков и разбора ошибок почти ничего не говорит о модели.', code:'val_acc = 0.78  # а что за этим?' },
+    { t:6.0, text:'Воспроизводимость начинается с фиксации: seed трёх библиотек, индексы split, transforms и версии пакетов.', code:'seed_everything(42); save(split_idx)', hold:3.8 },
+    { t:12.0, text:'Даже с одним seed CPU, GPU и mps могут дать чуть разные числа: детерминизм включают явно, но не бит-в-бит.', code:'torch.use_deterministic_algorithms(True)' }],
+  hud:t => t < 6.0 ? [['val acc', '0.78?']] : t < 12.0 ? [['seed', '42', 'i']] : [['устройства', '≈', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .9, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k1);
+    // фаза 0: одинокая цифра и вопросы к ней
+    D.text({ x:0, y:3.62, z:.1, text:'Одна цифра без контекста', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    dl8Tag(D, 0, 2.42, 2.2 * s, 'val acc = 0.78', p0 * seg(t, .5, 1.1), { mono:true, size:12.5, fill:0xFBD9B5, h:.6 });
+    [['какой lr?', -2.3, 3.12], ['какой split?', 2.3, 3.12], ['сколько эпох?', -2.3, 1.62], ['какой seed?', 2.3, 1.62]].forEach(([q, x, y], i) =>
+      mtChip(D, x * s, y, q, p0 * seg(t, 1.6 + i * .6, 2.2 + i * .6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD }));
+    if (k1 < .01) return;
+    // фаза 1: что фиксировать
+    const p1 = k1 * (1 - k2);
+    D.text({ x:0, y:3.62, z:.1, text:'Что фиксировать до запуска', size:11.5, weight:700, color:C.ink, alpha:p1 });
+    [['seed', 'random · numpy · torch'], ['split', 'индексы в файл'], ['transforms', 'в config'], ['версии', 'torch · torchvision']].forEach(([k, v], i) => {
+      const y = 3.10 - i * .55, ka = p1 * seg(t, 6.5 + i * .8, 7.1 + i * .8);
+      dl8Tag(D, -1.55 * s, y, 1.5, k, ka, { mono:true, size:11.5, fill:0xC9EBD5, h:.42 });
+      mtChip(D, .95 * s, y, v, ka, { mono:false, size:11, bg:TAG });
+    });
+    if (k2 < .01) return;
+    // фаза 2: один seed, разные устройства
+    D.text({ x:0, y:3.62, z:.1, text:'Один seed, разные устройства', size:11.5, weight:700, color:C.ink, alpha:k2 });
+    [['CPU', '0.781'], ['GPU', '0.779'], ['mps', '0.780']].forEach(([d, v], i) => {
+      const x = (i - 1) * 2.0 * s, ka = k2 * seg(t, 12.4 + i * .6, 13.0 + i * .6);
+      dl8Tag(D, x, 2.95, 1.25, d, ka, { mono:true, size:12, fill:0xDDE5F8, h:.46 });
+      D.text({ x, y:2.45, z:.1, text:v, size:12, mono:true, weight:700, color:BLUE_INK, alpha:ka });
+    });
+    mtChip(D, 0, 1.85, 'cudnn.benchmark = False', seg(t, 14.4, 15.0), { size:11, bg:TAG });
+    mtChip(D, 0, 1.35, 'похоже, но не бит-в-бит', seg(t, 15.2, 15.8), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+  } },
+
+{ title:'Baseline: простая CNN', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Baseline — простая CNN: три conv-блока с pooling и один Linear на 10 классов, всего около 114 тысяч весов.', code:'conv×3 → Linear(2048, 10)  # 114K' },
+    { t:6.0, text:'Каждую эпоху пишем train и val: loss и accuracy. Train loss падает всегда, а val loss после 12-й эпохи растёт.', code:'for epoch in range(20): train(); val()', hold:3.8 },
+    { t:12.0, text:'Лучший checkpoint берём по заранее выбранной val-метрике: эпоха 12 с 0.77, а не последняя эпоха с 0.73.', code:'if val_acc > best: save("best.pt")' }],
+  hud:t => t < 6.0 ? [['параметры', '114K']] : t < 12.0 ? [['эпохи', '20', 'i']] : [['best', 'эпоха 12', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .9, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k1);
+    // фаза 0: архитектура
+    D.text({ x:0, y:3.62, z:.1, text:'CIFAR-10: 32×32, 10 классов', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    // на телефоне — «змейка» в две строки (3 + 2 блока), на десктопе — одна
+    const ps = wd ? [-2.9, -1.45, 0, 1.45, 2.9].map(x => [x, 2.55]) : [[-2.1, 3.0], [0, 3.0], [2.1, 3.0], [2.1, 2.2], [0, 2.2]], cy0 = wd ? 1.85 : 1.55;
+    [['3×32×32', 0xDDE5F8], ['conv 32', 0xC9D6F7], ['conv 64', 0xC9D6F7], ['conv 128', 0xC9D6F7], ['Linear 10', 0xC9EBD5]].forEach(([lb, col], i) => {
+      const ka = p0 * seg(t, .5 + i * .5, 1.0 + i * .5), [x, y] = ps[i];
+      dl8Tag(D, x, y, 1.22, lb, ka, { mono:true, size:11, fill:col, h:.52 });
+      if (i < 4){ const [x2, y2] = ps[i + 1], dx = x2 - x, dy = y2 - y, n = Math.hypot(dx, dy), o = Math.abs(dy) > .1 ? .3 : .68;
+        D.arrow({ a:[x + dx / n * o, y + dy / n * o, .08], b:[x2 - dx / n * o, y2 - dy / n * o, .08], color:'#7D869B', alpha:ka }); }
+    });
+    mtChip(D, 0, cy0, 'каждый блок: conv → ReLU → MaxPool', seg(t, 3.2, 3.8) * (1 - k1), { mono:false, size:11, bg:TAG });
+    mtChip(D, 0, cy0 - .45, '≈ 114 тыс. параметров', seg(t, 4.2, 4.8) * (1 - k1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    if (k1 < .01) return;
+    // фаза 1–2: кривые loss и accuracy
+    const L = mAx(wd ? -3.95 : -3.3, 1.48, wd ? 3.3 : 2.7, 1.92, [1, 20], [0, 2]), R = mAx(wd ? .65 : .6, 1.48, wd ? 3.3 : 2.7, 1.92, [1, 20], [.3, 1]);
+    mFrame(D, L, { a:k1, spines:{ l:1, b:1 }, xt:[1, 10, 20], yt:[0, 1, 2], grid:.4 });
+    mFrame(D, R, { a:k1, spines:{ l:1, b:1 }, xt:[1, 10, 20], yt:[.4, .7, 1], grid:.4 });
+    D.text({ x:L.cx, y:L.y1 + .24, z:.1, text:'loss: train · val', size:11.5, weight:700, color:C.ink, alpha:k1 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'accuracy: train · val', size:11.5, weight:700, color:C.ink, alpha:k1 });
+    const kc = seg(t, 6.6, 10.4);
+    mLine(D, L, DL8_EP, DL8_EP.map(e => .25 + 1.55 * Math.exp(-e / 5)), { c:0, k:kc, a:k1 });
+    mLine(D, L, DL8_EP, DL8_EP.map(e => .72 + 1.3 * Math.exp(-e / 4) + .012 * Math.pow(Math.max(0, e - 10), 1.5)), { c:1, k:kc, a:k1 });
+    mLine(D, R, DL8_EP, DL8_EP.map(e => dl8Acc(e, .95, 6)), { c:0, k:kc, a:k1 });
+    mLine(D, R, DL8_EP, DL8_EP.map(e => dl8Acc(e, .78, 3.5, .003)), { c:1, k:kc, a:k1 });
+    if (k2 < .01) return;
+    // фаза 2: лучший checkpoint
+    const bx = R.X(12), by = R.Y(dl8Acc(12, .78, 3.5, .003));
+    D.line({ a:[bx, R.y0, .05], b:[bx, R.y1, .05], color:'#25804D', width:.025, alpha:k2, dash:[6, 5], layer:57 });
+    D.sphere({ x:bx, y:by, z:.08, r:.08, color:0x25804D, alpha:k2, shadow:false, layer:58 });
+    D.sphere({ x:R.X(20), y:R.Y(dl8Acc(20, .78, 3.5, .003)), z:.08, r:.07, color:0xD9534A, alpha:seg(t, 13.4, 14.0), shadow:false, layer:58 });
+    mtChip(D, R.X(14), 1.80, 'best.pt: эпоха 12', seg(t, 13.0, 13.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, L.X(14), 3.22, 'val loss растёт после 12', seg(t, 14.0, 14.6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+  } },
+
+{ title:'Один фактор за запуск', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'От baseline растёт дерево запусков: lr, оптимизатор, регуляризация и аугментации — четыре отдельные ветки.', code:'baseline → 1 изменение → новый run' },
+    { t:6.0, text:'Каждый запуск меняет ровно одно: три lr, SGD с Momentum или AdamW, Dropout, BatchNorm и weight decay порознь.', code:'lr ∈ {1e-2, 1e-3, 1e-4}  # прочее =', hold:3.8 },
+    { t:12.0, text:'Поменяли lr, BatchNorm и аугментации сразу — точность выросла, но какое из трёх изменений помогло, уже не понять.', code:'# lr + BN + aug сразу → причина?' }],
+  hud:t => t < 6.0 ? [['ветки', '4']] : t < 12.0 ? [['изменение', '1', 'i']] : [['изменения', '3 → ?', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k2);
+    // фаза 0–1: дерево запусков
+    D.text({ x:0, y:3.62, z:.1, text:'Дерево запусков от baseline', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    dl8Tag(D, 0, 3.15, 2.1, 'baseline · 0.77', p0 * seg(t, .4, 1.0), { mono:true, size:11.5, fill:0xFBD9B5, h:.44 });
+    const bx = [-3.0, -1.0, 1.0, 3.0].map(v => v * s);
+    const BR = [['lr', ['1e-2', '1e-3', '1e-4']], ['optimizer', ['SGD+M', 'AdamW']], ['регуляризация', ['Dropout', 'BatchNorm', 'WD']], ['аугментации', ['flip', 'crop+pad']]];
+    BR.forEach(([nm, leaves], i) => {
+      const ka = p0 * seg(t, 1.4 + i * .8, 2.0 + i * .8);
+      D.line({ a:[0, 2.92, .04], b:[bx[i], 2.62, .04], color:'#7D869B', width:.022, alpha:ka, layer:55 });
+      dl8Tag(D, bx[i], 2.42, 1.8 * s, wd ? nm : ['lr', 'opt', 'reg', 'aug'][i], ka, { size:11, mono:!wd, fill:0xC9D6F7, h:.4 });
+      leaves.forEach((lf, j) => mtChip(D, bx[i], 1.92 - j * .38, lf, p0 * k1 * seg(t, 6.6 + i * .8 + j * .2, 7.1 + i * .8 + j * .2), { size:11, bg:TAG }));
+    });
+    if (k2 < .01) return;
+    // фаза 2: три изменения сразу
+    D.text({ x:0, y:3.62, z:.1, text:'Три изменения в одном запуске', size:11.5, weight:700, color:C.ink, alpha:k2 });
+    dl8Tag(D, -2.4 * s, 2.45, 1.7, 'baseline 0.77', k2, { mono:true, size:11, fill:0xFBD9B5, h:.44 });
+    ['lr 1e-2 → 3e-3', '+ BatchNorm', '+ flip + crop'].forEach((c, i) => mtChip(D, 0, 3.05 - i * .6, c, seg(t, 12.6 + i * .5, 13.1 + i * .5), { size:11, bg:TAG }));
+    D.arrow({ a:[1.1 * s, 2.45, .08], b:[1.65 * s, 2.45, .08], color:'#7D869B', alpha:seg(t, 14.0, 14.4) });
+    dl8Tag(D, 2.45 * s, 2.45, 1.45, '0.83', seg(t, 14.2, 14.8), { mono:true, size:12, fill:0xC9EBD5, h:.44 });
+    mtChip(D, 0, 1.35, 'что именно помогло? неизвестно', seg(t, 15.2, 15.8), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+  } },
+
+{ title:'Логи в TensorBoard', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'У каждого запуска свой каталог runs/<имя> и сохранённый config: через неделю видно, чем запуски отличались.', code:"SummaryWriter(log_dir='runs/aug')" },
+    { t:6.0, text:'add_scalar каждую эпоху пишет loss, accuracy и lr, а TensorBoard рисует кривые всех запусков на одном графике.', code:"w.add_scalar('val/acc', acc, epoch)", hold:3.8 },
+    { t:12.0, text:'add_hparams связывает config с итоговой метрикой, гистограммы показывают веса, вкладка Images — предсказания.', code:"w.add_hparams(cfg, {'hp/acc': acc})" }],
+  hud:t => t < 6.0 ? [['запуски', '4']] : t < 12.0 ? [['scalars', 'val/acc', 'i']] : [['hparams', 'cfg → acc', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .9, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k1);
+    const RUNS = [['base', .78, 3.5, .003, 0], ['lr_1e-2', .72, 2.5, .004, 3], ['adamw', .79, 3.0, .003, 2], ['aug', .82, 5.0, 0, 4]];
+    // фаза 0: каталоги запусков
+    D.text({ x:0, y:3.62, z:.1, text:'runs/: свой каталог на запуск', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    RUNS.forEach(([nm], i) => {
+      const y = 3.20 - i * .52, ka = p0 * seg(t, .6 + i * .7, 1.2 + i * .7);
+      dl8Tag(D, -1.45 * s, y, 2.1 * s, 'runs/' + nm + '/', ka, { mono:true, size:11, fill:0xDDE5F8, h:.42 });
+      mtChip(D, 1.25 * s, y, 'config + events', ka, { mono:false, size:11, bg:TAG });
+    });
+    mtChip(D, 0, 1.12, 'tensorboard --logdir runs', seg(t, 3.8, 4.4) * (1 - k1), { size:11, color:GREEN_INK, bg:PILL_OK });
+    if (k1 < .01) return;
+    // фаза 1: val/acc всех запусков
+    const p1 = k1 * (1 - k2), A = mAx(wd ? -2.6 : -2.55, 1.48, wd ? 4.0 : 3.6, 1.92, [1, 20], [.3, .9]);
+    mFrame(D, A, { a:p1, spines:{ l:1, b:1 }, xt:[1, 10, 20], yt:[.4, .6, .8], grid:.4 });
+    D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:'Scalars: val/acc', size:11.5, weight:700, color:C.ink, alpha:p1 });
+    RUNS.forEach(([nm, Am, tau, ov, c], i) => {
+      mLine(D, A, DL8_EP, DL8_EP.map(e => dl8Acc(e, Am, tau, ov)), { c, k:seg(t, 6.6 + i * .7, 9.6 + i * .7), a:p1 });
+      mtChip(D, A.x1 + (wd ? .85 : .7), 3.05 - i * .45, nm, p1 * seg(t, 6.8 + i * .7, 7.3 + i * .7), { size:11, color:MCSS[c], bg:TAG });
+    });
+    if (k2 < .01) return;
+    // фаза 2: вкладки и HParams-таблица
+    ['SCALARS', 'HPARAMS', 'HISTOGRAMS', 'IMAGES'].forEach((tb, i) =>
+      mtChip(D, (-2.55 + i * 1.7) * s, 3.55, tb, k2 * seg(t, 12.3 + i * .3, 12.8 + i * .3), { size:11, color:i === 1 ? '#FFFFFF' : M_INK, bg:i === 1 ? BLUE_INK : TAG }));
+    const cx = [-2.2, -.6, .9, 2.4].map(v => v * s);
+    [['run', 'lr', 'opt', 'val acc'], ['base', '1e-3', 'SGD+M', '0.77'], ['lr_1e-2', '1e-2', 'SGD+M', '0.71'], ['adamw', '1e-3', 'AdamW', '0.78'], ['aug', '1e-3', 'SGD+M', '0.81']].forEach((r, i) => {
+      const y = 2.95 - i * .4, ka = k2 * seg(t, 13.0 + i * .5, 13.5 + i * .5);
+      r.forEach((v, j) => D.text({ x:cx[j], y, z:.1, text:v, size:11.5, mono:i > 0, weight:i ? 600 : 700, color:i === 4 && j === 3 ? GREEN_INK : i ? C.ink : M_MUTED, alpha:ka }));
+    });
+  } },
+
+{ title:'Таблица и выбор', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Сводная таблица дополняет графики: имя запуска, изменённый фактор, val accuracy, время обучения и параметры.', code:"runs.sort_values('val_acc')" },
+    { t:6.0, text:'Лучший запуск выбираем только по validation: aug+BN с 0.85. Загружаем его checkpoint, а не веса последней эпохи.', code:'model.load_state_dict(torch.load(best))', hold:3.8 },
+    { t:12.0, text:'Test считаем один раз в самом конце. Помогли аугментации и BatchNorm, а lr 1e-2 сделал обучение нестабильным.', code:'test_acc = evaluate(model, test_dl)' }],
+  hud:t => t < 6.0 ? [['запуски', '6']] : t < 12.0 ? [['best val', '0.851', 'i']] : [['test', '0.843', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .93, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const cx = [-2.9, -1.45, 0, 1.4, 2.75].map(v => v * s), dc = [0, -1, 0, 1, 1, 1];
+    const ROWS = [['run', 'фактор', 'val acc', 'время', 'парам.'],
+      ['base', '—', '0.766', '4.1 мин', '114K'], ['lr_1e-2', 'lr', '0.712', '4.1 мин', '114K'], ['adamw', 'optimizer', '0.778', '4.3 мин', '114K'],
+      ['bn', 'BatchNorm', '0.803', '4.6 мин', '115K'], ['aug', 'flip+crop', '0.812', '5.2 мин', '114K'], ['aug+bn', 'BN + aug', '0.851', '5.8 мин', '115K']];
+    // строка-победитель подсвечивается в фазе 1
+    D.box({ x:0, y:1.46, z:-.06, w:6.4 * s, h:.34, d:.04, round:.3, shadow:false, color:0xC9EBD5, alpha:k1 });
+    ROWS.forEach((r, i) => {
+      const y = 3.50 - i * .34, ka = a0 * seg(t, .5 + i * .45, 1.0 + i * .45);
+      r.forEach((v, j) => {
+        const good = k2 > .5 && j === 2 && i > 0 && dc[i - 1] > 0, bad = k2 > .5 && j === 2 && i > 0 && dc[i - 1] < 0;
+        D.text({ x:cx[j], y, z:.1, text:v, size:11, mono:i > 0 && j !== 1, weight:i ? 600 : 700, color:good ? GREEN_INK : bad ? '#B4573A' : i ? C.ink : M_MUTED, alpha:ka });
+      });
+    });
+    D.line({ a:[-3.3 * s, 3.33, .04], b:[3.3 * s, 3.33, .04], color:M_GRID, width:.02, alpha:a0, layer:55 });
+    if (k2 < .01) return;
+    mtChip(D, 0, 1.08, 'best.pt → test один раз: 0.843', seg(t, 13.2, 13.8), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Ошибки и отчёт', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Confusion Matrix на CIFAR-10 показывает, где сеть путается: кошка и собака, авто и грузовик, олень и лошадь.', code:'confusion_matrix(y_true, y_pred)' },
+    { t:6.0, text:'Примеры ошибок объясняют цифры: мелкая птица на фоне неба похожа на самолёт, а кошка в профиль — на собаку.', code:'errors = idx[y_pred != y_true]', hold:3.8 },
+    { t:12.0, text:'Короткий отчёт: окружение и версии, запуск, решение, ограничения и две-три гипотезы — без бесконечного перебора.', code:'# env · run · result · limits · next' }],
+  hud:t => t < 6.0 ? [['классы', '10']] : t < 12.0 ? [['ошибки', 'примеры', 'i']] : [['отчёт', '5 частей', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k2);
+    const lx = wd ? -2.1 : -1.9, RX = wd ? 1.75 : 1.7, PAIRS = [[3, 5], [1, 9], [4, 7], [2, 0]];
+    // фаза 0–1: матрица 10 × 10 (диагональ + типичные пары)
+    D.text({ x:lx, y:3.62, z:.1, text:'Confusion Matrix 10 × 10', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    const cm = (i, j) => i === j ? .5 : PAIRS.some(([a, b]) => (a === i && b === j) || (a === j && b === i)) ? .24 * seg(t, 2.0, 3.0) : .03;
+    dl7Grid(D, lx, 2.25, 10, .215, cm, p0, 0x3B6FD4);
+    D.text({ x:lx, y:1.12, z:.1, text:'строки — истина × прогноз', size:11, weight:700, color:M_MUTED, alpha:p0 });
+    PAIRS.forEach(([a, b], i) => {
+      const nm = ['самолёт', 'авто', 'птица', 'кошка', 'олень', 'собака', 'лягушка', 'лошадь', 'корабль', 'грузовик'];
+      mtChip(D, RX, 3.15 - i * .5, nm[a] + ' ↔ ' + nm[b], p0 * seg(t, 2.6 + i * .6, 3.2 + i * .6) * (1 - k1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    });
+    // фаза 1: примеры ошибок
+    [['кошка → собака', 0xE8C39E], ['птица → самолёт', 0xB9D3F0], ['олень → лошадь', 0xC9B79C]].forEach(([lb, col], i) => {
+      const y = 3.05 - i * .7, ka = k1 * (1 - k2) * seg(t, 6.6 + i * .8, 7.2 + i * .8);
+      D.box({ x:RX - 1.05, y, z:0, w:.52, h:.52, d:.06, round:.2, shadow:false, color:col, alpha:ka });
+      D.text({ x:RX + .35, y, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:ka });
+    });
+    if (k2 < .01) return;
+    // фаза 2: структура отчёта и следующие гипотезы
+    D.text({ x:lx, y:3.62, z:.1, text:'Отчёт: 5 частей', size:11.5, weight:700, color:C.ink, alpha:k2 });
+    ['1 · окружение и версии', '2 · как запустить', '3 · решение и метрики', '4 · ограничения', '5 · следующие гипотезы'].forEach((r, i) =>
+      mtChip(D, lx, 3.12 - i * .45, r, seg(t, 12.4 + i * .5, 12.9 + i * .5), { mono:false, size:11, bg:i === 4 ? PILL_HOT : TAG }));
+    D.text({ x:RX, y:3.62, z:.1, text:'Следующие шаги', size:11.5, weight:700, color:C.ink, alpha:k2 });
+    ['lr-scheduler', 'ResNet / transfer', 'mixup / cutout'].forEach((h, i) =>
+      mtChip(D, RX, 3.05 - i * .5, h, seg(t, 15.0 + i * .5, 15.5 + i * .5), { size:11, color:GREEN_INK, bg:PILL_OK }));
+    mtChip(D, RX, 1.55, 'не перебирать всё', seg(t, 16.6, 17.2), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+  } }
+];
+
+const DL8_META = [
+  { intro:'Почему одна цифра точности — ещё не эксперимент.',
+    key:'Эксперимент = вопрос + воспроизводимость: seed для random, numpy и torch, сохранённые индексы split, transforms и версии; на разных устройствах — близко, но не бит-в-бит.',
+    keySay:'Главное. Фиксируй сид, сплит, аугментации и версии библиотек, а детерминизм на разных устройствах включай явно и не жди идентичности до бита.',
+    says:['Финальный урок модуля — про то, как ставить эксперименты. Пример — простая свёрточная сеть на сифар-десять: десять классов, картинки тридцать два на тридцать два. Допустим, на валидации вышло ноль семьдесят восемь. Но без конфигурации, графиков и ошибок эта цифра почти ничего не говорит.',
+          'Эксперимент — это вопрос плюс воспроизводимость. До запуска фиксируем сид сразу в трёх местах: рэндом, нампай и торч. Сохраняем сплит — индексы сорока пяти тысяч картинок обучения и пяти тысяч валидации, — список трансформов и версии торча и торчвижн.',
+          'Честная оговорка: даже с одним сидом процессор, видеокарта и эм-пи-эс могут дать чуть разные числа. Флаг детерминированных алгоритмов и выключенный бенчмарк кьюди-эн-эн сближают результаты, но полной идентичности на разном железе никто не обещает.'],
+    terms:[['seed', 'random · numpy · torch'], ['split', 'индексы в файл'], ['детерминизм', 'близко, не бит-в-бит']] },
+  { intro:'Простая CNN как точка отсчёта и лучший checkpoint.',
+    key:'Baseline: 3 conv-блока → Linear(2048, 10), ≈114K параметров; train/val loss и accuracy по эпохам; best.pt по заранее выбранной val-метрике, а не последняя эпоха.',
+    keySay:'Главное. Бэйзлайн — простая сеть с понятными кривыми, а сохраняем чекпоинт лучшей эпохи по валидации, выбранной заранее.',
+    says:['Начинаем с бэйзлайна — самой простой разумной модели. Три свёрточных блока: свёртка, рэлу и макс-пулинг, каналов тридцать два, шестьдесят четыре и сто двадцать восемь. Потом один линейный слой на десять классов. Всего около ста четырнадцати тысяч весов.',
+          'Каждую эпоху пишем четыре числа: лосс и точность на обучении и на валидации. Лосс обучения падает всегда. А лосс валидации примерно с двенадцатой эпохи начинает расти: сеть запоминает обучающие картинки — это переобучение.',
+          'Метрику выбора, точность на валидации, назначаем заранее. Чекпоинт сохраняем, когда она улучшилась. Лучшая эпоха — двенадцатая, ноль семьдесят семь, а последняя дала только ноль семьдесят три. Брать последнюю эпоху — значит терять качество.'],
+    terms:[['baseline', 'простая точка отсчёта'], ['best.pt', 'лучшая эпоха по val'], ['переобучение', 'val loss растёт']] },
+  { intro:'Как менять одно и понимать, что сработало.',
+    key:'Дерево запусков от baseline: lr (1e-2 / 1e-3 / 1e-4), SGD+Momentum vs AdamW, Dropout / BatchNorm / weight decay порознь, flip + random crop; один запуск — одно изменение.',
+    keySay:'Главное. Один запуск меняет ровно один фактор, иначе причина улучшения теряется.',
+    says:['Дальше от бэйзлайна растёт дерево запусков. Четыре ветки: скорость обучения, оптимизатор, регуляризация и аугментации. Всё остальное в каждом запуске остаётся как у бэйзлайна: те же данные, тот же сид, то же число эпох.',
+          'Внутри ветки меняем ровно одно. Три значения эл-эр: десять в минус второй, третьей и четвёртой. Эс-джи-ди с моментумом против эй-ди-эм-дабл-ю. Дропаут, батч-норм и вэйт-дикей — отдельными запусками. И аугментации: горизонтальный флип плюс рэндом кроп с паддингом.',
+          'А если поменять три вещи сразу — эл-эр, батч-норм и аугментации? Точность выросла до ноль восьмидесяти трёх, но какое изменение помогло, а какое, может, даже мешало, понять уже нельзя. Придётся всё равно разбирать по одному.'],
+    terms:[['run', 'одно изменение'], ['ветка', 'lr · opt · reg · aug'], ['3 сразу', 'причина неизвестна']] },
+  { intro:'Логи всех запусков в одном месте — TensorBoard.',
+    key:"SummaryWriter(log_dir='runs/<имя>'), add_scalar для loss/acc/lr по эпохам, add_hparams для config и итога, гистограммы весов и примеры предсказаний; tensorboard --logdir runs.",
+    keySay:'Главное. Каждому запуску — своё имя и свой конфиг, а саммари-райтер пишет кривые и гиперпараметры, которые тензорборд показывает рядом.',
+    says:['Чтобы сравнивать запуски, их надо логировать. В пайторче для этого есть саммари-райтер. Каждый запуск получает свой каталог внутри папки ранс с понятным именем, а рядом лежит сохранённый конфиг. Через неделю сразу видно, чем запуски отличались.',
+          'Каждую эпоху метод эд-скаляр пишет лосс, точность и текущий эл-эр. Команда тензорборд с параметром логдир ранс открывает в браузере все кривые разом. Видно, что аугментации учатся дольше, но поднимаются выше остальных.',
+          'Метод эд-эйч-парамс связывает конфиг запуска с итоговой метрикой, и тензорборд строит из этого таблицу. Ещё полезны гистограммы весов по эпохам и вкладка с картинками предсказаний. Но графики дополняют итоговую таблицу, а не заменяют её.'],
+    terms:[['SummaryWriter', 'runs/<имя>'], ['add_scalar', 'кривые по эпохам'], ['add_hparams', 'config → метрика']] },
+  { intro:'Сводная таблица, выбор по validation и один test.',
+    key:'Таблица: run, фактор, val acc, время, параметры; выбор только по validation, загрузка лучшего checkpoint, test — один раз; помогли аугментации и BatchNorm.',
+    keySay:'Главное. Выбираем по валидации, загружаем лучший чекпоинт и только потом один раз смотрим на тест.',
+    says:['Сведём запуски в таблицу: имя, изменённый фактор, точность на валидации, время обучения и число параметров. Параметров почти везде сто четырнадцать тысяч: батч-норм добавляет лишь несколько сотен. Дропаут дал ноль семьдесят семь — почти как бэйзлайн.',
+          'Лучшие одиночные изменения — батч-норм и аугментации. Их комбинация — это тоже один новый шаг, и она даёт ноль восемьдесят пять на валидации. Выбор делаем только по валидации и загружаем сохранённый чекпоинт этого запуска.',
+          'Тестовую выборку открываем один раз, в самом конце: ноль восемьдесят четыре — честная оценка на новых картинках. Если подбирать по тесту, он превращается во вторую валидацию. Эл-эр десять в минус второй дал скачущий лосс и худший результат.'],
+    terms:[['выбор', 'только по val'], ['test', 'один раз в конце'], ['помогло', 'аугментации · BatchNorm']] },
+  { intro:'Где сеть ошибается и как коротко описать работу.',
+    key:'Confusion Matrix CIFAR-10: кошка↔собака, авто↔грузовик, олень↔лошадь, птица↔самолёт; отчёт — окружение, запуск, решение, ограничения, следующие гипотезы.',
+    keySay:'Главное. Конфьюжн-матрикс и примеры ошибок объясняют цифру, а короткий отчёт с гипотезами заканчивает эксперимент.',
+    says:['Итоговая точность не говорит, где сеть ошибается. Конфьюжн-матрикс десять на десять: по строкам истинный класс, по столбцам прогноз. Диагональ — верные ответы. Яркие клетки вне диагонали — пары похожих классов: кошка и собака, авто и грузовик, олень и лошадь, птица и самолёт.',
+          'Посмотрим на сами картинки с ошибками. Маленькая птица на фоне голубого неба правда похожа на самолёт, кошка в профиль — на собаку. Тридцать два на тридцать два пикселя — это очень мало деталей, и часть ошибок сделал бы даже человек.',
+          'Завершаем коротким отчётом: окружение и версии, как запустить, решение и метрики, ограничения и следующие гипотезы — например, эл-эр шедулер, рез-нет с переносом обучения, миксап или катаут. Две-три гипотезы для следующего раунда, а не бесконечный перебор.'],
+    terms:[['Confusion Matrix', 'истина × прогноз'], ['примеры ошибок', 'почему путает'], ['отчёт', 'env · run · result · next']] }
+];
+
+const DL8_CHEAT = `<span class="kw">import</span> random, numpy <span class="kw">as</span> np, torch
+<span class="kw">from</span> torch.utils.tensorboard <span class="kw">import</span> SummaryWriter
+
+<span class="kw">def</span> <span class="fn">seed_everything</span>(seed=42):                  <span class="c"># random · numpy · torch</span>
+    random.<span class="fn">seed</span>(seed); np.random.<span class="fn">seed</span>(seed); torch.<span class="fn">manual_seed</span>(seed)
+    torch.backends.cudnn.benchmark = <span class="kw">False</span>    <span class="c"># ближе, но не бит-в-бит</span>
+
+np.<span class="fn">save</span>(<span class="c">'split_idx.npy'</span>, val_idx)              <span class="c"># сохранённый split 45k / 5k</span>
+cfg = {<span class="c">'lr'</span>: 1e-3, <span class="c">'opt'</span>: <span class="c">'sgd'</span>, <span class="c">'aug'</span>: <span class="c">'flip+crop'</span>}  <span class="c"># 1 фактор за run</span>
+w = <span class="fn">SummaryWriter</span>(log_dir=<span class="c">f'runs/{run_name}'</span>)
+best = 0
+<span class="kw">for</span> epoch <span class="kw">in</span> <span class="fn">range</span>(20):
+    tr_loss = <span class="fn">train_epoch</span>(model, train_dl); va_loss, va_acc = <span class="fn">evaluate</span>(model, val_dl)
+    w.<span class="fn">add_scalar</span>(<span class="c">'loss/train'</span>, tr_loss, epoch); w.<span class="fn">add_scalar</span>(<span class="c">'acc/val'</span>, va_acc, epoch)
+    <span class="kw">if</span> va_acc > best:                             <span class="c"># лучший по val, не последний</span>
+        best = va_acc; torch.<span class="fn">save</span>(model.<span class="fn">state_dict</span>(), <span class="c">'best.pt'</span>)
+w.<span class="fn">add_hparams</span>(cfg, {<span class="c">'hp/val_acc'</span>: best}); w.<span class="fn">close</span>()
+
+model.<span class="fn">load_state_dict</span>(torch.<span class="fn">load</span>(<span class="c">'best.pt'</span>))
+test_loss, test_acc = <span class="fn">evaluate</span>(model, test_dl)        <span class="c"># test — один раз</span>
+<span class="c"># терминал: tensorboard --logdir runs</span>`;
+
+applyMeta(DL8_SCENES, DL8_META);
+DL_LESSONS.push({ short:'Эксперименты', title:'DL-эксперименты и воспроизводимость',
+  intro:{ eyebrow:'Тема 08 · Deep Learning', title:'Как честно сравнивать нейросети',
+          text:'Что фиксировать для воспроизводимости, зачем простой baseline и лучший checkpoint, почему один запуск меняет один фактор, как логировать в TensorBoard, выбирать по validation и разбирать ошибки CNN на CIFAR-10.',
+          meta:'6 сцен · около 4 минут в спокойном темпе' },
+  end:{ title:'Эксперимент, а не цифра', text:'Seed, split, transforms и версии делают запуск повторимым, baseline даёт точку отсчёта, а один фактор за run — понятную причину. TensorBoard и таблица сравнивают, выбор — по val, test — один раз, ошибки и отчёт ведут дальше.',
+        rule:'Фиксируй seed и split, меняй одно, выбирай по val, смотри test один раз.' },
+  legend:[['#3B78C4', 'train · base'], ['#F08A2C', 'val'], ['#3A9E4F', 'adamw · лучшее'], ['#D9534A', 'lr_1e-2 · ошибка']],
+  cheat:DL8_CHEAT,
+  scenes:DL8_SCENES });
+
+const DL_UPCOMING = [];
 
 const UPCOMING = [];
 const MODULES = [
