@@ -19970,8 +19970,534 @@ assert not _np.allclose(context, last_only), 'context должен отлича�
       okMsg:'Attention собрал контекст из всех состояний encoder, и главный вес достался слову «кофе»!' }
   ] });
 
+
+
+
+const NLP5_SCENES = [
+{ title:'От слов к subword', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Словарный подход хранит целые слова, но редкие формы вроде «нейросетями» падают в слепой токен <UNK>.', code:'"нейросетями" -> "<UNK>"  # OOV' },
+    { t:6.0, text:'Посимвольное разбиение убирает <UNK>, но удлиняет текст в 6 раз, удорожая Self-Attention квадратично: O(T²).', code:'T_char = 6 * T  # O(T^2) -> x36!', hold:3.8 },
+    { t:12.0, text:'Subword оставляет частые слова целыми, а редкие собирает из знакомых частей: «нейро» + «сет» + «ями».', code:"['обучаем', 'нейро', 'сет', 'ями']" }],
+  hud:t => t < 6.0 ? [['слова', 'редкие → <UNK>']] : t < 12.0 ? [['буквы', 'T × 6 → O(T²) × 36', 'i']] : [['subword', 'морфемы без <UNK>', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Subword: частые целые, редкие — по частям' : k1 > .5 ? 'По буквам: длина T × 6 → Attention × 36' : 'Словарь целых слов: редкие формы → <UNK>', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      dl8Tag(D, 0, 3.04, (wd ? 4.3 : 3.85) * s, '"обучаем нейросетями"', p0, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      [[-1.38 * s, 'обучаем', 0xCFEBD8, '#3A9E4F'], [1.38 * s, '<UNK>', 0xFAD4D0, '#D9534A']].forEach(([x, w, fill, ac], i) => {
+        const kp = p0 * seg(t, .8 + i * .35, 1.3 + i * .35);
+        D.arrow({ a:[x * .35, 2.80, .06], b:[x, 2.42, .06], color:ac, alpha:kp });
+        dl8Tag(D, x, 2.14, 1.85 * s, w, kp, { mono:true, size:11.5, fill, h:.48 });
+      });
+      mtChip(D, 0, 1.28, wd ? 'миллионы словоформ не вместить · смысл потерян ✗' : 'редкие формы теряют смысл в <UNK> ✗', p0 * seg(t, 1.8, 2.4), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      const chs = 'нейросетями'.split('');
+      chs.forEach((ch, i) => {
+        const x = (i - 5) * .53 * s, kp = p1 * seg(t, 6.15 + i * .06, 6.55 + i * .06);
+        dl8Tag(D, x, 3.02, .44 * s, ch, kp, { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      });
+      dl8Tag(D, (wd ? -1.72 : -1.68) * s, 2.16, (wd ? 3.10 : 2.72) * s, wd ? 'слова: T = 10 → T² = 100' : 'T=10 → T²=100', p1 * seg(t, 7.0, 7.6), { mono:true, size:11, fill:0xBFD3F7, h:.46 });
+      dl8Tag(D, (wd ? 1.72 : 1.68) * s, 2.16, (wd ? 3.18 : 2.82) * s, wd ? 'буквы: T = 60 → T² = 3600' : 'T=60 → T²=3600', p1 * seg(t, 7.4, 8.0), { mono:true, size:11, fill:0xFAD4D0, h:.46 });
+      mtChip(D, 0, 1.28, wd ? 'нет <UNK>, но квадратичный Attention в 36 раз тяжелее ✗' : 'Attention O(T²) тяжелее в 36 раз ✗', p1 * seg(t, 8.1, 8.7), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    }
+    if (p2 > .01){
+      dl8Tag(D, 0, 3.04, (wd ? 4.3 : 3.85) * s, '"обучаем нейросетями"', p2, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      const xs = [-2.28, -.72, .72, 2.16].map(v => v * s), ws = [1.48, 1.26, 1.10, 1.12].map(v => v * s);
+      [['обучаем', 0xBFD3F7], ['нейро', 0xCFEBD8], ['сет', 0xCFEBD8], ['ями', 0xFBD9B5]].forEach(([w, fill], i) => {
+        const kp = p2 * seg(t, 12.3 + i * .22, 12.8 + i * .22);
+        D.arrow({ a:[xs[i] * .45, 2.80, .06], b:[xs[i], 2.42, .06], color:i ? '#3A9E4F' : '#86A8F0', alpha:kp });
+        dl8Tag(D, xs[i], 2.14, ws[i], w, kp, { mono:true, size:11, fill, h:.46 });
+      });
+      mtChip(D, 0, 1.28, wd ? 'словарь 30–50 тыс. · 0 <UNK> · компактная длина T ✓' : '30–50 тыс. токенов · без <UNK> ✓', p2 * seg(t, 13.4, 14.0), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Алгоритмы subword', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'BPE стартует с символов и шаг за шагом склеивает самую частую соседнюю пару: e+s → es, затем es+t → est.', code:"BPE: ('e','s')->'es', ('es','t')->'est'" },
+    { t:6.0, text:'WordPiece склеивает пары по росту правдоподобия корпуса и ставит префикс ## перед хвостами слов.', code:'"playing" -> ["play", "##ing"]', hold:3.8 },
+    { t:12.0, text:'Unigram в SentencePiece кодирует пробел знаком ▁ в сыром тексте и отсекает слабые подслова сверху вниз.', code:'SentencePiece: ["▁Привет", ",", "▁мир"]' }],
+  hud:t => t < 6.0 ? [['BPE', 'самая частая пара']] : t < 12.0 ? [['WordPiece', 'правдоподобие + ##', 'i']] : [['Unigram', 'отсев + пробел ▁', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? (wd ? 'Unigram / SentencePiece (T5): сырой текст и символ ▁' : 'Unigram / SentencePiece: пробел ▁') : k1 > .5 ? (wd ? 'WordPiece (BERT): прирост правдоподобия и метка ##' : 'WordPiece (BERT): продолжение ##') : 'BPE (GPT): слияние частых пар снизу вверх', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      [[-2.25, 'n', 0xE9ECF2], [-1.35, 'e', 0xE9ECF2], [-.45, 'w', 0xE9ECF2], [.45, 'e', 0xFBD9B5], [1.35, 's', 0xFBD9B5], [2.25, 't', 0xE9ECF2]].forEach(([x, w, f]) =>
+        dl8Tag(D, x * s, 3.06, .74 * s, w, p0, { mono:true, size:11, fill:f, h:.40 }));
+      const km1 = p0 * seg(t, 1.3, 1.9), km2 = p0 * seg(t, 2.5, 3.1);
+      [[-2.15, 'n', .74, 0xE9ECF2], [-1.25, 'e', .74, 0xE9ECF2], [-.35, 'w', .74, 0xE9ECF2], [.75, 'es', 1.05, 0xCFEBD8], [1.95, 't', .74, 0xFBD9B5]].forEach(([x, w, bw, f]) =>
+        dl8Tag(D, x * s, 2.44, bw * s, w, km1, { mono:true, size:11, fill:f, h:.40 }));
+      [[-1.95, 'n', .74, 0xE9ECF2], [-1.05, 'e', .74, 0xE9ECF2], [-.15, 'w', .74, 0xE9ECF2], [1.15, 'est', 1.35, 0xCFEBD8]].forEach(([x, w, bw, f]) =>
+        dl8Tag(D, x * s, 1.82, bw * s, w, km2, { mono:true, size:11, fill:f, h:.40 }));
+      mtChip(D, 0, 1.24, wd ? 'шаг 1: (e, s) × 9 → es · шаг 2: (es, t) × 9 → est' : '(e, s) → es · (es, t) → est', km2, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      mtChip(D, 0, 3.06, wd ? 'score(a, b) = count(ab) / (count(a) · count(b))' : 'score = P(ab) / (P(a) · P(b))', p1, { size:11, color:BLUE_INK, bg:TAG });
+      dl8Tag(D, -1.95 * s, 2.28, 1.75 * s, '"playing"', p1 * seg(t, 6.4, 7.0), { mono:true, size:11.5, fill:0xE9ECF2, h:.48 });
+      D.arrow({ a:[-.98 * s, 2.28, .06], b:[-.42 * s, 2.28, .06], color:'#86A8F0', alpha:p1 * seg(t, 6.8, 7.4) });
+      dl8Tag(D, .35 * s, 2.28, 1.35 * s, '"play"', p1 * seg(t, 7.0, 7.6), { mono:true, size:11.5, fill:0xBFD3F7, h:.48 });
+      dl8Tag(D, 1.98 * s, 2.28, 1.48 * s, '"##ing"', p1 * seg(t, 7.3, 7.9), { mono:true, size:11.5, fill:0xFBD9B5, h:.48 });
+      mtChip(D, 0, 1.30, wd ? 'метка ## показывает: токен продолжает слово без пробела' : '## — хвост слова без пробела', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:C.ink, bg:PILL_HOT });
+    }
+    if (p2 > .01){
+      dl8Tag(D, -1.62 * s, 3.04, 2.38 * s, wd ? 'старт: 200 000 подслов' : 'старт: 200k подслов', p2, { size:11, fill:0xE9ECF2, h:.42 });
+      D.arrow({ a:[-.35 * s, 3.04, .06], b:[.35 * s, 3.04, .06], color:'#3A9E4F', alpha:p2 });
+      dl8Tag(D, 1.62 * s, 3.04, 2.38 * s, wd ? 'отсев слабых → 32 000' : 'отсев → 32k лучших', p2, { size:11, fill:0xCFEBD8, h:.42 });
+      [[-2.28, '▁Привет', 1.48, 0xBFD3F7], [-.92, ',', .68, 0xE9ECF2], [.42, '▁нейро', 1.42, 0xBFD3F7], [2.02, 'сети', 1.20, 0xFBD9B5]].forEach(([x, w, bw, f], i) =>
+        dl8Tag(D, x * s, 2.22, bw * s, w, p2 * seg(t, 12.5 + i * .2, 13.0 + i * .2), { mono:true, size:11, fill:f, h:.46 }));
+      mtChip(D, 0, 1.30, wd ? 'пробел закодирован в ▁ → строка собирается назад 1-в-1 ✓' : 'символ ▁ хранит пробелы без потерь ✓', p2 * seg(t, 13.5, 14.1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Tokenizer и веса', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'При pretraining каждый токен словаря получает постоянный id и свою строку весов в матрице Embedding.', code:'vec = model.embeddings[tok_id]  # [d]' },
+    { t:6.0, text:'Чужой tokenizer выдаёт тем же словам другие id и бьёт в чужие строки матрицы весов готового checkpoint!', code:'bad_tok("prize") -> id 12 != ckpt 4', hold:3.8 },
+    { t:12.0, text:'Код не упадёт, но вход станет шумом: всегда загружай AutoTokenizer и AutoModel строго из одного имени.', code:'AutoTokenizer.from_pretrained(CKPT)' }],
+  hud:t => t < 6.0 ? [['родной словарь', 'id → своя строка Emb']] : t < 12.0 ? [['чужой словарь', 'подмена строк Emb ✗', 'i']] : [['правило', 'один CKPT для обоих ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p01 = a0 * (1 - k2), p2 = k2, bad = k1 > .5;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Единое имя чекпоинта для словаря и весов' : bad ? (wd ? 'Чужой tokenizer: индексы бьют в чужие строки весов!' : 'Чужой словарь: удар в чужие веса!') : (wd ? 'Родной tokenizer: каждый id ведёт в свою строку Emb' : 'Родной словарь: id → своя строка Emb'), size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p01 > .01){
+      const ys = [3.02, 2.40, 1.78], xL = -1.95 * s, xR = 1.85 * s, wL = (wd ? 2.35 : 2.15) * s, wR = (wd ? 2.65 : 2.30) * s;
+      const lefts = bad ? ['"prize" → id 12', '"free" → id 4', '"home" → id 7'] : ['"prize" → id 4', '"free" → id 7', '"home" → id 12'];
+      const rights = wd ? ['Emb[4]: «prize» (+)', 'Emb[7]: «free» (+)', 'Emb[12]: «home» (−)'] : ['Emb[4]: prize (+)', 'Emb[7]: free (+)', 'Emb[12]: home (−)'];
+      const mapIdx = bad ? [2, 0, 1] : [0, 1, 2];
+      ys.forEach((y, i) => {
+        const kr = p01 * seg(t, .4 + i * .25, .9 + i * .25);
+        dl8Tag(D, xL, y, wL, lefts[i], kr, { mono:true, size:11, fill:bad ? 0xFAD4D0 : 0xBFD3F7, h:.44 });
+        dl8Tag(D, xR, y, wR, rights[i], kr, { mono:true, size:11, fill:i < 2 ? 0xCFEBD8 : 0xFBD9B5, h:.44 });
+        D.arrow({ a:[xL + wL / 2 + .06, y, .06], b:[xR - wR / 2 - .06, ys[mapIdx[i]], .06], color:bad ? '#D9534A' : '#3A9E4F', alpha:kr });
+      });
+      mtChip(D, 0, 1.22, bad ? (wd ? 'тихий баг без исключения: «prize» читает вектор «home» ✗' : 'тихий баг: «prize» читает «home» ✗') : (wd ? 'индекс словаря и строка Embedding обучены вместе ✓' : 'словарь и матрица Emb обучены вместе ✓'),
+        p01 * seg(t, bad ? 6.9 : 1.5, bad ? 7.5 : 2.1), { mono:false, size:11, color:bad ? '#B4573A' : GREEN_INK, bg:bad ? PILL_BAD : PILL_OK });
+    }
+    if (p2 > .01){
+      dl8Tag(D, 0, 3.04, (wd ? 5.35 : 4.35) * s, wd ? 'CKPT = "cointegrated/rubert-tiny2"' : 'c = "rubert-tiny2"', p2, { mono:true, size:11, fill:0xBFD3F7, h:.46 });
+      [[-1.76 * s, wd ? 'AutoTokenizer(CKPT)' : 'AutoTokenizer(c)'], [1.76 * s, wd ? 'AutoModel(CKPT)' : 'AutoModel(c)']].forEach(([x, lb], i) => {
+        const kp = p2 * seg(t, 12.4 + i * .3, 12.9 + i * .3);
+        D.arrow({ a:[x * .35, 2.78, .06], b:[x, 2.40, .06], color:'#3A9E4F', alpha:kp });
+        dl8Tag(D, x, 2.12, (wd ? 3.22 : 2.92) * s, lb, kp, { mono:true, size:11, fill:0xCFEBD8, h:.48 });
+      });
+      mtChip(D, 0, 1.28, wd ? 'vocab.json и строки матрицы Emb совпадают 1-в-1 ✓' : 'словарь и строки Emb совпадают 1-в-1 ✓', p2 * seg(t, 13.3, 13.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Маска, PAD и обрезка', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Токенизатор ставит вокруг текста служебные границы: [CLS] в начале и [SEP] в конце (или <bos> и <eos>).', code:"['[CLS]', 'кофе', 'супер', '[SEP]']" },
+    { t:6.0, text:'Короткие строки добивают нулями [PAD], а attention_mask ставит 1 на живые токены и 0 на пустой хвост.', code:'attention_mask = [1, 1, 1, 0, 0]', hold:3.8 },
+    { t:12.0, text:'Длинный вход режет truncation по max_length: проверяй длины заранее, чтобы не отсечь вывод в конце текста!', code:'tok(texts, padding=True, max_length=64)' }],
+  hud:t => t < 6.0 ? [['обёртка', '[CLS] … [SEP]']] : t < 12.0 ? [['padding', 'mask: 1 текст · 0 PAD', 'i']] : [['truncation', 'риск потери хвоста!', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Риск truncation по порогу max_length' : k1 > .5 ? 'Выравнивание [PAD] и бинарная attention_mask' : 'Служебные токены границ текста', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const xs = [-2.1, -.7, .7, 2.1].map(v => v * s);
+      [['[CLS]', 0xFBD9B5], ['кофе', 0xBFD3F7], ['супер', 0xBFD3F7], ['[SEP]', 0xFBD9B5]].forEach(([w, f], i) =>
+        dl8Tag(D, xs[i], 2.74, 1.18 * s, w, p0 * seg(t, .4 + i * .2, .9 + i * .2), { mono:true, size:11, fill:f, h:.46 }));
+      mtChip(D, 0, 1.94, wd ? 'в BERT: [CLS] … [SEP] · в GPT и T5: <bos> … <eos>' : 'BERT: [CLS]…[SEP] · GPT: <bos>…<eos>', p0 * seg(t, 1.4, 2.0), { size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, 0, 1.28, wd ? '[CLS] собирает сводку фразы, [SEP] разделяет сегменты' : '[CLS] — сводка, [SEP] — граница входа', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:C.ink, bg:PILL_HOT });
+    }
+    if (p1 > .01){
+      const xs = [-1.52, -.56, .40, 1.36, 2.32].map(v => v * s), lx = -2.56 * s;
+      D.text({ x:lx, y:2.98, z:.1, text:'tok', size:11, mono:true, weight:700, color:M_MUTED, alpha:p1 });
+      D.text({ x:lx, y:2.40, z:.1, text:'ids', size:11, mono:true, weight:700, color:M_MUTED, alpha:p1 });
+      D.text({ x:lx, y:1.82, z:.1, text:'mask', size:11, mono:true, weight:700, color:M_MUTED, alpha:p1 });
+      const tks = ['[CLS]', 'кофе', '[SEP]', '[PAD]', '[PAD]'], ids = ['2', '4', '3', '0', '0'], msk = ['1', '1', '1', '0', '0'];
+      xs.forEach((x, i) => {
+        const kp = p1 * seg(t, 6.2 + i * .15, 6.7 + i * .15), pad = i >= 3;
+        dl8Tag(D, x, 2.98, .86 * s, tks[i], kp, { mono:true, size:11, fill:pad ? 0xE1E5EC : (i === 1 ? 0xBFD3F7 : 0xFBD9B5), h:.40 });
+        dl8Tag(D, x, 2.40, .86 * s, ids[i], kp, { mono:true, size:11, fill:pad ? 0xE9ECF2 : 0xBFD3F7, h:.40 });
+        dl8Tag(D, x, 1.82, .86 * s, msk[i], kp, { mono:true, size:11, fill:pad ? 0xFAD4D0 : 0xCFEBD8, h:.40 });
+      });
+      mtChip(D, 0, 1.22, wd ? 'mask = 0 выключает пустые [PAD] из внимания ✓' : 'mask = 0 выключает [PAD] ✓', p1 * seg(t, 7.3, 7.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      dl8Tag(D, (wd ? -1.28 : -1.35) * s, 2.62, (wd ? 3.95 : 3.28) * s, wd ? '"Доставка быстрая, коробка целая…"' : '"Доставка быстрая…"', p2, { mono:true, size:11, fill:0xCFEBD8, h:.48 });
+      const cx = (wd ? .82 : .42) * s;
+      D.line({ a:[cx, 2.18, .08], b:[cx, 3.04, .08], color:'#D9534A', width:.036, alpha:p2 });
+      D.text({ x:cx, y:3.20, z:.12, text:'max_length ✂', size:11, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      dl8Tag(D, (wd ? 2.25 : 1.88) * s, 2.62, (wd ? 2.55 : 2.58) * s, wd ? '"…но экран разбит!"' : '"…экран разбит!"', p2 * seg(t, 12.5, 13.1), { mono:true, size:11, fill:0xFAD4D0, h:.48 });
+      mtChip(D, 0, 1.86, wd ? 'хвост отрезан → негативный отзыв выглядит позитивным ✗' : 'хвост отрезан → смысл перевёрнут ✗', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+      mtChip(D, 0, 1.26, wd ? 'проверяй распределение длин в токенах до обучения ✓' : 'проверяй квантили длин заранее ✓', p2 * seg(t, 13.7, 14.3), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } },
+
+{ title:'BERT, GPT и T5', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Encoder-only (BERT, RoBERTa) видит весь текст в обе стороны сразу — основа для классификации, поиска и NER.', code:'BERT (Encoder): двунаправленный обзор' },
+    { t:6.0, text:'Decoder-only (GPT, LLaMA) закрыт треугольной causal mask справа и предсказывает следующий токен за токеном.', code:'GPT (Decoder): P(x_t | x_<t)  # влево', hold:3.8 },
+    { t:12.0, text:'Encoder–Decoder (T5, BART) двунаправленно читает вход и авторегрессионно генерирует перевод или сводку.', code:'T5 (Enc-Dec): чтение -> генерация' }],
+  hud:t => t < 6.0 ? [['Encoder-only', 'BERT · классы и NER']] : t < 12.0 ? [['Decoder-only', 'GPT · causal генерация', 'i']] : [['Enc–Dec', 'T5 · перевод и сводка', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.04 : .94, xs = [-2.75 * s, 0, 2.75 * s], cw = wd ? 2.38 : 2.34, cy = 2.52;
+    const a0 = seg(t, .2, .8), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    D.text({ x:0, y:3.60, z:.1, text:'Три семейства Transformer и их задачи', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const MD = [
+      ['Encoder-only', 'BERT·RoBERTa', 'обзор ← →', 'классы · NER', 0xBFD3F7, .4],
+      ['Decoder-only', 'GPT · LLaMA', 'causal ←', 'генерация', 0xFBD9B5, 6.0],
+      ['Enc–Decoder', 'T5 · BART', 'вход → выход', 'Seq2Seq', 0xCFEBD8, 12.0]
+    ];
+    MD.forEach(([hd, l1, l2, l3, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      D.box({ x:xs[i], y:cy, z:-.08, w:cw * p, h:1.72 * p, d:.1, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .55), alpha:p, layer:0 });
+      D.text({ x:xs[i], y:cy + .54, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy + .14, z:.12, text:l1, size:11, mono:true, weight:700, color:BLUE_INK, alpha:p });
+      D.text({ x:xs[i], y:cy - .22, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy - .56, z:.12, text:l3, size:11, weight:700, color:GREEN_INK, alpha:p });
+    });
+    const chipTxt = k2 > .5 ? (wd ? 'выбирай семейство под роль: классификация ≠ генерация ✓' : 'выбирай архитектуру под задачу ✓')
+      : k1 > .5 ? (wd ? 'продолжение текста и диалог → Decoder с causal mask' : 'генерация по шагам → Decoder (GPT)')
+      : (wd ? 'понимание готового текста → компактный Encoder (BERT)' : 'понимание текста → Encoder (BERT)');
+    mtChip(D, 0, 1.24, chipTxt, a0 * seg(t, 1.2, 1.8), { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } }
+];
+
+const NLP5_META = [
+  { intro:'Почему модели ушли от целых слов и отдельных букв к подсловам.',
+    key:'Словарь слов теряет редкие формы в <UNK>, буквы раздувают длину T и цену O(T²), а subword собирает редкие слова из частых частей.',
+    keySay:'Главное. Целые слова тонут в неизвестных формах анк, отдельные буквы раздувают длину и квадратичный аттеншн, а сабворд собирает редкие слова из знакомых смысловых кусочков.',
+    says:['Если строить словарь из целых слов, в него никогда не поместятся все падежи, опечатки и свежие термины. Незнакомая форма вроде нейросетями превращается в слепую заглушку анк, и модель теряет главный смысл фразы.',
+          'Противоположная крайность — резать текст на отдельные буквы. Неизвестных символов больше нет, но последовательность становится длиннее в пять-шесть раз, а матрица аттеншн растёт квадратично и тяжелеет сразу в тридцать шесть раз.',
+          'Золотая середина современных моделей — сабворд-токенизация. Частые слова остаются одним целым токеном, а редкое слово нейросетями аккуратно складывается из знакомых частей: нейро, сет и окончания ями.'],
+    terms:[['<UNK>', 'неизвестное слово словаря'], ['O(T²)', 'длина ×6 → внимание ×36'], ['subword', 'редкие слова по частям']] },
+  { intro:'Чем отличаются три главных способа построить словарь подслов.',
+    key:'BPE склеивает частые пары снизу вверх, WordPiece растёт по правдоподобию с меткой ##, а Unigram (SentencePiece) кодирует пробел знаком ▁ и чистит словарь сверху вниз.',
+    keySay:'Главное. Би-пи-и склеивает самые частые пары, ворд-пис опирается на правдоподобие и ставит две решётки у хвостов слов, а юнигрэм в сентенс-пис хранит пробел в самом токене и чистит словарь сверху вниз.',
+    says:['Алгоритм би-пи-и, на котором работают модели семейства джи-пи-ти, растёт снизу вверх. Он начинает с отдельных символов, находит в корпусе самую частую соседнюю пару кусочков и склеивает её в новый токен, повторяя это тысячи раз.',
+          'Ворд-пис из модели берт похож на би-пи-и, но склеивает ту пару, которая сильнее повышает правдоподобие корпуса, деля частоту пары на частоты её половинок. А все внутренние кусочки слова помечаются двумя решётками в начале.',
+          'Юнигрэм внутри библиотеки сентенс-пис, как у модели ти-пять, идёт наоборот — от огромного словаря сверху вниз, выкидывая подслова с малой пользой. Пробел здесь превращается в символ нижнего подчёркивания прямо в сыром тексте, поэтому строка восстанавливается обратно без единой потери.'],
+    terms:[['BPE', 'слияние частой пары'], ['WordPiece', 'правдоподобие и метка ##'], ['Unigram (▁)', 'отсев сверху по строке']] },
+  { intro:'Почему замена словаря у готовой модели разрушает её прогнозы.',
+    key:'Каждый ID словаря привязан к своей строке Embedding[id] времён pretraining. Чужой tokenizer подставляет не те индексы и превращает вход модели в шум.',
+    keySay:'Главное. Токенайзер и веса модели — единое целое: номер каждого токена указывает в конкретную строку матрицы эмбеддингов этого чекпоинта, и чужой словарь молча превращает текст в шум.',
+    says:['Во время претрейнинга словарь фиксируют раз и навсегда. Каждое подслово получает постоянный номер ай-ди, и именно в строке матрицы эмбеддингов с этим номером нейросеть годами копит смысл данного токена.',
+          'Представим, что мы взяли обученный чекпоинт одной модели, а токенайзер случайно подключили от другой. Слово прайз вместо четвёртого номера получит двенадцатый и вытащит из матрицы весов вектор совершенно другого слова — например, хоум!',
+          'Самое коварное, что программа не упадёт с ошибкой: размерности тензоров сойдутся, но точность рухнет до случайного угадывания. Поэтому токенайзер и саму модель всегда загружают строго по одной и той же строке имени чекпоинта.'],
+    terms:[['Embedding[id]', 'строка весов токена'], ['тихий баг', 'код идёт, но вход — шум'], ['один CKPT', 'словарь и веса вместе']] },
+  { intro:'Как из текстов разной длины собирают ровный батч без потери смысла.',
+    key:'Текст оборачивают спецтокенами ([CLS]…[SEP]), выравнивают нулями [PAD] с маской attention_mask (1 и 0) и режут длинные хвосты по max_length (truncation).',
+    keySay:'Главное. Спецтокены отмечают границы входа, аттеншн маск единицами и нулями отделяет живые слова от пустых пэдов, а порог транкейшн нужно сверять с длиной текстов, чтобы не отрезать конец документа.',
+    says:['Видеокарта ждёт от нас ровный прямоугольный тензор, а реальные тексты всегда разной длины. Сначала токенайзер ставит служебные рамки: токен си-эл-эс в начало и сеп в конец, либо пару бос и эос в генеративных моделях.',
+          'Затем короткие фразы в батче добивают справа пустыми токенами пэд до общей длины. Чтобы модель не читала эти заглушки как настоящие слова, рядом передают бинарную аттеншн маск: единицы стоят на реальных токенах, а нули наглухо выключают пэды.',
+          'Если же документ длиннее лимита макс-ленгс, режим транкейшн просто отрубает его хвост. В длинном отзыве клиент мог пять абзацев хвалить доставку, а в последней фразе написать, что экран разбит, — поэтому распределение длин в токенах всегда проверяют заранее.'],
+    terms:[['[CLS] / [SEP]', 'границы входа'], ['attention_mask', '1 на словах, 0 на PAD'], ['truncation', 'обрезка по max_length']] },
+  { intro:'Как три семейства трансформеров делят прикладные задачи NLP.',
+    key:'Encoder-only (BERT) видит весь текст для классов и NER, Decoder-only (GPT) с causal mask пишет следующий токен, а Encoder–Decoder (T5) переводит вход в выход.',
+    keySay:'Главное. Энкодер вроде берт понимает готовый текст целиком, декодер вроде джи-пи-ти пишет новый текст слева направо под козал маск, а связка энкодер-декодер вроде ти-пять переводит входную строку в выходную.',
+    says:['Из блоков трансформера сложились три рабочих семейства. Первое — модели только из энкодера, во главе с берт. Здесь каждый токен видит соседей сразу слева и справа, поэтому такие компактные модели лучше и дешевле всего решают классификацию, поиск и пословную разметку эн-и-ар.',
+          'Второе семейство — модели только из декодера, такие как джи-пи-ти. Будущие позиции закрыты треугольной козал маск, и сеть учится одному навыку: по прошлому контексту предсказывать следующий токен. Это главный двигатель генерации текста и диалоговых ассистентов.',
+          'Третье семейство — полная пара энкодер-декодер, например модель ти-пять. Энкодер двунаправленно изучает исходный документ, а декодер шаг за шагом пишет перевод или краткую сводку. В следующих уроках мы возьмём готовые чекпоинты и дообучим их под свои задачи!'],
+    terms:[['BERT (Encoder)', 'весь текст → классы, NER'], ['GPT (Decoder)', 'causal mask → генерация'], ['T5 (Enc–Dec)', 'вход → выход Seq2Seq']] }
+];
+
+const NLP5_CHEAT = `<span class="kw">from</span> transformers <span class="kw">import</span> AutoTokenizer, AutoModel
+
+<span class="c"># Словарь и веса — строго из одного и того же чекпоинта!</span>
+CKPT = <span class="c">'cointegrated/rubert-tiny2'</span>
+tok = AutoTokenizer.<span class="fn">from_pretrained</span>(CKPT)
+model = AutoModel.<span class="fn">from_pretrained</span>(CKPT)
+
+<span class="c"># Сборка батча: [CLS]…[SEP], выравнивание [PAD], маска и обрезка</span>
+batch = <span class="fn">tok</span>(
+    [<span class="c">'Кофе отличный!'</span>, <span class="c">'Доставка долгая, экран разбит'</span>],
+    padding=<span class="kw">True</span>, truncation=<span class="kw">True</span>, max_length=<span class="num">64</span>, return_tensors=<span class="c">'pt'</span>,
+)
+<span class="c"># batch['input_ids'] и batch['attention_mask'] формы [B, T]</span>
+out = <span class="fn">model</span>(**batch)  <span class="c"># передаём и input_ids, и attention_mask!</span>`;
+
+applyMeta(NLP5_SCENES, NLP5_META);
+NLP_LESSONS.push({ short:'Токены и модели', title:'Токенизация и семейства Transformer',
+  intro:{ eyebrow:'Тема 05 · NLP', title:'От подслов к семействам моделей',
+          text:'Как subword-алгоритмы BPE, WordPiece и Unigram собирают редкие слова без <UNK>, почему словарь жёстко привязан к весам модели, как собирают батч с маской и чем различаются BERT, GPT и T5.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Словарь, батч и роль', text:'Subword-алгоритмы дробят редкие слова на смысловые части без <UNK> и лишней длины. Словарь намертво спаян с матрицей эмбеддингов чекпоинта, маска закрывает [PAD], а задачи делят три семейства: BERT, GPT и T5.',
+        rule:'Бери родной tokenizer чекпоинта, подавай attention_mask и проверяй обрезку.' },
+  legend:[['#86A8F0', 'токены · BERT (Encoder)'], ['#F4A766', 'слияния · GPT (Decoder)'], ['#3A9E4F', 'родной словарь · T5'], ['#D9534A', 'шум · обрезка · PAD']],
+  cheat:NLP5_CHEAT,
+  scenes:NLP5_SCENES,
+  practice:[
+    { title:'Алгоритм BPE руками: слияние частых пар',
+      desc:"Словарь <code>corpus</code> хранит частоты слов, разбитых на символы с маркером конца слова <code>'&lt;/w&gt;'</code>. 1) Реализуй <code>best_pair(vocab_counts)</code>: просуммируй частоты всех соседних пар <code>(word[i], word[i + 1])</code> с весом частоты слова и верни самую частую пару (<code>max(counts, key=counts.get)</code>). 2) Реализуй <code>merge_pair(vocab_counts, pair)</code>: пройди по каждому слову слева направо, заменяя непересекающиеся вхождения <code>pair</code> на слитный токен <code>pair[0] + pair[1]</code>, и верни новый словарь частот. 3) Выполни <code>3</code> шага слияния от <code>corpus</code> и сохрани список найденных пар в <code>merges</code>.",
+      vars:['corpus', 'best_pair(vocab_counts)', 'merge_pair(vocab_counts, pair)', 'merges'],
+      pkgs:[],
+      starter:`corpus = {
+    ('l', 'o', 'w', '</w>'): 5,
+    ('l', 'o', 'w', 'e', 'r', '</w>'): 2,
+    ('n', 'e', 'w', 'e', 's', 't', '</w>'): 6,
+    ('w', 'i', 'd', 'e', 's', 't', '</w>'): 3,
+}
+
+
+def best_pair(vocab_counts):
+    # Сложи частоты всех соседних пар (word[i], word[i + 1]) и верни самую частую пару
+    pass
+
+
+def merge_pair(vocab_counts, pair):
+    # Замени все вхождения pair в каждом кортеже word на слитный токен pair[0] + pair[1]
+    pass
+
+
+cur_vocab = dict(corpus)
+merges = []
+# Прогони 3 шага: найди пару через best_pair, добавь в merges и обнови cur_vocab через merge_pair
+print('merges:', merges)`,
+      hint:"В <code>best_pair</code> обходи <code>for word, freq in vocab_counts.items():</code> и для <code>i in range(len(word) - 1)</code> прибавляй <code>freq</code> к <code>counts[(word[i], word[i + 1])]</code>, затем <code>return max(counts, key=counts.get)</code>. В <code>merge_pair</code> иди индексом <code>i = 0</code>: если <code>i + 1 &lt; len(word) and (word[i], word[i + 1]) == pair</code>, добавляй <code>pair[0] + pair[1]</code> и двигай <code>i += 2</code>, иначе <code>word[i]</code> и <code>i += 1</code>.",
+      solution:`corpus = {
+    ('l', 'o', 'w', '</w>'): 5,
+    ('l', 'o', 'w', 'e', 'r', '</w>'): 2,
+    ('n', 'e', 'w', 'e', 's', 't', '</w>'): 6,
+    ('w', 'i', 'd', 'e', 's', 't', '</w>'): 3,
+}
+
+
+def best_pair(vocab_counts):
+    counts = {}
+    for word, freq in vocab_counts.items():
+        for i in range(len(word) - 1):
+            p = (word[i], word[i + 1])
+            counts[p] = counts.get(p, 0) + freq
+    return max(counts, key=counts.get)
+
+
+def merge_pair(vocab_counts, pair):
+    merged_tok = pair[0] + pair[1]
+    new_vocab = {}
+    for word, freq in vocab_counts.items():
+        out = []
+        i = 0
+        while i < len(word):
+            if i + 1 < len(word) and (word[i], word[i + 1]) == pair:
+                out.append(merged_tok)
+                i += 2
+            else:
+                out.append(word[i])
+                i += 1
+        new_vocab[tuple(out)] = freq
+    return new_vocab
+
+
+cur_vocab = dict(corpus)
+merges = []
+for _ in range(3):
+    top_pair = best_pair(cur_vocab)
+    merges.append(top_pair)
+    cur_vocab = merge_pair(cur_vocab, top_pair)
+print('merges:', merges)
+print('vocab:', cur_vocab)`,
+      check:`assert callable(globals().get('best_pair')), 'Объяви функцию best_pair(vocab_counts).'
+assert callable(globals().get('merge_pair')), 'Объяви функцию merge_pair(vocab_counts, pair).'
+_tbp = best_pair({('a', 'b', 'c'): 4, ('b', 'c', 'd'): 3})
+assert _tbp == ('b', 'c'), f"best_pair должна взвешивать пары на частоту слова: для ('b', 'c') сумма 7, получено {_tbp}."
+_tmp = merge_pair({('a', 'b', 'a', 'b'): 2, ('a', 'a', 'a'): 1}, ('a', 'b'))
+assert _tmp == {('ab', 'ab'): 2, ('a', 'a', 'a'): 1}, f"merge_pair неверно сливает пары ('a', 'b'): {_tmp}"
+_ov = merge_pair({('a', 'a', 'a'): 1}, ('a', 'a'))
+assert _ov == {('aa', 'a'): 1}, f"При перекрытии ('a','a','a') жадный проход слева направо даёт ('aa', 'a'), получено {_ov}."
+assert isinstance(globals().get('merges'), list) and len(merges) == 3, 'Список merges должен содержать ровно 3 найденные пары за 3 шага BPE.'
+_valid_paths = ([('e', 's'), ('es', 't'), ('est', '</w>')], [('t', '</w>'), ('s', 't</w>'), ('e', 'st</w>')])
+assert merges in _valid_paths, f"Ожидались слияния [('e', 's'), ('es', 't'), ('est', '</w>')], получено {merges}."
+_v = dict(corpus)
+for _p in merges:
+    _v = merge_pair(_v, _p)
+assert ('n', 'e', 'w', 'est</w>') in _v and ('w', 'i', 'd', 'est</w>') in _v, f'После 3 слияний суффикс est</w> должен собраться в один токен: {_v}'`,
+      okMsg:'Три шага BPE склеили частый суффикс est</w> в единый подсловный токен!' },
+    { title:'Подготовка батча: [CLS], [SEP], truncation и attention_mask',
+      desc:"По словарю <code>vocab</code> и списку разбитых на подслова документов <code>batch_tokens</code> реализуй <code>prepare_inputs(batch_tokens, vocab, max_len=6)</code>. Для каждого документа: 1) обрежь список токенов до <code>max_len - 2</code> (<code>truncation</code>), 2) оберни в <code>['[CLS]'] + cut + ['[SEP]']</code>, 3) переведи токены в ID (неизвестные — в <code>vocab['[UNK]']</code>, т.е. <code>1</code>), 4) дополни нулями <code>[PAD]</code> до длины <code>max_len</code>. Верни кортеж из двух массивов <code>dtype=np.int64</code> формы <code>(B, max_len)</code> — <code>input_ids</code> и <code>attention_mask</code> (<code>1</code> на реальных токенах и спецтокенах, <code>0</code> на <code>[PAD]</code>) и сохрани вызов в <code>input_ids, attention_mask</code>.",
+      vars:['vocab', 'batch_tokens', 'prepare_inputs(batch_tokens, vocab, max_len)', 'input_ids', 'attention_mask'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+vocab = {
+    '[PAD]': 0, '[UNK]': 1, '[CLS]': 2, '[SEP]': 3,
+    'кофе': 4, 'супер': 5, 'доставка': 6, 'быстрая': 7, 'но': 8, 'экран': 9, 'разбит': 10,
+}
+batch_tokens = [
+    ['кофе', 'супер'],
+    ['доставка', 'быстрая', 'но', 'экран', 'разбит'],
+    ['чай', 'супер'],
+]
+
+
+def prepare_inputs(batch_tokens, vocab, max_len=6):
+    # 1) обрезка до max_len - 2, обёртка ['[CLS]'] + ... + ['[SEP]']
+    # 2) перевод в ID (неизвестные -> 1) и дополнение [PAD]=0 до max_len
+    # 3) верни (input_ids, attention_mask) типа np.int64 формы (B, max_len)
+    pass
+
+
+input_ids, attention_mask = prepare_inputs(batch_tokens, vocab, max_len=6)
+print('input_ids:', input_ids.tolist())
+print('attention_mask:', attention_mask.tolist())`,
+      hint:"Создай нулевые матрицы <code>ids_mat = np.zeros((len(batch_tokens), max_len), dtype=np.int64)</code> и <code>mask_mat = np.zeros_like(ids_mat)</code>. Для каждого документа <code>wrapped = ['[CLS]'] + toks[:max_len - 2] + ['[SEP]']</code>, переведи через <code>vocab.get(t, vocab['[UNK]'])</code>, запиши в срез <code>:len(wrapped)</code> и поставь <code>mask_mat[r, :len(wrapped)] = 1</code>.",
+      solution:`import numpy as np
+
+vocab = {
+    '[PAD]': 0, '[UNK]': 1, '[CLS]': 2, '[SEP]': 3,
+    'кофе': 4, 'супер': 5, 'доставка': 6, 'быстрая': 7, 'но': 8, 'экран': 9, 'разбит': 10,
+}
+batch_tokens = [
+    ['кофе', 'супер'],
+    ['доставка', 'быстрая', 'но', 'экран', 'разбит'],
+    ['чай', 'супер'],
+]
+
+
+def prepare_inputs(batch_tokens, vocab, max_len=6):
+    bsz = len(batch_tokens)
+    ids_mat = np.zeros((bsz, max_len), dtype=np.int64)
+    mask_mat = np.zeros((bsz, max_len), dtype=np.int64)
+    unk_id = vocab['[UNK]']
+    for r, toks in enumerate(batch_tokens):
+        wrapped = ['[CLS]'] + list(toks[:max_len - 2]) + ['[SEP]']
+        n = len(wrapped)
+        ids_mat[r, :n] = [vocab.get(t, unk_id) for t in wrapped]
+        mask_mat[r, :n] = 1
+    return ids_mat, mask_mat
+
+
+input_ids, attention_mask = prepare_inputs(batch_tokens, vocab, max_len=6)
+print('input_ids:', input_ids.tolist())
+print('attention_mask:', attention_mask.tolist())`,
+      check:`import numpy as _np
+assert callable(globals().get('prepare_inputs')), 'Объяви функцию prepare_inputs(batch_tokens, vocab, max_len=6).'
+assert isinstance(globals().get('input_ids'), _np.ndarray) and isinstance(globals().get('attention_mask'), _np.ndarray), 'Сохрани два массива numpy в input_ids и attention_mask.'
+assert input_ids.shape == (3, 6) and attention_mask.shape == (3, 6), f'Ожидалась форма (3, 6), получено {input_ids.shape} и {attention_mask.shape}.'
+assert input_ids.dtype == _np.int64 and attention_mask.dtype == _np.int64, f'Оба массива должны иметь dtype int64, сейчас {input_ids.dtype} и {attention_mask.dtype}.'
+_exp_ids = _np.array([[2, 4, 5, 3, 0, 0], [2, 6, 7, 8, 9, 3], [2, 1, 5, 3, 0, 0]], dtype=_np.int64)
+_exp_msk = _np.array([[1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 0, 0]], dtype=_np.int64)
+assert _np.array_equal(input_ids[0], _exp_ids[0]), f'Проверь короткую строку с [CLS], [SEP] и [PAD]: ожидалось {_exp_ids[0].tolist()}, получено {input_ids[0].tolist()}.'
+assert _np.array_equal(input_ids[1], _exp_ids[1]), f'Длинная строка должна обрезаться до max_len - 2 перед добавлением [SEP] в конец! Ожидалось {_exp_ids[1].tolist()}, получено {input_ids[1].tolist()}.'
+assert _np.array_equal(input_ids[2], _exp_ids[2]), f'Неизвестный токен чай должен переводиться в [UNK] = 1: ожидалось {_exp_ids[2].tolist()}, получено {input_ids[2].tolist()}.'
+assert _np.array_equal(attention_mask, _exp_msk), f'Неверная attention_mask: ожидалось 1 на токенах (включая [CLS]/[SEP]) и 0 на [PAD], получено {attention_mask.tolist()}.'
+_i4, _m4 = prepare_inputs([[]], vocab, max_len=4)
+assert _np.array_equal(_i4, [[2, 3, 0, 0]]) and _np.array_equal(_m4, [[1, 1, 0, 0]]), 'Пустой список токенов должен давать [CLS], [SEP] и два [PAD] при max_len=4.'`,
+      okMsg:'Тензоры input_ids и attention_mask собраны: границы стоят, OOV стал [UNK], а длинный хвост аккуратно обрезан!' },
+    { title:'Крах модели при подмене Tokenizer у чужого Checkpoint',
+      desc:"Матрица эмбеддингов <code>E_ckpt</code> и веса классификатора <code>w_clf, b_clf</code> обучены вместе с родным словарём <code>tok_native</code>, а в <code>tok_foreign</code> те же самые слова получили другую нумерацию ID. 1) Реализуй <code>predict_with_tokenizer(texts, tok_dict)</code>: для каждой строки разбей её по пробелам (<code>txt.split()</code>), переведи слова в индексы через <code>tok_dict.get(w, 0)</code>, усредни строки <code>E_ckpt[ids].mean(axis=0)</code> и предскажи класс <code>1</code>, если <code>vec @ w_clf + b_clf &gt;= 0</code>, иначе <code>0</code> (верни <code>np.array</code> предсказаний). 2) Посчитай долю верных ответов по <code>y_true</code> с родным словарём в <code>acc_native</code> и с чужим в <code>acc_foreign</code>.",
+      vars:['tok_native', 'tok_foreign', 'E_ckpt', 'w_clf', 'b_clf', 'texts', 'y_true', 'predict_with_tokenizer(texts, tok_dict)', 'acc_native', 'acc_foreign'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+tok_native = {
+    '[UNK]': 0, 'отличный': 1, 'супер': 2, 'быстро': 3,
+    'ужасный': 4, 'сломан': 5, 'долго': 6, 'товар': 7, 'сервис': 8,
+}
+tok_foreign = {
+    '[UNK]': 0, 'отличный': 4, 'супер': 5, 'быстро': 6,
+    'ужасный': 1, 'сломан': 2, 'долго': 3, 'товар': 8, 'сервис': 7,
+}
+
+E_ckpt = np.array([
+    [0.0, 0.0, 0.0],
+    [1.2, 0.9, 0.4],
+    [1.4, 1.0, 0.3],
+    [1.0, 0.8, 0.5],
+    [-1.3, -0.9, -0.4],
+    [-1.4, -1.1, -0.3],
+    [-1.0, -0.8, -0.5],
+    [0.1, 0.0, 0.2],
+    [0.0, 0.1, 0.2],
+])
+w_clf = np.array([1.5, 1.2, 0.5])
+b_clf = -0.05
+
+texts = [
+    'отличный товар',
+    'сервис супер быстро',
+    'супер товар',
+    'ужасный сервис',
+    'товар сломан',
+    'долго ужасный товар',
+]
+y_true = np.array([1, 1, 1, 0, 0, 0])
+
+
+def predict_with_tokenizer(texts, tok_dict):
+    # Для каждого текста: слова -> ID (неизвестные в 0) -> среднее E_ckpt[ids] -> int(vec @ w_clf + b_clf >= 0)
+    pass
+
+
+acc_native = ...
+acc_foreign = ...
+print('acc_native:', acc_native, 'acc_foreign:', acc_foreign)`,
+      hint:"Внутри цикла по <code>texts</code>: <code>ids = [tok_dict.get(w, 0) for w in txt.split()]</code>, затем <code>vec = E_ckpt[ids].mean(axis=0)</code> и <code>preds.append(int(vec @ w_clf + b_clf &gt;= 0))</code>. Точность: <code>float(np.mean(predict_with_tokenizer(texts, tok_native) == y_true))</code> и аналогично для <code>tok_foreign</code>.",
+      solution:`import numpy as np
+
+tok_native = {
+    '[UNK]': 0, 'отличный': 1, 'супер': 2, 'быстро': 3,
+    'ужасный': 4, 'сломан': 5, 'долго': 6, 'товар': 7, 'сервис': 8,
+}
+tok_foreign = {
+    '[UNK]': 0, 'отличный': 4, 'супер': 5, 'быстро': 6,
+    'ужасный': 1, 'сломан': 2, 'долго': 3, 'товар': 8, 'сервис': 7,
+}
+
+E_ckpt = np.array([
+    [0.0, 0.0, 0.0],
+    [1.2, 0.9, 0.4],
+    [1.4, 1.0, 0.3],
+    [1.0, 0.8, 0.5],
+    [-1.3, -0.9, -0.4],
+    [-1.4, -1.1, -0.3],
+    [-1.0, -0.8, -0.5],
+    [0.1, 0.0, 0.2],
+    [0.0, 0.1, 0.2],
+])
+w_clf = np.array([1.5, 1.2, 0.5])
+b_clf = -0.05
+
+texts = [
+    'отличный товар',
+    'сервис супер быстро',
+    'супер товар',
+    'ужасный сервис',
+    'товар сломан',
+    'долго ужасный товар',
+]
+y_true = np.array([1, 1, 1, 0, 0, 0])
+
+
+def predict_with_tokenizer(texts, tok_dict):
+    preds = []
+    for txt in texts:
+        ids = [tok_dict.get(w, 0) for w in txt.split()]
+        vec = E_ckpt[ids].mean(axis=0)
+        preds.append(int(vec @ w_clf + b_clf >= 0))
+    return np.array(preds, dtype=np.int64)
+
+
+acc_native = float(np.mean(predict_with_tokenizer(texts, tok_native) == y_true))
+acc_foreign = float(np.mean(predict_with_tokenizer(texts, tok_foreign) == y_true))
+print('acc_native:', acc_native, 'acc_foreign:', acc_foreign)`,
+      check:`import numpy as _np
+assert callable(globals().get('predict_with_tokenizer')), 'Объяви функцию predict_with_tokenizer(texts, tok_dict).'
+_pn = _np.asarray(predict_with_tokenizer(texts, tok_native))
+_pf = _np.asarray(predict_with_tokenizer(texts, tok_foreign))
+assert _pn.shape == (6,) and set(_pn.tolist()).issubset({0, 1}), f'predict_with_tokenizer должна возвращать 6 меток из 0 и 1, получено {_pn}.'
+assert _np.array_equal(_pn, y_true), f'С родным словарём tok_native все 6 прогнозов должны совпасть с y_true {y_true.tolist()}, получено {_pn.tolist()}.'
+_poov = _np.asarray(predict_with_tokenizer(['неизвестное отличное слово отличный'], tok_native))
+assert _poov.shape == (1,) and int(_poov[0]) == 1, 'Неизвестные слова должны отображаться в индекс 0 через tok_dict.get(w, 0).'
+assert isinstance(globals().get('acc_native'), (float, int, _np.floating)), 'Сохрани точность с родным словарём в число acc_native.'
+assert isinstance(globals().get('acc_foreign'), (float, int, _np.floating)), 'Сохрани точность с чужим словарём в число acc_foreign.'
+assert _np.isclose(float(acc_native), 1.0), f'acc_native должна равняться 1.0, получено {acc_native}.'
+assert _np.isclose(float(acc_foreign), float(_np.mean(_pf == y_true))) and float(acc_foreign) <= 0.5, f'С чужим словарём индексы бьют в чужие строки E_ckpt и точность падает <= 0.5, получено {acc_foreign}.'`,
+      okMsg:'Наглядно: код отработал без ошибок, но чужой словарь перепутал строки E_ckpt и обрушил точность с 1.0 до 0.0!' }
+  ] });
+
 const NLP_UPCOMING = [
-  [5, 'Токенизация и Transformer'],
   [6, 'Классификация с Transformers'],
   [7, 'Token Classification и NER'],
   [8, 'Sentence Embeddings и Search']
