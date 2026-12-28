@@ -110,7 +110,8 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(20px,1.9vw,26px)
 .endcard .sum{gap:8px;padding:14px 20px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:14px;max-width:min(60ch,100%);align-items:stretch}
 .endcard .sum-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:640px){.endcard b{font-size:17px}.endcard p{font-size:13.5px;line-height:1.42}.endcard div{gap:8px;padding:8px}.endcard .sum{padding:9px 12px;gap:6px}.endcard .done{font-size:12px;padding:4px 10px}.endcard .sum .rule{padding-top:6px}.endcard .row .pill{font-size:13px;padding:7px 12px}}
-.endcard .row{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:0}
+.endcard .row{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:0;gap:8px}
+@media (max-width:640px){.endcard .row{gap:5px}.endcard .row .pill{font-size:12.5px;padding:6px 10px}}
 .pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px}
 .pill.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
 
@@ -175,6 +176,59 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .cheat .c{color:#8A93A6}
 .cheat .fn{color:var(--blue)}
 .cheat .kw{color:#B4573A}
+
+.practice .p-badge{display:inline-flex;align-items:center;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);vertical-align:1px}
+.practice .p-badge.ok{background:#DDF3E6;color:#25804D}
+.p-body{display:flex;flex-direction:column;gap:11px;padding:2px 0 14px;min-width:0}
+.p-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.p-tab{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.p-tab:hover{border-color:#B9C1CF;color:var(--ink)}
+.p-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.p-tab .tk{color:#25804D;font-weight:700}
+.p-tab.on .tk{color:#86CFA2}
+.p-desc{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.p-desc b.p-tt{display:block;font-size:15px;margin-bottom:3px}
+.p-desc code,.p-box code,.p-vars code{font-family:var(--f-mono);font-size:.9em;background:#EEF1F7;padding:1px 6px;border-radius:6px;color:#27304A}
+.p-vars{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.p-edwrap{display:flex;flex-direction:column;gap:5px;min-width:0}
+.p-ed{width:100%;max-width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#F7F9FC;color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;padding:12px 14px;tab-size:4;white-space:pre;overflow-x:auto}
+.p-ed:focus{outline:2px solid var(--blue);outline-offset:0;background:#fff;border-color:var(--blue)}
+.p-keys{font-size:12px;color:var(--muted)}
+.p-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.p-btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.p-btn:hover:not(:disabled){border-color:#B9C1CF;background:#F7F9FC}
+.p-btn:disabled{opacity:.55;cursor:wait}
+.p-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.p-btn.primary:hover:not(:disabled){background:#3E61CB;border-color:#3E61CB}
+.p-btn.ghost{color:var(--muted);background:transparent}
+.p-btn.ghost:hover:not(:disabled){color:var(--ink);background:#F3F5F9}
+.p-status{font-size:13px;color:var(--muted);font-weight:500}
+.p-box{border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.48;min-width:0}
+.p-box.hint{background:var(--orange-soft);border-left:3px solid var(--orange);color:var(--ink)}
+.p-box.sol{background:#F4F6FA;border:1px solid var(--line)}
+.p-sol-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.p-link{border:0;background:var(--blue-soft);color:var(--blue);border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.p-link:hover{background:#D3DDF9}
+.p-box.sol pre{margin:0;font-family:var(--f-mono);font-size:13px;line-height:1.55;overflow-x:auto;white-space:pre;color:var(--ink)}
+.p-res{display:flex;flex-direction:column;gap:10px;min-width:0}
+.p-verdict{border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.45;font-weight:500}
+.p-verdict.ok{background:#DDF3E6;border:1px solid #B5E0C7;color:#1B663B}
+.p-verdict.fail{background:var(--orange-soft);border:1px solid #F0C6A2;color:#8A3E0D}
+.p-verdict.err{background:#FCEBE8;border:1px solid #F2BFB7;color:#9C2F23}
+.p-verdict b{font-weight:700}
+.p-out,.p-err{margin:0;border-radius:12px;padding:11px 14px;font-family:var(--f-mono);font-size:13px;line-height:1.55;max-width:100%;overflow-x:auto}
+.p-out{background:#1E2433;color:#EDF1FA;white-space:pre}
+.p-err{background:#FCEBE8;border:1px solid #F2BFB7;color:#9C2F23;white-space:pre-wrap;word-break:break-word}
+.p-plots{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:100%}
+.p-plots img{display:block;max-width:min(100%,580px);height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;padding:6px}
+.h-lt{flex:1 1 auto;min-width:0}
+.h-prac{flex:none;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.h-prac.ok{background:#DDF3E6;color:#25804D}
+@media (max-width:640px){
+  .p-ed{font-size:14px;padding:10px 12px;min-height:175px}
+  .p-btn{padding:8px 12px;font-size:13.5px}
+  .p-keys{display:none}
+}
 
 @media (prefers-reduced-motion: reduce){.sw input,.sw input::after{transition:none}}
 
@@ -276,7 +330,7 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
         <span class="done" id="e-done"></span>
         <b id="e-title"></b>
         <div class="sum"><span class="sum-h">Итог урока</span><p id="e-text"></p><p class="rule" id="e-rule"></p></div>
-        <div class="row"><button class="pill dark" id="nextlesson" hidden>Следующий урок</button><button class="pill" id="again">Смотреть снова</button><button class="pill" id="tocode">Код из урока</button></div>
+        <div class="row"><button class="pill dark" id="nextlesson" hidden>Следующий урок</button><button class="pill" id="again">Смотреть снова</button><button class="pill" id="tocode">Код из урока</button><button class="pill" id="topractice" hidden>К практике</button></div>
       </div></div>
     </div>
 
@@ -316,6 +370,38 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
   <details class="more cheat" id="cheat">
     <summary>Код из урока</summary>
 <pre id="cheatcode"></pre>
+  </details>
+
+  <details class="more practice" id="practice" hidden>
+    <summary>Практика: напиши код и проверь себя <span class="p-badge" id="p-badge">0 из 1</span></summary>
+    <div class="p-body">
+      <div class="p-tabs" id="p-tabs" role="tablist" aria-label="Задачи урока" hidden></div>
+      <p class="p-desc" id="p-desc"></p>
+      <div class="p-vars" id="p-vars" hidden></div>
+      <div class="p-edwrap">
+        <textarea class="p-ed" id="p-ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="12" aria-label="Редактор Python-кода"></textarea>
+        <div class="p-keys">Tab — 4 пробела · Ctrl/⌘+Enter — проверить · Shift+Enter — запустить</div>
+      </div>
+      <div class="p-actions">
+        <button type="button" class="p-btn primary" id="p-check">Проверить</button>
+        <button type="button" class="p-btn" id="p-run">Запустить</button>
+        <button type="button" class="p-btn ghost" id="p-hint-btn">Подсказка</button>
+        <button type="button" class="p-btn ghost" id="p-sol-btn">Решение</button>
+        <button type="button" class="p-btn ghost" id="p-reset">Сбросить</button>
+        <span class="p-status" id="p-status" aria-live="polite"></span>
+      </div>
+      <div class="p-box hint" id="p-hint" hidden></div>
+      <div class="p-box sol" id="p-sol" hidden>
+        <div class="p-sol-head"><span>Эталонное решение</span><button type="button" class="p-link" id="p-sol-use">Подставить в редактор</button></div>
+        <pre id="p-sol-code"></pre>
+      </div>
+      <div class="p-res" id="p-res" hidden>
+        <div class="p-verdict" id="p-verdict" hidden></div>
+        <pre class="p-out" id="p-out" hidden></pre>
+        <pre class="p-err" id="p-err" hidden></pre>
+        <div class="p-plots" id="p-plots" hidden></div>
+      </div>
+    </div>
   </details>
 </div>
 
@@ -3056,7 +3142,104 @@ const PD_LESSONS = [
             meta:'6 сцен · около 4 минут в спокойном темпе' },
     end:{ title:'Series и DataFrame', text:'Pandas — это NumPy с подписями. Series — столбец с номерками, DataFrame — несколько таких столбцов рядом, у каждого своё имя и свой тип. Одинарные скобки достают один столбец, двойные — таблицу; так данные и делят на признаки X и ответ y.', rule:'Запомни: df[\'a\'] — это Series, df[[\'a\', \'b\']] — это DataFrame.' },
     legend:[['#CDBDF3', 'текст · str'], ['#F4A766', 'целые · int64'], ['#C9D6F7', 'index'], ['#3A4360', 'названия столбцов']],
-    cheat:PD1_CHEAT, scenes:PD1_SCENES }
+    cheat:PD1_CHEAT, scenes:PD1_SCENES,
+    practice:[
+      { title:'Собери DataFrame и посчитай средний чек',
+        desc:'Из словаря <code>orders</code> создай таблицу <code>df</code>, сохрани кортеж её размера в <code>shape</code>, выдели столбец цен (<code>Series</code>) в <code>prices</code>, запиши среднюю цену (<code>float</code>) в <code>mean_price</code> и выведи таблицу через <code>print(df)</code>.',
+        vars:['df', 'shape', 'prices', 'mean_price'],
+        pkgs:['pandas'],
+        starter:`import pandas as pd
+
+orders = {
+    'customer': ['Анна', 'Иван', 'Олег', 'Мария'],
+    'city': ['Москва', 'Казань', 'Москва', 'Пермь'],
+    'price': [450, 1200, 300, 850],
+}
+
+# 1. Создай DataFrame из словаря orders
+df = ...
+
+# 2. Сохрани размер таблицы (кортеж) и столбец цен (Series)
+shape = ...
+prices = ...
+
+# 3. Посчитай среднюю цену
+mean_price = ...
+
+print(df)`,
+        hint:'Используй <code>pd.DataFrame(orders)</code>, атрибут <code>df.shape</code> (без скобок!), одинарные скобки <code>df[\'price\']</code> для получения <code>Series</code> и <code>float(prices.mean())</code> для среднего чека.',
+        solution:`import pandas as pd
+
+orders = {
+    'customer': ['Анна', 'Иван', 'Олег', 'Мария'],
+    'city': ['Москва', 'Казань', 'Москва', 'Пермь'],
+    'price': [450, 1200, 300, 850],
+}
+
+df = pd.DataFrame(orders)
+shape = df.shape
+prices = df['price']
+mean_price = float(prices.mean())
+
+print(df)
+print('Средний чек:', mean_price)`,
+        check:`import pandas as _pd
+import numpy as _np
+
+assert 'df' in globals() and df is not Ellipsis, 'Создай таблицу df = pd.DataFrame(orders).'
+assert isinstance(df, _pd.DataFrame), f'df должна быть таблицей pd.DataFrame, а сейчас это {type(df).__name__}.'
+assert list(df.columns) == ['customer', 'city', 'price'] and len(df) == 4, 'Проверь столбцы и строки df — собери её напрямую из словаря orders.'
+
+assert 'shape' in globals() and shape is not Ellipsis, 'Сохрани размер таблицы в переменную shape = df.shape.'
+assert not callable(shape), 'df.shape — атрибут, а не метод: пиши df.shape без круглых скобок.'
+assert isinstance(shape, tuple) and shape == (4, 3), f'Ожидался кортеж shape == (4, 3), а получилось {shape!r}.'
+
+assert 'prices' in globals() and prices is not Ellipsis, "Выдели столбец цен в переменную prices = df['price']."
+assert not isinstance(prices, _pd.DataFrame), "prices оказалась DataFrame (двойные скобки). Возьми одинарные скобки df['price'], чтобы получить Series."
+assert isinstance(prices, _pd.Series), f'prices должна быть столбцом pd.Series, а сейчас это {type(prices).__name__}.'
+assert list(prices) == [450, 1200, 300, 850], 'В столбце prices должны быть значения [450, 1200, 300, 850].'
+
+assert 'mean_price' in globals() and mean_price is not Ellipsis, 'Посчитай среднюю цену в переменную mean_price.'
+assert not isinstance(mean_price, _pd.Series), "mean_price оказалась Series — посчитай среднее по столбцу prices.mean()."
+assert isinstance(mean_price, (int, float, _np.number)) and not isinstance(mean_price, bool), f'mean_price должна быть числом float, а сейчас это {type(mean_price).__name__}.'
+assert abs(float(mean_price) - 700.0) < 1e-9, f'Средняя цена равна 700.0, а в mean_price получилось {mean_price}.'
+assert 'Анна' in __stdout__, 'Выведи таблицу на экран командой print(df).'`,
+        okMsg:'Таблица (4, 3) собрана, столбец Series выделен, средний чек 700.0 посчитан.' },
+      { title:'Series с именным индексом',
+        desc:'Создай столбец выручки по филиалам <code>rev = pd.Series([120, 85, 64], index=[\'Москва\', \'Казань\', \'Пермь\'])</code> и достань выручку Казани по текстовой метке индекса в переменную <code>kazan_rev</code>.',
+        vars:['rev', 'kazan_rev'],
+        pkgs:['pandas'],
+        starter:`import pandas as pd
+
+# 1. Создай Series с выручкой [120, 85, 64] и индексом ['Москва', 'Казань', 'Пермь']
+rev = ...
+
+# 2. Достань выручку Казани по метке индекса
+kazan_rev = ...
+
+print(rev)
+print('Выручка Казани:', kazan_rev)`,
+        hint:'Передай список городов в параметр <code>index=[\'Москва\', \'Казань\', \'Пермь\']</code> внутри <code>pd.Series(...)</code>, затем обратись по метке: <code>rev[\'Казань\']</code>.',
+        solution:`import pandas as pd
+
+rev = pd.Series([120, 85, 64], index=['Москва', 'Казань', 'Пермь'])
+kazan_rev = rev['Казань']
+
+print(rev)
+print('Выручка Казани:', kazan_rev)`,
+        check:`import pandas as _pd
+import numpy as _np
+
+assert 'rev' in globals() and rev is not Ellipsis, 'Создай столбец rev = pd.Series([120, 85, 64], index=...).'
+assert isinstance(rev, _pd.Series), f'rev должна быть объектом pd.Series, а сейчас это {type(rev).__name__}.'
+assert list(rev.index) == ['Москва', 'Казань', 'Пермь'], f"Индекс rev должен быть ['Москва', 'Казань', 'Пермь'], а сейчас {list(rev.index)!r}."
+assert list(rev.values) == [120, 85, 64], f'Значения rev должны быть [120, 85, 64], а сейчас {list(rev.values)!r}.'
+
+assert 'kazan_rev' in globals() and kazan_rev is not Ellipsis, "Достань выручку Казани по метке индекса: kazan_rev = rev['Казань']."
+assert isinstance(kazan_rev, (int, float, _np.number)) and not isinstance(kazan_rev, bool), f'kazan_rev должна быть числом, а сейчас это {type(kazan_rev).__name__}.'
+assert int(kazan_rev) == 85, f'Выручка Казани равна 85, а в kazan_rev получилось {kazan_rev}.'`,
+        okMsg:'Series с именным индексом создан, по метке «Казань» получено значение 85.' }
+    ] }
 ];
 const PD_UPCOMING = [];
 
@@ -13196,7 +13379,106 @@ ML_LESSONS.push({ short:'Линейная регрессия', title:'Линей
         rule:'Сверяй метрики с baseline среднего и проверяй остатки y − ŷ на выбросы.' },
   legend:[['#86A8F0', 'объекты · данные'], ['#F4A766', 'прямая регрессии ŷ'], ['#D9534A', 'остатки y − ŷ · выброс'], ['#86CFA2', 'верный прогноз · w > 0']],
   cheat:ML1_CHEAT,
-  scenes:ML1_SCENES });
+  scenes:ML1_SCENES,
+  practice:[
+    { title:'Обучи линейную регрессию, посчитай метрики и построй прямую',
+      desc:'Даны площадь квартир (м²) и цена (млн ₽): <code>X_train</code>, <code>y_train</code>, <code>X_test</code>, <code>y_test</code>. Обучи <code>model = LinearRegression().fit(X_train, y_train)</code>, получи прогноз <code>y_pred</code> на тесте, посчитай <code>mse</code> и <code>r2</code>, нарисуй прямую прогноза через <code>ax.plot(X_test[:, 0], y_pred, ...)</code> и выведи метрики.',
+      vars:['model', 'y_pred', 'mse', 'r2', 'ax.plot(...)'],
+      pkgs:['numpy', 'scikit-learn', 'matplotlib'],
+      starter:`import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+X_train = np.array([[32], [40], [48], [55], [64], [72], [85], [96]], dtype=float)
+y_train = np.array([6.8, 8.1, 9.9, 11.0, 12.6, 14.5, 16.8, 19.1], dtype=float)
+X_test  = np.array([[36], [52], [68], [80], [90]], dtype=float)
+y_test  = np.array([7.4, 10.7, 13.3, 16.1, 17.8], dtype=float)
+
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.scatter(X_test[:, 0], y_test, color='#4F73DD', s=55, zorder=3, label='Тест (факт)')
+
+# 1. Создай и обучи модель на X_train, y_train
+model = ...
+
+# 2. Предскажи цены на X_test
+y_pred = ...
+
+# 3. Посчитай MSE и R² на тестовой выборке
+mse = ...
+r2 = ...
+
+# 4. Нарисуй линию прогноза на холсте ax
+# ax.plot(X_test[:, 0], y_pred, ...)
+
+ax.set_xlabel('Площадь, м²')
+ax.set_ylabel('Цена, млн ₽')
+ax.set_title('Линейная регрессия: цена квартиры по площади')
+ax.grid(alpha=0.25)
+ax.legend()
+print(f'MSE = {mse:.4f} | R² = {r2:.4f}')`,
+      hint:'Обучи модель: <code>model = LinearRegression().fit(X_train, y_train)</code>, прогноз: <code>y_pred = model.predict(X_test)</code>. В метрики первым аргументом передавай факт <code>y_test</code>, вторым — <code>y_pred</code>. Для прямой раскомментируй и дополни <code>ax.plot(X_test[:, 0], y_pred, color=\'#C9661C\', lw=2.2, label=\'Прогноз\')</code>.',
+      solution:`import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+X_train = np.array([[32], [40], [48], [55], [64], [72], [85], [96]], dtype=float)
+y_train = np.array([6.8, 8.1, 9.9, 11.0, 12.6, 14.5, 16.8, 19.1], dtype=float)
+X_test  = np.array([[36], [52], [68], [80], [90]], dtype=float)
+y_test  = np.array([7.4, 10.7, 13.3, 16.1, 17.8], dtype=float)
+
+fig, ax = plt.subplots(figsize=(6, 3.4))
+ax.scatter(X_test[:, 0], y_test, color='#4F73DD', s=55, zorder=3, label='Тест (факт)')
+
+model = LinearRegression().fit(X_train, y_train)
+y_pred = model.predict(X_test)
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+ax.plot(X_test[:, 0], y_pred, color='#C9661C', lw=2.2, label='Прогноз ŷ')
+
+ax.set_xlabel('Площадь, м²')
+ax.set_ylabel('Цена, млн ₽')
+ax.set_title('Линейная регрессия: цена квартиры по площади')
+ax.grid(alpha=0.25)
+ax.legend()
+print(f'MSE = {mse:.4f} | R² = {r2:.4f}')`,
+      check:`import numpy as _np
+from sklearn.linear_model import LinearRegression as _LR
+from sklearn.metrics import mean_squared_error as _mse_fn, r2_score as _r2_fn
+
+_xtr = _np.array([[32], [40], [48], [55], [64], [72], [85], [96]], dtype=float)
+_ytr = _np.array([6.8, 8.1, 9.9, 11.0, 12.6, 14.5, 16.8, 19.1], dtype=float)
+_xte = _np.array([[36], [52], [68], [80], [90]], dtype=float)
+_yte = _np.array([7.4, 10.7, 13.3, 16.1, 17.8], dtype=float)
+_ref = _LR().fit(_xtr, _ytr)
+_ref_pred = _ref.predict(_xte)
+_ref_mse = _mse_fn(_yte, _ref_pred)
+_ref_r2 = _r2_fn(_yte, _ref_pred)
+
+assert 'model' in globals() and model is not Ellipsis, 'Создай и обучи модель: model = LinearRegression().fit(X_train, y_train).'
+assert isinstance(model, _LR), f'model должна быть экземпляром LinearRegression, а сейчас это {type(model).__name__}.'
+assert hasattr(model, 'coef_'), 'Модель создана, но не обучена — вызови model.fit(X_train, y_train).'
+assert _np.allclose(model.coef_, _ref.coef_, atol=1e-6) and _np.isclose(model.intercept_, _ref.intercept_, atol=1e-6), 'Модель обучена не на (X_train, y_train). Обучать нужно строго на тренировочной выборке!'
+
+assert 'y_pred' in globals() and y_pred is not Ellipsis, 'Сделай прогноз на тесте: y_pred = model.predict(X_test).'
+assert isinstance(y_pred, _np.ndarray) and y_pred.shape == _yte.shape, f'Ожидался массив y_pred формы {_yte.shape} (прогноз для X_test), получено {getattr(y_pred, "shape", type(y_pred).__name__)}.'
+assert _np.allclose(y_pred, _ref_pred, atol=1e-6), 'Значения y_pred не совпадают с model.predict(X_test).'
+
+assert 'mse' in globals() and mse is not Ellipsis, 'Посчитай среднеквадратичную ошибку: mse = mean_squared_error(y_test, y_pred).'
+assert isinstance(mse, (int, float, _np.number)), f'mse должна быть числом, а сейчас это {type(mse).__name__}.'
+assert _np.isclose(float(mse), float(_ref_mse), atol=1e-6), f'MSE посчитана неверно: ожидалось {_ref_mse:.4f}, получено {float(mse):.4f}.'
+
+assert 'r2' in globals() and r2 is not Ellipsis, 'Посчитай коэффициент детерминации: r2 = r2_score(y_test, y_pred).'
+assert isinstance(r2, (int, float, _np.number)), f'r2 должна быть числом, а сейчас это {type(r2).__name__}.'
+if _np.isclose(float(r2), float(_r2_fn(_ref_pred, _yte)), atol=1e-6) and not _np.isclose(float(r2), float(_ref_r2), atol=1e-6):
+    raise AssertionError('В r2_score перепутаны местами аргументы: первым передавай факт y_test, вторым — прогноз y_pred.')
+assert _np.isclose(float(r2), float(_ref_r2), atol=1e-6), f'R² посчитан неверно: ожидалось {_ref_r2:.4f}, получено {float(r2):.4f}.'
+
+assert 'ax' in globals() and len(ax.lines) >= 1, 'Нарисуй линию прогноза на графике: ax.plot(X_test[:, 0], y_pred, ...).'`,
+      okMsg:'Модель обучена на train, MSE = 0.0323 и R² = 0.9977 посчитаны, прямая прогноза построена на графике.' }
+  ] });
 
 /* =========================================================================
    ML — Lesson 2: Logistic Regression & Classification Metrics (Pima Diabetes)
@@ -14928,7 +15210,144 @@ DL_LESSONS.push({ short:'Основы нейросетей', title:'Основы
         rule:'Сверяй shape [B, in] @ [in, out] и подавай в CrossEntropyLoss сырые logits.' },
   legend:[['#86A8F0', 'вход X · вероятности'], ['#F4A766', 'веса W, b · слой'], ['#3A9E4F', 'ReLU · верный класс'], ['#D9534A', 'коллапс · штраф CE']],
   cheat:DL1_CHEAT,
-  scenes:DL1_SCENES });
+  scenes:DL1_SCENES,
+  practice:[
+    { title:'Forward pass двухслойной сети и устойчивый Softmax на NumPy',
+      desc:'Для батча <code>X</code> формы <code>(4, 3)</code> реализуй: 1) численно устойчивый <code>stable_softmax(z)</code> со сдвигом на максимум по строке <code>np.max(z, axis=1, keepdims=True)</code>, 2) скрытый слой <code>Z1 = X @ W1 + b1</code> и <code>ReLU</code>-активацию <code>A1 = np.maximum(0.0, Z1)</code>, 3) выход <code>logits = A1 @ W2 + b2</code> и вероятности <code>probs = stable_softmax(logits)</code>, 4) средний <code>Cross-Entropy</code> по батчу <code>loss</code>.',
+      vars:['stable_softmax(z)', 'Z1', 'A1', 'logits', 'probs', 'loss'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+X = np.array([
+    [ 1.2, -0.5,  0.8],
+    [-0.7,  1.5,  0.3],
+    [ 0.4,  0.9, -1.1],
+    [ 1.0, -0.2,  0.5],
+])
+W1 = np.array([
+    [ 0.5, -0.4,  0.8, -0.2,  0.3],
+    [-0.6,  0.7,  0.2,  0.5, -0.4],
+    [ 0.3,  0.2, -0.5,  0.6,  0.7],
+])
+b1 = np.array([0.1, -0.1, 0.05, 0.0, -0.05])
+W2 = np.array([
+    [ 0.6, -0.3,  0.2],
+    [-0.4,  0.5,  0.7],
+    [ 0.5,  0.2, -0.5],
+    [-0.2,  0.6,  0.3],
+    [ 0.3, -0.5,  0.4],
+])
+b2 = np.array([0.05, -0.05, 0.0])
+y_true = np.array([0, 2, 1, 0])
+
+# 1. Численно устойчивый Softmax по строкам (axis=1, keepdims=True)
+def stable_softmax(z):
+    ...
+
+# 2. Скрытый линейный слой + ReLU
+Z1 = ...
+A1 = ...
+
+# 3. Сырые логиты выходного слоя и вероятности классов
+logits = ...
+probs = ...
+
+# 4. Средний Cross-Entropy loss по батчу для меток y_true
+loss = ...
+
+print('probs shape:', getattr(probs, 'shape', None))
+print('Cross-Entropy loss:', loss)`,
+      hint:'В <code>stable_softmax(z)</code>: <code>shifted = z - np.max(z, axis=1, keepdims=True)</code>, затем <code>exp_z = np.exp(shifted)</code> и <code>return exp_z / np.sum(exp_z, axis=1, keepdims=True)</code>. Для вероятностей истинных классов используй индексацию <code>probs[np.arange(len(y_true)), y_true]</code>, а для потерь: <code>-np.mean(np.log(...))</code>.',
+      solution:`import numpy as np
+
+X = np.array([
+    [ 1.2, -0.5,  0.8],
+    [-0.7,  1.5,  0.3],
+    [ 0.4,  0.9, -1.1],
+    [ 1.0, -0.2,  0.5],
+])
+W1 = np.array([
+    [ 0.5, -0.4,  0.8, -0.2,  0.3],
+    [-0.6,  0.7,  0.2,  0.5, -0.4],
+    [ 0.3,  0.2, -0.5,  0.6,  0.7],
+])
+b1 = np.array([0.1, -0.1, 0.05, 0.0, -0.05])
+W2 = np.array([
+    [ 0.6, -0.3,  0.2],
+    [-0.4,  0.5,  0.7],
+    [ 0.5,  0.2, -0.5],
+    [-0.2,  0.6,  0.3],
+    [ 0.3, -0.5,  0.4],
+])
+b2 = np.array([0.05, -0.05, 0.0])
+y_true = np.array([0, 2, 1, 0])
+
+def stable_softmax(z):
+    shifted = z - np.max(z, axis=1, keepdims=True)
+    exp_z = np.exp(shifted)
+    return exp_z / np.sum(exp_z, axis=1, keepdims=True)
+
+Z1 = X @ W1 + b1
+A1 = np.maximum(0.0, Z1)
+logits = A1 @ W2 + b2
+probs = stable_softmax(logits)
+loss = -np.mean(np.log(probs[np.arange(len(y_true)), y_true]))
+
+print('probs shape:', probs.shape)
+print(np.round(probs, 4))
+print(f'Cross-Entropy loss: {loss:.6f}')`,
+      check:`import numpy as _np
+
+_X = _np.array([[1.2, -0.5, 0.8], [-0.7, 1.5, 0.3], [0.4, 0.9, -1.1], [1.0, -0.2, 0.5]])
+_W1 = _np.array([[0.5, -0.4, 0.8, -0.2, 0.3], [-0.6, 0.7, 0.2, 0.5, -0.4], [0.3, 0.2, -0.5, 0.6, 0.7]])
+_b1 = _np.array([0.1, -0.1, 0.05, 0.0, -0.05])
+_W2 = _np.array([[0.6, -0.3, 0.2], [-0.4, 0.5, 0.7], [0.5, 0.2, -0.5], [-0.2, 0.6, 0.3], [0.3, -0.5, 0.4]])
+_b2 = _np.array([0.05, -0.05, 0.0])
+_y = _np.array([0, 2, 1, 0])
+
+def _ref_sm(z):
+    s = z - _np.max(z, axis=1, keepdims=True)
+    e = _np.exp(s)
+    return e / _np.sum(e, axis=1, keepdims=True)
+
+_rZ1 = _X @ _W1 + _b1
+_rA1 = _np.maximum(0.0, _rZ1)
+_rLog = _rA1 @ _W2 + _b2
+_rProb = _ref_sm(_rLog)
+_rLoss = -_np.mean(_np.log(_rProb[_np.arange(len(_y)), _y]))
+
+assert 'stable_softmax' in globals() and callable(stable_softmax), 'Определи функцию stable_softmax(z).'
+with _np.errstate(over='ignore', invalid='ignore'):
+    _big = stable_softmax(_np.array([[1000.0, 1001.0, 999.0]]))
+assert isinstance(_big, _np.ndarray) and _big.shape == (1, 3), 'stable_softmax(z) должна возвращать NumPy-массив той же формы, что и вход z.'
+assert not _np.any(_np.isnan(_big)) and not _np.any(_np.isinf(_big)), (
+    'На больших логитах [[1000, 1001, 999]] stable_softmax вернула nan/inf: np.exp(1000) переполняет float64! '
+    'Перед экспонентой вычти максимум по каждой строке: z - np.max(z, axis=1, keepdims=True).'
+)
+assert _np.allclose(_big, _ref_sm(_np.array([[1000.0, 1001.0, 999.0]])), atol=1e-6), 'Проверь формулу stable_softmax на строке [[1000.0, 1001.0, 999.0]]: используй axis=1 и keepdims=True.'
+
+assert 'Z1' in globals() and isinstance(Z1, _np.ndarray) and Z1.shape == (4, 5), f'Z1 должна иметь форму (4, 5) от X @ W1 + b1, а сейчас {getattr(Z1, "shape", type(Z1).__name__)}.'
+assert _np.allclose(Z1, _rZ1, atol=1e-6), 'Проверь формулу скрытого слоя: Z1 = X @ W1 + b1.'
+
+assert 'A1' in globals() and isinstance(A1, _np.ndarray) and A1.shape == (4, 5), f'A1 должна иметь форму (4, 5), а сейчас {getattr(A1, "shape", type(A1).__name__)}.'
+assert _np.all(A1 >= 0.0) and _np.allclose(A1, _rA1, atol=1e-6), 'Проверь активацию ReLU: отрицательные элементы Z1 должны обнуляться через np.maximum(0.0, Z1).'
+
+assert 'logits' in globals() and isinstance(logits, _np.ndarray) and logits.shape == (4, 3), f'logits должна иметь форму (4, 3) от A1 @ W2 + b2, а сейчас {getattr(logits, "shape", type(logits).__name__)}.'
+assert _np.allclose(logits, _rLog, atol=1e-6), 'Проверь выходной линейный слой: logits = A1 @ W2 + b2.'
+
+assert 'probs' in globals() and isinstance(probs, _np.ndarray) and probs.shape == (4, 3), f'probs должна иметь форму (4, 3), а сейчас {getattr(probs, "shape", type(probs).__name__)}.'
+assert _np.allclose(_np.sum(probs, axis=1), 1.0, atol=1e-6), 'Сумма вероятностей по каждой строке probs.sum(axis=1) должна равняться 1.0.'
+assert _np.allclose(probs, _rProb, atol=1e-6), 'Значения probs не совпадают с stable_softmax(logits).'
+
+assert 'loss' in globals() and loss is not Ellipsis and isinstance(loss, (int, float, _np.number, _np.ndarray)), 'Посчитай средний Cross-Entropy в переменную loss.'
+assert _np.ndim(loss) == 0, f'loss должен быть одним числом (скаляром), а получился массив формы {_np.shape(loss)}.'
+if float(loss) < 0:
+    raise AssertionError('loss получился отрицательным — не забудь знак минус перед средним логарифмом: -np.mean(np.log(...)).')
+if _np.isclose(float(loss), float(_rLoss * len(_y)), atol=1e-5):
+    raise AssertionError('Похоже, посчитана сумма вместо среднего по батчу — используй np.mean(...).')
+assert _np.isclose(float(loss), float(_rLoss), atol=1e-5), f'Ожидался Cross-Entropy loss = {_rLoss:.6f}, а получилось {float(loss):.6f}.'`,
+      okMsg:'Forward pass (4×3 → 4×5 → 4×3) выполнен верно, stable_softmax устойчив к переполнению, loss = 0.674305.' }
+  ] });
 
 
 
@@ -17191,7 +17610,7 @@ const ui = { code:$id('code'), hud:$id('hud'), cap:$id('caption'), keycard:$id('
              nEye:$id('n-eyebrow'), nTitle:$id('n-title'), nIntro:$id('n-intro'), nBeats:$id('n-beats'), nKey:$id('n-key'), nKeyText:$id('n-keytext'), nTerms:$id('n-terms'),
              speed:$id('speed'), voice:$id('voice'), vsel:$id('voicesel'), vhint:$id('vhint'), scenePlay:$id('sceneplay'), scenePlayText:$id('sceneplaytext'),
              topics:$id('topics'), title:$id('title'), iEye:$id('i-eyebrow'), iTitle:$id('i-title'), iText:$id('i-text'), iMeta:$id('i-meta'),
-             eTitle:$id('e-title'), eText:$id('e-text'), eDone:$id('e-done'), eRule:$id('e-rule'), nextLesson:$id('nextlesson'), again:$id('again'), legend:$id('legend'), cheat:$id('cheatcode'), modules:$id('modules') };
+             eTitle:$id('e-title'), eText:$id('e-text'), eDone:$id('e-done'), eRule:$id('e-rule'), nextLesson:$id('nextlesson'), again:$id('again'), topractice:$id('topractice'), legend:$id('legend'), cheat:$id('cheatcode'), modules:$id('modules') };
 const ICON_PLAY = '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/>';
 const ICON_PAUSE = '<rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/>';
 let mod = 0, lesson = 0, SCENES = LESSONS[0].scenes, LAST = SCENES.length - 1;
@@ -17319,6 +17738,8 @@ function openLesson(li, scroll, m, quiet){
   ui.nextLesson.textContent = nextInMod ? 'Дальше: ' + CUR()[lesson + 1].title : hasNext ? 'Перейти к ' + MODULES[mod + 1].name : '';
   ui.legend.innerHTML = L.legend.map(([c, s]) => `<span><i style="background:${c}"></i>${esc(s)}</span>`).join('');
   ui.cheat.innerHTML = L.cheat;
+  ui.topractice.hidden = !(L.practice && L.practice.length);
+  renderPractice(L);
   ui.intro.hidden = false; ui.end.hidden = true;
   renderModules(); renderTopics(); renderStrip(); load(0, false);
   fitStage();
@@ -17377,6 +17798,7 @@ ui.scenePlay.addEventListener('click', resume);
 ui.again.addEventListener('click', () => { seen.clear(); load(0, true); });
 ui.nextLesson.addEventListener('click', goNextLesson);
 $id('tocode').addEventListener('click', () => { const d = $id('cheat'); d.open = true; d.scrollIntoView({ behavior:reduceMotion ? 'auto' : 'smooth', block:'start' }); });
+$id('topractice').addEventListener('click', () => { const d = $id('practice'); if (d.hidden) return; d.open = true; d.scrollIntoView({ behavior:reduceMotion ? 'auto' : 'smooth', block:'start' }); });
 ui.scrub.addEventListener('input', () => {
   begin();
   const S = SCENES[idx];
@@ -17484,11 +17906,497 @@ const PKEY = 'mlnp-progress';
 const PROG = (() => {
   let p = {};
   try { p = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { p = {}; }
-  const done = {};
+  const done = {}, prac = {};
   if (p.done && typeof p.done === 'object') for (const k of Object.keys(p.done)) if (p.done[k] === true && parseKey(k)) done[k] = true;
-  return { last:typeof p.last === 'string' && parseKey(p.last) ? p.last : '', done };
+  if (p.prac && typeof p.prac === 'object') for (const k of Object.keys(p.prac)){
+    const m = /^([a-z]+\d+):(\d+)$/.exec(k);
+    if (m && p.prac[k] === true && parseKey(m[1])) prac[k] = true;
+  }
+  return { last:typeof p.last === 'string' && parseKey(p.last) ? p.last : '', done, prac };
 })();
 const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} };
+
+/* =========================================================================
+   PRACTICE — lazy Pyodide v0.27.5 runner (Blob Worker + 8s kill timeout,
+   automatic main-thread fallback on file:// if Blob Worker is blocked)
+   ========================================================================= */
+const PCODE_KEY = 'mlnp-practice-code';
+const DRAFTS = (() => {
+  try { const d = JSON.parse(localStorage.getItem(PCODE_KEY) || '{}'); return d && typeof d === 'object' ? d : {}; }
+  catch (e) { return {}; }
+})();
+const saveDraft = (k, val, starter) => {
+  if (val === starter) delete DRAFTS[k]; else DRAFTS[k] = val;
+  try { localStorage.setItem(PCODE_KEY, JSON.stringify(DRAFTS)); } catch (e) {}
+};
+
+const PYODIDE_BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
+const PY_EXEC_TIMEOUT = 8000;
+const PY_HARNESS = `
+import sys, io, json, base64, traceback
+
+def _mlnp_fmt_exc(exc):
+    if isinstance(exc, SyntaxError):
+        ln = f"Строка {exc.lineno}: " if getattr(exc, 'lineno', None) else ""
+        extra = ""
+        if getattr(exc, 'text', None):
+            s = exc.text.rstrip("\\r\\n")
+            extra = f"\\n  {s}"
+            off = getattr(exc, 'offset', None)
+            if off and off > 0:
+                extra += "\\n  " + " " * (off - 1) + "^"
+        return f"{ln}{type(exc).__name__}: {exc.msg}{extra}"
+    tb = traceback.extract_tb(exc.__traceback__)
+    uf = [f for f in tb if f.filename == '<код ученика>']
+    msg = str(exc)
+    head = f"{type(exc).__name__}" + (f": {msg}" if msg else "")
+    if not uf:
+        return head
+    if len(uf) == 1:
+        return f"Строка {uf[0].lineno}: {head}"
+    parts = [f"  Строка {f.lineno}" + (f" в {f.name}()" if f.name and f.name != '<module>' else "") for f in uf]
+    parts.append(f"Строка {uf[-1].lineno}: {head}")
+    return "\\n".join(parts)
+
+def _mlnp_capture_plots():
+    imgs = []
+    if 'matplotlib.pyplot' in sys.modules:
+        import matplotlib.pyplot as plt
+        for num in list(plt.get_fignums()):
+            fig = plt.figure(num)
+            buf = io.BytesIO()
+            fig.savefig(buf, format='png', dpi=130, bbox_inches='tight')
+            imgs.append('data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii'))
+        plt.close('all')
+    return imgs
+
+def _mlnp_exec(user_code, check_code=''):
+    out_buf, err_buf = io.StringIO(), io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    if 'matplotlib' in sys.modules:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        plt.close('all')
+        plt.show = lambda *a, **kw: None
+    ns = {'__name__': '__main__'}
+    res = {'status': 'ok', 'stdout': '', 'stderr': '', 'error': '', 'checkMsg': '', 'images': []}
+    try:
+        sys.stdout, sys.stderr = out_buf, err_buf
+        try:
+            code_obj = compile(user_code, '<код ученика>', 'exec')
+            exec(code_obj, ns)
+        except BaseException as e:
+            res['status'] = 'error'
+            res['error'] = _mlnp_fmt_exc(e)
+        if res['status'] == 'ok' and check_code:
+            ns['__stdout__'] = out_buf.getvalue()
+            try:
+                chk_obj = compile(check_code, '<проверка>', 'exec')
+                exec(chk_obj, ns)
+            except AssertionError as ae:
+                res['status'] = 'fail'
+                res['checkMsg'] = str(ae) or 'Проверка не пройдена — сверь решение с условием задачи.'
+            except BaseException as ce:
+                res['status'] = 'fail'
+                tb = traceback.extract_tb(ce.__traceback__)
+                if any(f.filename == '<код ученика>' for f in tb):
+                    res['checkMsg'] = 'Ошибка при проверке твоего кода — ' + _mlnp_fmt_exc(ce)
+                else:
+                    res['checkMsg'] = f"{type(ce).__name__}: {ce}"
+        try:
+            res['images'] = _mlnp_capture_plots()
+        except BaseException:
+            pass
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+        if 'matplotlib.pyplot' in sys.modules:
+            import matplotlib.pyplot as plt
+            plt.close('all')
+    res['stdout'] = out_buf.getvalue()
+    res['stderr'] = err_buf.getvalue()
+    return json.dumps(res, ensure_ascii=False)
+`;
+
+const PY_WORKER_SRC = `
+let pyPromise = null;
+const loaded = new Set();
+const HARNESS = ${JSON.stringify("__HARNESS__")};
+async function ensurePy(base){
+  if (!pyPromise){
+    pyPromise = (async () => {
+      importScripts(base + 'pyodide.js');
+      const py = await loadPyodide({ indexURL: base });
+      await py.runPythonAsync(HARNESS);
+      return py;
+    })().catch(err => { pyPromise = null; throw err; });
+  }
+  return pyPromise;
+}
+self.onmessage = async (e) => {
+  const { id, cmd, base, pkgs, code, check } = e.data;
+  try {
+    const py = await ensurePy(base);
+    if (cmd === 'init'){
+      self.postMessage({ id, ok: true });
+    } else if (cmd === 'pkgs'){
+      const need = (pkgs || []).filter(p => !loaded.has(p));
+      if (need.length){
+        await py.loadPackage(need);
+        need.forEach(p => loaded.add(p));
+        if (need.includes('matplotlib')){
+          await py.runPythonAsync("import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; plt.show = lambda *a, **kw: None");
+        }
+      }
+      self.postMessage({ id, ok: true });
+    } else if (cmd === 'run'){
+      const fn = py.globals.get('_mlnp_exec');
+      const raw = fn(code, check || '');
+      if (fn.destroy) fn.destroy();
+      self.postMessage({ id, ok: true, data: JSON.parse(raw) });
+    }
+  } catch (err) {
+    self.postMessage({ id, ok: false, err: String(err && err.message ? err.message : err) });
+  }
+};
+`.replace('"__HARNESS__"', () => JSON.stringify(PY_HARNESS));
+
+const pyEngine = (function(){
+  let mode = 'auto'; // 'auto' | 'worker' | 'main'
+  let wState = null, msgSeq = 0;
+  let mainPyPromise = null;
+  const mainLoaded = new Set();
+
+  function killWorker(){
+    if (!wState) return;
+    const st = wState; wState = null;
+    for (const [, p] of st.pending){ clearTimeout(p.tm); p.reject(new Error('killed')); }
+    st.pending.clear();
+    try { st.worker.terminate(); } catch (e) {}
+    try { URL.revokeObjectURL(st.url); } catch (e) {}
+  }
+
+  function workerCall(st, payload, timeoutMs){
+    return new Promise((resolve, reject) => {
+      const id = ++msgSeq;
+      let tm = 0;
+      if (timeoutMs > 0){
+        tm = setTimeout(() => {
+          st.pending.delete(id);
+          killWorker();
+          resolve({ __timeout: true });
+        }, timeoutMs);
+      }
+      st.pending.set(id, { resolve, reject, tm });
+      st.worker.postMessage(Object.assign({ id, base: PYODIDE_BASE }, payload));
+    });
+  }
+
+  async function ensureWorker(){
+    if (wState) return wState;
+    const blob = new Blob([PY_WORKER_SRC], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    let worker;
+    try { worker = new Worker(url); }
+    catch (err) { try { URL.revokeObjectURL(url); } catch (e) {} throw err; }
+    const st = { worker, url, pending: new Map(), loaded: new Set() };
+    worker.onmessage = (e) => {
+      const { id, ok, data, err } = e.data || {};
+      const p = st.pending.get(id); if (!p) return;
+      st.pending.delete(id); clearTimeout(p.tm);
+      if (ok) p.resolve(data !== undefined ? data : { ok: true });
+      else p.reject(new Error(err || 'Ошибка воркера Pyodide'));
+    };
+    worker.onerror = (ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      const err = new Error((ev && ev.message) || 'Blob Worker заблокирован браузером');
+      for (const [, p] of st.pending){ clearTimeout(p.tm); p.reject(err); }
+      st.pending.clear();
+      try { worker.terminate(); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (wState === st) wState = null;
+    };
+    wState = st;
+    const initRes = await workerCall(st, { cmd: 'init' }, 90000);
+    if (initRes && initRes.__timeout) throw new Error('Таймаут загрузки Pyodide с CDN');
+    return st;
+  }
+
+  function injectPyScript(src){
+    return new Promise((resolve, reject) => {
+      if (typeof window.loadPyodide === 'function'){ resolve(); return; }
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Не удалось загрузить Pyodide с CDN — проверь подключение к интернету.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureMainPy(){
+    if (!mainPyPromise){
+      mainPyPromise = (async () => {
+        await injectPyScript(PYODIDE_BASE + 'pyodide.js');
+        const py = await window.loadPyodide({ indexURL: PYODIDE_BASE });
+        await py.runPythonAsync(PY_HARNESS);
+        return py;
+      })().catch(err => { mainPyPromise = null; throw err; });
+    }
+    return mainPyPromise;
+  }
+
+  async function runMain(code, checkCode, pkgs, onStatus){
+    const needInit = !mainPyPromise || (pkgs || []).some(p => !mainLoaded.has(p));
+    if (needInit) onStatus('Загружаю Python и пакеты (первый запуск ~5–10 с)…');
+    const py = await ensureMainPy();
+    const need = (pkgs || []).filter(p => !mainLoaded.has(p));
+    if (need.length){
+      await py.loadPackage(need);
+      need.forEach(p => mainLoaded.add(p));
+      if (need.includes('matplotlib')){
+        await py.runPythonAsync("import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; plt.show = lambda *a, **kw: None");
+      }
+    }
+    onStatus('Выполняю код…');
+    await new Promise(r => setTimeout(r, 16));
+    const fn = py.globals.get('_mlnp_exec');
+    const raw = fn(code, checkCode || '');
+    if (fn.destroy) fn.destroy();
+    return JSON.parse(raw);
+  }
+
+  return {
+    get mode(){ return mode; },
+    async run(code, checkCode, pkgs, onStatus){
+      if (mode === 'main') return runMain(code, checkCode, pkgs, onStatus);
+      let st = wState;
+      const needLoad = !st || (pkgs || []).some(p => !st.loaded.has(p));
+      if (needLoad) onStatus('Загружаю Python и пакеты (первый запуск ~5–10 с)…');
+      if (!st){
+        try {
+          st = await ensureWorker();
+          mode = 'worker';
+        } catch (err) {
+          killWorker();
+          if (mode === 'auto'){
+            mode = 'main';
+            return runMain(code, checkCode, pkgs, onStatus);
+          }
+          throw err;
+        }
+      }
+      const need = (pkgs || []).filter(p => !st.loaded.has(p));
+      if (need.length){
+        const pkgRes = await workerCall(st, { cmd: 'pkgs', pkgs: need }, 120000);
+        if (pkgRes && pkgRes.__timeout) throw new Error('Таймаут загрузки пакетов Python с CDN');
+        need.forEach(p => st.loaded.add(p));
+      }
+      onStatus('Выполняю код…');
+      const res = await workerCall(st, { cmd: 'run', code, check: checkCode || '' }, PY_EXEC_TIMEOUT);
+      if (res && res.__timeout){
+        return { status: 'timeout', stdout: '', stderr: '', error: '', checkMsg: '', images: [] };
+      }
+      return res;
+    }
+  };
+}());
+
+const pUi = {
+  root:$id('practice'), badge:$id('p-badge'), tabs:$id('p-tabs'), desc:$id('p-desc'), vars:$id('p-vars'),
+  ed:$id('p-ed'), check:$id('p-check'), run:$id('p-run'), hintBtn:$id('p-hint-btn'), solBtn:$id('p-sol-btn'),
+  reset:$id('p-reset'), status:$id('p-status'), hint:$id('p-hint'), sol:$id('p-sol'), solCode:$id('p-sol-code'),
+  solUse:$id('p-sol-use'), res:$id('p-res'), verdict:$id('p-verdict'), out:$id('p-out'), err:$id('p-err'), plots:$id('p-plots')
+};
+let pracIdx = 0, pracBusy = false, pracRunSeq = 0;
+
+const curTasks = () => { const L = CUR()[lesson]; return (L && L.practice) ? L.practice : null; };
+const pracKey = (ti = pracIdx) => lkey(mod, lesson) + ':' + ti;
+
+function updatePracHead(){
+  const tasks = curTasks(); if (!tasks) return;
+  const lk = lkey(mod, lesson), n = tasks.length;
+  const solved = tasks.filter((_, i) => PROG.prac[lk + ':' + i]).length;
+  pUi.badge.textContent = solved === n ? 'Решено ✓' : `${solved} из ${n}`;
+  pUi.badge.classList.toggle('ok', solved === n);
+  pUi.tabs.hidden = n < 2;
+  if (n >= 2){
+    pUi.tabs.innerHTML = tasks.map((tk, i) => {
+      const ok = PROG.prac[lk + ':' + i];
+      return `<button type="button" role="tab" aria-selected="${i === pracIdx}" class="p-tab${i === pracIdx ? ' on' : ''}" data-ti="${i}" title="${esc(tk.title)}">Задача ${i + 1}${ok ? ' <span class="tk">✓</span>' : ''}</button>`;
+    }).join('');
+    pUi.tabs.querySelectorAll('.p-tab').forEach(b => b.addEventListener('click', () => {
+      const ni = +b.dataset.ti; if (ni !== pracIdx){ pracIdx = ni; loadPracTask(); }
+    }));
+  }
+}
+
+function clearPracOutput(){
+  pUi.res.hidden = true;
+  pUi.verdict.hidden = true; pUi.verdict.textContent = ''; pUi.verdict.className = 'p-verdict';
+  pUi.out.hidden = true; pUi.out.textContent = '';
+  pUi.err.hidden = true; pUi.err.textContent = '';
+  pUi.plots.hidden = true; pUi.plots.innerHTML = '';
+}
+
+function loadPracTask(){
+  const tasks = curTasks(); if (!tasks) return;
+  pracIdx = clamp(pracIdx, 0, tasks.length - 1);
+  const tk = tasks[pracIdx], key = pracKey(pracIdx);
+  updatePracHead();
+  pUi.desc.innerHTML = `<b class="p-tt">${esc(tk.title)}</b>${tk.desc}`;
+  if (tk.vars && tk.vars.length){
+    pUi.vars.hidden = false;
+    pUi.vars.innerHTML = 'Ожидается: ' + tk.vars.map(v => `<code>${esc(v)}</code>`).join(' ');
+  } else pUi.vars.hidden = true;
+  const code = Object.prototype.hasOwnProperty.call(DRAFTS, key) ? DRAFTS[key] : tk.starter;
+  pUi.ed.value = code;
+  pUi.ed.rows = clamp(code.split('\n').length + 1, 9, 22);
+  pUi.hint.innerHTML = tk.hint || ''; pUi.hint.hidden = true;
+  pUi.solCode.textContent = tk.solution || ''; pUi.sol.hidden = true;
+  pUi.solBtn.textContent = 'Решение';
+  pUi.status.textContent = '';
+  clearPracOutput();
+}
+
+function renderPractice(L){
+  pracRunSeq++;
+  pracBusy = false; pUi.check.disabled = false; pUi.run.disabled = false;
+  if (!L.practice || !L.practice.length){
+    pUi.root.hidden = true; pUi.root.open = false; return;
+  }
+  pUi.root.hidden = false;
+  pracIdx = 0;
+  loadPracTask();
+}
+
+async function execPractice(isCheck){
+  const tasks = curTasks(); if (!tasks || pracBusy) return;
+  const tk = tasks[pracIdx], key = pracKey(pracIdx), mySeq = ++pracRunSeq;
+  const code = pUi.ed.value;
+  saveDraft(key, code, tk.starter);
+  pracBusy = true; pUi.check.disabled = true; pUi.run.disabled = true;
+  clearPracOutput();
+  try {
+    const res = await pyEngine.run(code, isCheck ? tk.check : '', tk.pkgs || [], msg => { if (mySeq === pracRunSeq) pUi.status.textContent = msg; });
+    if (mySeq !== pracRunSeq) return;
+    pUi.status.textContent = '';
+    pUi.res.hidden = false;
+    if (res.status === 'timeout'){
+      pUi.verdict.hidden = false;
+      pUi.verdict.className = 'p-verdict err';
+      pUi.verdict.textContent = 'Превышен лимит времени (8 с) — проверь, нет ли бесконечного цикла';
+      return;
+    }
+    if (isCheck){
+      pUi.verdict.hidden = false;
+      if (res.status === 'ok'){
+        pUi.verdict.className = 'p-verdict ok';
+        pUi.verdict.innerHTML = `<b>✓ Верно!</b> ${esc(tk.okMsg || 'Все проверки пройдены.')}`;
+        if (!PROG.prac[key]){ PROG.prac[key] = true; saveProg(); }
+        updatePracHead();
+      } else if (res.status === 'fail'){
+        pUi.verdict.className = 'p-verdict fail';
+        pUi.verdict.innerHTML = `<b>Пока не зачтено:</b> ${esc(res.checkMsg)}`;
+      } else {
+        pUi.verdict.className = 'p-verdict err';
+        pUi.verdict.textContent = 'В коде возникла ошибка — исправь её и нажми «Проверить» снова.';
+      }
+    }
+    if (res.stdout){
+      pUi.out.hidden = false; pUi.out.textContent = res.stdout.replace(/\n$/, '');
+    } else if (!isCheck && res.status === 'ok' && !res.stderr && (!res.images || !res.images.length)){
+      pUi.out.hidden = false; pUi.out.textContent = '(код выполнен без вывода — используй print(...), чтобы увидеть значения)';
+    }
+    const errText = [res.error, res.stderr ? res.stderr.trim() : ''].filter(Boolean).join('\n');
+    if (errText){
+      pUi.err.hidden = false; pUi.err.textContent = errText;
+    }
+    if (res.images && res.images.length){
+      pUi.plots.hidden = false;
+      pUi.plots.innerHTML = res.images.map((src, i) => `<img src="${src}" alt="График Matplotlib ${i + 1}">`).join('');
+    }
+  } catch (err) {
+    if (mySeq !== pracRunSeq) return;
+    pUi.status.textContent = '';
+    pUi.res.hidden = false; pUi.verdict.hidden = false;
+    pUi.verdict.className = 'p-verdict err';
+    pUi.verdict.textContent = String(err && err.message ? err.message : err);
+  } finally {
+    if (mySeq === pracRunSeq){ pracBusy = false; pUi.check.disabled = false; pUi.run.disabled = false; }
+  }
+}
+
+pUi.check.addEventListener('click', () => execPractice(true));
+pUi.run.addEventListener('click', () => execPractice(false));
+pUi.hintBtn.addEventListener('click', () => { pUi.hint.hidden = !pUi.hint.hidden; });
+pUi.solBtn.addEventListener('click', () => {
+  pUi.sol.hidden = !pUi.sol.hidden;
+  pUi.solBtn.textContent = pUi.sol.hidden ? 'Решение' : 'Скрыть решение';
+});
+pUi.solUse.addEventListener('click', () => {
+  const tasks = curTasks(); if (!tasks) return;
+  const tk = tasks[pracIdx];
+  pUi.ed.value = tk.solution;
+  pUi.ed.rows = clamp(tk.solution.split('\n').length + 1, 9, 22);
+  saveDraft(pracKey(pracIdx), pUi.ed.value, tk.starter);
+  pUi.ed.focus();
+});
+pUi.reset.addEventListener('click', () => {
+  const tasks = curTasks(); if (!tasks) return;
+  if (!confirm('Сбросить код к начальному шаблону?')) return;
+  const tk = tasks[pracIdx];
+  pUi.ed.value = tk.starter;
+  pUi.ed.rows = clamp(tk.starter.split('\n').length + 1, 9, 22);
+  saveDraft(pracKey(pracIdx), tk.starter, tk.starter);
+  clearPracOutput();
+});
+pUi.ed.addEventListener('input', () => {
+  const tasks = curTasks(); if (!tasks) return;
+  saveDraft(pracKey(pracIdx), pUi.ed.value, tasks[pracIdx].starter);
+});
+pUi.ed.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); execPractice(true); return; }
+  if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'Enter'){ e.preventDefault(); execPractice(false); return; }
+  const ta = pUi.ed, v = ta.value, s = ta.selectionStart, end = ta.selectionEnd;
+  if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    if (!e.shiftKey && s === end){
+      ta.value = v.slice(0, s) + '    ' + v.slice(end);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+    } else {
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const block = v.slice(ls, end), lines = block.split('\n');
+      let deltaFirst = 0, deltaAll = 0;
+      const out = lines.map((ln, idx) => {
+        if (e.shiftKey){
+          const m = /^ {1,4}/.exec(ln), rm = m ? m[0].length : 0;
+          if (idx === 0) deltaFirst = -rm;
+          deltaAll -= rm;
+          return ln.slice(rm);
+        }
+        if (idx === 0) deltaFirst = 4;
+        deltaAll += 4;
+        return '    ' + ln;
+      }).join('\n');
+      ta.value = v.slice(0, ls) + out + v.slice(end);
+      ta.selectionStart = Math.max(ls, s + deltaFirst);
+      ta.selectionEnd = Math.max(ta.selectionStart, end + deltaAll);
+    }
+    ta.dispatchEvent(new Event('input'));
+    return;
+  }
+  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
+    e.preventDefault();
+    const ls = v.lastIndexOf('\n', s - 1) + 1;
+    const before = v.slice(ls, s);
+    const indent = (/^[ \t]*/.exec(before) || [''])[0];
+    const codePart = before.replace(/#.*$/, '').trimEnd();
+    const ins = '\n' + indent + (codePart.endsWith(':') ? '    ' : '');
+    ta.value = v.slice(0, s) + ins + v.slice(end);
+    ta.selectionStart = ta.selectionEnd = s + ins.length;
+    ta.dispatchEvent(new Event('input'));
+  }
+});
 function markDone(){
   const k = lkey(mod, lesson); if (PROG.done[k]) return;
   PROG.done[k] = true; saveProg(); renderTopics();
@@ -17525,19 +18433,21 @@ function renderHome(){
   const wide = window.matchMedia('(min-width:641px)').matches;
   $id('h-map').innerHTML = MODULES.map((M, mi) => {
     const n = M.lessons.length, d = M.lessons.filter((_, l) => PROG.done[lkey(mi, l)]).length;
-    const items = M.lessons.map((L, l) => { const ok = PROG.done[lkey(mi, l)];
-      return `<li><a href="#${lkey(mi, l)}" title="${esc(L.title)}"${ok ? ' class="done"' : ''}><span class="num">${l}</span>${esc(L.short)}${ok ? '<span class="ok" aria-label="пройден">✓</span>' : ''}</a></li>`; }).join('')
+    const items = M.lessons.map((L, l) => { const lk = lkey(mi, l), ok = PROG.done[lk];
+      const hp = L.practice && L.practice.length, pok = hp && L.practice.every((_, ti) => PROG.prac[lk + ':' + ti]);
+      const pb = hp ? `<span class="h-prac${pok ? ' ok' : ''}">практика${pok ? ' ✓' : ''}</span>` : '';
+      return `<li><a href="#${lk}" title="${esc(L.title)}"${ok ? ' class="done"' : ''}><span class="num">${l}</span><span class="h-lt">${esc(L.short)}</span>${pb}${ok ? '<span class="ok" aria-label="пройден">✓</span>' : ''}</a></li>`; }).join('')
       + M.upcoming.map(([k, s]) => `<li><span class="soon"><span class="num">${k}</span>${esc(s)}<em>скоро</em></span></li>`).join('');
     return `<article class="h-mod"><div class="h-mhead"><span class="h-mnum">${mi + 1}</span><h3>${esc(M.name)}</h3><span class="h-mcount">пройдено ${d} из ${n}</span></div>`
       + `<p class="h-mdesc">${esc(DESC[M.hash] || '')}</p>`
       + `<div class="h-bar" role="progressbar" aria-label="Прогресс: ${esc(M.name)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${(d / n * 100).toFixed(1)}%"></i></div>`
       + `<details class="h-ls"${wide ? ' open' : ''}><summary>Уроки · ${n}${M.upcoming.length ? ' + ' + M.upcoming.length + ' скоро' : ''}</summary><ol>${items}</ol></details></article>`;
   }).join('');
-  $id('h-reset').hidden = !(nDone || last);
+  $id('h-reset').hidden = !(nDone || Object.keys(PROG.prac).length || last);
 }
 $id('h-reset').addEventListener('click', () => {
-  if (!confirm('Сбросить прогресс? Отметки о пройденных уроках и место, где вы остановились, удалятся.')) return;
-  PROG.last = ''; PROG.done = {};
+  if (!confirm('Сбросить прогресс? Отметки о пройденных уроках, решённых задачах и место, где вы остановились, удалятся.')) return;
+  PROG.last = ''; PROG.done = {}; PROG.prac = {};
   try { localStorage.removeItem(PKEY); } catch (e) {}
   renderHome(); renderTopics();
 });
