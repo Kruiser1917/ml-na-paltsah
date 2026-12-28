@@ -6739,12 +6739,30 @@ df['price'].<span class="fn">plot</span>()        <span class="c"># Pandas ри�
    ========================================================================= */
 const PY_T = { int:0xF4A766, float:0x86A8F0, str:0xCDBDF3, bool:0x8DD3A8, err:0xEE827A, lit:0xE9E2FA, slot:0xE6E9EF };
 const PY_TAG = 0x2B3550;
+function pyBox(D, o){
+  const { label, labelSize, labelColor, labelAlpha, textSize, textMono, textWeight, textZ, ...bo } = o;
+  D.box(bo);
+  if (label != null && label !== ''){
+    const popA = clamp01(Math.min(((o.h ?? .9) - .10) / .16, ((o.w ?? .9) - .16) / .22));
+    const rotA = Math.max(0, Math.cos(o.rx || 0) * Math.cos(o.ry || 0));
+    const a = (o.alpha ?? 1) * (labelAlpha ?? 1) * popA * rotA;
+    if (a >= .02){
+      const d = o.d ?? .9;
+      D.text({ x:o.x ?? 0, y:o.y ?? 0, z:(o.z ?? 0) + d / 2 + (textZ ?? .04), text:String(label),
+               size:textSize ?? 11.5, weight:textWeight ?? 700, mono:textMono ?? true,
+               color:labelColor ?? C.ink, alpha:a, layer:(o.layer ?? 1) + .2 });
+    }
+  }
+}
 function pyVal(D, x, y, label, type, o = {}){
-  D.box(Object.assign({ x, y, z:0, w:1.3, h:.68, d:.6, color:PY_T[type] ?? type, label, labelSize:40, round:.6, shadow:false }, o));
+  pyBox(D, Object.assign({ x, y, z:0, w:1.3, h:.68, d:.6, color:PY_T[type] ?? type, label, textSize:12, round:.6, shadow:false }, o));
 }
 function pyName(D, x, y, name, o = {}){
-  D.box(Object.assign({ x, y, z:0, w:Math.max(1.2, name.length * .24 + .5), h:.56, d:.2, color:PY_TAG, label:name, labelColor:'#FFFFFF', labelSize:50, round:.5, shadow:false }, o));
+  pyBox(D, Object.assign({ x, y, z:0, w:Math.max(1.2, name.length * .24 + .5), h:.56, d:.2, color:PY_TAG, label:name, labelColor:'#FFFFFF', textSize:12, round:.5, shadow:false }, o));
 }
+function pyCell(D, x, y, z, w, label, color, o = {}){ pyBox(D, Object.assign({ x, y, z, w, h:.6, d:.5, color, label, textSize:11.5, shadow:false, round:.7 }, o)); }
+function pyHead(D, x, y, z, w, label, o = {}){ pyBox(D, Object.assign({ x, y, z, w, h:.46, d:.5, color:PD_HEAD_C, label, labelColor:'#FFFFFF', textSize:11.5, shadow:false, round:.7 }, o)); }
+function pyIdx(D, x, y, z, label, o = {}){ pyBox(D, Object.assign({ x, y, z, w:.62, h:.5, d:.4, color:IDX_C, label:String(label), labelColor:BLUE_INK, textSize:11.5, shadow:false, round:.7 }, o)); }
 function pyType(D, x, y, type, a, o = {}){
   D.text({ x, y, z:o.z ?? .1, text:o.text || type, size:o.size ?? 12, mono:true, color:C.ink, bg:css(rgb(PY_T[o.color || type] ?? 0xE6E9EF)), alpha:a });
 }
@@ -6764,7 +6782,7 @@ function pyCode(D, x, y, lines, o = {}){
 const PY0_CODE = [['total = 0', 0], ['for price in prices:', 0], ['if price > 400:', 1], ['total += price', 2]];
 const PY0_RU = ['итог — ноль', 'для каждой цены', 'если цена больше 400', 'прибавь её к итогу'];
 const PY0_SCENES = [
-{ title:'Python читается как текст', dur:15, poster:11.8,
+{ title:'Читается как текст', dur:15, poster:11.8,
   beats:[
     { t:.3, text:'Python — главный язык машинного обучения. Его любят за простоту: код читается почти как обычный текст.', code:'prices = [450, 1200, 300]' },
     { t:5.2, text:'Отступы здесь — часть языка. Всё, что сдвинуто вправо, выполняется внутри цикла или внутри условия.' },
@@ -6783,11 +6801,11 @@ const PY0_SCENES = [
       D.line({ a:[gx, yTop, -.04], b:[gx, yTop - hh * k, -.04], color:ink, width:.035, alpha:k, layer:57 });
       D.text({ x:tx, y:g.top - (j ? 3 : 2) * g.lh, z:.1, text:lab, size:12, color:ink, bg:TAG, alpha:k * (1 - seg(t, 9.8, 10.3)) });
     });
-    D.text({ x:cx, y:g.top - 4 * g.lh - .35, z:.1, text:'prices = [450, 1200, 300]  →  total = 1650', size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 10.4, 10.9) });
+    D.text({ x:wd ? cx + .35 : 0, y:g.top - 4 * g.lh - .35, z:.1, text:'prices = [450, 1200, 300] → total = 1650', size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 10.4, 10.9) });
     D.text({ x:wd ? tx : cx, y:wd ? g.top - 1.5 * g.lh : g.top - 4 * g.lh - .95, z:.1, text:'самый популярный в ML', size:13, weight:700, color:'#FFFFFF', bg:GREEN_INK, alpha:seg(t, 11.4, 11.9) });
   } },
 
-{ title:'Python — пульт управления', dur:15, poster:12.0,
+{ title:'Python — это пульт', dur:15, poster:12.0,
   beats:[
     { t:.3, text:'Сам по себе Python не самый быстрый язык. Цикл по миллиону чисел на чистом Python — около двадцати миллисекунд.' },
     { t:5.2, text:'Но тяжёлую математику в ML он и не считает сам. Её считают библиотеки, написанные на C и C++, — в десятки раз быстрее.', code:'a.sum()   # считает код на C' },
@@ -6805,7 +6823,7 @@ const PY0_SCENES = [
     const EY = [3.55, 2.45, 1.35], EN = ['NumPy · C', 'Pandas · C', 'PyTorch · C++'], EX = wd ? 2.75 : 2.55;
     EN.forEach((nm, i) => {
       const p = seg(t, 5.4 + i * .25, 6.0 + i * .25, backOut); if (p <= .003) return;
-      D.box({ x:EX, y:EY[i], z:0, w:2.4 * p, h:.8 * p, d:.6, color:0x3A4360, label:nm, labelColor:'#FFFFFF', labelSize:30, round:.5, shadow:false });
+      pyBox(D, { x:EX, y:EY[i], z:0, w:2.4 * p, h:.8 * p, d:.6, color:0x3A4360, label:nm, labelColor:'#FFFFFF', textSize:12, round:.5, shadow:false });
       const a = seg(t, 6.0 + i * .25, 6.5 + i * .25), ax = RX + 1.6, bx = EX - 1.25;
       D.arrow({ a:[ax, 2.45, .3], b:[bx, EY[i], .3], color:'#9AA3B5', alpha:a });
       if (t > 6.6) for (let q = 0; q < 2; q++){ const u = ((t - 6.6) * .7 + q * .5 + i * .17) % 1;
@@ -6814,7 +6832,7 @@ const PY0_SCENES = [
     D.text({ x:EX, y:.6, z:.1, text:'np.sum на C · ≈ 0.5 мс', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 7.4, 7.9) });
   } },
 
-{ title:'Python на каждом шаге ML', dur:15.5, poster:12.8,
+{ title:'На каждом шаге ML', dur:15.5, poster:12.8,
   beats:[
     { t:.3, text:'В ML Python встречается на каждом шаге. Загрузить данные из файла или базы и подготовить их — Pandas.' },
     { t:5.2, text:'Обучить модель — scikit-learn или PyTorch. Проверить качество и нарисовать графики — Matplotlib.' },
@@ -6825,7 +6843,7 @@ const PY0_SCENES = [
     const ST = [['данные', 'open · csv', .6], ['подготовка', 'Pandas', 1.6], ['обучение', 'sklearn', 5.6], ['проверка', 'Matplotlib', 6.6], ['сервис', 'FastAPI', 10.6]], SX = i => -4.0 + i * 2.0;
     ST.forEach(([nm, tool, t0], i) => {
       const p = seg(t, t0, t0 + .6, backOut); if (p <= .003) return;
-      D.box({ x:SX(i), y:2.75, z:0, w:1.75 * p, h:.95 * p, d:.5, color:i === 4 ? 0x86CFA2 : 0xBFD3F7, label:nm, labelSize:28, round:.5, shadow:false, glow:.3 * winK(t, t0, t0 + 2.4, .3, .6) });
+      pyBox(D, { x:SX(i), y:2.75, z:0, w:1.78 * p, h:.95 * p, d:.5, color:i === 4 ? 0x86CFA2 : 0xBFD3F7, label:nm, textSize:12, textMono:false, round:.5, shadow:false, glow:.3 * winK(t, t0, t0 + 2.4, .3, .6) });
       D.text({ x:SX(i), y:1.95, z:.1, text:tool, size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, t0 + .3, t0 + .7) });
       if (i < 4) D.arrow({ a:[SX(i) + .92, 2.75, .3], b:[SX(i + 1) - .92, 2.75, .3], color:'#9AA3B5', alpha:seg(t, ST[i + 1][2], ST[i + 1][2] + .4) });
     });
@@ -6845,7 +6863,7 @@ const PY0_SCENES = [
   frame:t => introCam(t, 15, { w:9.8 }),
   draw(t, D){
     const G = [[0, 1], [2, 3, 4], [5, 6]], T0 = [1.0, 5.4, 10.0];
-    introMap(D, t, ['переменные', 'коллекции', 'if и циклы', 'функции', 'ошибки', 'классы', 'файлы'],
+    mlIntroMap(D, t, ['переменные', 'коллекции', 'if и циклы', 'функции', 'ошибки', 'классы', 'файлы'],
       i => { const g = G.findIndex(a => a.includes(i)); return seg(t, T0[g] + G[g].indexOf(i) * .25, T0[g] + .6 + G[g].indexOf(i) * .25); }, { color:0xFFD98A });
     D.text({ x:0, y:.85, z:.1, text:'пример на весь модуль: учёт расходов', size:13, color:C.ink, bg:PILL_HOT, alpha:seg(t, 11.2, 11.7) });
   } }
@@ -6885,12 +6903,12 @@ const PY1_CONV = [
   { t0:11.4, inL:"'abc'", inT:'str', fn:'int()', outL:'ValueError', outT:'err' }];
 const PY1_STR = 'кофе с собой';
 const PY1_SCENES = [
-{ title:'Переменная — это ярлык', dur:17.5, poster:14.6,
+{ title:'Переменная — ярлык', dur:17.5, poster:14.6,
   beats:[
     { t:.3, text:'Напишем amount = 450. Python создаёт значение 450 и вешает на него ярлык amount. Переменная — это имя, а не коробка.', code:'amount = 450' },
     { t:5.4, text:'Теперь amount = 500. Python создаёт новое значение, и ярлык просто перевешивается на него.', code:'amount = 500' },
     { t:9.6, text:'А на 450 больше никто не указывает — такое значение Python убирает сам.' },
-    { t:12.8, text:'Если написать limit = amount, на одно и то же значение будут указывать два ярлыка. Это пригодится, когда дойдём до списков.', code:'limit = amount   # одно значение, два имени' }],
+    { t:12.8, text:'Если написать limit = amount, на одно и то же значение будут указывать два ярлыка. Это пригодится, когда дойдём до списков.', code:'limit = amount  # два имени' }],
   hud:t => t < 5.6 ? [['amount', '450']] : t < 13 ? [['amount', '500']] : [['amount', '500'], ['limit', '500']],
   frame:t => introCam(t, 17.5),
   draw(t, D){
@@ -6934,7 +6952,7 @@ const PY1_SCENES = [
     if (r > .003) pyVal(D, 1.75, .95, 'False', 'bool', { w:1.45 * r, h:.72 * r, glow:.3 * hop(r) });
   } },
 
-{ title:'Тип решает, что делает плюс', dur:17, poster:13.6,
+{ title:'Тип меняет смысл +', dur:17, poster:13.6,
   beats:[
     { t:.3, text:'Тип важен, потому что от него зависит смысл операций. Для чисел плюс — это сложение: 450 + 50 = 500.', code:'450 + 50   # 500' },
     { t:5.6, text:"А для строк плюс склеивает: '450' + '50' даёт '45050'. Не 500!", code:"'450' + '50'   # '45050'" },
@@ -6957,7 +6975,7 @@ const PY1_SCENES = [
     });
   } },
 
-{ title:'Преобразование типов', dur:17.5, poster:13.0,
+{ title:'Смена типа данных', dur:17.5, poster:13.0,
   beats:[
     { t:.3, text:'Всё, что вводит пользователь или что читается из текстового файла, приходит строкой. input() всегда возвращает str.', code:"age = input()   # '25'" },
     { t:5.4, text:"Чтобы считать, строку превращают в число: int('25') даёт 25, float('4.5') — 4.5. А str(450) делает из числа текст.", code:"int('25') + 1   # 26" },
@@ -6967,7 +6985,7 @@ const PY1_SCENES = [
   draw(t, D){
     const MX = .2, IX = -2.85, OX = 3.0, Y = 2.5, mp = seg(t, .9, 1.5, backOut);
     const cur = PY1_CONV.filter(s => t >= s.t0 - .1).pop(), err = cur && cur.outT === 'err' ? seg(t, cur.t0 + .7, cur.t0 + 1.0) : 0;
-    if (mp > .003) D.box({ x:MX, y:Y, z:0, w:1.9 * mp, h:1.3 * mp, d:1.0, color:mixHex(0x3A4360, 0xC0504A, err), label:cur ? cur.fn : '?', labelColor:'#FFFFFF', labelSize:36, round:.5, shadow:false });
+    if (mp > .003) pyBox(D, { x:MX, y:Y, z:0, w:1.9 * mp, h:1.3 * mp, d:1.0, color:mixHex(0x3A4360, 0xC0504A, err), label:cur ? cur.fn : '?', labelColor:'#FFFFFF', textSize:13, round:.5, shadow:false });
     D.arrow({ a:[IX + .85, Y, .4], b:[MX - 1.05, Y, .4], color:'#9AA3B5', alpha:mp });
     D.arrow({ a:[MX + 1.05, Y, .4], b:[OX - .95, Y, .4], color:'#9AA3B5', alpha:mp });
     const ip = seg(t, 1.6, 2.2, backOut), iout = cur ? 1 : 0;
@@ -6986,7 +7004,7 @@ const PY1_SCENES = [
 
 { title:'Строки и f-строки', dur:17.5, poster:14.4,
   beats:[
-    { t:.3, text:"У строк много полезных умений. len считает символы — в 'кофе с собой' их двенадцать, пробелы тоже считаются. А split режет строку на слова.", code:"len(s)   # 12      s.split()   # ['кофе', 'с', 'собой']" },
+    { t:.3, text:"У строк много полезных умений. len считает символы — в 'кофе с собой' их двенадцать, пробелы тоже считаются. А split режет строку на слова.", code:"len(s)  # 12;  s.split()  # 3 слова" },
     { t:6.2, text:'А f-строка подставляет значения прямо в текст: перед кавычкой буква f, а в фигурные скобки встают переменные.', code:"f'{name}, {age} лет, {city}'" },
     { t:11.4, text:'Получается готовое аккуратное сообщение — без склеивания плюсами и без ручного str().', code:"# 'Анна, 30 лет, Москва'" }],
   hud:t => t < 6.2 ? [['len', '12']] : [['name', "'Анна'"], ['age', '30'], ['city', "'Москва'"]],
@@ -6999,7 +7017,7 @@ const PY1_SCENES = [
         const p = seg(t, .5 + i * .07, .9 + i * .07, backOut); if (p <= .003) return;
         if (ch === ' ') wi++;
         const x = (i - (n - 1) / 2) * CW + (wi - 1) * .45 * sp, isSp = ch === ' ';
-        D.box({ x, y:3.4 - (isSp ? .5 * sp : 0), z:0, w:.4 * p, h:.56 * p, d:.4, color:isSp ? 0xEDEFF3 : PY_T.str, label:isSp ? '' : ch, labelSize:44,
+        pyBox(D, { x, y:3.4 - (isSp ? .5 * sp : 0), z:0, w:.4 * p, h:.56 * p, d:.4, color:isSp ? 0xEDEFF3 : PY_T.str, label:isSp ? '' : ch, textSize:12,
                 alpha:(1 - outA) * (isSp ? 1 - sp : 1), shadow:false, round:.5 });
       });
       D.text({ x:0, y:4.1, z:.1, text:"s = 'кофе с собой'", size:13, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .5, .9) * (1 - outA) });
@@ -7013,9 +7031,9 @@ const PY1_SCENES = [
       const VARS = [["'Анна'", 'str', 'name', 'Анна'], ['30', 'int', 'age', '30'], ["'Москва'", 'str', 'city', 'Москва']], VT = [7.4, 8.4, 9.4];
       P.forEach(([lab, w, kind, vi]) => {
         const cx = x + w / 2; x += w + G;
-        if (kind === 'lit'){ D.box({ x:cx, y:2.4, z:0, w:w * tp, h:.62, d:.35, color:PY_T.lit, label:lab.trim() || lab, labelSize:34, shadow:false, round:.5 }); return; }
+        if (kind === 'lit'){ pyBox(D, { x:cx, y:2.4, z:0, w:w * tp, h:.62, d:.35, color:PY_T.lit, label:lab.trim() || lab, textSize:11.5, shadow:false, round:.5 }); return; }
         const [vl, vt, vn, txt] = VARS[vi], k = seg(t, VT[vi], VT[vi] + .9), done = k >= .99;
-        D.box({ x:cx, y:2.4, z:0, w:w * tp, h:.62, d:.35, color:done ? PY_T.lit : PY_T.slot, label:done ? txt : lab, labelSize:34, labelColor:done ? C.ink : '#7D869B', shadow:false, round:.5, glow:done ? .3 * winK(t, VT[vi] + .9, VT[vi] + 2.4, .2, .5) : 0 });
+        pyBox(D, { x:cx, y:2.4, z:0, w:w * tp, h:.62, d:.35, color:done ? PY_T.lit : PY_T.slot, label:done ? txt : lab, textSize:11.5, labelColor:done ? C.ink : '#7D869B', shadow:false, round:.5, glow:done ? .3 * winK(t, VT[vi] + .9, VT[vi] + 2.4, .2, .5) : 0 });
         const sa = seg(t, 6.8 + vi * .2, 7.2 + vi * .2);
         if (!done && sa > .01){
           pyVal(D, cx, lerp(3.75, 2.4, k), vl, vt, { w:Math.min(1.6, w) * .95, h:.6, alpha:sa * (1 - .5 * k), labelSize:34 });
@@ -7039,11 +7057,11 @@ const PY1_SCENES = [
   frame:t => introCam(t, 17),
   draw(t, D){
     const CX = -2.85, V = ['450', '1200', '300'], fx = seg(t, 6.0, 6.9), res = seg(t, 2.4, 3.0, backOut), fixR = seg(t, 7.4, 8.0, backOut), out = seg(t, 10.4, 11.0), dt = seg(t, 10.8, 11.6);
-    pdHead(D, CX, 3.95, 0, 1.25 * seg(t, .4, .8, backOut), 'price', {});
-    pyType(D, CX, 4.55, fx >= .5 ? 'int' : 'str', seg(t, 1.2, 1.6), { text:fx >= .5 ? 'int64' : 'str' });
+    pyHead(D, CX, 3.48, 0, 1.25 * seg(t, .4, .8, backOut), 'price', {});
+    pyType(D, CX, 4.02, fx >= .5 ? 'int' : 'str', seg(t, 1.2, 1.6), { text:fx >= .5 ? 'int64' : 'str' });
     V.forEach((v, r) => { const p = seg(t, .6 + r * .12, 1.0 + r * .12, backOut); if (p <= .003) return;
-      pdCell(D, CX, 3.3 - r * .66, 0, 1.25 * p, fx >= .5 ? v : `'${v}'`, fx >= .5 ? PY_T.int : PY_T.str, { h:.58 * p, d:.5 * p, rx:Math.PI * 2 * fx }); });
-    D.text({ x:CX, y:1.15, z:.1, text:'.sum()', size:14, mono:true, color:C.ink, bg:TAG, alpha:seg(t, 2.0, 2.4) });
+      pyCell(D, CX, 2.86 - r * .63, 0, 1.25 * p, fx >= .5 ? v : `'${v}'`, fx >= .5 ? PY_T.int : PY_T.str, { h:.56 * p, d:.5 * p, rx:Math.PI * 2 * fx }); });
+    D.text({ x:CX, y:.95, z:.1, text:'.sum()', size:14, mono:true, color:C.ink, bg:TAG, alpha:seg(t, 2.0, 2.4) });
     D.arrow({ a:[CX + .75, 2.65, .3], b:[-.6, 2.65, .3], color:C.axis, alpha:seg(t, 2.0, 2.4) * (1 - out) });
     const RX = .9;
     if (res > .003 && fixR < .5) pyVal(D, RX, 2.65, "'4501200300'", 'str', { w:2.6 * res * (1 - fixR * 2), h:.7 * res, labelSize:32, alpha:1 - out });
@@ -7054,8 +7072,8 @@ const PY1_SCENES = [
       const DT = [['price', 'int64', 'int'], ['discount', 'float64', 'float'], ['city', 'str', 'str'], ['is_big', 'bool', 'bool']];
       D.text({ x:1.75, y:4.1, z:.1, text:'df.dtypes', size:13, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:dt });
       DT.forEach(([nm, ty, k], r) => { const p = seg(t, 11.0 + r * .2, 11.5 + r * .2, backOut); if (p <= .003) return;
-        pdIdx(D, .95, 3.4 - r * .64, 0, nm, { w:1.6 * p, h:.5 * p, d:.4 * p, labelSize:34 });
-        pdCell(D, 2.65, 3.4 - r * .64, 0, 1.45 * p, ty, PY_T[k], { h:.56 * p, d:.5 * p }); });
+        pyIdx(D, .95, 3.4 - r * .64, 0, nm, { w:1.6 * p, h:.5 * p, d:.4 * p, labelSize:34 });
+        pyCell(D, 2.65, 3.4 - r * .64, 0, 1.45 * p, ty, PY_T[k], { h:.56 * p, d:.5 * p }); });
     }
   } }
 ];
@@ -7131,7 +7149,7 @@ const PY_LESSONS = [
     intro:{ eyebrow:'Введение · Python', title:'Python — язык, на котором говорит ML',
             text:'Почему код на Python читается как текст, как медленный язык управляет быстрыми вычислениями, где Python встречается в работе ML-инженера. И карта модуля.',
             meta:'4 сцены · около 2,5 минут' },
-    end:{ title:'Введение', text:'Python читается почти как обычный текст, а отступы показывают, что выполняется внутри цикла и условия. Сам он не самый быстрый, но тяжёлую математику считают библиотеки на C и C++, а Python ими управляет. Поэтому от загрузки данных до готового сервиса в ML всё пишут на Python.',
+    end:{ title:'Введение', text:'Код на Python читается почти как обычный текст, а отступы задают структуру циклов и условий. Тяжёлую математику за него считают быстрые библиотеки на C и C++, поэтому от загрузки данных до веб-сервиса в ML всё пишут на Python.',
           rule:'Запомни: Python — пульт, библиотеки — движки.' },
     legend:[['#FBFCFE', 'код'], ['#BFD3F7', 'Python'], ['#3A4360', 'движки на C/C++'], ['#FFD98A', 'путь в ML']],
     cheat:`prices = [450, 1200, 300]
@@ -7145,7 +7163,7 @@ total = 0
     intro:{ eyebrow:'Урок 1 · Python', title:'Переменные и типы — ярлыки и значения',
             text:'Что на самом деле хранит переменная, четыре базовых типа, почему плюс работает по-разному, как превращать строки в числа и обратно, что умеют строки и f-строки. И где типы ломают данные в ML.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Урок 1 Python', text:'Переменная — это ярлык на значение: присваивание перевешивает ярлык, а старое значение без ярлыков Python убирает сам. У каждого значения есть тип — int, float, str или bool, — и от типа зависит, что сделает операция: плюс складывает числа, склеивает строки и отказывается смешивать их. Ввод и текстовые файлы дают строки, поэтому их превращают в числа через int() и float(), а в данных первым делом проверяют типы столбцов.',
+    end:{ title:'Переменные и типы', text:'Переменная — ярлык на значение, а тип решает смысл операций: плюс складывает числа, склеивает строки и не смешивает их. Ввод и файлы дают текст, поэтому строки переводят в int и float, а в таблицах сразу проверяют dtypes.',
           rule:'Запомни: сначала проверь тип — потом считай.' },
     legend:[['#F4A766', 'int'], ['#86A8F0', 'float'], ['#CDBDF3', 'str'], ['#8DD3A8', 'bool'], ['#2B3550', 'имя переменной']],
     cheat:PY1_CHEAT, scenes:PY1_SCENES }
@@ -9176,7 +9194,7 @@ const PY2_KEY = 0xF7D98B;
 const py2X = i => -2.9 + i * 1.15;
 function py2Shelf(D, x0, x1, y, a){ if (a > .003) D.box({ x:(x0 + x1) / 2, y, z:0, w:(x1 - x0) * a, h:.14, d:.9, color:C.board, shadow:false, layer:0 }); }
 const PY2_SCENES = [
-{ title:'Список — полка с номерами', dur:18, poster:15.4,
+{ title:'Список — это полка', dur:18, poster:15.4,
   beats:[
     { t:.3, text:'Список list — это полка, где значения стоят по порядку. У каждого места есть номер — индекс, и счёт идёт с нуля.', code:'amounts = [450, 120, 380, 1200, 300]' },
     { t:5.4, text:'amounts[0] — первое значение, 450. А amounts[-1] — последнее: минус один считает с конца.', code:'amounts[0]   # 450      amounts[-1]   # 300' },
@@ -9206,7 +9224,7 @@ const PY2_SCENES = [
     D.text({ x:py2X(3), y:Y - 1.3, z:.1, text:'3 не входит', size:11, color:C.muted, alpha:seg(t, 14.6, 15.0) });
   } },
 
-{ title:'Два ярлыка — один список', dur:18, poster:15.6,
+{ title:'Два имени и copy()', dur:18, poster:15.6,
   beats:[
     { t:.3, text:'Помнишь ярлыки из прошлого урока? b = a не копирует список — это второй ярлык на ту же самую полку.', code:'a = [450, 120];   b = a' },
     { t:5.4, text:'Добавим в a число 380 — и b тоже его «видит». Полка-то одна: меняли полку, а не ярлык.', code:'a.append(380)   # b → [450, 120, 380]' },
@@ -9235,9 +9253,9 @@ const PY2_SCENES = [
     D.text({ x:X(3) + .45, y:CY, z:.1, text:wd ? 'c не изменился' : 'c — как был', size:12, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 14.6, 15.0) });
   } },
 
-{ title:'Словарь — ключ и значение', dur:17.5, poster:12.0,
+{ title:'Словарь и его ключи', dur:17.5, poster:12.0,
   beats:[
-    { t:.3, text:'Словарь dict хранит пары «ключ — значение». Одна трата — это словарь: категория, сумма и описание.', code:"t = {'category': 'еда', 'amount': 450, 'description': 'продукты'}" },
+    { t:.3, text:'Словарь dict хранит пары «ключ — значение». Одна трата — это словарь: категория, сумма и описание.', code:"t = {'category': 'еда', 'amount': 450}" },
     { t:5.4, text:"Значение достают по ключу: t['amount'] — 450. Не по номеру, а по имени — как ящик с подписью.", code:"t['amount']   # 450" },
     { t:10.2, text:"А если такого ключа нет, t['price'] выдаст ошибку KeyError. Безопасный вариант — get: он вернёт запасное значение.", code:"t.get('price', 0)   # 0" }],
   hud:t => [['ключей', '3']],
@@ -9251,7 +9269,7 @@ const PY2_SCENES = [
     R.forEach(([k, v, ty], i) => {
       const p = seg(t, .8 + i * .3, 1.3 + i * .3, backOut); if (p <= .003) return;
       const out = i === 1 ? pull : 0;
-      D.box({ x:KX, y:RY[i], z:.5 * out, w:2.3 * p, h:.6 * p, d:.5, color:PY2_KEY, label:k, labelSize:34, shadow:false, round:.6, glow:.3 * out });
+      pyBox(D, { x:KX, y:RY[i], z:.5 * out, w:2.3 * p, h:.6 * p, d:.5, color:PY2_KEY, label:k, textSize:11.5, shadow:false, round:.6, glow:.3 * out });
       D.text({ x:(KX + VX) / 2 + .02, y:RY[i], z:.6 * out + .1, text:':', size:18, weight:700, mono:true, color:C.ink, alpha:p });
       pyVal(D, VX, RY[i], v, ty, { w:2.1 * p, h:.6 * p, z:.5 * out, labelSize:34, glow:.35 * out });
     });
@@ -9259,27 +9277,27 @@ const PY2_SCENES = [
     D.text({ x:VX, y:4.2, z:.1, text:'значение', size:12, color:C.muted, alpha:seg(t, 2.0, 2.4) });
     D.text({ x:3.55, y:RY[1], z:.2, text:"→ 450", size:13, mono:true, color:C.ink, bg:PILL_HOT, alpha:winK(t, 6.4, 9.8, .3, .4) });
     const pr = seg(t, 10.6, 11.1, backOut), ke = seg(t, 11.4, 11.9, backOut), gt = seg(t, 13.6, 14.2, backOut), sh = Math.sin(t * 40) * .06 * winK(t, 11.1, 12.0, .1, .2);
-    if (pr > .003) D.box({ x:KX + sh, y:.95, z:0, w:2.3 * pr, h:.6 * pr, d:.5, color:0xE6E9EF, label:"'price'", labelSize:34, labelColor:'#7D869B', shadow:false, round:.6 });
+    if (pr > .003) pyBox(D, { x:KX + sh, y:.95, z:0, w:2.3 * pr, h:.6 * pr, d:.5, color:0xE6E9EF, label:"'price'", textSize:11.5, labelColor:'#7D869B', shadow:false, round:.6 });
     if (ke > .003 && gt < .5) pyVal(D, VX, .95, 'KeyError', 'err', { w:2.1 * ke * (1 - gt * 2), h:.6 * ke, labelSize:34 });
     if (gt > .003) pyVal(D, VX, .95, '0', 'int', { w:2.1 * gt, h:.6 * gt, labelSize:34, glow:.3 * hop(gt) });
     D.text({ x:3.55, y:.95, z:.2, text:pd6Wide() ? "get('price', 0) → 0" : 'get → 0', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 14.2, 14.6) });
   } },
 
-{ title:'Список словарей — таблица', dur:18, poster:15.2,
+{ title:'Таблица из словарей', dur:18, poster:15.2,
   beats:[
-    { t:.3, text:'Много трат — это список словарей. Каждый словарь — строка, а одинаковые ключи выстраиваются в столбцы. Почти таблица!', code:'transactions = [{…}, {…}, {…}, {…}, {…}]   # 5 трат' },
-    { t:5.4, text:'Посчитаем расходы по категориям. Заводим пустой словарь totals и идём по тратам: к сумме категории прибавляем amount.', code:"totals[cat] = totals.get(cat, 0) + t['amount']" },
-    { t:11.6, text:'Итог: еда — 1650, транспорт — 120, кафе — 380, дом — 300. Словарь — лучший способ собрать итоги по группам.', code:"# {'еда': 1650, 'транспорт': 120, 'кафе': 380, 'дом': 300}" }],
+    { t:.3, text:'Много трат — это список словарей. Каждый словарь — строка, а одинаковые ключи выстраиваются в столбцы. Почти таблица!', code:'transactions = [{…}, {…}, …]  # 5 трат' },
+    { t:5.4, text:'Посчитаем расходы по категориям. Заводим пустой словарь totals и идём по тратам: к сумме категории прибавляем amount.', code:"totals[cat] = totals.get(cat, 0) + amt" },
+    { t:11.6, text:'Итог: еда — 1650, транспорт — 120, кафе — 380, дом — 300. Словарь — лучший способ собрать итоги по группам.', code:"# {'еда': 1650, 'транспорт': 120, …}" }],
   hud:t => [['трат', '5'], ['категорий', String(t < 6.2 ? 0 : t < 7.2 ? 1 : t < 8.2 ? 2 : t < 10.2 ? 3 : 4)]],
   frame:t => introCam(t, 18),
   draw(t, D){
     const CX = -2.95, AX = -1.45, RY = r => 3.35 - r * .6, TK = 1.55, TV = 3.2, TY = k => 3.35 - k * .6, ORD = { 'еда':0, 'транспорт':1, 'кафе':2, 'дом':3 }, TS = r => 6.2 + r * 1.0;
-    pdHead(D, CX, 3.95, 0, 1.75 * seg(t, .4, .8, backOut), 'category', {}); pdHead(D, AX, 3.95, 0, 1.1 * seg(t, .5, .9, backOut), 'amount', {});
+    pyHead(D, CX, 3.95, 0, 1.75 * seg(t, .4, .8, backOut), 'category', {}); pyHead(D, AX, 3.95, 0, 1.1 * seg(t, .5, .9, backOut), 'amount', {});
     PY2_TR.forEach(([c, v], r) => {
       const p = seg(t, .7 + r * .15, 1.1 + r * .15, backOut); if (p <= .003) return;
       const hl = winK(t, TS(r) - .1, TS(r) + .9, .15, .25);
-      pdCell(D, CX, RY(r), .3 * hl, 1.75 * p, c, PY_T.str, { h:.5 * p, d:.4, labelSize:34, glow:.3 * hl });
-      pdCell(D, AX, RY(r), .3 * hl, 1.1 * p, String(v), PY_T.int, { h:.5 * p, d:.4, labelSize:34, glow:.3 * hl });
+      pyCell(D, CX, RY(r), .3 * hl, 1.75 * p, c, PY_T.str, { h:.5 * p, d:.4, labelSize:34, glow:.3 * hl });
+      pyCell(D, AX, RY(r), .3 * hl, 1.1 * p, String(v), PY_T.int, { h:.5 * p, d:.4, labelSize:34, glow:.3 * hl });
       D.text({ x:CX - 1.15, y:RY(r), z:.1, text:'{', size:16, mono:true, color:C.muted, alpha:winK(t, 1.6, 5.6, .3, .4) });
       D.text({ x:AX + .8, y:RY(r), z:.1, text:'}', size:16, mono:true, color:C.muted, alpha:winK(t, 1.6, 5.6, .3, .4) });
     });
@@ -9295,18 +9313,18 @@ const PY2_SCENES = [
     });
     Object.keys(ORD).forEach(c => {
       if (!(c in seen)) return; const k = ORD[c], firstR = PY2_TR.findIndex(r => r[0] === c), ap = seg(t, TS(firstR), TS(firstR) + .4, backOut);
-      D.box({ x:TK, y:TY(k), z:0, w:1.75 * ap, h:.5 * ap, d:.4, color:PY2_KEY, label:c, labelSize:34, shadow:false, round:.6 });
+      pyBox(D, { x:TK, y:TY(k), z:0, w:1.75 * ap, h:.5 * ap, d:.4, color:PY2_KEY, label:c, textSize:11.5, shadow:false, round:.6 });
       const upd = PY2_TR.map((r, i) => r[0] === c ? TS(i) + .6 : -1).filter(x => x >= 0 && t >= x).pop() ?? -9;
-      pdCell(D, TV, TY(k), 0, 1.1 * ap, seen[c] ? String(seen[c]) : '0', PY_T.int, { h:.5 * ap, d:.4, labelSize:34, glow:.4 * winK(t, upd, upd + 1.4, .1, .5), rx:c === 'еда' && t >= TS(3) + .6 ? Math.PI * 2 * seg(t, TS(3) + .6, TS(3) + 1.2) : 0 });
+      pyCell(D, TV, TY(k), 0, 1.1 * ap, seen[c] ? String(seen[c]) : '0', PY_T.int, { h:.5 * ap, d:.4, labelSize:34, glow:.4 * winK(t, upd, upd + 1.4, .1, .5), rx:c === 'еда' && t >= TS(3) + .6 ? Math.PI * 2 * seg(t, TS(3) + .6, TS(3) + 1.2) : 0 });
     });
     D.text({ x:(TK + TV) / 2, y:TY(4) + .05, z:.1, text:'еда: 450 + 1200 = 1650', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 12.0, 12.4) });
   } },
 
 { title:'set и tuple', dur:18, poster:9.6,
   beats:[
-    { t:.3, text:'Множество set хранит только уникальные значения. Из пяти категорий трат остаётся четыре: повторная «еда» выпала.', code:"cats = {t['category'] for t in transactions}   # 4" },
-    { t:5.6, text:"Проверка «есть ли» в множестве мгновенная: 'кафе' in cats — True. Но порядка у set нет. Если он важен — берут dict.fromkeys.", code:"'кафе' in cats   # True" },
-    { t:11.0, text:'Кортеж tuple — как список, только неизменяемый. Удобен для пар, например категория и сумма. И его можно распаковать сразу в две переменные.', code:"pair = ('еда', 1650);   cat, total = pair" },
+    { t:.3, text:'Множество set хранит только уникальные значения. Из пяти категорий трат остаётся четыре: повторная «еда» выпала.', code:"{t['category'] for t in transactions}" },
+    { t:5.6, text:"Проверка в set мгновенная: 'кафе' in cats — True. Порядка у set нет; если он важен — берут dict.fromkeys.", code:"'кафе' in cats   # True" },
+    { t:11.0, text:'Кортеж tuple — неизменяемый список. Удобен для пар вроде категории и суммы, и его легко распаковать в две переменные.', code:"pair = ('еда', 1650);  cat, s = pair" },
     { t:15.0, text:'Поменять кортеж нельзя — Python выдаст TypeError. Это и есть его смысл: данные, которые не должны меняться.', code:"pair[1] = 0   # TypeError" }],
   hud:t => t < 11.0 ? [['категорий', '5 → 4']] : [['cat', "'еда'"], ['total', '1650']],
   frame:t => introCam(t, 18.5),
@@ -9347,7 +9365,7 @@ const PY2_SCENES = [
     }
   } },
 
-{ title:'Зачем это в ML', dur:17, poster:13.8,
+{ title:'Зачем это в ML', dur:17, poster:15.0,
   beats:[
     { t:.3, text:'В ML коллекции встречаются везде. Список словарей превращается в таблицу Pandas одной строкой.', code:'df = pd.DataFrame(transactions)' },
     { t:5.4, text:'А форма таблицы — это кортеж: (5, 4) — пять строк и четыре столбца. Поэтому shape пишут в круглых скобках.', code:'df.shape   # (5, 4)' },
@@ -9357,29 +9375,29 @@ const PY2_SCENES = [
   draw(t, D){
     const out = seg(t, 10.2, 10.8), wd = pd6Wide();
     if (out < .99){
-      for (let r = 0; r < 5; r++){ const p = seg(t, .4 + r * .12, .8 + r * .12, backOut); if (p > .003) pyVal(D, -3.75, 3.35 - r * .55, '{…}', PY_T.lit, { w:1.0 * p, h:.42 * p, labelSize:34, alpha:1 - out }); }
-      D.text({ x:-3.75, y:4.0, z:.1, text:'list', size:12, mono:true, color:C.muted, alpha:seg(t, .6, 1.0) * (1 - out) });
-      D.arrow({ a:[-3.1, 2.25, .3], b:[-2.35, 2.25, .3], color:C.axis, alpha:seg(t, 1.4, 1.8) * (1 - out) });
+      for (let r = 0; r < 5; r++){ const p = seg(t, .4 + r * .12, .8 + r * .12, backOut); if (p > .003) pyVal(D, -3.75, 3.05 - r * .49, '{…}', PY_T.lit, { w:1.0 * p, h:.40 * p, textSize:11, alpha:1 - out }); }
+      D.text({ x:-3.75, y:3.58, z:.1, text:'list', size:12, mono:true, color:C.muted, alpha:seg(t, .6, 1.0) * (1 - out) });
+      D.arrow({ a:[-3.1, 2.05, .3], b:[-2.35, 2.05, .3], color:C.axis, alpha:seg(t, 1.4, 1.8) * (1 - out) });
       const XS = [-1.25, .1, 1.3, 2.75], WS = [1.3, 1.35, .95, 1.5], HD = ['date', 'category', 'amount', 'description'];
       const ROWS = PY2_TR.map(([c, v], r) => [['03-02', '03-02', '03-03', '03-04', '03-05'][r], c, String(v), ['продукты', 'метро', 'обед', 'продукты', 'лампочки'][r]]);
-      HD.forEach((h, j) => pdHead(D, XS[j], 3.95, 0, WS[j] * seg(t, 1.8 + j * .1, 2.2 + j * .1, backOut), h, { labelSize:36, alpha:1 - out }));
+      HD.forEach((h, j) => pyHead(D, XS[j], 3.56, 0, WS[j] * seg(t, 1.8 + j * .1, 2.2 + j * .1, backOut), h, { textSize:11, alpha:1 - out }));
       ROWS.forEach((row, r) => row.forEach((v, j) => { const p = seg(t, 2.0 + (r + j) * .06, 2.4 + (r + j) * .06, backOut); if (p <= .003) return;
-        pdCell(D, XS[j], 3.35 - r * .55, 0, WS[j] * p, v, j === 2 ? PY_T.int : j === 0 ? PD_TYPE_C.date : PY_T.str, { h:.46 * p, d:.4, labelSize:32, alpha:1 - out }); }));
+        pyCell(D, XS[j], 3.05 - r * .49, 0, WS[j] * p, v, j === 2 ? PY_T.int : j === 0 ? PD_TYPE_C.date : PY_T.str, { h:.43 * p, d:.4, textSize:11, alpha:1 - out }); }));
       const sh = seg(t, 5.8, 6.4);
-      D.text({ x:.75, y:.6, z:.1, text:'df.shape → (5, 4)', size:14, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:sh * (1 - out) });
-      D.text({ x:-2.35, y:2.25, z:.1, text:'5 строк', size:12, color:C.ink, bg:PILL_HOT, alpha:winK(t, 6.6, 10.4, .3, .3) * (wd ? 1 : 0) });
-      D.text({ x:.75, y:4.55, z:.1, text:'4 столбца', size:12, color:C.ink, bg:PILL_HOT, alpha:winK(t, 7.2, 10.4, .3, .3) });
+      D.text({ x:.75, y:.55, z:.1, text:'df.shape → (5, 4)', size:14, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:sh * (1 - out) });
+      D.text({ x:-2.35, y:2.05, z:.1, text:'5 строк', size:12, color:C.ink, bg:PILL_HOT, alpha:winK(t, 6.6, 10.4, .3, .3) * (wd ? 1 : 0) });
+      D.text({ x:1.35, y:4.06, z:.1, text:'4 столбца', size:12, color:C.ink, bg:PILL_HOT, alpha:winK(t, 7.2, 10.4, .3, .3) });
     }
     if (t > 10.4){
-      const W = ['кофе', 'с', 'собой', 'кофе'], U = { 'кофе':-1.4, 'с':0, 'собой':1.4 }, bag = seg(t, 11.6, 12.2, backOut);
+      const W = ['кофе', 'с', 'собой', 'кофе'], U = { 'кофе':-1.4, 'с':0, 'собой':1.4 }, bag = seg(t, 11.4, 12.0, backOut);
       if (bag > .003) D.box({ x:0, y:1.75, z:-.35, w:5.0 * bag, h:1.2 * bag, d:.3, color:0xF1ECFB, round:.6, shadow:false, layer:0 });
       W.forEach((w, i) => {
-        const a = seg(t, 10.8 + i * .15, 11.2 + i * .15), k = seg(t, 12.2 + i * .3, 12.9 + i * .3), dup = i === 3; if (a <= .01) return;
+        const a = seg(t, 10.7 + i * .12, 11.1 + i * .12), k = seg(t, 11.8 + i * .2, 12.4 + i * .2), dup = i === 3; if (a <= .01) return;
         let y = lerp(3.4, 1.75, k), x = lerp(-2.4 + i * 1.6, U[w], k), al = a;
-        if (dup){ const b = seg(t, 13.8, 14.4); y = lerp(y, 2.6, b); al *= 1 - seg(t, 14.2, 14.8); }
+        if (dup){ const b = seg(t, 12.75, 13.3); y = lerp(y, 2.65, b); x += .45 * b; al *= 1 - seg(t, 13.0, 13.45); }
         if (al > .01) pyVal(D, x, y, w, 'str', { w:1.2, h:.56, labelSize:34, alpha:al, z:.3 * hop(k) });
       });
-      D.text({ x:0, y:.65, z:.1, text:'словарь модели: 3 слова', size:13, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 14.6, 15.0) });
+      D.text({ x:0, y:.65, z:.1, text:'словарь модели: 3 слова', size:13, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 13.6, 14.0) });
     }
   } }
 ];
@@ -9468,9 +9486,9 @@ const PY3_SCENES = [
     G.forEach((lab, g) => {
       const p = seg(t, .6 + g * .5, 1.1 + g * .5, backOut); if (p <= .003) return;
       const [ok, bad] = flash(g);
-      D.box({ x:GX, y:GY[g], z:0, w:2.7 * p, h:.66 * p, d:.5, color:mixHex(mixHex(0xF4F6FA, PD_TRUE, ok), 0xF4BDB5, bad), label:lab, labelSize:32, shadow:false, round:.5, glow:.2 * ok });
+      pyBox(D, { x:GX, y:GY[g], z:0, w:2.7 * p, h:.66 * p, d:.5, color:mixHex(mixHex(0xF4F6FA, PD_TRUE, ok), 0xF4BDB5, bad), label:lab, textSize:11.5, shadow:false, round:.5, glow:.2 * ok });
       const bp = seg(t, 1.0 + g * .5, 1.5 + g * .5, backOut);
-      D.box({ x:BX, y:GY[g], z:0, w:1.7 * bp, h:.66 * bp, d:.5, color:PY_T.lit, label:BN[g], labelSize:36, shadow:false, round:.5 });
+      pyBox(D, { x:BX, y:GY[g], z:0, w:1.7 * bp, h:.66 * bp, d:.5, color:PY_T.lit, label:BN[g], textSize:12, textMono:false, shadow:false, round:.5 });
       D.arrow({ a:[GX + 1.4, GY[g], .3], b:[BX - .9, GY[g], .3], color:'#25804D', alpha:seg(t, 1.4 + g * .5, 1.8 + g * .5) });
       if (g < 2){
         D.arrow({ a:[GX - 1.0, GY[g] - .36, .3], b:[GX - 1.0, GY[g + 1] + .36, .3], color:'#B4573A', alpha:seg(t, 1.6 + g * .5, 2.0 + g * .5) });
@@ -9491,32 +9509,32 @@ const PY3_SCENES = [
 
 { title:'and, or, not', dur:17, poster:14.6,
   beats:[
-    { t:.3, text:'Условия можно соединять. and — нужно, чтобы оба были True: категория «еда» и сумма больше 400.', code:"t['category'] == 'еда' and t['amount'] > 400" },
+    { t:.3, text:'Условия можно соединять. and — нужно, чтобы оба были True: категория «еда» и сумма больше 400.', code:"t['category'] == 'еда' and amount > 400" },
     { t:5.4, text:'Проверим все пять трат. Подходят две — 450 и 1200 из еды. У остальных хотя бы одно условие — False.' },
-    { t:10.4, text:'or — хватит одного True: «кафе» или «еда» — уже три траты. А not переворачивает: not True — это False.', code:"t['category'] == 'кафе' or t['category'] == 'еда'" }],
+    { t:10.4, text:'or — хватит одного True: «кафе» или «еда» — уже три траты. А not переворачивает: not True — это False.', code:"cat == 'кафе' or cat == 'еда'" }],
   hud:t => t < 10.6 ? [['and', t < 5.6 ? '?' : '2 из 5']] : [['or', '3 из 5']],
   frame:t => introCam(t, 17),
   draw(t, D){
     const CX = -3.05, AX = -1.7, XA = -.35, XB = 1.0, XR = 2.55, RY = r => 3.35 - r * .6, wd = pd6Wide(), sw = seg(t, 10.6, 11.4);
     const A = PY2_TR.map(([c]) => c === 'еда'), B = PY2_TR.map(([, v]) => v > 400), B2 = PY2_TR.map(([c]) => c === 'кафе');
-    pdHead(D, CX, 3.95, 0, 1.6 * seg(t, .3, .7, backOut), 'category', {}); pdHead(D, AX, 3.95, 0, 1.0 * seg(t, .4, .8, backOut), 'amount', {});
+    pyHead(D, CX, 3.95, 0, 1.6 * seg(t, .3, .7, backOut), 'category', {}); pyHead(D, AX, 3.95, 0, 1.0 * seg(t, .4, .8, backOut), 'amount', {});
     PY2_TR.forEach(([c, v], r) => { const p = seg(t, .5 + r * .1, .9 + r * .1, backOut); if (p <= .003) return;
-      pdCell(D, CX, RY(r), 0, 1.6 * p, c, PY_T.str, { h:.5 * p, d:.4, labelSize:34 }); pdCell(D, AX, RY(r), 0, 1.0 * p, String(v), PY_T.int, { h:.5 * p, d:.4, labelSize:34 }); });
+      pyCell(D, CX, RY(r), 0, 1.6 * p, c, PY_T.str, { h:.5 * p, d:.4, labelSize:34 }); pyCell(D, AX, RY(r), 0, 1.0 * p, String(v), PY_T.int, { h:.5 * p, d:.4, labelSize:34 }); });
     const ha = seg(t, 1.4, 1.8, backOut), hb = seg(t, 2.4, 2.8, backOut);
-    pdHead(D, XA, 3.95, 0, 1.15 * ha, wd ? "== 'еда'" : 'еда?', { color:0x4A5368, labelSize:34 });
-    pdHead(D, XB, 3.95, 0, 1.15 * hb, sw >= .5 ? (wd ? "== 'кафе'" : 'кафе?') : '> 400', { color:0x4A5368, labelSize:34, rx:Math.PI * 2 * sw });
-    pdHead(D, XR, 3.95, 0, 1.2 * seg(t, 5.6, 6.0, backOut), sw >= .5 ? 'or' : 'and', { color:PD_MASK_HEAD, rx:Math.PI * 2 * sw });
+    pyHead(D, XA, 3.95, 0, 1.15 * ha, wd ? "== 'еда'" : 'еда?', { color:0x4A5368, labelSize:34 });
+    pyHead(D, XB, 3.95, 0, 1.15 * hb, sw >= .5 ? (wd ? "== 'кафе'" : 'кафе?') : '> 400', { color:0x4A5368, labelSize:34, rx:Math.PI * 2 * sw });
+    pyHead(D, XR, 3.95, 0, 1.2 * seg(t, 5.6, 6.0, backOut), sw >= .5 ? 'or' : 'and', { color:PD_MASK_HEAD, rx:Math.PI * 2 * sw });
     PY2_TR.forEach((_, r) => {
       const ta = seg(t, 1.8 + r * .15, 2.2 + r * .15, backOut), tb = seg(t, 2.8 + r * .15, 3.2 + r * .15, backOut), tr = seg(t, 6.0 + r * .5, 6.4 + r * .5, backOut);
       const bv = sw >= .5 ? B2[r] : B[r], rv = sw >= .5 ? (A[r] || B2[r]) : (A[r] && B[r]);
-      if (ta > .003) pdCell(D, XA, RY(r), 0, 1.15 * ta, A[r] ? 'True' : 'False', A[r] ? PD_TRUE : PD_FALSE, { h:.5 * ta, d:.4, labelSize:32 });
-      if (tb > .003) pdCell(D, XB, RY(r), 0, 1.15 * tb, bv ? 'True' : 'False', bv ? PD_TRUE : PD_FALSE, { h:.5 * tb, d:.4, labelSize:32, rx:Math.PI * 2 * sw });
-      if (tr > .003) pdCell(D, XR, RY(r), .25 * (rv ? 1 : 0), 1.2 * tr, rv ? 'True' : 'False', rv ? PD_TRUE : PD_FALSE, { h:.5 * tr, d:.4, labelSize:32, rx:Math.PI * 2 * sw, glow:rv ? .25 : 0 });
+      if (ta > .003) pyCell(D, XA, RY(r), 0, 1.15 * ta, A[r] ? 'True' : 'False', A[r] ? PD_TRUE : PD_FALSE, { h:.5 * ta, d:.4, labelSize:32 });
+      if (tb > .003) pyCell(D, XB, RY(r), 0, 1.15 * tb, bv ? 'True' : 'False', bv ? PD_TRUE : PD_FALSE, { h:.5 * tb, d:.4, labelSize:32, rx:Math.PI * 2 * sw });
+      if (tr > .003) pyCell(D, XR, RY(r), .25 * (rv ? 1 : 0), 1.2 * tr, rv ? 'True' : 'False', rv ? PD_TRUE : PD_FALSE, { h:.5 * tr, d:.4, labelSize:32, rx:Math.PI * 2 * sw, glow:rv ? .25 : 0 });
     });
     D.text({ x:XR, y:.35, z:.1, text:'not True → False', size:12, mono:true, color:C.ink, bg:PILL_HOT, alpha:seg(t, 13.6, 14.0) });
   } },
 
-{ title:'for — каждый по очереди', dur:17.5, poster:10.8,
+{ title:'for — по очереди', dur:17.5, poster:10.8,
   beats:[
     { t:.3, text:'Цикл for берёт элементы списка по очереди и для каждого выполняет блок с отступом.', code:'for t in transactions:' },
     { t:4.8, text:'Классика — накопитель. total начинается с нуля, и на каждом шаге к нему прибавляется сумма: 450, 570, 950, 2150, 2450.', code:"    total += t['amount']" },
@@ -9553,7 +9571,7 @@ const PY3_SCENES = [
     }
   } },
 
-{ title:'while, break, continue', dur:18.5, poster:16.4,
+{ title:'while и break', dur:18.5, poster:16.4,
   beats:[
     { t:.3, text:'while крутится, пока условие True. Тратим из бюджета 1000: 450, 120, 380 — уже 950. Следующая, 1200, не влезает — и цикл остановился.', code:'while spent + amounts[i] <= 1000:' },
     { t:6.4, text:'break выходит из цикла досрочно: нашли первую трату больше 1000 — и дальше не смотрим.', code:"if t['amount'] > 1000: break" },
@@ -9585,7 +9603,7 @@ const PY3_SCENES = [
     if (inB){
       const ci = clamp((t - SC(0)) / .7, 0, 3);
       D.text({ x:X(ci), y:CY - .75, z:.2, text:'▲', size:14, color:BLUE_INK, alpha:seg(t, 6.6, 6.9) });
-      D.box({ x:X(3), y:1.8, z:.2, w:1.3 * seg(t, SC(3) + .4, SC(3) + .9, backOut), h:.56, d:.4, color:0xC0504A, label:'break', labelColor:'#FFFFFF', labelSize:40, shadow:false, round:.5 });
+      pyBox(D, { x:X(3), y:1.8, z:.2, w:1.3 * seg(t, SC(3) + .4, SC(3) + .9, backOut), h:.56, d:.4, color:0xC0504A, label:'break', labelColor:'#FFFFFF', textSize:12, shadow:false, round:.5 });
       D.text({ x:X(4), y:CY - .8, z:.1, text:'не смотрели', size:11, color:C.muted, alpha:seg(t, SC(3) + 1.0, SC(3) + 1.4) });
     }
     if (inC){
@@ -9596,11 +9614,11 @@ const PY3_SCENES = [
     }
   } },
 
-{ title:'Список в одну строку', dur:17.5, poster:14.6,
+{ title:'Список за 1 строку', dur:17.5, poster:14.6,
   beats:[
     { t:.3, text:'Часто цикл нужен, чтобы собрать новый список: завели пустой, прошли по данным, проверили условие, добавили. Четыре строки.' },
-    { t:5.6, text:'List comprehension делает то же самое в одну строку: что берём, откуда и с каким условием. Результат — [450, 1200].', code:"big = [t['amount'] for t in transactions if t['amount'] > 400]" },
-    { t:11.0, text:'Можно и преобразовать каждый элемент: суммы в тысячах. Читается почти как фраза: «a делить на тысячу для каждого a в amounts».', code:'[a / 1000 for a in amounts]   # [0.45, 0.12, 0.38, 1.2, 0.3]' }],
+    { t:5.6, text:'List comprehension делает то же самое в одну строку: что берём, откуда и с каким условием. Результат — [450, 1200].', code:"big = [a for a in amounts if a > 400]" },
+    { t:11.0, text:'Можно и преобразовать каждый элемент: суммы в тысячах. Читается почти как фраза: «a делить на тысячу для каждого a в amounts».', code:'[a / 1000 for a in amounts]  # [0.45, …]' }],
   hud:t => t < 5.6 ? [['строк', '4']] : [['строк', '1']],
   frame:t => introCam(t, 17.5),
   draw(t, D){
@@ -9614,7 +9632,7 @@ const PY3_SCENES = [
       const sc = wd ? 2.6 : 2.2, ws = S.map(s => s[1] * sc), G = .12, tot = ws.reduce((a, b) => a + b, 0) + G * (ws.filter(w => w > 0).length - 1);
       let x = -tot / 2;
       S.forEach(([lab, w0, c, cap], j) => { const w = ws[j]; if (w <= 0) return; const cx = x + w / 2; x += w + G;
-        D.box({ x:cx, y:3.25, z:0, w:w * seg1, h:.64, d:.45, color:c, label:lab, labelSize:34, shadow:false, round:.5, rx:Math.PI * 2 * tr, glow:.3 * winK(t, 7.0 + j * .9, 8.2 + j * .9, .2, .4) });
+        pyBox(D, { x:cx, y:3.25, z:0, w:w * seg1, h:.64, d:.45, color:c, label:lab, textSize:wd ? 12 : 11, shadow:false, round:.5, rx:Math.PI * 2 * tr, glow:.3 * winK(t, 7.0 + j * .9, 8.2 + j * .9, .2, .4) });
         D.text({ x:cx, y:2.6, z:.1, text:cap, size:12, color:C.muted, alpha:seg(t, 7.0 + j * .9, 7.4 + j * .9) });
       });
       D.text({ x:-tot / 2 - .3, y:3.25, z:.1, text:'[', size:26, weight:700, mono:true, color:C.ink, alpha:seg1 });
@@ -9625,7 +9643,7 @@ const PY3_SCENES = [
     }
   } },
 
-{ title:'Зачем это в ML: цикл обучения', dur:18.5, poster:16.2,
+{ title:'Обучение по эпохам', dur:18.5, poster:16.2,
   beats:[
     { t:.3, text:'Обучение модели — это цикл for по эпохам. Эпоха — один проход по всем данным, после него смотрим ошибку на проверке.', code:'for epoch in range(1, 21):' },
     { t:5.8, text:'Ошибка падает: 0.90, 0.71, 0.60, 0.55, 0.53. А потом начинает расти — модель переобучается.', code:'    loss = train_one_epoch()' },
@@ -9633,27 +9651,27 @@ const PY3_SCENES = [
   hud:t => [['эпоха', String(Math.max(1, Math.min(7, Math.floor((t - 6.2) / .75) + 1)))], ['лучшая', t < 12 ? '—' : '5']],
   frame:t => introCam(t, 18.5),
   draw(t, D){
-    const wd = pd6Wide(), EX = i => (i % 10 - 4.5) * .78, EY = i => 4.0 - Math.floor(i / 10) * .62, ET = i => 6.2 + i * .75;
+    const wd = pd6Wide(), EX = i => (i % 10 - 4.5) * .78, EY = i => 4.02 - Math.floor(i / 10) * .58, ET = i => 6.2 + i * .75;
     for (let i = 0; i < 20; i++){
       const p = seg(t, .5 + i * .05, .9 + i * .05, backOut); if (p <= .003) continue;
       const done = i < 7 && t >= ET(i), skip = i >= 7 && t >= ET(6) + 1.0, best = i === 4 && t >= 12.4;
-      D.box({ x:EX(i), y:EY(i), z:0, w:.62 * p, h:.48 * p, d:.35, color:best ? PD_TRUE : done ? 0xBFD3F7 : 0xE6E9EF, label:String(i + 1), labelSize:38,
+      pyBox(D, { x:EX(i), y:EY(i), z:0, w:.62 * p, h:.46 * p, d:.35, color:best ? PD_TRUE : done ? 0xBFD3F7 : 0xE6E9EF, label:String(i + 1), textSize:11,
               labelColor:done || best ? '#27304A' : '#9AA3B5', alpha:skip ? .35 : 1, shadow:false, round:.5, glow:best ? .3 : done ? .2 * winK(t, ET(i), ET(i) + .6, .1, .3) : 0 });
     }
-    D.text({ x:wd ? -4.2 : 0, y:wd ? 4.0 : 4.6, z:.1, text:'range(1, 21)', size:12, mono:true, color:C.muted, alpha:seg(t, 1.2, 1.6), align:wd ? 'right' : undefined });
-    const A = mAx(-2.6, .55, 5.2, 2.05, [0.5, 7.5], [0.45, 0.95]), fa = seg(t, 5.8, 6.3);
+    D.text({ x:wd ? -4.2 : 0, y:wd ? 4.02 : 4.56, z:.1, text:'range(1, 21)', size:12, mono:true, color:C.muted, alpha:seg(t, 1.2, 1.6), align:wd ? 'right' : undefined });
+    const A = mAx(-2.6, .52, 5.2, 1.86, [0.5, 7.5], [0.45, 0.95]), fa = seg(t, 5.8, 6.3);
     if (fa > .01){
-      D.box({ x:A.cx, y:A.cy + .05, z:-.12, w:5.9, h:2.5, d:.06, color:0xFFFFFF, round:.35, shadow:false, layer:0, alpha:fa });
+      D.box({ x:A.cx, y:A.cy + .03, z:-.12, w:5.9, h:2.22, d:.06, color:0xFFFFFF, round:.35, shadow:false, layer:0, alpha:fa });
       mFrame(D, A, { a:fa, sp:fa, spines:{ l:1, b:1 }, ticks:0 });
       D.text({ x:A.x0 - .3, y:A.y1, z:.1, text:'loss', size:11, mono:true, color:C.muted, alpha:fa });
       const n = PY3_VAL.filter((_, i) => t >= ET(i) + .3).length;
       if (n >= 1) mLine(D, A, PY3_VAL.slice(0, n).map((_, i) => i + 1), PY3_VAL.slice(0, n), { c:0, lw:.04, marker:'o', ms:.07 });
       if (t >= 12.4){ mDot(D, A, 5, 0.53, { r:.12, color:0x3A9E4F, z:.1 }); D.text({ x:A.X(5), y:A.Y(0.53) - .35, z:.1, text:'лучшая · 0.53', size:11, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 12.4, 12.8) }); }
-      D.text({ x:A.X(6.5), y:A.Y(0.53) + .65, z:.1, text:'растёт', size:11, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 10.0, 10.4) });
+      D.text({ x:A.X(6.5), y:A.Y(0.53) + .6, z:.1, text:'растёт', size:11, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 10.0, 10.4) });
     }
     const bp = seg(t, ET(6) + .6, ET(6) + 1.1, backOut);
-    if (bp > .003) D.box({ x:EX(6), y:EY(6) - .62, z:.3, w:1.1 * bp, h:.46 * bp, d:.35, color:0xC0504A, label:'break', labelColor:'#FFFFFF', labelSize:40, shadow:false, round:.5 });
-    D.text({ x:wd ? EX(13) : EX(14), y:EY(13) - .62, z:.1, text:wd ? 'эпохи 8–20 не понадобились' : '8–20 не нужны', size:11, color:C.muted, alpha:seg(t, 12.8, 13.2) });
+    if (bp > .003) pyBox(D, { x:EX(6), y:2.88, z:.3, w:1.1 * bp, h:.42 * bp, d:.35, color:0xC0504A, label:'break', labelColor:'#FFFFFF', textSize:11.5, shadow:false, round:.5 });
+    D.text({ x:wd ? -1.45 : -1.35, y:2.88, z:.1, text:wd ? 'эпохи 8–20 не понадобились' : '8–20 не нужны', size:11, color:C.muted, alpha:seg(t, 12.8, 13.2) });
   } }
 ];
 const PY3_META = [
@@ -9726,15 +9744,15 @@ const PY2_LESSON = { short:'Коллекции', title:'Коллекции: list
   intro:{ eyebrow:'Урок 2 · Python', title:'Коллекции — полки, ящики и мешки',
           text:'Список — полка по порядку, словарь — ящики с подписями, множество — только уникальное, кортеж — то, что не меняется. Посчитаем расходы по категориям и посмотрим, где коллекции живут в ML.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 2 Python', text:'Список хранит значения по порядку: к ним обращаются по индексу с нуля, его можно менять, а b = a — это второй ярлык на тот же список, поэтому для отдельной копии нужен copy(). Словарь хранит пары «ключ — значение», и из списка словарей получается таблица трат, а итоги по категориям удобно собирать в словарь. Множество оставляет только уникальное, а кортеж — неизменяемая пара, которую можно распаковать.',
-        rule:'Запомни: порядок — list, подписи — dict, уникальность — set, неизменность — tuple.' },
+  end:{ title:'Коллекции', text:'Список хранит данные по порядку, но b = a создаёт лишь второй ярлык — для отдельной полки нужен copy(). Словарь связывает ключи со значениями и собирает итоги по группам, set оставляет уникальное, а tuple защищает от изменений.',
+        rule:'Запомни: порядок — list, ключи — dict, уникальное — set, неизменное — tuple.' },
   legend:[['#F4A766', 'int'], ['#CDBDF3', 'str'], ['#F7D98B', 'ключ словаря'], ['#2B3550', 'имя переменной'], ['#DCE1EA', 'полка списка']],
   cheat:PY2_CHEAT, scenes:PY2_SCENES };
 const PY3_LESSON = { short:'Условия и циклы', title:'Условия и циклы',
   intro:{ eyebrow:'Урок 3 · Python', title:'Условия и циклы — развилки и повторы',
           text:'if, elif и else как развилка дорог, and, or и not, цикл for с накопителем и range, while, break и continue, список в одну строку. А в конце — как цикл обучения модели сам решает, когда остановиться.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 3 Python', text:'Условие if ведёт программу по одной из дорог: срабатывает первая верная ветка, а and, or и not собирают сложные проверки. Цикл for проходит по элементам по очереди — так считают итоги через накопитель, — while повторяет, пока условие верно, break выходит досрочно, а continue пропускает шаг. Список по условию собирается одной строкой, а обучение модели — тот же цикл по эпохам с ранней остановкой.',
+  end:{ title:'Условия и циклы', text:'Условие if выбирает первую верную ветку, а and, or и not объединяют проверки. Цикл for обходит элементы по очереди и копит итоги, while ждёт смены условия, break выходит досрочно — так работает и ранняя остановка обучения.',
         rule:'Запомни: if решает, for повторяет, break останавливает.' },
   legend:[['#8DD3A8', 'True'], ['#D5DAE3', 'False'], ['#F4A766', 'сумма'], ['#CDBDF3', 'категория'], ['#2B3550', 'переменная']],
   cheat:PY3_CHEAT, scenes:PY3_SCENES };
@@ -9743,7 +9761,7 @@ const PY3_LESSON = { short:'Условия и циклы', title:'Условия
    PYTHON lessons 4 (functions) and 5 (errors)
    ========================================================================= */
 function py4Mach(D, x, y, w, h, label, o = {}){
-  D.box(Object.assign({ x, y, z:0, w, h, d:.8, color:0x3A4360, label, labelColor:'#FFFFFF', labelSize:36, round:.5, shadow:false }, o));
+  pyBox(D, Object.assign({ x, y, z:0, w, h, d:.8, color:0x3A4360, label, labelColor:'#FFFFFF', textSize:12, round:.5, shadow:false }, o));
 }
 /* a highlight band behind code line i of a pyCode card g */
 function py4Band(D, g, i, color, k, o = {}){
@@ -9765,14 +9783,14 @@ function py5Path(D, g, path, t, a){
 /* a small dark "screen" box showing printed text */
 function py4Screen(D, x, y, text, k, o = {}){
   if (k <= .003) return;
-  D.box({ x, y, z:0, w:(o.w ?? 2.2) * k, h:.62 * k, d:.2, color:0x1E2433, label:text, labelColor:'#7CF0A6', labelSize:o.size ?? 34, round:.4, shadow:false, alpha:o.alpha ?? 1 });
+  pyBox(D, { x, y, z:0, w:(o.w ?? 2.2) * k, h:.62 * k, d:.2, color:0x1E2433, label:text, labelColor:'#7CF0A6', textSize:o.textSize ?? 11.5, round:.4, shadow:false, alpha:o.alpha ?? 1 });
 }
 
 /* ---------- Python lesson 4: functions ---------- */
 const PY4_TOT = [['def total(prices):', 0], ['s = 0', 1], ['for p in prices:', 1], ['s += p', 2], ['return s', 1]];
 const PY4_SIG = [['def total_by_category(', 0], ['transactions: list[dict],', 1], ["category: str = 'еда',", 1], [') -> int:', 0], ['"""Сумма расходов по категории."""', 1]];
 const PY4_SCENES = [
-{ title:'Функция — рецепт с именем', dur:16.5, poster:13.2,
+{ title:'Функция — рецепт', dur:16.5, poster:13.2,
   beats:[
     { t:.3, text:'Функция — это рецепт с именем. Пишем его один раз через def, а потом вызываем сколько угодно раз.', code:'def total(prices):' },
     { t:5.6, text:'Внутрь подаём аргументы, наружу получаем результат через return: total([450, 1200, 300]) вернёт 1950.', code:'total([450, 1200, 300])   # 1950' },
@@ -9802,8 +9820,8 @@ const PY4_SCENES = [
 
 { title:'return или print', dur:17.5, poster:14.4,
   beats:[
-    { t:.3, text:'print только показывает значение на экране. А return отдаёт его обратно — в переменную или в следующую операцию.', code:'def show(x): print(x * 2)      def double(x): return x * 2' },
-    { t:5.8, text:'Функция без return возвращает None — «ничего». Поэтому result = show(5) напечатает 10, а в result окажется None.', code:'result = show(5)   # на экране 10, в result — None' },
+    { t:.3, text:'print только показывает значение на экране. А return отдаёт его обратно — в переменную или в следующую операцию.', code:'print(x * 2)  vs  return x * 2' },
+    { t:5.8, text:'Функция без return возвращает None — «ничего». Поэтому result = show(5) напечатает 10, а в result окажется None.', code:'result = show(5)  # result → None' },
     { t:11.2, text:'А с return результат можно использовать дальше: double(5) + 1 — это 11. Правило: функция считает и возвращает, а печатаем снаружи.', code:'double(5) + 1   # 11' }],
   hud:t => t < 6.0 ? [['show(5)', 'экран'], ['double(5)', '10']] : [['show(5)', 'None'], ['double(5)', '10']],
   frame:t => introCam(t, 17.5),
@@ -9832,15 +9850,15 @@ const PY4_SCENES = [
     D.text({ x:R, y:.6, z:.1, text:'double(5) + 1 → 11', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 12.6, 13.1) });
   } },
 
-{ title:'Значения по умолчанию', dur:17, poster:13.8,
+{ title:'Аргументы функции', dur:17, poster:13.8,
   beats:[
-    { t:.3, text:'Параметру можно дать значение по умолчанию. Не передали category — функция возьмёт «еда» и вернёт 1650.', code:"def total_by_category(transactions, category='еда'):" },
-    { t:5.8, text:'Передали своё значение — оно заменит умолчание: для «кафе» получится 380.', code:"total_by_category(transactions, 'кафе')   # 380" },
-    { t:10.6, text:"А если указать имя — category='транспорт', — сразу понятно, что куда передаём, и аргументы не перепутать. Получится 120.", code:"total_by_category(transactions, category='транспорт')   # 120" }],
+    { t:.3, text:'Параметру можно дать значение по умолчанию. Не передали category — функция возьмёт «еда» и вернёт 1650.', code:"total_by_category(transactions)  # 1650" },
+    { t:5.8, text:'Передали своё значение — оно заменит умолчание: для «кафе» получится 380.', code:"total_by_category(tx, 'кафе')  # 380" },
+    { t:10.6, text:"А если указать имя — category='транспорт', — сразу понятно, что куда передаём, и аргументы не перепутать. Получится 120.", code:"…(tx, category='транспорт')  # 120" }],
   hud:t => [['category', t < 6.4 ? "'еда'" : t < 11.4 ? "'кафе'" : "'транспорт'"]],
   frame:t => introCam(t, 17),
   draw(t, D){
-    const wd = pd6Wide(), MX = wd ? -.2 : -.35, MY = 2.45, OX = wd ? 3.45 : 3.55, SL = MX - 1.35, SC = MX + 1.45, SY = 3.75;
+    const wd = pd6Wide(), MX = wd ? -.2 : -.35, MY = 2.32, OX = wd ? 3.45 : 3.55, SL = MX - 1.35, SC = MX + 1.45, SY = 3.52;
     const mp = seg(t, .5, 1.1, backOut);
     if (mp > .003) py4Mach(D, MX, MY, 4.8 * mp, 1.0 * mp, 'total_by_category', { labelSize:30 });
     const sp = seg(t, .9, 1.4, backOut);
@@ -9867,11 +9885,11 @@ const PY4_SCENES = [
       D.text({ x:(i - 1) * (wd ? 2.9 : 3.05), y:1.15, z:.1, text:s, size:12, mono:true, color:C.ink, bg:i === 2 ? PILL_HOT : TAG, alpha:seg(t, t0, t0 + .4) }));
   } },
 
-{ title:'Что внутри — остаётся внутри', dur:17, poster:12.0,
+{ title:'Локальные переменные', dur:17, poster:12.0,
   beats:[
     { t:.3, text:'Переменные, созданные внутри функции, — локальные. s и p живут только пока функция работает.', code:'result = total([450, 1200, 300])' },
     { t:5.6, text:'Функция закончилась — её переменные исчезли. Снаружи остаётся только то, что отдал return.', code:'return s   # наружу уходит только 1950' },
-    { t:10.6, text:"Поэтому print(s) снаружи даст ошибку NameError: имени s там просто нет. Функция не мусорит в остальной программе.", code:"print(s)   # NameError: name 's' is not defined" }],
+    { t:10.6, text:"Поэтому print(s) снаружи даст ошибку NameError: имени s там просто нет. Функция не мусорит в остальной программе.", code:"print(s)  # NameError: 's' not defined" }],
   hud:t => t < 5.9 ? [['s', t < 2.4 ? '0' : t < 3.3 ? '450' : t < 4.2 ? '1650' : '1950']] : [['result', '1950']],
   frame:t => introCam(t, 17),
   draw(t, D){
@@ -9898,11 +9916,11 @@ const PY4_SCENES = [
     D.text({ x:0, y:.75, z:.1, text:"print(s) → NameError: name 's' is not defined", size:12, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 11.2, 11.7) });
   } },
 
-{ title:'Подсказки типов и docstring', dur:17.5, poster:14.0,
+{ title:'Типы и docstring', dur:17.5, poster:14.0,
   beats:[
-    { t:.3, text:'Подсказки типов показывают, что функция ждёт и что вернёт: список словарей и строку на входе, целое число на выходе.', code:'def total_by_category(transactions: list[dict], category: str = …) -> int:' },
+    { t:.3, text:'Подсказки типов показывают, что функция ждёт и что вернёт: список словарей и строку на входе, целое число на выходе.', code:'def total_by_category(…) -> int:' },
     { t:5.8, text:'Docstring — короткое описание в тройных кавычках сразу под def. Его покажут help() и подсказка в редакторе.', code:'help(total_by_category)' },
-    { t:10.8, text:'Python эти подсказки не проверяет: передай 123 вместо строки — ошибки не будет, просто 0. Подсказки — для людей и редактора.', code:'total_by_category(transactions, 123)   # 0, без ошибки' }],
+    { t:10.8, text:'Python эти подсказки не проверяет: передай 123 вместо строки — ошибки не будет, просто 0. Подсказки — для людей и редактора.', code:'total_by_category(tx, 123)  # 0' }],
   hud:t => [['вход', 'list[dict], str'], ['выход', 'int']],
   frame:t => introCam(t, 17.5),
   draw(t, D){
@@ -9923,7 +9941,7 @@ const PY4_SCENES = [
   beats:[
     { t:.3, text:'ML-проект — это цепочка функций. load_data читает файл, preprocess чистит данные, train обучает модель, evaluate считает качество.', code:"df = load_data('orders.csv')" },
     { t:5.8, text:'Каждая функция берёт то, что вернула предыдущая. Захотел поменять чистку — правишь одну функцию, а не весь скрипт.', code:'X, y = preprocess(df);   model = train(X, y)' },
-    { t:10.8, text:'А pd.read_csv, model.fit и accuracy_score — это тоже просто функции с аргументами. Ты уже умеешь их читать.', code:'model.fit(X, y)   # тоже функция с аргументами' }],
+    { t:10.8, text:'А pd.read_csv, model.fit и accuracy_score — это тоже просто функции с аргументами. Ты уже умеешь их читать.', code:'model.fit(X, y)  # вызов с аргументами' }],
   hud:t => [['функций', '4']],
   frame:t => introCam(t, 17),
   draw(t, D){
@@ -10046,7 +10064,7 @@ const PY5_SCENES = [
       const a1 = seg(t, 2.0, 2.5, backOut) * (1 - seg(t, 5.6, 6.0));
       if (a1 > .003) pyVal(D, RX, 1.6, 'amount = 450', 'int', { w:2.4 * a1, h:.62 * a1, labelSize:30, alpha:fa });
       py4Screen(D, RX, 1.6, 'Введите число', seg(t, 8.7, 9.2, backOut), { w:2.5, alpha:fa, size:30 });
-      D.text({ x:RX, y:.9, z:.1, text:'программа работает дальше', size:12, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 9.5, 9.9) * fa });
+      D.text({ x:wd ? RX : 0, y:wd ? .9 : .78, z:.1, text:'программа работает дальше', size:12, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 9.5, 9.9) * fa });
     }
     const EX = [["int('abc')", 'ValueError', 'не число'], ['10 / 0', 'ZeroDivisionError', 'деление на ноль'], ["t['price']", 'KeyError', 'нет ключа']];
     EX.forEach(([code, err, note], i) => {
@@ -10083,16 +10101,16 @@ const PY5_SCENES = [
       D.arrow({ a:[A[0] + ux * .9, A[1] + uy * .5, .2], b:[Bb[0] - ux * .9, Bb[1] - uy * .5, .2], color:'#9AA3B5', alpha:al }); });
     Object.entries(B).forEach(([k, [x, y, lab, col, t0]]) => {
       const p = seg(t, t0, t0 + .6, backOut); if (p <= .003) return;
-      D.box({ x, y, z:0, w:(wd ? 3.4 : 3.6) * p, h:.8 * p, d:.5, color:mixHex(0xE6E9EF, col, .35 + .65 * lit[k]), label:lab, labelSize:32, labelColor:C.ink, round:.5, shadow:false, glow:.25 * lit[k] });
+      pyBox(D, { x, y, z:0, w:(wd ? 3.4 : 3.6) * p, h:.8 * p, d:.5, color:mixHex(0xE6E9EF, col, .35 + .65 * lit[k]), label:lab, textSize:12, labelColor:C.ink, round:.5, shadow:false, glow:.25 * lit[k] });
     });
     D.text({ x:wd ? -3.3 : -3.2, y:3.75, z:.1, text:t < 10.8 ? "text = '450'" : "text = 'abc'", size:12, mono:true, color:'#FFFFFF', bg:t < 10.8 ? GREEN_INK : '#C0504A', alpha:seg(t, 1.4, 1.8) });
   } },
 
 { title:'raise — своя проверка', dur:17.5, poster:15.0,
   beats:[
-    { t:.3, text:'Ошибки можно бросать и самому — через raise. Это способ сказать: «с такими данными дальше нельзя».', code:"raise ValueError('Сумма должна быть положительной')" },
+    { t:.3, text:'Ошибки можно бросать и самому — через raise. Это способ сказать: «с такими данными дальше нельзя».', code:"raise ValueError('Сумма <= 0')" },
     { t:5.6, text:'Функция validate_transaction проверяет каждую покупку: все поля на месте, сумма больше нуля. Хорошая покупка проходит дальше.', code:'validate_transaction(t)   # всё в порядке' },
-    { t:9.8, text:'А сумма −50 или покупка без категории — остановка с понятным сообщением, а не тихая ошибка в итогах.', code:"validate_transaction({'amount': -50, …})   # ValueError" }],
+    { t:9.8, text:'А сумма −50 или покупка без категории — остановка с понятным сообщением, а не тихая ошибка в итогах.', code:"validate_transaction(bad)  # ValueError" }],
   hud:t => [['прошло', t < 7.6 ? '0' : '1'], ['остановлено', t < 11.2 ? '0' : t < 14.2 ? '1' : '2']],
   frame:t => introCam(t, 17.5),
   draw(t, D){
@@ -10156,14 +10174,14 @@ const PY5_SCENES = [
   draw(t, D){
     const wd = pd6Wide(), RY = r => 3.35 - r * .62, CC = -2.75, CA = -1.55, IX = -3.8, GX = wd ? 1.1 : 1.0, MX = wd ? 3.7 : 3.65, GY = 2.4;
     const ROWS = [['еда', 450], ['транспорт', 120], ['кафе', 380], ['еда', -50], ['дом', 300]];
-    pdHead(D, CC, 4.0, 0, 1.35 * seg(t, .4, .8, backOut), 'category', {}); pdHead(D, CA, 4.0, 0, 1.0 * seg(t, .5, .9, backOut), 'amount', {});
+    pyHead(D, CC, 4.0, 0, 1.35 * seg(t, .4, .8, backOut), 'category', {}); pyHead(D, CA, 4.0, 0, 1.0 * seg(t, .5, .9, backOut), 'amount', {});
     const scan = t >= 6.0 ? Math.min(3, Math.floor((t - 6.0) / .6)) : -1, stop = seg(t, 8.0, 8.3);
     ROWS.forEach(([c, a], r) => {
       const p = seg(t, .6 + r * .1, 1.0 + r * .1, backOut); if (p <= .003) return;
       const bad = a <= 0, hl = bad ? seg(t, 2.0, 2.5) : 0;
-      pdIdx(D, IX, RY(r), 0, r, { w:.5 * p, h:.46 * p, d:.4 * p });
-      pdCell(D, CC, RY(r), 0, 1.35 * p, c, PY_T.str, { h:.54 * p, d:.45 * p, alpha:r > 3 && t > 8 ? .45 : 1 });
-      pdCell(D, CA, RY(r), 0, 1.0 * p, String(a), bad ? mixHex(PY_T.int, PY_T.err, hl) : PY_T.int, { h:.54 * p, d:.45 * p, glow:bad ? .3 * winK(t, 2.0, 4.0, .3, .5) : 0, alpha:r > 3 && t > 8 ? .45 : 1 });
+      pyIdx(D, IX, RY(r), 0, r, { w:.5 * p, h:.46 * p, d:.4 * p });
+      pyCell(D, CC, RY(r), 0, 1.35 * p, c, PY_T.str, { h:.54 * p, d:.45 * p, alpha:r > 3 && t > 8 ? .45 : 1 });
+      pyCell(D, CA, RY(r), 0, 1.0 * p, String(a), bad ? mixHex(PY_T.int, PY_T.err, hl) : PY_T.int, { h:.54 * p, d:.45 * p, glow:bad ? .3 * winK(t, 2.0, 4.0, .3, .5) : 0, alpha:r > 3 && t > 8 ? .45 : 1 });
       if (scan >= r && t >= 6.0 + r * .6) D.sphere({ x:CA + .72, y:RY(r), z:.3, r:.09, color:bad ? 0xC0504A : 0x25804D, shadow:false, layer:61, alpha:seg(t, 6.0 + r * .6, 6.2 + r * .6) });
     });
     D.text({ x:CA + 1.75, y:RY(3), z:.1, text:'битая строка', size:11, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 2.4, 5.8, .3, .3) });
@@ -10171,7 +10189,7 @@ const PY5_SCENES = [
     if (gp > .003){
       py4Mach(D, GX, GY, 1.75 * gp, 1.2 * gp, 'validate()', { labelSize:30, color:mixHex(0x3A4360, 0xC0504A, stop) });
       D.arrow({ a:[CA + .9, GY, .3], b:[GX - .95, GY, .3], color:'#9AA3B5', alpha:gp });
-      D.box({ x:MX, y:GY, z:0, w:1.4 * gp, h:1.2 * gp, d:.9, color:mixHex(GLASS, 0xD5DAE3, stop), label:'model', labelColor:'#27304A', labelSize:30, round:.4, shadow:false, alpha:.85 });
+      pyBox(D, { x:MX, y:GY, z:0, w:1.4 * gp, h:1.2 * gp, d:.9, color:mixHex(GLASS, 0xD5DAE3, stop), label:'model', labelColor:'#27304A', textSize:12, round:.4, shadow:false, alpha:.85 });
       D.arrow({ a:[GX + .95, GY, .3], b:[MX - .78, GY, .3], color:'#9AA3B5', alpha:gp * (1 - .7 * stop) });
     }
     D.text({ x:wd ? 2.3 : 0, y:wd ? 1.25 : .3, z:.1, text:'ValueError: строка 3: amount = -50', size:12, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 8.3, 8.7) });
@@ -10275,7 +10293,7 @@ const PY4_LESSON = { short:'Функции', title:'Функции',
   intro:{ eyebrow:'Урок 4 · Python', title:'Функции — рецепты с именем',
           text:'Как дать куску кода имя и вызывать его снова, чем return отличается от print, значения по умолчанию и аргументы по имени, где живут переменные функции, подсказки типов и docstring. И почему ML-проект — это цепочка функций.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 4 Python', text:'Функция — это рецепт с именем: пишем его один раз через def и вызываем с разными аргументами, а результат забираем через return. print только показывает значение, а функция без return отдаёт None. Значения по умолчанию делают аргументы необязательными, переменные внутри функции живут только во время вызова, а подсказки типов и docstring объясняют людям, что функция ждёт и что вернёт. Из таких маленьких функций и собирают ML-пайплайн.',
+  end:{ title:'Функции', text:'Функция через def даёт коду имя и возвращает результат через return, тогда как без него вернётся None. Локальные переменные живут только внутри вызова, а значения по умолчанию, типы и docstring делают ML-пайплайн понятным.',
         rule:'Запомни: функция считает и возвращает, а печатаем снаружи.' },
   legend:[['#3A4360', 'функция'], ['#E6E9EF', 'аргумент'], ['#F4A766', 'возвращённое значение'], ['#2B3550', 'имя переменной']],
   cheat:PY4_CHEAT, scenes:PY4_SCENES };
@@ -10283,7 +10301,7 @@ const PY5_LESSON = { short:'Обработка ошибок', title:'Обраб�
   intro:{ eyebrow:'Урок 5 · Python', title:'Ошибки — читать, ловить и бросать',
           text:'Что такое исключение и как читать traceback, try и except как план Б, блоки else и finally, своя проверка через raise, почему нельзя глушить все ошибки подряд. И зачем данные для модели проверяют на входе.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 5 Python', text:'Исключение останавливает программу, а traceback показывает, что и где сломалось — читаем его снизу. Опасный код кладём в try, а в except ловим только ожидаемые ошибки, чтобы программа работала дальше; else срабатывает без ошибки, finally — всегда. Через raise мы сами останавливаем работу на плохих данных с понятным сообщением, а except без типа опасен: он прячет даже опечатки и даёт тихие неправильные итоги.',
+  end:{ title:'Обработка ошибок', text:'Исключение останавливает программу, а причину и строку ищут внизу traceback. Опасный код кладут в try, в except ловят только ожидаемые ошибки, а плохие данные на входе в ML-пайплайн останавливают сразу через raise.',
         rule:'Запомни: лови только то, что ждёшь, — остальное пусть падает громко.' },
   legend:[['#EE827A', 'исключение'], ['#BFD3F7', 'try'], ['#BFE6CD', 'else · всё хорошо'], ['#FFE3A3', 'finally · всегда']],
   cheat:PY5_CHEAT, scenes:PY5_SCENES };
@@ -10295,7 +10313,7 @@ const PY6_TX = [['2026-03-02', 'еда', 450, 'продукты'], ['2026-03-02'
                 ['2026-03-04', 'еда', 1200, 'продукты'], ['2026-03-05', 'дом', 300, 'лампочки']];
 const PY6_OBJ = 0xFFE3BC, PY6_BP = 0xDCE6FB, PY6_TERM = 0x27304A;
 function py6Card(D, x, y, label, o = {}){
-  D.box(Object.assign({ x, y, z:0, w:2.4, h:.58, d:.35, color:PY6_OBJ, label, labelSize:34, round:.5, shadow:false }, o));
+  pyBox(D, Object.assign({ x, y, z:0, w:2.4, h:.58, d:.35, color:PY6_OBJ, label, textSize:11.5, round:.5, shadow:false }, o));
 }
 function py6Panel(D, x, y, w, h, a, o = {}){
   if (a < .01) return;
@@ -10311,10 +10329,10 @@ function py6Term(D, x, y, w, lines, a, o = {}){
 }
 
 const PY6_SCENES = [
-{ title:'Класс — чертёж, объект — вещь', dur:17, poster:13.8,
+{ title:'Класс — это чертёж', dur:17, poster:13.8,
   beats:[
     { t:.3, text:'Класс — это чертёж. В нём записано, из чего состоит каждая транзакция: дата, категория, сумма и описание.', code:'class Transaction:' },
-    { t:5.4, text:'По одному чертежу можно сделать сколько угодно объектов. Каждый объект — отдельная транзакция со своими значениями.', code:"t1 = Transaction('2026-03-02', 'еда', 450, 'продукты')" },
+    { t:5.4, text:'По одному чертежу можно сделать сколько угодно объектов. Каждый объект — отдельная транзакция со своими значениями.', code:"t1 = Transaction('2026-03-02', 'еда', …)" },
     { t:11.2, text:'Объект помнит, из какого класса он сделан: type(t1) — Transaction. Чертёж один, а объектов — пять.', code:'type(t1)   # Transaction' }],
   hud:t => [['класс', 'Transaction'], ['объектов', String(PY6_TX.filter((_, i) => t >= 6.2 + i * .9).length)]],
   frame:t => introCam(t, 17),
@@ -10339,7 +10357,7 @@ const PY6_SCENES = [
 
 { title:'__init__ и self', dur:18, poster:14.4,
   beats:[
-    { t:.3, text:'Как объект получает свои значения? Специальный метод __init__ запускается сам в момент создания объекта.', code:'def __init__(self, date, category, amount, description):' },
+    { t:.3, text:'Как объект получает свои значения? Специальный метод __init__ запускается сам в момент создания объекта.', code:'def __init__(self, date, category, …):' },
     { t:5.2, text:'self — это «этот самый объект». Строка self.amount = amount кладёт сумму внутрь именно этого объекта.', code:'self.amount = amount' },
     { t:10.8, text:'Значения внутри объекта называют атрибутами. Снаружи их достают через имя и точку: t1.amount — 450. А self — то же самое, только изнутри класса.', code:'t1.amount   # 450' }],
   hud:t => t < 10.8 ? [['внутри', 'self']] : [['снаружи', 't1'], ['t1.amount', '450']],
@@ -10367,11 +10385,11 @@ const PY6_SCENES = [
       pyName(D, sx, 2.55, sw < .5 ? 'self' : 't1', { alpha:clamp01(sp * 2), rx:Math.PI * 2 * sw });
       D.line({ a:[sx, 2.27, -.05], b:[-tot / 2 - .1, 1.9, 0], color:'#55607E', width:.025, alpha:sp });
     }
-    D.text({ x:XS[2], y:wd ? 3.25 : 2.55, z:.2, text:wd ? 'self.amount = amount' : 'self.amount', size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:winK(t, 7.2, 10.6, .3, .3) });
-    D.text({ x:XS[2], y:wd ? 3.25 : 2.55, z:.2, text:'t1.amount → 450', size:13, mono:true, color:'#FFFFFF', bg:GREEN_INK, alpha:seg(t, 11.6, 12.1) });
+    D.text({ x:XS[2], y:2.62, z:.2, text:wd ? 'self.amount = amount' : 'self.amount', size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:winK(t, 7.2, 10.6, .3, .3) });
+    D.text({ x:XS[2], y:2.62, z:.2, text:'t1.amount → 450', size:13, mono:true, color:'#FFFFFF', bg:GREEN_INK, alpha:seg(t, 11.6, 12.1) });
   } },
 
-{ title:'Методы — действия объекта', dur:17, poster:13.4,
+{ title:'Методы объекта', dur:17, poster:13.4,
   beats:[
     { t:.3, text:'Кроме данных, в классе живут действия — методы. Это функции внутри класса, и первым параметром у них всегда идёт self.', code:'def is_big(self, limit=1000):' },
     { t:5.4, text:'Метод работает с данными своего объекта: у t1 сумма 450, и t1.is_big() даёт False, а у t4 — 1200, и is_big() даёт True.', code:'t1.is_big()   # False      t4.is_big()   # True' },
@@ -10395,10 +10413,10 @@ const PY6_SCENES = [
     D.text({ x:0, y:.5, z:.2, text:'объект = данные + действия', size:13, weight:700, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 11.4, 11.9) });
   } },
 
-{ title:'__str__ — понятный print', dur:15.5, poster:12.6,
+{ title:'__str__ для print()', dur:15.5, poster:12.6,
   beats:[
     { t:.3, text:'Если просто напечатать объект, Python покажет служебную строку: имя класса и адрес в памяти. Читать такое неудобно.', code:'print(t1)' },
-    { t:5.2, text:'Специальный метод __str__ говорит, как объект выглядит текстом. Возвращаем из него аккуратную f-строку.', code:"def __str__(self): return f'{self.date} · {self.category} · {self.amount} ₽'" },
+    { t:5.2, text:'Специальный метод __str__ говорит, как объект выглядит текстом. Возвращаем из него аккуратную f-строку.', code:"def __str__(self):  # текст для print" },
     { t:10.2, text:'Теперь print(t1) печатает «2026-03-02 · еда · 450 ₽» — сразу понятно, что внутри.', code:'print(t1)   # 2026-03-02 · еда · 450 ₽' }],
   hud:t => [['__str__', t < 5.6 ? 'нет' : 'есть']],
   frame:t => introCam(t, 15.5),
@@ -10414,7 +10432,7 @@ const PY6_SCENES = [
     D.text({ x:0, y:.38, z:.1, text:'print вызывает __str__', size:12, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 11.0, 11.4) });
   } },
 
-{ title:'BudgetTracker — объект с объектами', dur:19.5, poster:13.6,
+{ title:'Класс BudgetTracker', dur:19.5, poster:13.6,
   beats:[
     { t:.3, text:'Соберём трекер. Объект BudgetTracker хранит список items, а в нём — объекты Transaction.', code:'tracker = BudgetTracker()   # items = []' },
     { t:4.8, text:'Метод add кладёт транзакцию в список. Пять покупок — и total() складывает их суммы: 2450.', code:'tracker.add(t1)  …  tracker.total()   # 2450' },
@@ -10440,24 +10458,24 @@ const PY6_SCENES = [
     [['еда', 1650], ['транспорт', 120], ['кафе', 380], ['дом', 300]].forEach(([c, v], r) => {
       const p = seg(t, 10.8 + r * .4, 11.3 + r * .4, backOut); if (p <= .003) return;
       const y = 2.2 - r * .55, a = 1 - .55 * rm * (c === 'кафе' ? 1 : 0);
-      pdIdx(D, RX - .62, y, 0, c, { w:1.45 * p, h:.46 * p, d:.35 * p, labelSize:34, alpha:a });
-      pdCell(D, RX + .72, y, 0, 1.0 * p, String(v), PY_T.int, { h:.5 * p, d:.4 * p, alpha:a });
+      pyIdx(D, RX - .62, y, 0, c, { w:1.45 * p, h:.46 * p, d:.35 * p, labelSize:34, alpha:a });
+      pyCell(D, RX + .72, y, 0, 1.0 * p, String(v), PY_T.int, { h:.5 * p, d:.4 * p, alpha:a });
     });
   } },
 
 { title:'Зачем это в ML', dur:17, poster:13.6,
   beats:[
     { t:.3, text:'В ML классы повсюду. Модель из scikit-learn — это объект: LinearRegression() создаёт его по чертежу класса.', code:'model = LinearRegression()' },
-    { t:5.2, text:'Пока модель не обучена, коэффициентов у неё нет. fit(X, y) меняет состояние объекта — внутри появляется coef_.', code:'model.fit(X, y)   # теперь model.coef_ → [2.]' },
+    { t:5.2, text:'Пока модель не обучена, коэффициентов у неё нет. fit(X, y) меняет состояние объекта — внутри появляется coef_.', code:'model.fit(X, y)  # model.coef_ → [2.]' },
     { t:10.6, text:'А predict пользуется тем, что объект запомнил: для 4 предсказание — 8. Нейросети в PyTorch — тоже классы.', code:'model.predict([[4]])   # [8.]' }],
   hud:t => [['model.coef_', t < 7.4 ? 'нет' : '[2.]']],
   frame:t => introCam(t, 17),
   draw(t, D){
     const wd = pd6Wide(), MX = wd ? .15 : .2, mp = seg(t, .4, 1.0, backOut), fit = seg(t, 7.2, 7.8), tb = seg(t, 5.4, 5.9, backOut);
     const XX = wd ? -3.55 : -3.4;
-    pdHead(D, XX, 3.55, 0, .75 * tb, 'X', {}); pdHead(D, XX + .85, 3.55, 0, .75 * tb, 'y', {});
+    pyHead(D, XX, 3.55, 0, .75 * tb, 'X', {}); pyHead(D, XX + .85, 3.55, 0, .75 * tb, 'y', {});
     [[1, 2], [2, 4], [3, 6]].forEach(([a, b], r) => { if (tb <= .003) return;
-      pdCell(D, XX, 2.95 - r * .6, 0, .75 * tb, String(a), PY_T.int, { h:.5 * tb, d:.4 * tb }); pdCell(D, XX + .85, 2.95 - r * .6, 0, .75 * tb, String(b), PY_T.int, { h:.5 * tb, d:.4 * tb }); });
+      pyCell(D, XX, 2.95 - r * .6, 0, .75 * tb, String(a), PY_T.int, { h:.5 * tb, d:.4 * tb }); pyCell(D, XX + .85, 2.95 - r * .6, 0, .75 * tb, String(b), PY_T.int, { h:.5 * tb, d:.4 * tb }); });
     D.arrow({ a:[XX + 1.35, 2.35, .3], b:[MX - 1.65, 2.35, .3], color:'#9AA3B5', alpha:seg(t, 5.8, 6.2) });
     if (t > 6.0 && t < 7.4) for (let q = 0; q < 3; q++){ const u = clamp01((t - 6.0 - q * .25) / .9);
       D.sphere({ x:lerp(XX + 1.35, MX - 1.6, u), y:2.35, z:.35, r:.07, color:C.orange, alpha:hop(u), shadow:false, layer:61 }); }
@@ -10533,7 +10551,7 @@ function py7Bars(D, x, top, w, n, a, o = {}){
 }
 
 const PY7_SCENES = [
-{ title:'Файл живёт дольше программы', dur:16.5, poster:12.0,
+{ title:'Зачем нужны файлы', dur:16.5, poster:12.0,
   beats:[
     { t:.3, text:'Пока программа работает, транзакции лежат в памяти. Закрыл программу — память очистилась, и всё пропало.' },
     { t:5.2, text:'Чтобы данные пережили перезапуск, их записывают в файл на диске. В следующий раз программа прочитает их обратно.' },
@@ -10565,15 +10583,15 @@ const PY7_SCENES = [
 
 { title:'with open и режимы', dur:17.5, poster:13.8,
   beats:[
-    { t:.3, text:'open открывает файл, а with следит, чтобы он закрылся. Всё, что сдвинуто внутрь блока, работает с открытым файлом f.', code:"with open('log.txt', 'a', encoding='utf-8') as f:" },
-    { t:5.4, text:"Второй аргумент — режим: 'r' — читать, 'w' — записать заново, и старое содержимое сотрётся, 'a' — дописать в конец.", code:"open(path, 'r')   open(path, 'w')   open(path, 'a')" },
-    { t:11.2, text:"А encoding='utf-8' — чтобы русские буквы читались везде одинаково. Без него на Windows файл может открыться в другой кодировке, и «обед» превратится в «РѕР±РµРґ».", code:"encoding='utf-8'" }],
+    { t:.3, text:'open открывает файл, а with следит, чтобы он закрылся. Всё, что сдвинуто внутрь блока, работает с открытым файлом f.', code:"with open('log.txt', 'a', …) as f:" },
+    { t:5.4, text:"Второй аргумент — режим: 'r' — читать, 'w' — записать заново, и старое содержимое сотрётся, 'a' — дописать в конец.", code:"open(p, 'r')  open(p, 'w')  open(p, 'a')" },
+    { t:11.2, text:"encoding='utf-8' нужен, чтобы кириллица читалась везде: без него на Windows «обед» легко превратится в «РѕР±РµРґ».", code:"encoding='utf-8'" }],
   hud:t => [['режим', t < 5.8 ? "'a'" : t < 7.0 ? "'r'" : t < 8.2 ? "'w'" : "'a'"], ['f.closed', t < 3.4 ? 'False' : 'True']],
   frame:t => introCam(t, 17.5),
   draw(t, D){
     const wd = pd6Wide(), cp = seg(t, .3, .8), dim = 1 - .7 * seg(t, 11.2, 11.7);
     const g = pyCode(D, 0, 3.6, [["with open('log.txt', 'a', encoding='utf-8') as f:", 0], ["f.write('обед 380\\n')", 1], ['# здесь файл уже закрыт', 0, '#8A93A6']],
-      { w:wd ? 6.4 : 7.4, size:wd ? 13 : 10, lh:.44, a:cp * (1 - .3 * seg(t, 5.4, 5.8)), k:seg(t, .5, 2.6) * 3 });
+      { w:wd ? 6.4 : 8.2, size:wd ? 13 : 11, lh:.44, a:cp * (1 - .3 * seg(t, 5.4, 5.8)), k:seg(t, .5, 2.6) * 3 });
     const band = winK(t, 1.4, 5.2, .4, .3);
     if (band > .01){ const gx = g.x0 + .55 - .14, yT = g.top - g.lh + g.lh / 2 - .02;
       D.box({ x:(gx + g.right - .1) / 2, y:yT - (g.lh - .04) / 2, z:-.07, w:(g.right - .1 - gx) * band, h:g.lh - .04, d:.02, color:0xDCE6FB, alpha:.9, shadow:false, layer:.5, round:.2 });
@@ -10585,7 +10603,7 @@ const PY7_SCENES = [
       const p = seg(t, t0, t0 + .5, backOut); if (p <= .003) return;
       const a = clamp01(p * 2) * dim, xx = wd ? x : x * .95;
       py7File(D, xx, 1.25, 2.3 * p, 1.45 * p, '', a, { glow:.25 * winK(t, t0, t0 + 1.6, .2, .4) });
-      D.text({ x:xx, y:2.22, z:.1, text:wd ? `${m} — ${ru}` : `${m} ${['читать', 'заново', 'в конец'][j]}`, size:wd ? 12 : 10, mono:false, color:'#FFFFFF', bg:j === 1 ? '#C0504A' : BLUE_INK, alpha:a });
+      D.text({ x:xx, y:2.22, z:.1, text:wd ? `${m} — ${ru}` : `${m} ${['читать', 'заново', 'в конец'][j]}`, size:wd ? 12 : 11, mono:false, color:'#FFFFFF', bg:j === 1 ? '#C0504A' : BLUE_INK, alpha:a });
       if (j === 0) py7Bars(D, xx - .1, 1.6, 1.5, 3, a, { alphas:[1, 1, 1], color:mixHex(0xC5CCD8, 0x86A8F0, winK(t, t0 + .4, t0 + 1.8, .2, .4)) });
       if (j === 1){ const er = seg(t, t0 + .6, t0 + 1.0), nw = seg(t, t0 + 1.0, t0 + 1.4);
         py7Bars(D, xx - .1, 1.6, 1.5, 3, a * (1 - er));
@@ -10599,52 +10617,52 @@ const PY7_SCENES = [
     D.text({ x:wd ? 1.9 : 1.75, y:1.3, z:.2, text:wd ? 'другая кодировка → РѕР±РµРґ' : 'иначе → РѕР±РµРґ', size:13, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 12.8, 13.3) });
   } },
 
-{ title:'JSON: записать и прочитать', dur:18, poster:15.2,
+{ title:'Чтение и запись JSON', dur:18, poster:15.2,
   beats:[
-    { t:.3, text:'JSON — текстовый формат, очень похожий на списки и словари Python. json.dump записывает весь список транзакций в файл.', code:'json.dump(transactions, f, ensure_ascii=False, indent=2)' },
-    { t:5.8, text:'ensure_ascii=False оставляет русские буквы как есть — без него «еда» превратится в \\u0435\\u0434\\u0430. А indent=2 расставляет отступы, и файл можно читать глазами.' },
-    { t:11.4, text:'json.load читает файл обратно — и получается тот же самый список. Проверка loaded == transactions даёт True, а сумма осталась числом.', code:'loaded = json.load(f)   # loaded == transactions → True' }],
+    { t:.3, text:'JSON — текстовый формат, очень похожий на списки и словари Python. json.dump записывает весь список транзакций в файл.', code:'json.dump(transactions, f, indent=2)' },
+    { t:5.8, text:'ensure_ascii=False сохраняет кириллицу без кодов \\u0435…, а indent=2 добавляет отступы, чтобы файл легко читался глазами.' },
+    { t:11.4, text:'json.load читает файл обратно — и получается тот же самый список. Проверка loaded == transactions даёт True, а сумма осталась числом.', code:'loaded = json.load(f)  # те же данные' }],
   hud:t => t < 11.4 ? [['записей', '5'], ['формат', 'JSON']] : [['loaded == transactions', 'True']],
   frame:t => introCam(t, 18),
   draw(t, D){
-    const wd = pd6Wide(), LX = wd ? -3.05 : -2.95, FX = wd ? 1.35 : 1.35, FW = wd ? 4.4 : 3.9, lp = seg(t, .3, .9, backOut), mid = winK(t, 5.8, 11.4, .4, .4), back = seg(t, 11.6, 12.6);
-    const la = lp * (1 - .8 * mid);
-    py6Panel(D, LX, 2.45, 2.5 * lp, 3.2 * lp, la, { title:back > .5 ? 'loaded' : 'transactions' });
+    const wd = pd6Wide(), LX = wd ? -3.05 : -3.05, FX = wd ? 1.35 : 1.5, FW = wd ? 4.8 : 5.45, lp = seg(t, .3, .9, backOut), mid = winK(t, 5.8, 11.4, .4, .4), back = seg(t, 11.6, 12.6);
+    const la = lp * (1 - mid);
+    py6Panel(D, LX, 2.26, 2.5 * lp, 3.1 * lp, la, { title:back > .5 ? 'loaded' : 'transactions' });
     PY6_TX.forEach(([, c, a], i) => { const p = seg(t, .6 + i * .12, 1.0 + i * .12); if (p < .01) return;
       const rv = back > 0 && back < 1 ? 1 - hop(back) * .9 : 1;
-      py6Card(D, LX, 3.3 - i * .55, `{${c}, ${a}}`, { w:2.0, h:.42, alpha:la * p * rv, labelSize:32, glow:.35 * hop(back) }); });
+      py6Card(D, LX, 3.08 - i * .53, `{${c}, ${a}}`, { w:2.0, h:.42, alpha:la * p * rv, glow:.35 * hop(back) }); });
     const fp = seg(t, .9, 1.4, backOut);
-    py7File(D, FX, 2.45, FW * fp, 3.45 * fp, 'transactions.json', fp);
+    py7File(D, FX, 2.26, FW * fp, 3.22 * fp, 'transactions.json', fp);
     const esc = winK(t, 6.2, 8.4, .2, .2);
-    const L = PY7_JSON.map((s, i) => i === 3 ? [esc > .5 ? '    "category": "\\u0435\\u0434\\u0430",' : s, esc > .5 ? '#C0504A' : (mid > .5 ? GREEN_INK : C.ink)] : [s]);
-    py7Lines(D, FX - FW / 2 + .3, 3.75, L, seg(t, 1.3, 4.8) * L.length, fp, { size:wd ? 12 : 9.5, lh:.33 });
+    const L = PY7_JSON.map((s, i) => i === 3 ? [esc > .5 ? (wd ? '    "category": "\\u0435\\u0434\\u0430",' : '  "category": "\\u0435\\u0434\\u0430",') : s, esc > .5 ? '#C0504A' : (mid > .5 ? GREEN_INK : C.ink)] : [s]);
+    py7Lines(D, FX - FW / 2 + .24, 3.50, L, seg(t, 1.3, 4.8) * L.length, fp, { size:wd ? 12 : 11, lh:.32 });
     if (t > 1.3 && t < 4.6) { const u = ((t - 1.3) / 3.3) % 1, i = Math.min(4, Math.floor((t - 1.3) / .66));
       py6Card(D, lerp(LX, FX, u * 5 % 1), lerp(3.3 - i * .55, 3.0, u * 5 % 1), '', { w:.6, h:.3, alpha:.8 * hop(u * 5 % 1), labelSize:20 }); }
     D.arrow({ a:[LX + 1.35, 2.45, .3], b:[FX - FW / 2 - .1, 2.45, .3], color:'#9AA3B5', alpha:seg(t, 1.0, 1.4) * (1 - mid) * (1 - back) });
     D.arrow({ b:[LX + 1.35, 2.0, .3], a:[FX - FW / 2 - .1, 2.0, .3], color:GREEN_INK, alpha:seg(t, 11.6, 12.0) });
     const cx = LX + (wd ? .2 : .3);
-    D.text({ x:cx, y:3.55, z:.2, text:'без ensure_ascii=False:', size:wd ? 12 : 10, color:C.ink, alpha:seg(t, 6.0, 6.4) * mid });
-    D.text({ x:cx, y:3.05, z:.2, text:'"\\u0435\\u0434\\u0430"', size:wd ? 13 : 11, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 6.2, 6.6) * mid });
-    D.text({ x:cx, y:2.4, z:.2, text:'с ним:', size:wd ? 12 : 10, color:C.ink, alpha:seg(t, 8.4, 8.8) * mid });
-    D.text({ x:cx, y:1.9, z:.2, text:'"еда"', size:13, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 8.6, 9.0) * mid });
-    D.text({ x:cx, y:1.2, z:.2, text:'indent=2 → отступы', size:wd ? 12 : 10, mono:true, color:C.ink, bg:PILL_HOT, alpha:seg(t, 9.4, 9.8) * mid });
+    D.text({ x:cx, y:3.45, z:.2, text:'без ensure_ascii=False:', size:wd ? 12 : 11, color:C.ink, alpha:seg(t, 6.0, 6.4) * mid });
+    D.text({ x:cx, y:2.95, z:.2, text:'"\\u0435\\u0434\\u0430"', size:wd ? 13 : 11, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 6.2, 6.6) * mid });
+    D.text({ x:cx, y:2.35, z:.2, text:'с ним:', size:wd ? 12 : 11, color:C.ink, alpha:seg(t, 8.4, 8.8) * mid });
+    D.text({ x:cx, y:1.85, z:.2, text:'"еда"', size:13, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 8.6, 9.0) * mid });
+    D.text({ x:cx, y:1.2, z:.2, text:'indent=2 → отступы', size:wd ? 12 : 11, mono:true, color:C.ink, bg:PILL_HOT, alpha:seg(t, 9.4, 9.8) * mid });
     D.text({ x:0, y:.42, z:.2, text:'loaded == transactions → True', size:13, mono:true, color:'#FFFFFF', bg:GREEN_INK, alpha:seg(t, 12.8, 13.3) });
     D.text({ x:FX, y:.95, z:.2, text:'amount → 450, int', size:12, mono:true, color:C.ink, bg:css(rgb(PY_T.int)), alpha:seg(t, 13.6, 14.0) });
   } },
 
-{ title:'CSV: таблица в тексте', dur:18.5, poster:15.4,
+{ title:'Таблица в файле CSV', dur:18.5, poster:15.4,
   beats:[
-    { t:.3, text:'CSV — таблица в обычном тексте: первая строка — заголовки, дальше по строке на каждую транзакцию, значения через запятую.', code:"w = csv.DictWriter(f, fieldnames=['date', 'category', 'amount', 'description'])" },
-    { t:5.6, text:'DictWriter пишет словари: writeheader() — строку заголовков, writerows() — сразу все транзакции.', code:'w.writeheader();   w.writerows(transactions)' },
-    { t:11.0, text:"А DictReader читает строки обратно в словари. Но внимание: все значения приходят строками — amount теперь '450'. Перед подсчётом его превращают в int.", code:"sum(int(r['amount']) for r in rows)   # 2450" }],
+    { t:.3, text:'CSV — таблица в обычном тексте: первая строка — заголовки, дальше по строке на каждую транзакцию, значения через запятую.', code:"w = csv.DictWriter(f, fieldnames=[…])" },
+    { t:5.6, text:'DictWriter пишет словари: writeheader() — строку заголовков, writerows() — сразу все транзакции.', code:'w.writeheader();  w.writerows(tx)' },
+    { t:11.0, text:"DictReader читает строки обратно в словари, но все поля приходят как str: amount равен '450', поэтому для суммы нужен int().", code:"sum(int(r['amount']) for r in rows)" }],
   hud:t => t < 11.0 ? [['строк', '6'], ['разделитель', ',']] : [["r['amount']", t < 14.2 ? "'450'" : '450']],
   frame:t => introCam(t, 18.5),
   draw(t, D){
-    const wd = pd6Wide(), PX = wd ? -1.25 : -1.2, PW = wd ? 5.6 : 5.0, fp = seg(t, .3, .8, backOut), lh = .34, top = 3.95;
-    py7File(D, PX, 3.0, PW * fp, 2.5 * fp, 'transactions.csv', fp);
+    const wd = pd6Wide(), PX = wd ? -1.25 : -1.35, PW = wd ? 5.6 : 5.6, fp = seg(t, .3, .8, backOut), lh = .32, top = 3.68;
+    py7File(D, PX, 2.78, PW * fp, 2.32 * fp, 'transactions.csv', fp);
     const hl = r => r === 0 ? winK(t, 5.9, 7.0, .2, .4) : winK(t, 7.0 + (r - 1) * .45, 7.9 + (r - 1) * .45, .2, .4);
     const L = PY7_CSV.map((s, r) => [s, r === 0 ? BLUE_INK : hl(r) > .3 ? '#B4573A' : C.ink]);
-    py7Lines(D, PX - PW / 2 + .3, top, L, seg(t, 1.0, 4.6) * 6, fp, { size:wd ? 12.5 : 9.5, lh, weight:600 });
+    py7Lines(D, PX - PW / 2 + .26, top, L, seg(t, 1.0, 4.6) * 6, fp, { size:wd ? 12.5 : 11, lh, weight:600 });
     for (let r = 0; r < 6; r++){ const h = hl(r); if (h < .01) continue;
       D.box({ x:PX, y:top - r * lh, z:-.1, w:PW - .3, h:lh - .02, d:.02, color:r === 0 ? 0xDCE6FB : 0xFBE3CC, alpha:h * .9, shadow:false, layer:.5, round:.2 }); }
     const RX = wd ? 3.35 : 3.05;
@@ -10656,7 +10674,7 @@ const PY7_SCENES = [
     let x = wd ? -4.15 : -4.05; const XS = V.map(v => { const c = x + v[1] / 2; x += v[1] + G; return c; });
     V.forEach(([lab, w, key], i) => {
       const p = seg(t, 11.4 + i * .2, 11.9 + i * .2, backOut); if (p <= .003) return;
-      D.text({ x:XS[i], y:1.5, z:.1, text:key, size:10, mono:true, color:C.axis, alpha:p });
+      D.text({ x:XS[i], y:1.5, z:.1, text:key, size:11, mono:true, color:C.axis, alpha:p });
       pyVal(D, XS[i], .95, lab, 'str', { w:w * p, h:.56 * p, labelSize:32, glow:i === 2 ? .45 * winK(t, 12.6, 14.6, .2, .4) : 0 });
     });
     D.text({ x:XS[2], y:.3, z:.2, text:'str, не int!', size:12, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 12.8, 14.4, .3, .3) });
@@ -10670,7 +10688,7 @@ const PY7_SCENES = [
 { title:'Когда файла нет', dur:18.5, poster:14.0,
   beats:[
     { t:.3, text:'Файла может не оказаться — первый запуск или опечатка в пути. Тогда open падает с ошибкой FileNotFoundError.', code:"open('nope.json')   # FileNotFoundError" },
-    { t:5.6, text:'А если файл повреждён — например, запись оборвалась на середине, — json.load выдаст JSONDecodeError. Обе ситуации ловим через try / except и начинаем с пустого списка.', code:'except (FileNotFoundError, json.JSONDecodeError): return []' },
+    { t:5.6, text:'Если же файл оборван или повреждён, json.load бросит JSONDecodeError. Оба случая ловим в try / except и возвращаем [].', code:'except (FileNotFoundError, …): return []' },
     { t:11.6, text:'И путь к файлу передаём аргументом функции, а не прописываем внутри. Тогда одна и та же функция работает с любым файлом.', code:"load_transactions('march.json')" }],
   hud:t => [['файл', t < 5.6 ? 'есть' : t < 8.6 ? 'nope.json — нет' : t < 11.6 ? 'broken.json — битый' : 'любой']],
   frame:t => introCam(t, 18.5),
@@ -10678,25 +10696,25 @@ const PY7_SCENES = [
     const wd = pd6Wide(), cp = seg(t, .3, .8);
     const CL = [['def load_transactions(path):', 0], ['try:', 1], [wd ? "with open(path, encoding='utf-8') as f:" : 'with open(path) as f:', 2], ['return json.load(f)', 3],
                 [wd ? 'except (FileNotFoundError, json.JSONDecodeError):' : 'except (FileNotFoundError,', 1], ...(wd ? [] : [['json.JSONDecodeError):', 3.5]]), ['return []', 2]];
-    const g = pyCode(D, wd ? -.2 : 0, wd ? 3.4 : 3.3, CL, { w:wd ? 6.2 : 6.6, size:wd ? 12 : 10, lh:wd ? .38 : .34, a:cp, k:seg(t, .5, 2.4) * CL.length });
+    const g = pyCode(D, wd ? -.2 : 0, wd ? 3.35 : 3.25, CL, { w:wd ? 6.4 : 7.2, size:wd ? 12 : 11, lh:wd ? .38 : .36, a:cp, k:seg(t, .5, 2.4) * CL.length });
     const band = (i0, n, k, col) => { if (k < .01) return; const gx = g.x0 - .14, yT = g.top - i0 * g.lh + g.lh / 2 - .02, hh = n * g.lh - .04;
       D.box({ x:(gx + g.right - .1) / 2, y:yT - hh / 2, z:-.07, w:(g.right - .1 - gx) * k, h:hh, d:.02, color:col, alpha:.85, shadow:false, layer:.5, round:.2 }); };
     const nE = wd ? 2 : 3;
     band(2, 2, winK(t, 2.6, 5.4, .3, .3), 0xDCF2E4);
     band(4, nE, winK(t, 6.8, 11.2, .3, .3), 0xFBE3CC);
     band(0, 1, winK(t, 11.8, 18.5, .3, .1), 0xFFF0C8);
-    const Y = wd ? .95 : .85, PXC = wd ? -3.2 : -3.0, FXC = .05, RXC = wd ? 3.25 : 3.05;
+    const Y = wd ? .95 : .85, PXC = wd ? -3.2 : -3.1, FXC = wd ? .05 : -.15, RXC = wd ? 3.25 : 2.85;
     const RUNS = [['transactions.json', 2.4, '5 транзакций', 0x86CFA2, null], ['nope.json', 6.0, '[]', PY_T.slot, 'FileNotFoundError'], ['broken.json', 8.8, '[]', PY_T.slot, 'JSONDecodeError'],
                   ['march.json', 12.2, 'март', 0x86CFA2, null], ['april.json', 14.2, 'апрель', 0x86CFA2, null]];
     const fb = seg(t, 2.0, 2.5, backOut);
-    if (fb > .003) D.box({ x:FXC, y:Y, z:0, w:2.3 * fb, h:.6 * fb, d:.5, color:PY6_BP, label:'load_transactions', labelSize:30, round:.5, shadow:false });
-    D.arrow({ a:[PXC + 1.2, Y, .3], b:[FXC - 1.25, Y, .3], color:'#9AA3B5', alpha:fb });
-    D.arrow({ a:[FXC + 1.25, Y, .3], b:[RXC - 1.05, Y, .3], color:'#9AA3B5', alpha:fb });
+    if (fb > .003) pyBox(D, { x:FXC, y:Y, z:0, w:2.35 * fb, h:.6 * fb, d:.5, color:PY6_BP, label:'load_transactions', textSize:11, round:.5, shadow:false });
+    D.arrow({ a:[PXC + 1.15, Y, .3], b:[FXC - 1.25, Y, .3], color:'#9AA3B5', alpha:fb });
+    D.arrow({ a:[FXC + 1.25, Y, .3], b:[RXC - (wd ? 1.15 : 1.38), Y, .3], color:'#9AA3B5', alpha:fb });
     RUNS.forEach(([nm, t0, res, col, err], i) => {
       const end = RUNS[i + 1] ? RUNS[i + 1][1] - .15 : 99; if (t < t0 - .1 || t >= end) return;
       const pin = seg(t, t0 - .1, t0 + .3), e = err ? winK(t, t0 + .6, t0 + 1.6, .2, .3) : 0, r = seg(t, t0 + (err ? 1.6 : .7), t0 + (err ? 2.1 : 1.2), backOut);
-      D.text({ x:PXC, y:Y, z:.1, text:nm, size:12, mono:true, color:C.ink, bg:TAG, alpha:pin });
-      if (e > .01) pyVal(D, RXC, Y, err, 'err', { w:(wd ? 2.3 : 2.1) * e, h:.56, labelSize:30, alpha:e });
+      D.text({ x:PXC, y:Y, z:.1, text:nm, size:wd ? 12 : 11, mono:true, color:C.ink, bg:TAG, alpha:pin });
+      if (e > .01) pyVal(D, RXC, Y, err, 'err', { w:2.65 * (.65 + .35 * e), h:.56, textSize:11, alpha:e });
       if (r > .003) pyVal(D, RXC, Y, res, col, { w:1.9 * r, h:.56 * r, labelSize:32, glow:.3 * hop(r) });
       if (err) D.text({ x:RXC, y:Y + .6, z:.2, text:'поймали → []', size:11, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, t0 + 1.8, t0 + 2.2) });
     });
@@ -10707,7 +10725,7 @@ const PY7_SCENES = [
   beats:[
     { t:.3, text:'В ML без файлов никуда. Датасеты чаще всего хранят в CSV: тысячи строк, по признаку в каждом столбце.' },
     { t:5.2, text:'Настройки обучения и итоговые метрики — в JSON: их легко прочитать и человеку, и программе.', code:"json.dump({'accuracy': 0.93}, f)" },
-    { t:10.4, text:'А большие CSV вручную через модуль csv не читают: pandas.read_csv делает это одной строкой и сам превращает числа в числа.', code:"df = pd.read_csv('transactions.csv')   # amount → int64" }],
+    { t:10.4, text:'А большие CSV вручную через модуль csv не читают: pandas.read_csv делает это одной строкой и сам превращает числа в числа.', code:"df = pd.read_csv('transactions.csv')" }],
   hud:t => [['CSV', 'данные'], ['JSON', 'настройки и метрики']],
   frame:t => introCam(t, 16.5),
   draw(t, D){
@@ -10718,17 +10736,17 @@ const PY7_SCENES = [
     D.text({ x:CX, y:1.75, z:.1, text:'1 строка = 1 объект', size:11, color:C.muted, alpha:winK(t, 2.0, 5.5, .4, .3) });
     [['config.json', ['{"epochs": 10,', ' "lr": 0.01}'], CX, 5.6], ['metrics.json', ['{"accuracy":', ' 0.93}'], wd ? -.35 : -.25, 6.6]].forEach(([nm, L, x, t0]) => {
       const p = seg(t, t0, t0 + .5, backOut); if (p <= .003) return;
-      py7File(D, x, .95, 2.3 * p, 1.0 * p, nm, p);
-      py7Lines(D, x - 1.0, 1.15, L, 2, p, { size:wd ? 11 : 9.5, lh:.32 });
+      py7File(D, x, .95, 2.45 * p, 1.05 * p, nm, p);
+      py7Lines(D, x - 1.08, 1.15, L, 2, p, { size:11, lh:.33 });
     });
     const DX = wd ? 2.85 : 2.6, dp = seg(t, 11.4, 12.0, backOut);
     D.arrow({ a:[CX + 1.45, 3.05, .3], b:[DX - 1.4, 3.05, .3], color:'#9AA3B5', alpha:seg(t, 10.8, 11.2) });
     D.text({ x:(CX + 1.45 + DX - 1.4) / 2, y:3.45, z:.1, text:'read_csv', size:11, mono:true, color:C.ink, alpha:seg(t, 10.8, 11.2) });
     if (dp > .003){
-      pdHead(D, DX - .55, 3.6, 0, 1.4 * dp, 'category', {}); pdHead(D, DX + .75, 3.6, 0, 1.05 * dp, 'amount', {});
+      pyHead(D, DX - .55, 3.6, 0, 1.4 * dp, 'category', {}); pyHead(D, DX + .75, 3.6, 0, 1.05 * dp, 'amount', {});
       [['еда', 450], ['транспорт', 120], ['кафе', 380]].forEach(([c, v], r) => {
-        pdCell(D, DX - .55, 3.0 - r * .58, 0, 1.4 * dp, c, PY_T.str, { h:.5 * dp, d:.4 * dp, labelSize:34 });
-        pdCell(D, DX + .75, 3.0 - r * .58, 0, 1.05 * dp, String(v), PY_T.int, { h:.5 * dp, d:.4 * dp }); });
+        pyCell(D, DX - .55, 3.0 - r * .58, 0, 1.4 * dp, c, PY_T.str, { h:.5 * dp, d:.4 * dp, labelSize:34 });
+        pyCell(D, DX + .75, 3.0 - r * .58, 0, 1.05 * dp, String(v), PY_T.int, { h:.5 * dp, d:.4 * dp }); });
       D.text({ x:DX + .75, y:4.2, z:.1, text:'int64', size:12, mono:true, color:C.ink, bg:css(rgb(PY_T.int)), alpha:seg(t, 12.4, 12.8) });
     }
     D.text({ x:DX, y:.95, z:.2, text:'дальше — модуль Pandas', size:12, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 13.2, 13.6) });
@@ -10840,7 +10858,7 @@ const PY6_LESSON = { short:'Классы и объекты', title:'Классы
   intro:{ eyebrow:'Урок 6 · Python', title:'Классы — чертежи, объекты — вещи',
           text:'Чем класс отличается от объекта, как __init__ и self раскладывают значения по атрибутам, что такое методы и __str__, как собрать BudgetTracker из транзакций. И почему модель в ML — тоже объект.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 6 Python', text:'Класс — это чертёж, а объект — вещь, сделанная по нему: из одного класса Transaction получаются пять разных транзакций. При создании объекта __init__ через self раскладывает значения по атрибутам, методы работают с данными своего объекта, а __str__ решает, как объект выглядит в print. Так данные и действия с ними живут вместе — от BudgetTracker до модели, которая после fit помнит свои коэффициенты.',
+  end:{ title:'Классы и объекты', text:'Класс задаёт чертёж, а объекты хранят свои значения: __init__ через self записывает атрибуты, методы работают с ними, а __str__ отвечает за print. Так же устроены и модели ML: fit меняет состояние объекта, а predict им пользуется.',
         rule:'Запомни: класс описывает, объект хранит и умеет.' },
   legend:[['#DCE6FB', 'класс — чертёж'], ['#FFE3BC', 'объект'], ['#2B3550', 'имя переменной'], ['#F4A766', 'int'], ['#8DD3A8', 'bool']],
   cheat:PY6_CHEAT, scenes:PY6_SCENES };
@@ -10848,8 +10866,8 @@ const PY7_LESSON = { short:'Файлы: JSON и CSV', title:'Файлы: JSON и
   intro:{ eyebrow:'Урок 7 · Python', title:'Файлы — память, которая не исчезает',
           text:'Зачем программе файлы, как открывать их через with open и чем отличаются режимы, как сохранить список в JSON и таблицу в CSV, что делать, если файла нет. И где файлы встречаются в ML.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 7 Python', text:'Память программы исчезает при закрытии, а файл на диске остаётся — поэтому данные сохраняют в файлы. Открываем их через with open: файл закроется сам, режим решает, читать, перезаписать или дописать, а encoding=\'utf-8\' бережёт русские буквы. Списки и словари удобно хранить в JSON — json.load возвращает их без потерь, таблицы — в CSV, где всё приходит строками. А отсутствие или поломку файла ловим через try/except, передавая путь аргументом.',
-        rule:'Запомни: with open — всегда, и помни, что из CSV приходят строки.' },
+  end:{ title:'Файлы: JSON и CSV', text:'Файлы сохраняют данные после закрытия программы, а with open закрывает их сам и с encoding=\'utf-8\' бережёт кириллицу. JSON хранит списки и словари с типами, из CSV всё приходит строками, а отсутствие файла ловят в try/except.',
+        rule:'Запомни: with open — всегда, а числа из CSV переводи в int.' },
   legend:[['#FBFCFE', 'файл'], ['#DCE6FB', 'память программы'], ['#CDBDF3', 'str'], ['#F4A766', 'int'], ['#EE827A', 'ошибка']],
   cheat:PY7_CHEAT, scenes:PY7_SCENES };
 
