@@ -5999,7 +5999,7 @@ const PD10_SCENES = [
         D.text({ x:0, y:3.55, z:0, text:'index=False ✓', size:13, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 18.4, 18.9) });
       }
     }
-    const X = [-3.1, -1.4, .3, 2.0, 3.7], L = ['read_csv', 'чистка', 'признак', 'groupby', 'to_csv'], st = [[.3, 5.2], [5.2, 10.0], [10.0, 14.6], [14.6, 17.2], [17.2, 20]];
+    const X = [-3.28, -1.42, .3, 2.0, 3.7], L = ['read_csv', 'чистка', 'признак', 'groupby', 'to_csv'], st = [[.3, 5.2], [5.2, 10.0], [10.0, 14.6], [14.6, 17.2], [17.2, 20]];
     const wide = pd6Wide();
     for (let i = 0; i < 5; i++){
       const on = t >= st[i][0] && t < st[i][1], dn = t >= st[i][1];
@@ -8757,7 +8757,7 @@ const M6_SCENES = [
     M6_CLOUD.forEach(([x, y], i) => mDot(D, A, x, y, { a:al * seg(t, .6 + i * .008, .9 + i * .008), r:.085, c:0 }));
     mCall(D, 3.55, 3.4, A.X(5.05), A.Y(5.05), 'густо — типичные', seg(t, 10.4, 10.9), { color:GREEN_INK, bg:PILL_OK });
     mCall(D, 3.55, 1.6, A.X(8.1), A.Y(7.8), 'редко', seg(t, 11.0, 11.5));
-    D.text({ x:3.55, y:2.5, z:.2, text:'alpha=1 — сплошное пятно', size:12, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 2.2, 5.8, .3, .3) });
+    D.text({ x:pd6Wide() ? 3.55 : 3.35, y:2.5, z:.2, text:pd6Wide() ? 'alpha=1 — сплошное пятно' : 'alpha=1 — пятно', size:12, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 2.2, 5.8, .3, .3) });
   } },
 
 { title:'Тренд и аномалии', dur:18, poster:14.6,
@@ -9573,7 +9573,7 @@ const M9_SCENES = [
     const wd = pd6Wide();
     D.text({ x:0, y:4.0, z:.2, text:wd ? 'близко · не час пик · сухо  →  опаздывают 0,4%' : 'близко, не пик, сухо → 0,4%', size:14, weight:700, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 1.0, 1.5) });
     D.text({ x:0, y:3.35, z:.2, text:wd ? 'дальше 6 км · час пик  →  опаздывают 97%' : '> 6 км в час пик → 97%', size:14, weight:700, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 2.6, 3.1) });
-    const ST = [['EDA', 'графики', 6.4], ['чистка', '− 6 ошибок', 7.6], ['признаки', wd ? 'distance · rush · rain' : '3 признака', 11.0], ['модель', wd ? 'время доставки' : 'время', 12.4]], SX = i => -3.45 + i * 2.3;
+    const ST = [['EDA', 'графики', 6.4], ['чистка', '− 6 ошибок', 7.6], ['признаки', wd ? 'dist · rush · rain' : '3 признака', 11.0], ['модель', wd ? 'время доставки' : 'время', 12.4]], SX = i => -3.45 + i * 2.3;
     ST.forEach(([nm, tag, t0], i) => {
       const p = seg(t, t0, t0 + .6, backOut); if (p <= .003) return;
       const pp = clamp01(p);
@@ -10287,7 +10287,7 @@ const PY4_SCENES = [
       if (out > .003){ pyVal(D, lerp(MX + .6, OX, clamp01(out)), MY, outL, 'int', { w:1.25 * out, h:.68 * out, glow:.3 * hop(clamp01(out)) });
         D.text({ x:OX, y:MY - .72, z:.1, text:'return', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, t0 + 1.2, t0 + 1.6) }); }
     });
-    D.text({ x:MX + .9, y:MY - 1.55, z:.1, text:'вызвали ещё раз — код не копируем', size:12, color:C.ink, bg:PILL_HOT, alpha:seg(t, 12.6, 13.1) });
+    D.text({ x:wd ? MX + .9 : 0, y:MY - 1.55, z:.1, text:wd ? 'вызвали ещё раз — код не копируем' : 'вызвали снова — без копий', size:12, color:C.ink, bg:PILL_HOT, alpha:seg(t, 12.6, 13.1) });
   } },
 
 { title:'return или print', dur:17.5, poster:14.4,
@@ -11720,7 +11720,7 @@ const MT1_SCENES = [
     mtChip(D, RX, 1.75, 'θ = 45°', winK(t, 7.6, 11.2, .4, .4), { color:MT_PUR });
     const la = seg(t, 11.4, 11.8);
     if (la > .01){
-      const zone = d > .3 ? ['> 0 · в одну сторону', GREEN_INK, PILL_OK] : d < -.3 ? ['< 0 · в разные стороны', '#B4573A', PILL_BAD] : ['= 0 · под прямым углом', C.ink, PILL_HOT];
+      const zone = d > .3 ? ['> 0 · в одну сторону', GREEN_INK, PILL_OK] : d < -.3 ? ['< 0 · в разные стороны', '#B4573A', PILL_BAD] : [pd6Wide() ? '= 0 · под прямым углом' : '= 0 · прямой угол', C.ink, PILL_HOT];
       mtChip(D, RX, 3.0, 'a · b = ' + mtNum(d, 1), la, { color:'#FFFFFF', bg:d > .3 ? '#25804D' : d < -.3 ? '#C0504A' : '#7D869B' });
       mtChip(D, RX, 2.35, zone[0], la, { mono:false, size:12, color:zone[1], bg:zone[2] });
     }
@@ -14071,46 +14071,41 @@ const ML3_SCENES = [
     mtChip(D, RX, 1.65, 'авто-отбор признаков', seg(t, 12.2, 12.8), { mono:false, size:11, color:BLUE_INK, bg:TAG });
   } },
 
-{ title:'Elastic Net: alpha и C', dur:18.0, poster:15.2,
+{ title:'Elastic Net и подбор α', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'Elastic Net смешивает оба штрафа через l1_ratio: он и отбирает признаки как Lasso, и держит группы как Ridge.', code:'ElasticNet(alpha=0.02, l1_ratio=0.5)' },
-    { t:5.8, text:'Геометрически L2 даёт круг без углов, L1 — острый ромб на осях, а Elastic Net — скруглённый ромб между ними.', code:'# L2 круг | L1 ромб | ElasticNet гибрид', hold:3.8 },
-    { t:11.4, text:'Нюанс sklearn: в Ridge и Lasso рост alpha усиливает штраф, а в LogisticRegression параметр C = 1 / alpha работает наоборот!', code:'# Ridge: alpha ↑ | LogReg: C = 1/α ↓' }],
-  hud:t => t < 11.4 ? [['Elastic Net', 'r·L1 + (1−r)·L2']] : [['alpha ↑', 'штраф ↑'], ['C ↓', 'штраф ↑']],
-  frame:t => mlCardCam(t, 18.0),
+    { t:.3, text:'Elastic Net смешивает L1 и L2 через l1_ratio для групп признаков, а в LogReg параметр C = 1 / α работает наоборот!', code:'ElasticNet(alpha=0.02, l1_ratio=0.5)' },
+    { t:6.0, text:'В лог-шкале alpha ошибка на train растёт, а на validation даёт U-изгиб с оптимумом между шумом и недообучением.', code:'alphas = np.logspace(-3, 2, 25)', hold:3.8 },
+    { t:12.0, text:'Лучший alpha берут строго по минимуму validation, а отложенный test проверяют ровно 1 раз: RMSE = 0,675!', code:'best.score(X_te_s, y_te)  # 1 раз!' }],
+  hud:t => t < 6.0 ? [['ElasticNet', 'L1 + L2'], ['C', '1 / α']] : t < 12.0 ? [['поиск α', 'минимум Val']] : [['Test RMSE', '0,675', 'f']],
+  frame:t => mtCam(t, 19.0),
   draw(t, D){
-    mlCards(D, t, [
-      ['L2 · Ridge', 'α · Σ wᵢ²', ['плавно жмёт веса,', 'нули не создаёт'], 0xBFD3F7, .4],
-      ['L1 · Lasso', 'α · Σ |wᵢ|', ['зануляет лишнее,', 'отбор признаков'], 0xFBD9B5, 3.0],
-      ['Elastic Net', 'r·L1 + (1−r)·L2', ['отбор признаков +', 'стабильность групп'], 0xC9EBD5, 5.8],
-      ['alpha vs C', 'C = 1 / alpha', ['alpha ↑ → штраф ↑', 'C ↓ → штраф ↑'], 0xDCCDF5, 11.4]
-    ]);
-  } },
-
-{ title:'Подбор alpha', dur:18.5, poster:15.8,
-  beats:[
-    { t:.3, text:'Чтобы подобрать alpha честно, данные делят на train (учим веса), validation (выбираем alpha) и test (оценка 1 раз в конце).', code:'# Split: 60% train / 20% val / 20% test' },
-    { t:5.8, text:'С ростом alpha ошибка на train растёт, а на validation даёт U-изгиб: минимум лежит между переобучением и недообучением.', code:'# Малый α: overfit | Большой: underfit', hold:3.8 },
-    { t:11.6, text:'Лучшая модель на Red Wine даёт Test RMSE = 0,675 (R² = 0,31), отсекая шумовые признаки без потери точности.', code:'best_model.score(X_te_s, y_te)  # 1 раз!' }],
-  hud:t => t < 5.8 ? [['сплит', 'Tr / Val / Te']] : t < 11.6 ? [['оптимум Val', 'Ridge α ≈ 25']] : [['Test RMSE', '0,675', 'f'], ['R²', '0,310', 'f']],
-  frame:t => mtCam(t, 18.5),
-  draw(t, D){
-    const wd = pd6Wide(), A = mAx(-4.15, 1.48, 4.65, 2.68, [-3, 3], [0.60, 0.84]);
-    mFrame(D, A, { sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[-3, -1, 0, 1, 2, 3], yt:[0.62, 0.68, 0.74, 0.80], grid:.45,
-      xlabel:'сила штрафа log₁₀(alpha)', xlA:seg(t, .6, 1.0), ylabel:'ошибка RMSE', ylA:seg(t, .6, 1.0), ylOff:.58 });
-    const kCur = seg(t, 1.0, 7.2);
-    mtCurve(D, A, x => 0.628 + 0.16 / (1 + Math.exp(-(x - 1.85) * 2.1)), -3, -3 + 6 * kCur, '#3B6FD4', seg(t, .8, 1.4), { w:.042, n:70, layer:56 });
-    mtCurve(D, A, x => 0.692 - 0.014 * Math.exp(-Math.pow(x - 1.1, 2) / 0.9) + 0.125 / (1 + Math.exp(-(x - 2.05) * 2.4)), -3, -3 + 6 * kCur, '#D9534A', seg(t, 1.2, 1.8), { w:.046, n:70, layer:58 });
-    const kOpt = seg(t, 6.2, 7.0);
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k1);
+    D.text({ x:0, y:3.58, z:.1, text:'Гибрид Elastic Net и шкала штрафа', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    [['L2 · α·Σw²', 'держит группы', 0xBFD3F7], ['Elastic Net', 'r·L1 + (1−r)·L2', 0xC9EBD5], ['L1 · α·Σ|w|', 'отбор в 0', 0xFBD9B5]].forEach(([nm, sub, col], i) => {
+      const x = (i - 1) * (wd ? 2.35 : 2.08), ka = p0 * seg(t, .4 + i * .3, .9 + i * .3); if (ka < .01) return;
+      D.box({ x, y:2.96, z:0, w:wd ? 1.96 : 1.90, h:.46, d:.08, round:.3, shadow:false, color:col, alpha:ka });
+      D.text({ x, y:2.96, z:.12, text:nm, size:wd ? 11.5 : 11, mono:true, weight:700, color:C.ink, alpha:ka });
+      D.text({ x, y:2.44, z:.1, text:sub, size:11, weight:700, color:M_MUTED, alpha:ka });
+    });
+    mtChip(D, 0, 1.84, wd ? 'Ridge / Lasso / ElasticNet: alpha ↑ → штраф ↑' : 'Ridge / Lasso: alpha ↑ → штраф ↑', p0 * seg(t, 1.4, 2.0), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, 0, 1.28, wd ? 'LogReg: C = 1 / alpha (малое C → сильный штраф!)' : 'LogReg: C = 1 / α (малое C → штраф ↑)', p0 * seg(t, 2.1, 2.7), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    if (k1 < .01) return;
+    const A = mAx(wd ? -4.05 : -2.85, 1.48, wd ? 4.35 : 2.95, 2.02, [-3, 3], [0.60, 0.84]);
+    mFrame(D, A, { a:k1, spines:{ l:1, b:1 }, xt:[-3, -1, 0, 1, 2, 3], yt:[0.62, 0.68, 0.74, 0.80], grid:.45,
+      xlabel:'сила штрафа log₁₀(alpha)', xlA:k1, ylabel:wd ? 'ошибка RMSE' : '', ylA:wd ? k1 : 0, ylOff:.58 });
+    if (!wd) D.text({ x:A.cx, y:A.y1 + .20, z:.1, text:'Ошибка RMSE от log₁₀(α)', size:11, weight:700, color:C.ink, alpha:k1 });
+    const kCur = seg(t, 6.3, 8.6), kOpt = seg(t, 8.0, 8.7);
+    mtCurve(D, A, x => 0.628 + 0.16 / (1 + Math.exp(-(x - 1.85) * 2.1)), -3, -3 + 6 * kCur, '#3B6FD4', k1, { w:.042, n:70, layer:56 });
+    mtCurve(D, A, x => 0.692 - 0.014 * Math.exp(-Math.pow(x - 1.1, 2) / 0.9) + 0.125 / (1 + Math.exp(-(x - 2.05) * 2.4)), -3, -3 + 6 * kCur, '#D9534A', k1, { w:.046, n:70, layer:58 });
     if (kOpt > .01){
       D.line({ a:[A.X(1.1), A.y0, .05], b:[A.X(1.1), A.Y(0.678), .05], color:'#25804D', width:.032, dash:true, alpha:kOpt, layer:59 });
       mDot(D, A, 1.1, 0.678, { a:kOpt, r:.09, c:2, z:.08 });
     }
-    const RX = wd ? 2.65 : 2.48;
-    mtChip(D, RX, 3.85, 'Синяя: Train RMSE ↑', seg(t, 1.2, 1.8), { mono:false, size:11, color:BLUE_INK, bg:TAG });
-    mtChip(D, RX, 3.12, 'Красная: Val U-изгиб', seg(t, 5.8, 6.4), { mono:false, size:11, bg:PILL_HOT });
-    mtChip(D, RX, 2.38, 'минимум Val → alpha*', kOpt, { mono:false, size:11.5, color:GREEN_INK, bg:PILL_OK });
-    mtChip(D, RX, 1.65, 'Test трогаем 1 раз!', seg(t, 11.8, 12.4), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    const RX = wd ? 2.55 : 1.75;
+    mtChip(D, RX, 3.44, wd ? 'Синяя: Train RMSE ↑' : 'Train RMSE ↑', k1 * seg(t, 6.4, 7.0), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 2.82, wd ? 'Красная: Val U-изгиб' : 'Val: U-изгиб', k1 * seg(t, 7.0, 7.6), { mono:false, size:11, bg:PILL_HOT });
+    mtChip(D, RX, 2.20, wd ? 'минимум Val → alpha*' : 'мин. Val → α*', kOpt, { mono:false, size:wd ? 11.5 : 11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 1.58, 'Test 1 раз: 0,675 ✓', k2 * seg(t, 12.2, 12.8), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
   } }
 ];
 
@@ -14143,20 +14138,13 @@ const ML3_META = [
           'Производная модуля постоянна даже у самого нуля. Поэтому с ростом альфа слабые признаки не просто уменьшаются, а обнуляются ровно в ноль!',
           'При альфа ноль целых пять сотых Лассо выбрасывает сахар, плотность и лимонную кислоту, оставляя только четыре главных признака вина. Это встроенный отбор признаков, фиче селекшн.'],
     terms:[['L1 / Lasso', 'MSE + α · Σ |wᵢ| — сумма модулей весов'], ['отбор признаков', 'слабые веса зануляются строго в 0'], ['разреженность', 'модель с большинством нулевых весов']] },
-  { intro:'Как Elastic Net объединяет L1 и L2 и чем различаются alpha и C.',
-    key:'Elastic Net смешивает L1 и L2 через l1_ratio. В Ridge/Lasso рост alpha усиливает штраф, а в LogisticRegression C = 1/alpha работает наоборот.',
-    keySay:'Главное. Эластик Нэт объединяет отбор признаков Лассо и устойчивость Ридж. В регрессии штраф растёт вместе с альфа, а в логистической регрессии параметр Си работает наоборот: маленькое Си означает сильный штраф.',
-    says:['Эластик Нэт объединяет оба штрафа: долю эль-один и долю эль-два. Он и отбирает важные признаки, как Лассо, и устойчив к корреляциям, как Ридж.',
-          'В геометрии ограничения эль-два даёт круг без углов, эль-один — острый ромб с углами на осях, а Эластик Нэт — скруглённый ромб, сочетающий оба свойства.',
-          'Важная деталь скайлёрн: в Ридж, Лассо и Эластик Нэт параметр альфа увеличивает штраф — больше альфа, сильнее сжатие. А в Логистик Регрешн параметр Си равен единице делить на альфа и работает наоборот: маленькое Си означает сильную регуляризацию!'],
-    terms:[['Elastic Net', 'гибрид L1 и L2 (параметры alpha, l1_ratio)'], ['параметр alpha', 'больше alpha → сильнее регуляризация'], ['параметр C', 'C = 1 / alpha: меньше C → сильнее штраф']] },
-  { intro:'Как подбирать alpha на валидации и почему test проверяют один раз.',
-    key:'Оптимальный alpha ищут по минимуму U-кривой ошибки на validation в лог-шкале, а test открывают ровно один раз в финале.',
-    keySay:'Главное. Силу регуляризации альфа подбирают по минимуму ошибки на валидации в логарифмической шкале, а тестовую выборку используют ровно один раз для честной итоговой проверки.',
-    says:['Как выбрать силу регуляризации альфа? Данные делят на три части: трейн — обучаем веса, валидейшн — выбираем модель и альфа, и тест — трогаем ровно один раз в самом конце.',
-          'При росте альфа ошибка на трейне монотонно растёт — модели становится теснее. Зато на валидации ошибка сначала падает, достигает минимума, а при огромном альфа взлетает из-за недообучения.',
-          'На Ред Вайн лучшая модель по валидации даёт эр-эм-эс-е около ноль шестьсот восемьдесят восемь, а на отложенном тесте — ноль шестьсот семьдесят пять. Регуляризация стабилизировала веса и отсекла шумовые признаки без потери точности!'],
-    terms:[['лог-шкала alpha', 'np.logspace(-3, 2, 25) по порядкам'], ['validation set', 'выборка для подбора модели и alpha'], ['test set', 'финальная проверка лучшей модели 1 раз']] }
+  { intro:'Как Elastic Net объединяет L1 и L2 и как честно подобрать alpha на валидации.',
+    key:'Elastic Net смешивает L1 и L2 (l1_ratio), в LogReg C = 1/alpha работает наоборот; alpha ищут по минимуму validation, а test проверяют один раз.',
+    keySay:'Главное. Эластик Нэт объединяет отбор Лассо и устойчивость Ридж, а в логистической регрессии параметр Си равен единице делить на альфа. Лучший альфа выбирают по минимуму ошибки на валидации, открывая тест ровно один раз в финале.',
+    says:['Эластик Нэт смешивает оба штрафа через параметр эль-один-рэйшио: он и отбирает признаки, как Лассо, и держит коррелирующие группы, как Ридж. Важная деталь скайлёрн: в регрессии рост альфа усиливает штраф, а в логистической регрессии параметр Си равен единице делить на альфа и работает наоборот!',
+          'Чтобы подобрать альфа честно, перебираем его по логарифмической сетке на валидации. С ростом штрафа ошибка на трейне монотонно ползёт вверх, а на валидации рисует у-образный изгиб между переобучением и недообучением.',
+          'Берём точку минимума на валидации и ровно один раз проверяем лучшую модель на отложенном тесте: эр-эм-эс-е ноль шестьсот семьдесят пять без утечки данных!'],
+    terms:[['Elastic Net', 'гибрид r·L1 + (1−r)·L2 для групп'], ['C = 1 / alpha', 'в LogReg меньше C → сильнее штраф'], ['подбор alpha', 'минимум на Val, проверка Test 1 раз']] }
 ];
 
 const ML3_CHEAT = `<span class="kw">import</span> numpy <span class="kw">as</span> np
@@ -14188,8 +14176,8 @@ rmse_test = <span class="fn">root_mean_squared_error</span>(y_te, y_test_pred)`;
 applyMeta(ML3_SCENES, ML3_META);
 ML_LESSONS.push({ short:'Регуляризация L1/L2', title:'Регуляризация: Ridge, Lasso и Elastic Net',
   intro:{ eyebrow:'Тема 04 · Machine Learning', title:'Регуляризация — L1, L2 и отбор признаков',
-          text:'Компромисс bias–variance, обязательный StandardScaler перед штрафом, плавное сжатие L2 (Ridge), обнуление весов в L1 (Lasso) и подбор alpha на валидации.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Компромисс bias–variance, обязательный StandardScaler перед штрафом, плавное сжатие L2 (Ridge), обнуление весов в L1 (Lasso), гибрид Elastic Net и подбор alpha на валидации.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
   end:{ title:'Регуляризация L1 и L2', text:'Штраф за величину весов сдерживает переобучение после стандартизации по train. L2 (Ridge) плавно сжимает веса и гасит корреляции, L1 (Lasso) обнуляет слабые признаки, а Elastic Net объединяет оба подхода.',
         rule:'Делай StandardScaler по train, подбирай alpha на валидации и проверяй test один раз.' },
   legend:[['#86A8F0', 'Train RMSE'], ['#D9534A', 'Val RMSE'], ['#3A9E4F', 'оптимум весов'], ['#F4A766', 'штраф L1/L2']],
@@ -14216,71 +14204,50 @@ function ml4Loop(D, A, fnPt, n, col, a, o = {}){
 }
 
 const ML4_SCENES = [
-{ title:'Голосование k соседей', dur:18.0, poster:15.2,
+{ title:'Голосование и веса 1/d', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'Метод ближайших соседей (KNN) — «ленивый» алгоритм: на этапе fit он не учит формулу весов, а сохраняет точки train.', code:'knn = KNeighborsClassifier(n_neighbors=5)' },
-    { t:5.8, text:'Для нового ириса x* алгоритм измеряет расстояния до всех точек train и отбирает k = 5 самых близких соседей.', code:'dists, idx = knn.kneighbors([x_new], 5)', hold:3.8 },
-    { t:11.5, text:'В классификации соседи голосуют (3 за virginica против 2 за versicolor), а в регрессии их ответы усредняются.', code:'# k=5: 3 virginica > 2 versicolor' }],
-  hud:t => t < 5.8 ? [['KNN', 'lazy learner'], ['Iris', '3 вида', 'i']] : t < 11.5 ? [['k', '5 соседей', 'i'], ['x*', '[4,85; 1,65]']] : [['голоса', '3 : 2'], ['ответ', 'virginica']],
-  frame:t => mtCam(t, 18.0),
+    { t:.3, text:'KNN не учит формулу весов: он хранит точки train и для нового объекта x* ищет k = 5 ближайших соседей в окрестности.', code:'KNeighborsClassifier(n_neighbors=5)' },
+    { t:6.0, text:'При weights="uniform" все голоса равны: на границе 3 далёких virginica перевесят 2 соседей versicolor вплотную к x*!', code:'# uniform: 3 далёких > 2 близких', hold:3.8 },
+    { t:12.0, text:'Режим weights="distance" даёт соседям вес 1/d: два ближних набирают 15,0 против 5,2 у далёких и решают спор!', code:'knn = KNN(5, weights="distance")' }],
+  hud:t => t < 6.0 ? [['KNN', 'k = 5 соседей']] : t < 12.0 ? [['uniform', '2 vs 3 гол.']] : [['distance 1/d', '15,0 vs 5,2', 'f']],
+  frame:t => mtCam(t, 19.0),
   draw(t, D){
-    const wd = pd6Wide(), A = mAx(-4.15, 1.48, 4.65, 2.68, [0.8, 6.0], [0.0, 2.5]);
-    mFrame(D, A, { sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[1, 2, 3, 4, 5, 6], yt:[0, 0.5, 1, 1.5, 2, 2.5], grid:.45,
-      xlabel:'длина лепестка PetalLength (см)', xlA:seg(t, .6, 1.0), ylabel:'ширина PetalWidth', ylA:seg(t, .6, 1.0), ylOff:.58 });
-    ML4_IRIS.forEach(([px, py, cls], i) => mDot(D, A, px, py, { a:seg(t, .45 + i * .035, .85 + i * .035), r:.08, c:cls, z:.06 }));
-    const qx = 4.85, qy = 1.65, kQ = seg(t, 5.8, 6.5), kRad = seg(t, 6.3, 7.6), kVote = seg(t, 11.5, 12.3);
-    if (kRad > .01){
-      ml4Loop(D, A, u => [qx + 0.42 * kRad * Math.cos(u * Math.PI * 2), qy + 0.30 * kRad * Math.sin(u * Math.PI * 2)], 48, '#D9534A', kRad * .9, { fill:'#FAD4D0', fa:.22, dash:[6, 5], layer:54 });
-    }
-    const nbrs = [[4.8, 1.8, 1], [5.0, 1.7, 1], [5.1, 1.9, 1], [4.9, 1.5, 2], [4.7, 1.4, 2]];
-    if (kRad > .3){
-      const aLine = seg(t, 6.8, 7.6);
-      nbrs.forEach(([nx, ny, cls]) => D.line({ a:[A.X(qx), A.Y(qy), .07], b:[A.X(nx), A.Y(ny), .07], color:cls === 1 ? '#D97B29' : '#25804D', width:.028, alpha:aLine, layer:57 }));
-    }
-    if (kQ > .01) D.box({ x:A.X(qx), y:A.Y(qy), z:.1, w:.19 * kQ, h:.19 * kQ, d:.12, color:kVote > .5 ? 0xF4A766 : 0xD9534A, alpha:kQ, shadow:false, round:.35, layer:60 });
-    const RX = wd ? 2.65 : 2.48;
-    mtChip(D, RX, 3.85, '3 вида ирисов Фишера', seg(t, .8, 1.4), { mono:false, size:11.5, color:BLUE_INK, bg:TAG });
-    mtChip(D, RX, 3.12, 'k = 5 ближайших к x*', kQ, { mono:false, size:11.5, bg:PILL_HOT });
-    mtChip(D, RX, 2.38, '3 virginica vs 2 versicolor', kVote, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
-    mtChip(D, RX, 1.65, 'регрессия: среднее k точек', kVote, { mono:false, size:11, color:C.axis });
-  } },
-
-{ title:'Веса uniform и 1/d', dur:18.5, poster:15.5,
-  beats:[
-    { t:.3, text:'В обычном KNN (weights="uniform") все k соседей равны: точка на краю круга голосует так же, как сосед вплотную к x*.', code:'KNeighborsClassifier(5, weights="uniform")' },
-    { t:5.8, text:'Спорный случай: 2 соседа versicolor лежат вплотную (d ≈ 0,13), а 3 virginica — далеко (d ≈ 0,58). Uniform выберет далёких!', code:'# Uniform: 3 далёких > 2 очень близких', hold:3.8 },
-    { t:11.6, text:'Weighted KNN (weights="distance") даёт вес w = 1 / d: два ближних соседа набирают 15,0 против 5,2 у далёких и побеждают!', code:'KNN(n_neighbors=5, weights="distance")' }],
-  hud:t => t < 11.6 ? [['weights', '"uniform"'], ['голоса', '2 vs 3']] : [['weights', '"distance"'], ['веса 1/d', '15,0 vs 5,2']],
-  frame:t => mtCam(t, 18.5),
-  draw(t, D){
-    const A = mAx(-4.15, 1.48, 3.45, 2.68, [-0.75, 0.75], [-0.75, 0.75]);
-    mFrame(D, A, { sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[-0.5, 0, 0.5], yt:[-0.5, 0, 0.5], grid:.4,
-      xlabel:'Δx вокруг x*', xlA:seg(t, .6, 1.0), ylabel:'Δy вокруг x*', ylA:seg(t, .6, 1.0), ylOff:.54 });
-    const a0 = seg(t, .5, 1.1), kW = seg(t, 11.6, 12.6);
-    ml4Loop(D, A, u => [0.62 * Math.cos(u * Math.PI * 2), 0.62 * Math.sin(u * Math.PI * 2)], 48, '#7D869B', a0 * .8, { dash:[6, 5], layer:54 });
+    const wd = pd6Wide(), A = mAx(wd ? -4.05 : -2.90, 1.48, wd ? 3.30 : 2.45, 2.02, [-0.75, 0.75], [-0.75, 0.75]);
+    const a0 = seg(t, .2, .9), kRad = seg(t, 1.0, 2.0), kU = seg(t, 6.0, 6.7), kW = seg(t, 12.0, 12.9), p0 = a0 * (1 - kU);
+    mFrame(D, A, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[-0.5, 0, 0.5], yt:[-0.5, 0, 0.5], grid:.4,
+      xlabel:wd ? 'Δx вокруг x*' : 'Δx, Δy вокруг x*', xlA:a0, ylabel:wd ? 'Δy вокруг x*' : '', ylA:wd ? a0 : 0, ylOff:.54 });
+    D.text({ x:A.cx, y:A.y1 + .20, z:.1, text:'k = 5 соседей вокруг x*', size:wd ? 11.5 : 11, weight:700, color:C.ink, alpha:a0 });
+    [[-0.66, -0.52, 2], [-0.62, 0.56, 2], [0.62, 0.54, 1], [0.65, -0.56, 1]].forEach(([ox, oy, c], i) =>
+      mDot(D, A, ox, oy, { a:seg(t, .4 + i * .08, .8 + i * .08) * .55, r:.068, c, z:.05 }));
+    ml4Loop(D, A, u => [0.62 * kRad * Math.cos(u * Math.PI * 2), 0.62 * kRad * Math.sin(u * Math.PI * 2)], 48, '#7D869B', kRad * .85, { fill:'#EEF2FA', fa:.16, dash:[6, 5], layer:54 });
     const pts = [
       [-0.09, 0.08, 2, .092], [0.11, -0.10, 2, .092],
       [-0.44, 0.36, 1, .080], [0.48, 0.33, 1, .080], [0.38, -0.46, 1, .080]
     ];
     pts.forEach(([px, py, cls, r0], i) => {
       const wScale = i < 2 ? lerp(1, 1.42, kW) : lerp(1, 0.72, kW);
-      D.line({ a:[A.X(0), A.Y(0), .05], b:[A.X(px), A.Y(py), .05], color:cls === 2 ? '#25804D' : '#D97B29', width:lerp(.026, i < 2 ? .050 : .018, kW), alpha:seg(t, 1.0, 1.6), layer:56 });
+      D.line({ a:[A.X(0), A.Y(0), .05], b:[A.X(px), A.Y(py), .05], color:cls === 2 ? '#25804D' : '#D97B29', width:lerp(.026, i < 2 ? .050 : .018, kW), alpha:seg(t, 1.2, 1.9), layer:56 });
       mDot(D, A, px, py, { a:a0, r:r0 * wScale, c:cls, z:.07 });
     });
-    D.box({ x:A.X(0), y:A.Y(0), z:.1, w:.18, h:.18, d:.12, color:kW > .5 ? 0x86CFA2 : 0xF4A766, alpha:a0, shadow:false, round:.35, layer:60 });
-    const BX = pd6Wide() ? 2.15 : 1.95;
-    D.text({ x:BX, y:3.96, z:.1, text:kW < .5 ? 'Голоса uniform (по 1)' : 'Веса distance (w = 1/d)', size:12, weight:700, color:C.ink, alpha:a0 });
-    const vVers = lerp(1.8, 2.7, kW), vVirg = lerp(2.7, 0.95, kW);
-    D.text({ x:BX - 1.30, y:3.32, z:.1, text:'versicolor', size:11, mono:true, color:C.ink, alpha:a0, align:'left' });
-    D.box({ x:BX - 1.30 + vVers * .40, y:2.98, z:0, w:vVers * .80, h:.32, d:.14, color:0x86CFA2, alpha:a0, shadow:false, round:.3 });
-    D.text({ x:BX - 1.30 + vVers * .80 + .46, y:2.98, z:.1, text:kW < .5 ? '2 гол.' : '15,0', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
-    D.text({ x:BX - 1.30, y:2.38, z:.1, text:'virginica', size:11, mono:true, color:C.ink, alpha:a0, align:'left' });
-    D.box({ x:BX - 1.30 + vVirg * .40, y:2.04, z:0, w:vVirg * .80, h:.32, d:.14, color:0xF4A766, alpha:a0, shadow:false, round:.3 });
-    D.text({ x:BX - 1.30 + vVirg * .80 + .44, y:2.04, z:.1, text:kW < .5 ? '3 гол.' : '5,2', size:11, mono:true, weight:700, color:'#B4573A', alpha:a0 });
-    mtChip(D, BX + .25, 1.36, kW < .5 ? 'Uniform: далёкие победили' : 'Distance: ближние победили!', seg(t, 5.8, 6.4), { mono:false, size:11, color:kW < .5 ? '#B4573A' : GREEN_INK, bg:kW < .5 ? PILL_BAD : PILL_OK });
+    D.box({ x:A.X(0), y:A.Y(0), z:.1, w:.18, h:.18, d:.12, color:kW > .5 ? 0x86CFA2 : kU > .5 ? 0xF4A766 : 0xD9534A, alpha:seg(t, .7, 1.2), shadow:false, round:.35, layer:60 });
+    const BX = wd ? 2.05 : 1.52, bwK = wd ? .80 : .68, bx0 = BX - (wd ? 1.32 : 1.16);
+    D.text({ x:BX, y:3.56, z:.1, text:'Поиск без формулы весов', size:wd ? 11.5 : 11, weight:700, color:C.ink, alpha:p0 });
+    mtChip(D, BX, 2.94, 'fit: сохраняет точки train', p0 * seg(t, .8, 1.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, BX, 2.30, 'ищем k = 5 ближайших к x*', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, bg:PILL_HOT });
+    mtChip(D, BX, 1.66, wd ? 'классы: голос · числа: среднее' : 'голос или среднее k точек', p0 * seg(t, 2.1, 2.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    if (kU < .01) return;
+    D.text({ x:BX, y:3.56, z:.1, text:kW < .5 ? 'Голоса uniform (вес 1)' : 'Веса distance (w = 1/d)', size:wd ? 11.5 : 11, weight:700, color:C.ink, alpha:kU });
+    const vVers = lerp(1.6, 2.6, kW), vVirg = lerp(2.4, 0.92, kW);
+    D.text({ x:bx0, y:3.12, z:.1, text:'versicolor (2 бл.)', size:11, mono:true, color:C.ink, alpha:kU, align:'left' });
+    D.box({ x:bx0 + vVers * bwK / 2, y:2.78, z:0, w:vVers * bwK, h:.30, d:.12, color:0x86CFA2, alpha:kU, shadow:false, round:.3 });
+    D.text({ x:bx0 + vVers * bwK + .44, y:2.78, z:.1, text:kW < .5 ? '2 гол.' : '15,0', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kU });
+    D.text({ x:bx0, y:2.28, z:.1, text:'virginica (3 дал.)', size:11, mono:true, color:C.ink, alpha:kU, align:'left' });
+    D.box({ x:bx0 + vVirg * bwK / 2, y:1.94, z:0, w:vVirg * bwK, h:.30, d:.12, color:0xF4A766, alpha:kU, shadow:false, round:.3 });
+    D.text({ x:bx0 + vVirg * bwK + .44, y:1.94, z:.1, text:kW < .5 ? '3 гол.' : '5,2', size:11, mono:true, weight:700, color:'#B4573A', alpha:kU });
+    mtChip(D, BX + .10, 1.32, kW < .5 ? 'uniform: далёкие победили ✗' : '1/d: ближние победили ✓', kU, { mono:false, size:11, color:kW < .5 ? '#B4573A' : GREEN_INK, bg:kW < .5 ? PILL_BAD : PILL_OK });
   } },
 
-{ title:'Расстояние и масштаб', dur:18.5, poster:15.5,
+{ title:'Масштаб признаков', dur:18.5, poster:15.5,
   beats:[
     { t:.3, text:'KNN опирается на расстояние. Если чашелистик в мм (20..44), а лепесток в см (0,1..2,5), первая ось подавит вторую в 30 раз!', code:'# Δx_мм=10 → d²+=100, а Δy_см=0.5 → 0.25!' },
     { t:5.8, text:'Без масштабирования окрестность сплющивается: Accuracy на Iris падает с 97,4% до 81,6%. Ещё опаснее оставить колонку Id!', code:'# Разные шкалы роняют Accuracy до 0.816', hold:3.8 },
@@ -14341,7 +14308,7 @@ const ML4_SCENES = [
     mtChip(D, RX, 1.65, 'metric: euclidean | manhattan', kL1, { size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
-{ title:'Соседи k и граница', dur:18.5, poster:15.8,
+{ title:'Выбор k и граница', dur:18.5, poster:15.8,
   beats:[
     { t:.3, text:'При k = 1 модель запоминает train на 100%, но строит рваную границу с островками вокруг каждого выброса — переобучение!', code:'# k = 1: Train Acc = 1.00, рваная граница' },
     { t:5.8, text:'При k = 13..16 на кросс-валидации Iris шумовые островки исчезают: граница сглаживается, а CV macro F1 достигает 0,982.', code:'# Оптимум CV: k = 16, F1 = 0.982', hold:3.8 },
@@ -14382,7 +14349,7 @@ const ML4_SCENES = [
     }
   } },
 
-{ title:'Размерность d', dur:18.0, poster:15.2,
+{ title:'Проклятие размерности', dur:18.0, poster:15.2,
   beats:[
     { t:.3, text:'На этапе predict KNN хранит весь X_train и считает расстояния до всех N точек: сложность O(N · d) на каждый запрос!', code:'# Predict ~ O(N * d) на больших N' },
     { t:5.8, text:'Вторая проблема — проклятие размерности: при сотнях признаков пространство пустеет, и все точки становятся равноудалёнными!', code:'# При d → ∞ отношение d_min / d_max → 1', hold:3.8 },
@@ -14400,20 +14367,13 @@ const ML4_SCENES = [
 ];
 
 const ML4_META = [
-  { intro:'Как метод ближайших соседей делает прогноз без формулы весов.',
-    key:'KNN сохраняет выборку и ищет k ближайших соседей: в классификации они голосуют, в регрессии их ответы усредняются.',
-    keySay:'Главное. Метод ближайших соседей запоминает обучающие объекты и для новой точки ищет ка самых похожих примеров: в классификации они голосуют за класс, а в регрессии их ответы усредняются.',
-    says:['Метод ближайших соседей, ка-эн-эн, — это ленивый алгоритм: на этапе фит он не ищет формулу с весами дубль-вэ, а просто сохраняет точки обучающей выборки в памяти.',
-          'Когда приходит новый цветок ириса икс со звёздочкой, алгоритм измеряет расстояния до всех точек трейна и отбирает ка равное пяти самых близких соседей.',
-          'В классификации соседи голосуют за свой вид: три голоса за вирджинику против двух за версиколор — побеждает большинство! А в регрессии ответы ка соседей просто усредняются.'],
-    terms:[['lazy learner', 'вычисления отложены до момента predict'], ['параметр k', 'число ближайших голосующих соседей'], ['голосование / среднее', 'мода для классов, среднее для чисел']] },
-  { intro:'Чем взвешенный KNN (distance) отличается от равного голосования (uniform).',
-    key:'В uniform у всех соседей вес 1. В Weighted KNN (distance) вес равен 1 / d, поэтому самые близкие точки решают спор.',
-    keySay:'Главное. В обычном ка-эн-эн голоса всех соседей равны, а во взвешенном ка-эн-эн вес обратно пропорционален расстоянию — поэтому самые близкие точки решают исход на спорных границах.',
-    says:['В обычном ка-эн-эн с параметром юниформ все ка соседей равны: далёкий сосед на самом краю круга имеет такой же голос один, как и точка вплотную к запросу.',
-          'Представим спорный случай: два соседа версиколор лежат почти вплотную, а три соседа вирджиника — далеко на границе круга. Обычный ка-эн-эн выберет далёких: три больше двух!',
-          'Взвешенный ка-эн-эн с параметром дистанс даёт каждому соседу вес единица делить на дэ. Два близких соседа получают сумму весов пятнадцать против пяти целых двух десятых у трёх далёких — побеждает локально похожий класс!'],
-    terms:[['weights="uniform"', 'равный вес 1 у каждого из k соседей'], ['weights="distance"', 'вес 1 / d (ближние соседи важнее)'], ['спорная граница', 'вес 1 / d защищает от далёкого большинства']] },
+  { intro:'Как KNN голосует по k ближайшим соседям и зачем взвешивать голоса как 1 / d.',
+    key:'KNN не учит формулу весов, а ищет k ближайших точек train: режим uniform даёт равные голоса, а distance (1/d) отдаёт перевес самым близким соседям.',
+    keySay:'Главное. Метод ближайших соседей не учит формулу весов, а ищет ка самых похожих точек трейна. В режиме юниформ их голоса равны, а в режиме дистанс вес единица делить на дэ отдаёт победу самым близким соседям.',
+    says:['Метод ближайших соседей, ка-эн-эн, — ленивый алгоритм: на этапе фит он не учит формулу весов, а просто сохраняет точки трейна и для нового объекта икс со звёздочкой ищет ка равное пяти ближайших соседей.',
+          'В режиме юниформ голоса всех соседей равны единице. Поэтому в спорной точке на границе три далёких ириса вирджиника на краю круга перевесят двух соседей версиколор, стоящих почти вплотную!',
+          'Взвешенный режим дистанс назначает каждому соседу вес единица делить на расстояние дэ: два ближних соседа набирают пятнадцать против пяти и двух десятых у далёких и честно решают спор!'],
+    terms:[['lazy learner', 'хранит train, считает при predict'], ['weights="uniform"', 'равный голос 1 у всех k соседей'], ['weights="distance"', 'вес 1 / d: ближние соседи важнее']] },
   { intro:'Почему перед KNN обязательно масштабировать признаки и удалять ID.',
     key:'Признак с крупными числами подавляет остальные оси в расстоянии, поэтому перед KNN делают StandardScaler по train и удаляют ID.',
     keySay:'Главное. Поскольку ка-эн-эн считает геометрическое расстояние, признак в крупных единицах полностью подавит мелкие. Перед ка-эн-эн признаки стандартизируют строго по трейну и удаляют колонки ай-ди.',
@@ -14474,8 +14434,8 @@ acc, mf1 = <span class="fn">accuracy_score</span>(y_te, y_pred), <span class="fn
 applyMeta(ML4_SCENES, ML4_META);
 ML_LESSONS.push({ short:'Соседи (KNN)', title:'Метод ближайших соседей (KNN)',
   intro:{ eyebrow:'Тема 05 · Machine Learning', title:'KNN — голосование соседей и масштаб признаков',
-          text:'Предсказание по k ближайшим соседям, веса uniform и 1/d, обязательный StandardScaler, метрики L2/L1, влияние k на границу и проклятие размерности.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Голосование k ближайших соседей и веса 1/d, обязательный StandardScaler, метрики L2 и L1, влияние k на границу и проклятие размерности.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
   end:{ title:'Ближайшие соседи (KNN)', text:'KNN предсказывает ответ по k ближайшим точкам train в метрике L2 или L1 после обязательного масштабирования. Малое k ведёт к рваным границам, большое сглаживает детали, а в высоких размерностях расстояния теряют контраст.',
         rule:'Удаляй ID, ставь StandardScaler в Pipeline и подбирай k на кросс-валидации.' },
   legend:[['#86A8F0', 'Setosa · L2 круг'], ['#3A9E4F', 'Versicolor · оптимум CV'], ['#F4A766', 'Virginica · L1 ромб'], ['#D9534A', 'запрос x* · переобучение k=1']],
@@ -16453,7 +16413,7 @@ function dl5Photo(D, cx, cy, s, o = {}){
 const DL5_SCENES = [
 { title:'Почему не MLP', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'MLP видит фото 224×224×3 как 150 528 независимых чисел: слой на 512 нейронов — это уже около 77 млн весов.', code:'nn.Linear(224 * 224 * 3, 512)  # 77 млн' },
+    { t:.3, text:'MLP видит фото 224×224×3 как 150 528 независимых чисел: слой на 512 нейронов — это уже около 77 млн весов.', code:'nn.Linear(224*224*3, 512)  # 77 млн' },
     { t:6.0, text:'CNN берёт 1 маленький фильтр 3×3 и прикладывает его ко всем участкам фото: одни и те же 27 весов на каждом шаге.', code:'nn.Conv2d(3, 32, kernel_size=3)', hold:3.8 },
     { t:12.0, text:'Общие веса и локальность: 32 фильтра стоят всего 896 параметров, а кошачье ухо узнаётся в любом месте кадра!', code:'# 3·3·3·32 + 32 = 896 параметров' }],
   hud:t => t < 6.0 ? [['вход', '150 528'], ['Linear → 512', '≈ 77 млн']] : t < 12.0 ? [['фильтр', '3×3×3 = 27', 'i']] : [['Conv, 32 ф.', '896', 'f'], ['MLP', '77 млн']],
@@ -16526,9 +16486,9 @@ const DL5_SCENES = [
     D.text({ x:(cs * 1.5 + ox - cs * 1.5) / 2, y:gy, z:.1, text:'=', size:12.5, weight:700, color:C.ink, alpha:a0 });
     [[gx, 'вход 5×5'], [0, 'ядро 3×3'], [ox, 'feature map']].forEach(([x, s]) => D.text({ x, y:3.62, z:.1, text:s, size:11.5, weight:700, color:C.ink, alpha:a0 }));
     D.text({ x:ox, y:1.40, z:.1, text:'край найден: 3, 3, 0', size:11, weight:700, color:GREEN_INK, alpha:seg(t, 5.2, 5.8) * (1 - kF) });
-    [[gx, 'фильтр 1: верт. края'], [0, 'фильтр 2: гориз.'], [ox, 'фильтр 3: текстура']].forEach(([x, s], i) =>
+    [[gx, wd ? 'фильтр 1: верт. края' : 'ф.1: верт. края'], [0, wd ? 'фильтр 2: гориз.' : 'ф.2: гориз.'], [ox, wd ? 'фильтр 3: текстура' : 'ф.3: текстура']].forEach(([x, s], i) =>
       mtChip(D, x, 1.30, s, seg(t, 6.2 + i * 1.2, 6.8 + i * 1.2) * (1 - kCh), { mono:false, size:11, color:BLUE_INK, bg:TAG }));
-    [[gx, 'RGB: C_in = 3'], [0, 'ядро 3×3×3'], [ox, '32 фильтра → C_out 32']].forEach(([x, s], i) =>
+    [[gx, 'RGB: C_in = 3'], [0, 'ядро 3×3×3'], [ox, wd ? '32 фильтра → C_out 32' : '32 ф. → C_out 32']].forEach(([x, s], i) =>
       mtChip(D, x, 1.30, s, seg(t, 12.4 + i * .8, 13.0 + i * .8), { mono:false, size:11, color:i === 2 ? GREEN_INK : BLUE_INK, bg:i === 2 ? PILL_OK : TAG }));
   } },
 
@@ -16630,34 +16590,84 @@ const DL5_SCENES = [
     mtChip(D, 0, 1.18, 'без случайности ✓', seg(t, 14.6, 15.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
-{ title:'Transfer Learning', dur:19.0, poster:16.0,
+{ title:'Заморозка backbone', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'Берём ResNet-18, обученный на ImageNet: замораживаем backbone и меняем fc на Linear(512, 2) — учим лишь 1 026 весов.', code:'model.fc = nn.Linear(512, 2)' },
-    { t:6.0, text:'Когда голова обучена, размораживаем layer4 и делаем fine-tuning с меньшим lr: 1e-4 для слоя против 1e-3 у головы.', code:'model.layer4.requires_grad_(True)', hold:3.8 },
-    { t:12.0, text:'На маленьком датасете предобученный backbone обычно обгоняет CNN с нуля: края и формы уже выучены на ImageNet!', code:'# с нуля < голова < fine-tune' }],
-  hud:t => t < 6.0 ? [['backbone', 'заморожен'], ['fc', '1 026', 'f']] : t < 12.0 ? [['layer4', 'lr 1e-4', 'i'], ['fc', 'lr 1e-3']] : [['с нуля', '≈ 0,75'], ['fine-tune', '≈ 0,96', 'f']],
+    { t:.3, text:'ResNet-18 с ImageNet уже умеет выделять края, текстуру шерсти и формы: замораживаем все его свёрточные слои.', code:'p.requires_grad = False  # backbone', hold:3.8 },
+    { t:6.0, text:'Меняем только финальный слой fc на Linear(512, 2): из 11,2 млн весов сети обучаются всего 1 026 параметров!', code:'model.fc = nn.Linear(512, 2)  # 1026', hold:3.8 },
+    { t:12.0, text:'За пару минут маленькая голова даёт высокий baseline без переобучения даже на малом датасете (иллюстрация).', code:'AdamW(model.fc.parameters(), lr=1e-3)', hold:3.8 }],
+  hud:t => t < 6.0 ? [['ImageNet', '11,2 млн'], ['grad', 'False']] : t < 12.0 ? [['backbone', 'frozen'], ['fc 512→2', '1 026', 'i']] : [['учим весов', '1 026'], ['val (илл.)', '≈ 0,93', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
-    const wd = pd6Wide(), a0 = seg(t, .2, .9), kFT = seg(t, 6.0, 6.8), kS = seg(t, 12.0, 12.8);
-    const bx = wd ? -2.45 : -2.35, bw = wd ? 2.60 : 2.40, ys = [3.24, 2.76, 2.28, 1.80, 1.32];
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kH = seg(t, 6.0, 6.8), kB = seg(t, 12.0, 12.8);
+    const bx = wd ? -2.40 : -2.22, bw = wd ? 2.50 : 2.30, ys = [3.24, 2.76, 2.28, 1.80, 1.32];
     D.text({ x:bx, y:3.62, z:.1, text:'ResNet-18 (ImageNet)', size:11.5, weight:700, color:C.ink, alpha:a0 });
-    const blk = [['layer1 · frozen', 0xDCE3F0], ['layer2 · frozen', 0xDCE3F0], ['layer3 · frozen', 0xDCE3F0],
-      [kFT > .5 ? 'layer4 · 1e-4' : 'layer4 · frozen', kFT > .5 ? 0xFBD9B5 : 0xDCE3F0], ['fc 512→2 · 1e-3', 0xC9EBD5]];
+    const blk = [['layer1 · края', 0xDCE3F0], ['layer2 · шерсть', 0xDCE3F0], ['layer3 · части', 0xDCE3F0], ['layer4 · формы', 0xDCE3F0],
+      [kH > .5 ? 'fc 512→2 · 1 026' : 'fc 512→1000', kH > .5 ? 0xC9EBD5 : 0xE9ECF2]];
     blk.forEach(([s, col], i) => {
-      const p = i < 4 ? clamp01(seg(t, .4 + i * .4, .9 + i * .4, backOut)) : clamp01(seg(t, 2.6, 3.2, backOut)); if (p <= .003) return;
+      const p = clamp01(seg(t, .4 + i * .35, .9 + i * .35, backOut)); if (p <= .003) return;
       D.box({ x:bx, y:ys[i], z:0, w:bw * p, h:.36 * p, d:.1, round:.3, shadow:false, color:col });
       D.text({ x:bx, y:ys[i], z:.12, text:s, size:11, mono:true, weight:700, color:C.ink, alpha:p });
     });
-    dl5Rect(D, bx, ys[4], bw + .12, .5, { color:'#25804D', lw:.03, a:seg(t, 3.2, 3.8) * (1 - kFT) });
-    dl5Rect(D, bx, ys[3], bw + .12, .5, { color:'#D97B29', lw:.03, a:kFT * (1 - kS) });
-    const R = mAx(wd ? .88 : 1.18, 1.48, wd ? 3.25 : 2.92, 1.92, [.4, 3.6], [.5, 1.06]), names = ['с нуля', 'голова', wd ? 'fine-tune' : 'тюнинг'];
-    mFrame(D, R, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[1, 2, 3], xtl:(v, i) => names[i], yt:[.5, .75, 1.0], ytl:v => String(v).replace('.', ','), grid:.4,
-      ylabel:'val accuracy', ylA:a0, ylOff:wd ? .72 : .92 });
-    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'Cats vs Dogs (иллюстрация)', size:11.5, weight:700, color:C.ink, alpha:a0 });
-    [[2, .93, 3.6, 2], [3, .96, 8.6, 1], [1, .75, 12.4, 3]].forEach(([x, acc, t0, c]) => {
-      const k = seg(t, t0, t0 + 1.0); if (k < .01) return;
-      mBar(D, R, x, acc - .5, { base:.5, k, w:.5, c });
-      D.text({ x:R.X(x), y:R.Y(.5 + (acc - .5) * k) + .16, z:.1, text:String(acc).replace('.', ','), size:11, weight:700, color:C.ink, alpha:k });
+    dl5Rect(D, bx, 2.52, bw + .14, 1.88, { color:'#3B6FD4', lw:.026, dash:[6, 4], a:seg(t, 2.0, 2.6) });
+    dl5Rect(D, bx, ys[4], bw + .14, .50, { color:'#25804D', lw:.032, a:kH });
+    const RX = wd ? 2.10 : 1.92, p0 = a0 * (1 - kH), p1 = kH * (1 - kB);
+    D.text({ x:RX, y:3.62, z:.1, text:'Готовые признаки', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    mtChip(D, RX, 3.04, '11,2 млн готовых весов', seg(t, .9, 1.5) * (1 - kH), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 2.42, 'requires_grad = False', seg(t, 2.0, 2.6) * (1 - kH), { size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, RX, 1.80, 'свёртки заморожены ✓', seg(t, 3.1, 3.7) * (1 - kH), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    D.text({ x:RX, y:3.62, z:.1, text:'Учим только голову fc', size:11.5, weight:700, color:C.ink, alpha:p1 });
+    mtChip(D, RX, 3.04, 'backbone: 0 обучаемых', seg(t, 6.4, 7.0) * (1 - kB), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 2.42, '512 × 2 + 2 = 1 026', seg(t, 7.5, 8.1) * (1 - kB), { size:11, color:'#B4573A', bg:PILL_HOT });
+    mtChip(D, RX, 1.80, 'мало весов → нет overfit', seg(t, 8.6, 9.2) * (1 - kB), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    if (kB < .01) return;
+    const R = mAx(wd ? .88 : 1.12, 1.48, wd ? 3.18 : 2.78, 1.92, [1, 5], [.6, 1.0]), ep = [1, 2, 3, 4, 5];
+    mFrame(D, R, { a:kB, spines:{ l:1, b:1 }, xt:ep, yt:[.6, .8, 1.0], ytl:v => String(v).replace('.', ','), grid:.4,
+      xlabel:'эпоха', xlA:kB, ylabel:'accuracy', ylA:kB, ylOff:wd ? .72 : .90 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'Быстрый baseline (иллюстр.)', size:11.5, weight:700, color:C.ink, alpha:kB });
+    mLine(D, R, ep, [.76, .87, .91, .93, .94], { c:0, k:seg(t, 12.4, 14.4), a:kB, marker:'o', ms:.052 });
+    mLine(D, R, ep, [.78, .88, .91, .93, .93], { c:2, k:seg(t, 12.8, 14.8), a:kB, marker:'o', ms:.052 });
+    mtChip(D, R.X(3.3), R.Y(.70), 'val ≈ 0,93 за минуты ✓', seg(t, 14.6, 15.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Разморозка и тюнинг', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Второй этап: когда голова fc обучена, размораживаем верхний блок layer4, чтобы подстроить формы под нашу задачу.', code:'model.layer4.requires_grad_(True)', hold:3.8 },
+    { t:6.0, text:'Для layer4 ставим шаг lr = 1e-4 — в 10 раз меньше 1e-3 у fc, чтобы большой градиент не разрушил готовые фильтры!', code:"{'params': layer4, 'lr': 1e-4}  # ÷10", hold:3.8 },
+    { t:12.0, text:'На малом датасете аккуратный fine-tuning обходит и замороженный baseline, и обучение CNN с нуля (иллюстрация).', code:'# с нуля 0.75 < fc 0.93 < tune 0.96', hold:3.8 }],
+  hud:t => t < 6.0 ? [['layer1–3', 'frozen'], ['layer4 + fc', 'train', 'i']] : t < 12.0 ? [['layer4', 'lr 1e-4'], ['fc', 'lr 1e-3']] : [['с нуля', '≈ 0,75'], ['fine-tune', '≈ 0,96', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kLR = seg(t, 6.0, 6.8), kS = seg(t, 12.0, 12.8);
+    const bx = wd ? -2.40 : -2.22, bw = wd ? 2.50 : 2.30, ys = [3.24, 2.76, 2.28, 1.80, 1.32];
+    D.text({ x:bx, y:3.62, z:.1, text:'Этап 2: Fine-tuning', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const blk = [['layer1 · frozen', 0xDCE3F0], ['layer2 · frozen', 0xDCE3F0], ['layer3 · frozen', 0xDCE3F0],
+      [kLR > .5 ? (wd ? 'layer4 · lr 1e-4' : 'layer4 · 1e-4') : 'layer4 · unfreeze', 0xFBD9B5], [wd ? 'fc 512→2 · lr 1e-3' : 'fc 512→2 · 1e-3', 0xC9EBD5]];
+    blk.forEach(([s, col], i) => {
+      const p = clamp01(seg(t, .4 + i * .3, .9 + i * .3, backOut)); if (p <= .003) return;
+      D.box({ x:bx, y:ys[i], z:0, w:bw * p, h:.36 * p, d:.1, round:.3, shadow:false, color:col });
+      D.text({ x:bx, y:ys[i], z:.12, text:s, size:11, mono:true, weight:700, color:C.ink, alpha:p });
+    });
+    dl5Rect(D, bx, ys[3], bw + .14, .50, { color:'#D97B29', lw:.032, a:seg(t, 1.8, 2.4) });
+    const pL = a0 * (1 - kS);
+    if (pL > .01){
+      const R0 = mAx(wd ? .88 : 1.12, 1.48, wd ? 3.18 : 2.78, 1.92, [1, 5], [.65, 1.0]), ep = [1, 2, 3, 4, 5];
+      mFrame(D, R0, { a:pL, spines:{ l:1, b:1 }, xt:ep, yt:[.7, .85, 1.0], ytl:v => String(v).replace('.', ','), grid:.4,
+        xlabel:'эпоха дообучения', xlA:pL, ylabel:'val acc', ylA:pL, ylOff:wd ? .72 : .90 });
+      D.text({ x:R0.cx, y:R0.y1 + .24, z:.1, text:'Выбор шага lr (иллюстрация)', size:11.5, weight:700, color:C.ink, alpha:pL });
+      mLine(D, R0, ep, [.93, .945, .953, .958, .96], { c:2, k:seg(t, 1.4, 3.6), a:pL, marker:'o', ms:.052 });
+      mLine(D, R0, ep, [.93, .79, .74, .72, .71], { c:3, k:seg(t, 6.4, 8.6), a:pL * kLR, dash:'--', marker:'o', ms:.050 });
+      mtChip(D, R0.X(3.5), R0.Y(.885), 'lr 1e-4: доводка ✓', seg(t, 3.2, 3.8) * (1 - kS), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, R0.X(3.5), R0.Y(.785), 'lr 1e-2: снос весов ✗', seg(t, 8.2, 8.8) * (1 - kS), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (kS < .01) return;
+    const R = mAx(wd ? .88 : 1.12, 1.48, wd ? 3.18 : 2.78, 1.92, [.4, 3.6], [.5, 1.06]), names = ['с нуля', 'голова', wd ? 'fine-tune' : 'тюнинг'];
+    mFrame(D, R, { a:kS, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => names[i], yt:[.5, .75, 1.0], ytl:v => String(v).replace('.', ','), grid:.4,
+      ylabel:'val accuracy', ylA:kS, ylOff:wd ? .72 : .90 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'Cats vs Dogs (иллюстрация)', size:11.5, weight:700, color:C.ink, alpha:kS });
+    [[1, .75, 12.4, 3], [2, .93, 13.1, 0], [3, .96, 13.8, 2]].forEach(([x, acc, t0, c]) => {
+      const k = seg(t, t0, t0 + .9); if (k < .01) return;
+      mBar(D, R, x, acc - .5, { base:.5, k, w:.5, c, a:kS });
+      D.text({ x:R.X(x), y:R.Y(.5 + (acc - .5) * k) + .16, z:.1, text:String(acc).replace('.', ','), size:11, weight:700, color:C.ink, alpha:kS * k });
     });
   } }
 ];
@@ -16698,13 +16708,20 @@ const DL5_META = [
           'Главное правило — правдоподобие. Отражённая кошка остаётся кошкой, слегка повёрнутая тоже. А кошка вверх лапами в реальных фото почти не встречается, и такая аугментация только запутает сеть.',
           'На валидации и тесте аугментаций нет. Там только детерминированные шаги: ресайз, центр-кроп и нормализация. Тогда одно и то же фото всегда даёт один и тот же вход, и метрика честная и сравнимая между запусками.'],
     terms:[['train-аугментации', 'flip, crop, rotate, jitter'], ['правдоподобие', 'без переворота вверх лапами'], ['val/test', 'Resize · CenterCrop · Normalize']] },
-  { intro:'Transfer learning: готовый backbone и новая голова.',
-    key:'Заморозь backbone ResNet-18, обучи новую fc (512 → 2), затем разморозь layer4 и дообучи с lr в 10 раз меньше.',
-    keySay:'Главное. Трансфер лёрнинг берёт бэкбон, обученный на миллионе фото, сначала учит только новую голову, а затем аккуратно делает файн-тюнинг верхнего слоя с маленьким шагом.',
-    says:['Учить сеть с нуля на паре тысяч фото тяжело. Вместо этого берут рез-нет восемнадцать, уже обученный на ИмэджНет — миллионе фото тысячи классов. Его бэкбон замораживаем, а последний слой эф-си меняем на линейный слой пятьсот двенадцать на два. Учатся всего тысяча двадцать шесть весов.',
-          'Когда новая голова обучена, делаем файн-тюнинг: размораживаем последний блок, лэйер четыре, и дообучаем его с маленьким шагом, одна десятитысячная против одной тысячной у головы. Маленький шаг не даёт разрушить полезные признаки ИмэджНет.',
-          'Подведём итог. Свёртки с общими весами, пулинг и растущий рецептив филд дают иерархию признаков, аугментации расширяют трейн, а трансфер лёрнинг переносит готовые признаки. На маленьком датасете предобученный бэкбон обычно заметно лучше сети с нуля.'],
-    terms:[['freeze backbone', 'requires_grad = False'], ['fc → Linear(512, 2)', '1 026 обучаемых весов'], ['fine-tuning', 'layer4, lr 1e-4']] }
+  { intro:'Первый этап Transfer Learning: заморозка backbone и новая fc.',
+    key:'Готовый ResNet-18 уже выделяет края, шерсть и формы: замораживаем свёрточные слои (requires_grad = False) и учим лишь fc (1 026 весов).',
+    keySay:'Главное. Предобученный рез-нет восемнадцать уже знает края, текстуры и формы: мы замораживаем весь свёрточный бэкбон и за пару минут обучаем только новую голову эф-си на тысячу двадцать шесть весов.',
+    says:['Учить глубокую сеть с нуля на паре тысяч фото кошек и собак невыгодно — она быстро запомнит картинки наизусть. Вместо этого берём рез-нет восемнадцать с ИмэджНет: на миллионе фото он уже научился выделять края, текстуру шерсти и контуры фигур. Все его свёрточные слои замораживаем через риквайрс-град фолс.',
+          'Заменяем только самый последний линейный слой эф-си: вместо тысячи классов ИмэджНет ставим выход пятьсот двенадцать на два. Из одиннадцати миллионов весов всей сети обучаемыми остаются лишь тысяча двадцать шесть параметров — пятьсот двенадцать на два плюс два смещения.',
+          'С такой крошечной головой обратный проход не трогает тяжёлые свёртки, поэтому обучение занимает пару минут даже без мощной видеокарты. Уже на этом этапе мы получаем высокий и устойчивый бейзлайн без переобучения на малом датасете.'],
+    terms:[['freeze backbone', 'requires_grad = False'], ['fc (512 → 2)', 'всего 1 026 весов'], ['высокий baseline', 'быстро и без overfit']] },
+  { intro:'Второй этап: разморозка layer4, малый lr и итог с CNN с нуля.',
+    key:'Размораживаем верхний блок layer4 с шагом lr = 1e-4 (в 10 раз меньше 1e-3 у fc), чтобы не разрушить фильтры, и обходим CNN с нуля.',
+    keySay:'Главное. На этапе файн-тюнинга размораживают верхний блок лэйер четыре и ставят ему лёрнинг рейт в десять раз меньше, чем у головы, чтобы аккуратно довести готовые признаки и обогнать сеть с нуля.',
+    says:['Переходим ко второму этапу — файн-тюнингу. Когда новая голова эф-си уже сошлась и перестала выдавать случайные градиенты, размораживаем верхний свёрточный блок лэйер четыре. Ранние блоки краёв и текстур оставляем замороженными, а верхние признаки форм подстраиваем под кошек и собак.',
+          'Здесь критичен размер шага. Для головы эф-си мы брали одну тысячную, а для размороженного лэйер четыре ставим одну десятитысячную — в десять раз меньше! Слишком крупный градиент мгновенно разрушит тонкие фильтры ИмэджНет, а малый шаг бережно доведёт их под наш датасет.',
+          'Сравним три подхода на иллюстративном примере. Свёрточная сеть с нуля на малом наборе застревает около семидесяти пяти сотых, замороженный бэкбон с новой головой даёт девяносто три сотых, а двухэтапный файн-тюнинг поднимает точность до девяноста шести сотых!'],
+    terms:[['unfreeze layer4', 'адаптация верхних форм'], ['lr 1e-4 vs 1e-3', 'шаг слоя в 10 раз меньше'], ['двухэтапный тюнинг', 'лучше CNN с нуля']] }
 ];
 
 const DL5_CHEAT = `<span class="kw">import</span> torch, torch.nn <span class="kw">as</span> nn
@@ -16730,10 +16747,12 @@ opt = torch.optim.<span class="fn">AdamW</span>([{'params': model.layer4.<span c
                          {'params': model.fc.<span class="fn">parameters</span>(), 'lr': 1e-3}])`;
 
 applyMeta(DL5_SCENES, DL5_META);
+[[0,0,2.9],[0,1,4.2],[0,2,2.4],[1,0,5.5],[1,1,3.4],[1,2,2.8],[2,0,2.5],[2,1,2.4],[2,2,2.9],[3,0,4.2],[3,1,3.6],[3,2,2.4],[4,0,4.8],[4,1,2.4],[4,2,3.4],[5,0,3.8],[5,1,3.8],[5,2,3.8],[6,0,3.8],[6,1,3.8],[6,2,3.8]]
+  .forEach(([i, k, h]) => { DL5_SCENES[i].beats[k].hold = h; });
 DL_LESSONS.push({ short:'CNN и Transfer', title:'CNN и Transfer Learning',
   intro:{ eyebrow:'Тема 05 · Deep Learning', title:'Свёртки, receptive field и готовый ResNet',
-          text:'Почему для фото MLP неэкономен, как ядро 3×3 строит feature map, что делают stride, padding и pooling, как растёт receptive field, зачем аугментации только на train и как дообучить ResNet-18 на Cats vs Dogs.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Почему для фото MLP неэкономен, как ядро 3×3 строит feature map, что делают stride и pooling, как растёт receptive field, зачем аугментации на train и двухэтапный Transfer Learning с заморозкой и fine-tuning ResNet-18.',
+          meta:'7 сцен · около 4,5 минут в спокойном темпе' },
   end:{ title:'Свёртки и перенос знаний', text:'CNN двигает общие фильтры по фото, pooling сжимает карты, а receptive field растёт от краёв к целым объектам. Аугментации — только для train, а предобученный ResNet с fine-tuning на малых данных лучше сети с нуля.',
         rule:'Мало данных — бери предобученный backbone: сначала голова, потом fine-tuning.' },
   legend:[['#86A8F0', 'вход · frozen'], ['#F4A766', 'фильтр · fine-tune'], ['#3A9E4F', 'feature map · голова'], ['#D9534A', 'MLP · ошибка']],
@@ -16879,7 +16898,7 @@ const DL6_SCENES = [
   beats:[
     { t:.3, text:'BPTT: граф развёрнут на T шагов, и градиент к первым токенам проходит через T множителей ∂h_t / ∂h_{t−1}.', code:'loss.backward()  # через все T шагов' },
     { t:6.0, text:'Множители меньше 1 гасят градиент, больше 1 раздувают его: на отзыве в 200 токенов 0,9²⁰⁰ ≈ 7·10⁻¹⁰, а 1,1²⁰⁰ ≈ 2·10⁸.', code:'# 0.9 ** 200 ≈ 7e-10, 1.1 ** 200 ≈ 2e8', hold:3.8 },
-    { t:12.0, text:'clip_grad_norm_ обрезает норму градиента до порога перед шагом: всплески не ломают обучение, направление сохраняется.', code:'clip_grad_norm_(model.parameters(), 1.0)' }],
+    { t:12.0, text:'clip_grad_norm_ обрезает норму градиента до порога перед шагом: всплески не ломают обучение, направление сохраняется.', code:'clip_grad_norm_(model.parameters(), 1)' }],
   hud:t => t < 6.0 ? [['граф', 'T шагов']] : t < 12.0 ? [['× 0,9', 'затухание', 'i'], ['× 1,1', 'взрыв']] : [['‖g‖', '≤ 1,0', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
@@ -16918,85 +16937,127 @@ const DL6_SCENES = [
     mLine(D, RB, it, g.map(v => Math.min(v, 1)), { c:2, k:seg(t, 14.0, 15.6), a:kS });
   } },
 
-{ title:'LSTM и GRU', dur:19.0, poster:16.0,
+{ title:'Память и гейты LSTM', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'LSTM добавляет ячейку памяти c_t: forget-гейт решает, что стереть, input — что записать, а output — что показать.', code:'c_t = f_t·c_{t-1} + i_t·g_t' },
-    { t:6.0, text:'По линии c_t информация идёт почти без умножений на W, поэтому градиент живёт дольше и длинный контекст не теряется.', code:'h_t = o_t · tanh(c_t)', hold:3.8 },
-    { t:12.0, text:'GRU обходится двумя гейтами update и reset без отдельной c_t: около 3/4 параметров LSTM, а лучшего выбирает опыт.', code:'nn.GRU(100, 128)  # 3 блока, LSTM — 4' }],
-  hud:t => t < 6.0 ? [['гейты', 'f · i · o']] : t < 12.0 ? [['память', 'c_t', 'i']] : [['GRU', '≈ 3/4 LSTM', 'f']],
+    { t:.3, text:'LSTM ведёт отдельную магистраль долгой памяти c_t: сигнал течёт через сложение, поэтому градиент долго не гаснет!', code:'c_t = f_t * c_prev + i_t * g_t', hold:3.8 },
+    { t:6.0, text:'Два вентиля на σ ∈ [0, 1] правят памятью: forget стирает устаревшее из c_{t−1}, а input дописывает свежий кандидат.', code:'f_t, i_t = sigmoid(Wf), sigmoid(Wi)', hold:3.8 },
+    { t:12.0, text:'Третий вентиль output выбирает, какую часть tanh(c_t) выдать наружу в рабочее состояние h_t для следующего шага.', code:'h_t = o_t * torch.tanh(c_t)', hold:3.8 }],
+  hud:t => t < 6.0 ? [['магистраль', 'c_{t−1} → c_t'], ['путь ∇', 'через +', 'f']] : t < 12.0 ? [['forget', 'стереть'], ['input', 'дописать', 'i']] : [['output', 'в h_t'], ['вентили', '3 на σ', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
-    const wd = pd6Wide(), a0 = seg(t, .2, .9), kM = seg(t, 6.0, 6.8), kG = seg(t, 12.0, 12.8);
-    const lc = wd ? -1.95 : -1.85, top = 3.02, gy = 2.20;
-    D.text({ x:lc, y:3.62, z:.1, text:'Ячейка LSTM', size:11.5, weight:700, color:C.ink, alpha:a0 });
-    dl5Rect(D, lc, 2.20, 3.5, 2.10, { color:'#7D869B', lw:.026, a:a0 });
-    // линия памяти c_t
-    D.line({ a:[lc - 1.75, top, .04], b:[lc + 1.75, top, .04], color:'#25804D', width:.05 + .03 * kM, alpha:a0, layer:57 });
-    D.text({ x:lc - 1.35, y:3.50, z:.1, text:'c_{t−1}', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
-    D.text({ x:lc + 1.45, y:3.50, z:.1, text:'c_t', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
-    if (kM > .01) D.sphere({ x:lc - 1.7 + 3.4 * ((t - 6.0) / 2.4 % 1), y:top, z:.08, r:.08, color:0x3A9E4F, alpha:kM * (1 - kG * .7), shadow:false, layer:58 });
-    // гейты f, i, o
-    [['f', 0xF6C9C9, -1.0, '×'], ['i', 0xC9D6F7, 0, '+'], ['o', 0xC9EBD5, 1.0, '']].forEach(([g, col, dx, op], i) => {
-      const x = lc + dx, p = clamp01(seg(t, .6 + i * 1.4, 1.2 + i * 1.4, backOut));
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kG = seg(t, 6.0, 6.8), kO = seg(t, 12.0, 12.8);
+    const lc = wd ? -1.90 : -1.72, top = 2.96, gy = 2.14, cw = wd ? 3.45 : 3.18;
+    D.text({ x:lc, y:3.62, z:.1, text:'Магистраль и вентили LSTM', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    dl5Rect(D, lc, 2.15, cw, 1.94, { color:'#7D869B', lw:.026, a:a0 });
+    D.line({ a:[lc - cw / 2, top, .04], b:[lc + cw / 2, top, .04], color:'#25804D', width:.062, alpha:a0, layer:57 });
+    D.text({ x:lc - 1.25, y:3.36, z:.1, text:'c_{t−1}', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
+    D.text({ x:lc + 1.30, y:3.36, z:.1, text:'c_t', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
+    if (a0 > .01) D.sphere({ x:lc - cw / 2 + cw * ((t * .42) % 1), y:top, z:.08, r:.075, color:0x3A9E4F, alpha:a0, shadow:false, layer:58 });
+    [['f', 0xF6C9C9, -.98, '×', 6.2], ['i', 0xC9D6F7, 0, '+', 7.3], ['o', 0xC9EBD5, .98, '', 12.2]].forEach(([g, col, dx, op, t0]) => {
+      const x = lc + dx, p = clamp01(seg(t, t0, t0 + .6, backOut));
       if (p <= .003) return;
       D.sphere({ x, y:gy, z:.04, r:.24 * p, color:col, shadow:false, layer:58 });
       D.text({ x, y:gy, z:.3, text:g, size:12.5, mono:true, weight:800, color:C.ink, alpha:p });
-      D.arrow({ a:[x, 1.52, .08], b:[x, gy - .28, .08], color:'#7D869B', alpha:p });
+      D.arrow({ a:[x, 1.54, .08], b:[x, gy - .28, .08], color:'#7D869B', alpha:p });
       if (op){ D.arrow({ a:[x, gy + .28, .08], b:[x, top - .14, .08], color:'#D97B29', alpha:p });
-        D.text({ x:x + .2, y:top - .24, z:.1, text:op, size:12.5, weight:800, color:'#B4573A', alpha:p }); }
+        D.text({ x:x + .20, y:top - .24, z:.1, text:op, size:12.5, weight:800, color:'#B4573A', alpha:p }); }
     });
-    D.arrow({ a:[lc + 1.25, gy, .08], b:[lc + 1.72, gy, .08], color:'#25804D', alpha:seg(t, 3.6, 4.2) });
-    D.text({ x:lc + 1.45, y:gy + .26, z:.1, text:'h_t', size:11, mono:true, weight:700, color:GREEN_INK, alpha:seg(t, 3.6, 4.2) });
-    D.text({ x:lc - .5, y:1.32, z:.1, text:'вход: h_{t−1}, x_t', size:11, mono:true, weight:700, color:M_INK, alpha:a0 });
-    // справа: роли гейтов → параметры
-    const RX = wd ? 2.30 : 2.20;
-    [['forget: что стереть', PILL_BAD, '#B4573A'], ['input: что записать', TAG, BLUE_INK], ['output: что показать', PILL_OK, GREEN_INK]].forEach(([s2, bg, col], i) =>
-      mtChip(D, RX, 3.20 - i * .58, s2, seg(t, 1.0 + i * 1.4, 1.6 + i * 1.4) * (1 - kG), { mono:false, size:11, color:col, bg }));
-    mtChip(D, RX, 1.46, 'c_t: градиент живёт дольше', kM * (1 - kG), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
-    if (kG < .01) return;
-    const R = mAx(wd ? 1.05 : 1.15, 1.48, wd ? 2.55 : 2.45, 1.92, [.4, 3.6], [0, 145]), names = ['RNN', 'GRU', 'LSTM'];
-    mFrame(D, R, { a:kG, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => names[i], yt:[0, 60, 120], grid:.4 });
-    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'параметры, тыс. (h = 128)', size:11.5, weight:700, color:C.ink, alpha:kG });
+    D.arrow({ a:[lc + 1.22, gy, .08], b:[lc + cw / 2 - .04, gy, .08], color:'#25804D', alpha:kO });
+    D.text({ x:lc + 1.35, y:gy + .30, z:.1, text:'h_t', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kO });
+    D.text({ x:lc, y:1.34, z:.1, text:wd ? 'σ([h_{t−1}, x_t]) ∈ [0, 1]' : 'вход: h_{t−1}, x_t', size:11, mono:true, weight:700, color:M_INK, alpha:a0 });
+    const RX = wd ? 2.22 : 2.02;
+    D.text({ x:RX, y:3.62, z:.1, text:'Роли частей LSTM', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    mtChip(D, RX, 3.10, 'c_t через «+»: ∇ не гаснет', seg(t, 1.2, 1.8), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 2.52, 'forget (σ): что стереть', seg(t, 6.4, 7.0), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, RX, 1.94, 'input (σ): что дописать', seg(t, 7.6, 8.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 1.36, 'output (σ): отдать в h_t', seg(t, 12.6, 13.2), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+  } },
+
+{ title:'Компактный блок GRU', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'GRU обходится без отдельного вектора c_t: вся память живёт в h_t, а управляют ею всего два вентиля — reset и update.', code:'r_t, z_t = sigmoid(Wr), sigmoid(Wz)', hold:3.8 },
+    { t:6.0, text:'Вентиль update z_t сам держит баланс: (1 − z_t) сохраняет старую память h_{t−1}, а доля z_t впускает кандидата h̃_t.', code:'h_t = (1 - z_t)*h_prev + z_t*h_cand', hold:3.8 },
+    { t:12.0, text:'Три матричных блока вместо четырёх экономят ~25% весов относительно LSTM, и на многих задачах GRU учится быстрее.', code:'nn.GRU(100, 128)  # −25% весов LSTM', hold:3.8 }],
+  hud:t => t < 6.0 ? [['вектор c_t', 'нет'], ['вентили', 'reset · update']] : t < 12.0 ? [['баланс z_t', '(1−z)·h + z·h̃', 'i']] : [['весов GRU', '−25% к LSTM', 'f'], ['блоки', '3 vs 4']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kU = seg(t, 6.0, 6.8), kP = seg(t, 12.0, 12.8);
+    const lc = wd ? -1.95 : -1.80, top = 2.94, gy = 2.10, cw = wd ? 3.25 : 3.00;
+    D.text({ x:lc, y:3.62, z:.1, text:'Ячейка GRU (без c_t)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    dl5Rect(D, lc, 2.15, cw, 1.94, { color:'#7D869B', lw:.026, a:a0 });
+    D.line({ a:[lc - cw / 2, top, .04], b:[lc + cw / 2, top, .04], color:'#25804D', width:.056, alpha:a0, layer:57 });
+    D.text({ x:lc - 1.18, y:3.34, z:.1, text:'h_{t−1}', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
+    D.text({ x:lc + 1.22, y:3.34, z:.1, text:'h_t', size:11, mono:true, weight:700, color:GREEN_INK, alpha:a0 });
+    [['r', 0xFBD9B5, -.88, .8], ['z', 0xC9EBD5, 0, 1.8]].forEach(([g, col, dx, t0]) => {
+      const x = lc + dx, p = clamp01(seg(t, t0, t0 + .6, backOut));
+      if (p <= .003) return;
+      D.sphere({ x, y:gy, z:.04, r:.24 * p, color:col, shadow:false, layer:58 });
+      D.text({ x, y:gy, z:.3, text:g, size:12.5, mono:true, weight:800, color:C.ink, alpha:p });
+      D.arrow({ a:[x, 1.54, .08], b:[x, gy - .28, .08], color:'#7D869B', alpha:p });
+    });
+    const pC = clamp01(seg(t, 2.6, 3.2, backOut));
+    if (pC > .003){
+      D.box({ x:lc + .88, y:gy, z:0, w:.52 * pC, h:.42 * pC, d:.08, round:.28, shadow:false, color:0xC9D6F7 });
+      D.text({ x:lc + .88, y:gy, z:.12, text:'h̃', size:12, mono:true, weight:800, color:C.ink, alpha:pC });
+      D.arrow({ a:[lc - .62, gy, .08], b:[lc + .58, gy, .08], color:'#D97B29', alpha:pC * .65 });
+    }
+    D.arrow({ a:[lc, gy + .28, .08], b:[lc, top - .14, .08], color:'#25804D', alpha:kU });
+    D.arrow({ a:[lc + .88, gy + .25, .08], b:[lc + .88, top - .14, .08], color:'#3B6FD4', alpha:kU });
+    D.text({ x:lc + .22, y:top - .24, z:.1, text:'1−z', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kU });
+    D.text({ x:lc + 1.08, y:top - .24, z:.1, text:'+z', size:11, mono:true, weight:700, color:BLUE_INK, alpha:kU });
+    D.text({ x:lc, y:1.34, z:.1, text:kU > .5 ? (wd ? '(1−z)·h_{t−1} + z·h̃_t' : '(1−z)·h + z·h̃') : '2 вентиля: reset и update', size:11, mono:kU > .5, weight:700, color:M_INK, alpha:a0 });
+    const RX = wd ? 2.20 : 2.02, pR = a0 * (1 - kP);
+    D.text({ x:RX, y:3.62, z:.1, text:'Баланс памяти в GRU', size:11.5, weight:700, color:C.ink, alpha:pR });
+    mtChip(D, RX, 3.08, 'без отдельного вектора c_t', seg(t, .9, 1.5) * (1 - kP), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 2.50, 'reset r_t: фильтр прошлого', seg(t, 2.1, 2.7) * (1 - kP), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    mtChip(D, RX, 1.92, 'z_t ≈ 0 → храним h_{t−1}', seg(t, 6.4, 7.0) * (1 - kP), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 1.34, 'z_t ≈ 1 → пишем новый h̃_t', seg(t, 7.6, 8.2) * (1 - kP), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    if (kP < .01) return;
+    const R = mAx(wd ? .98 : 1.12, 1.48, wd ? 2.72 : 2.52, 1.92, [.4, 3.6], [0, 145]), names = ['RNN', 'GRU', 'LSTM'];
+    mFrame(D, R, { a:kP, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => names[i], yt:[0, 60, 120], grid:.4 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'Параметры, тыс. (h = 128)', size:11.5, weight:700, color:C.ink, alpha:kP });
     [[1, 29.4, 0], [2, 88.3, 2], [3, 117.8, 1]].forEach(([x, v, c], i) => {
-      const k = seg(t, 12.6 + i * .7, 13.4 + i * .7); if (k < .01) return;
-      mBar(D, R, x, v, { k, w:.5, c });
-      D.text({ x:R.X(x), y:R.Y(v * k) + .16, z:.1, text:String(v).replace('.', ','), size:11, weight:700, color:C.ink, alpha:k });
+      const k = seg(t, 12.4 + i * .7, 13.2 + i * .7); if (k < .01) return;
+      mBar(D, R, x, v, { k, w:.5, c, a:kP });
+      D.text({ x:R.X(x), y:R.Y(v * k) + .16, z:.1, text:String(v).replace('.', ','), size:11, weight:700, color:C.ink, alpha:kP * k });
     });
   } },
 
-{ title:'Сравнение и Bi-RNN', dur:19.0, poster:16.0,
+{ title:'Bi-RNN и выбор сети', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'Сравним на IMDB: baseline на усреднённых embeddings, RNN, LSTM и GRU — по качеству, времени эпохи и параметрам.', code:'x = emb(tokens).mean(1)  # baseline' },
-    { t:6.0, text:'Порядок слов даёт LSTM и GRU прирост над baseline, а простая RNN на длинных отзывах теряет контекст и отстаёт.', code:'# цифры иллюстративные', hold:3.8 },
-    { t:12.0, text:'Bidirectional читает отзыв слева и справа и видит весь контекст: годится для классификации, но не для next word.', code:'nn.LSTM(100, 128, bidirectional=True)' }],
-  hud:t => t < 6.0 ? [['baseline', '≈ 0,85']] : t < 12.0 ? [['LSTM / GRU', '≈ 0,88', 'f'], ['RNN', '≈ 0,80']] : [['Bi', '← и →', 'i']],
+    { t:.3, text:'Bi-RNN читает готовый текст слева направо и справа налево, склеивая оба взгляда [h_→ ; h_←] для классификатора.', code:'cat([h_fwd, h_bwd], dim=1)  # [B, 2H]', hold:3.8 },
+    { t:6.0, text:'Но для авторегрессии и генерации следующего слова Bi-RNN запрещена: обратный проход подглядывает в будущие токены!', code:'# next word: правого контекста нет ✗', hold:3.8 },
+    { t:12.0, text:'Итог на IMDB (иллюстрация): начни с быстрого MeanEmb, простая RNN теряет длину, а LSTM и GRU берут максимум точности.', code:'# Mean 0.85 | RNN 0.80 | LSTM/GRU 0.88', hold:3.8 }],
+  hud:t => t < 6.0 ? [['Bi-RNN', '[h_→ ; h_←]'], ['выход', '2 · H', 'i']] : t < 12.0 ? [['весь текст', 'Bi-RNN ✓'], ['next word', 'запрет ✗']] : [['MeanEmb', '≈ 0,85'], ['LSTM / GRU', '≈ 0,88', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
-    const wd = pd6Wide(), a0 = seg(t, .2, .9), kB = seg(t, 12.0, 12.8);
-    const R = mAx(wd ? -3.20 : -3.05, 1.48, wd ? 2.85 : 2.65, 1.92, [.4, 4.6], [.7, .92]), names = ['mean', 'RNN', 'LSTM', 'GRU'];
-    mFrame(D, R, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[1, 2, 3, 4], xtl:(v, i) => names[i], yt:[.7, .8, .9], ytl:v => String(v).replace('.', ','), grid:.4 });
-    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'IMDB, accuracy (иллюстр.)', size:11.5, weight:700, color:C.ink, alpha:a0 });
-    [[1, .85, .8, 5], [2, .80, 6.4, 3], [3, .88, 7.4, 0], [4, .88, 8.4, 2]].forEach(([x, acc, t0, c]) => {
-      const k = seg(t, t0, t0 + 1.0); if (k < .01) return;
-      mBar(D, R, x, acc - .7, { base:.7, k, w:.5, c });
-      D.text({ x:R.X(x), y:R.Y(.7 + (acc - .7) * k) + .16, z:.1, text:acc.toFixed(2).replace('.', ','), size:11, weight:700, color:C.ink, alpha:k });
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kW = seg(t, 6.0, 6.8), kM = seg(t, 12.0, 12.8);
+    const lc = wd ? -2.05 : -1.92, bs = wd ? 1.05 : .96, tx = [-1, 0, 1].map(j => lc + j * bs);
+    D.text({ x:lc, y:3.62, z:.1, text:'Двунаправленная Bi-RNN', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    D.text({ x:lc, y:3.26, z:.1, text:'прямой h_→', size:11, weight:700, color:BLUE_INK, alpha:a0 });
+    D.arrow({ a:[tx[0] - .35, 2.98, .08], b:[tx[0] - .35 + (tx[2] - tx[0] + .70) * seg(t, .8, 2.0), 2.98, .08], color:'#3B6FD4', alpha:a0 });
+    ['фильм', 'не', 'плох'].forEach((w, j) => mtChip(D, tx[j], 2.48, w, seg(t, .5 + j * .2, 1.0 + j * .2), { mono:false, size:11, bg:kW > .5 && kM < .5 && j === 2 ? PILL_BAD : TAG }));
+    const bCol = kW > .5 && kM < .5 ? '#D9534A' : '#D97B29';
+    D.arrow({ a:[tx[2] + .35, 1.98, .08], b:[tx[2] + .35 - (tx[2] - tx[0] + .70) * seg(t, 2.0, 3.2), 1.98, .08], color:bCol, alpha:seg(t, 2.0, 2.3) });
+    D.text({ x:lc, y:1.72, z:.1, text:'← обратный h_←', size:11, weight:700, color:'#B4573A', alpha:seg(t, 2.2, 2.8) });
+    mtChip(D, lc, 1.28, '[h_→ ; h_←] → весь отзыв ✓', seg(t, 3.4, 4.0) * (1 - kW), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, lc, 1.28, 'next word: взгляд в будущее ✗', kW * (1 - kM), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, lc, 1.28, 'весь текст ✓ · генерация ✗', kM, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    const RX = wd ? 2.15 : 1.98, p0 = a0 * (1 - kM);
+    D.text({ x:RX, y:3.62, z:.1, text:'Где уместна Bi-RNN', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    mtChip(D, RX, 3.06, 'Весь отзыв сразу → Bi-RNN ✓', seg(t, 1.2, 1.8) * (1 - kM), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 2.48, 'Теги слов и NER → Bi-RNN ✓', seg(t, 2.4, 3.0) * (1 - kM), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 1.90, 'Следующее слово → запрет ✗', seg(t, 6.4, 7.0) * (1 - kM), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, RX, 1.32, 'правого контекста ещё нет!', seg(t, 7.6, 8.2) * (1 - kM), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    if (kM < .01) return;
+    const R = mAx(wd ? .86 : 1.04, 1.48, wd ? 3.02 : 2.72, 1.92, [.4, 4.6], [.70, .93]), names = ['Mean', 'RNN', 'LSTM', 'GRU'];
+    mFrame(D, R, { a:kM, spines:{ l:1, b:1 }, xt:[1, 2, 3, 4], xtl:(v, i) => names[i], yt:[.7, .8, .9], ytl:v => String(v).replace('.', ','), grid:.4 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'IMDB accuracy (иллюстр.)', size:11.5, weight:700, color:C.ink, alpha:kM });
+    [[1, .85, 12.3, 5], [2, .80, 12.9, 3], [3, .88, 13.5, 1], [4, .88, 14.1, 2]].forEach(([x, acc, t0, c]) => {
+      const k = seg(t, t0, t0 + .9); if (k < .01) return;
+      mBar(D, R, x, acc - .7, { base:.7, k, w:.5, c, a:kM });
+      D.text({ x:R.X(x), y:R.Y(.7 + (acc - .7) * k) + .16, z:.1, text:acc.toFixed(2).replace('.', ','), size:11, weight:700, color:C.ink, alpha:kM * k });
     });
-    const RX = wd ? 2.25 : 2.15;
-    D.text({ x:RX, y:3.62, z:.1, text:'время эпохи · параметры', size:11.5, weight:700, color:C.ink, alpha:a0 * (1 - kB) });
-    [['mean · 3 с · 0,2 тыс.', .9], ['RNN · 25 с · 29 тыс.', 6.6], ['LSTM · 40 с · 118 тыс.', 7.6], ['GRU · 32 с · 88 тыс.', 8.6]].forEach(([s2, t0], i) =>
-      mtChip(D, RX, 3.15 - i * .52, s2, seg(t, t0, t0 + .6) * (1 - kB), { mono:false, size:11, color:i === 1 ? '#B4573A' : i > 1 ? GREEN_INK : C.ink, bg:i === 1 ? PILL_BAD : i > 1 ? PILL_OK : TAG }));
-    D.text({ x:RX, y:1.25, z:.1, text:'без учёта Embedding', size:11, weight:700, color:M_INK, alpha:seg(t, 9.4, 10.0) * (1 - kB) });
-    if (kB < .01) return;
-    // bidirectional: прямой и обратный проход
-    const bs = .9, tx = [0, 1, 2, 3].map(j => RX + (j - 1.5) * bs);
-    D.text({ x:RX, y:3.62, z:.1, text:'Bidirectional', size:11.5, weight:700, color:C.ink, alpha:kB });
-    D.text({ x:RX, y:3.26, z:.1, text:'прямой →', size:11, weight:700, color:BLUE_INK, alpha:kB });
-    D.arrow({ a:[tx[0] - .3, 2.98, .08], b:[tx[0] - .3 + (tx[3] - tx[0] + .6) * seg(t, 12.4, 13.6), 2.98, .08], color:'#3B6FD4', alpha:kB });
-    ['фильм', 'не', 'такой', 'плохой'].forEach((w, j) => mtChip(D, tx[j], 2.50, w, kB, { mono:false, size:11, bg:TAG }));
-    D.arrow({ a:[tx[3] + .3, 2.02, .08], b:[tx[3] + .3 - (tx[3] - tx[0] + .6) * seg(t, 13.6, 14.8), 2.02, .08], color:'#D97B29', alpha:seg(t, 13.6, 13.9) });
-    D.text({ x:RX, y:1.76, z:.1, text:'← обратный', size:11, weight:700, color:'#B4573A', alpha:seg(t, 13.6, 14.2) });
-    mtChip(D, RX - .95, 1.30, 'весь отзыв ✓', seg(t, 15.0, 15.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
-    mtChip(D, RX + 1.1, 1.30, 'next word ✗', seg(t, 15.6, 16.2), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
   } }
 ];
 
@@ -17012,7 +17073,7 @@ const DL6_META = [
     key:'Текст → токены → индексы словаря (только по train, <pad> = 0, <unk> = 1) → nn.Embedding: обучаемый плотный вектор на токен.',
     keySay:'Главное. Текст режут на токены, токены заменяют индексами вокабуляри, построенного только по трейну, а эмбеддинг превращает индекс в обучаемый плотный вектор.',
     says:['Сеть не читает буквы, ей нужны числа. Отзыв режем на токены, а каждому токену даём номер из словаря, вокабуляри. Строим его только по трейну, чтобы не подглядывать в тест. Номер ноль — пэд, номер один — анк, для незнакомых слов.',
-          'Дальше работает эмбеддинг — таблица размером вокабуляри на d. Индекс токена просто выбирает её строку: плотный вектор, например из ста чисел. Эти числа — обычные веса, они учатся обратным распространением вместе со всей сетью.',
+          'Дальше работает эмбеддинг — таблица размером вокабуляри на дэ. Индекс токена просто выбирает её строку: плотный вектор, например из ста чисел. Эти числа — обычные веса, они учатся обратным распространением вместе со всей сетью.',
           'В начале векторы случайные, и «отличный» ничем не ближе к «шикарный», чем к «ужасный». Но в процессе обучения слова похожей тональности сдвигаются друг к другу. Сходство не задают заранее, оно появляется из задачи.'],
     terms:[['vocabulary', 'токен → индекс, по train'], ['<pad> / <unk>', '0 / 1'], ['nn.Embedding', 'обучаемая таблица V × d']] },
   { intro:'Padding выравнивает батч, но PAD нельзя путать со словами.',
@@ -17029,20 +17090,27 @@ const DL6_META = [
           'Если множители чуть меньше единицы, произведение быстро стремится к нулю: девять десятых в двухсотой степени — это семь десятимиллиардных. Сеть забывает начало длинного отзыва. Если чуть больше единицы — градиент взрывается до сотен миллионов.',
           'Против взрыва помогает градиент-клиппинг. Перед шагом оптимизатора норму градиента обрезают до порога, например единицы. Направление сохраняется, а редкие всплески больше не ломают веса. С затуханием так не справиться, для него нужны другие ячейки.'],
     terms:[['BPTT', 'backprop через T шагов'], ['vanishing / exploding', '∏ < 1 / ∏ > 1'], ['clip_grad_norm_', '‖g‖ ≤ порог']] },
-  { intro:'Гейты LSTM и GRU помогают помнить длинный контекст.',
-    key:'LSTM: память c_t и гейты forget, input, output; GRU: update и reset, ≈ 3/4 параметров LSTM. Выбор — по эксперименту.',
-    keySay:'Главное. Эл-эс-тэ-эм хранит отдельную память и управляет ею гейтами, а джи-ар-ю делает почти то же компактнее; какая лучше, решает эксперимент.',
-    says:['Эл-эс-тэ-эм добавляет к скрытому состоянию отдельную ячейку памяти, цэ-тэ. Ею управляют три гейта, числа от нуля до единицы. Форгет-гейт решает, что стереть из памяти, инпут — что записать нового, аутпут — что показать наружу.',
-          'Главная хитрость — линия памяти. По ней информация течёт почти без умножений на матрицу весов, только поэлементно через гейты. Поэтому градиент живёт дольше, и сеть помнит начало длинного отзыва.',
-          'Джи-ар-ю — упрощённый вариант: два гейта, апдейт и ресет, и нет отдельной ячейки памяти. Параметров примерно три четверти от эл-эс-тэ-эм, учится быстрее. Какая из них лучше на ваших данных, заранее не скажешь — это проверяют экспериментом.'],
-    terms:[['LSTM', 'c_t + гейты f, i, o'], ['GRU', 'гейты update, reset'], ['параметры', 'GRU ≈ 3/4 LSTM']] },
-  { intro:'Сравниваем модели и смотрим на двунаправленную RNN.',
-    key:'Baseline на средних embeddings — быстрая точка отсчёта; LSTM/GRU учитывают порядок; bidirectional видит контекст с двух сторон.',
-    keySay:'Главное. Сначала быстрый бейзлайн, потом рекуррентные модели; двунаправленная сеть видит весь отзыв, но годится только когда текст известен целиком.',
-    says:['Сравним модели на ай-эм-ди-би, цифры иллюстративные. Бейзлайн просто усредняет эмбеддинги отзыва и подаёт их в линейный слой. Он не знает порядка слов, но обучается за секунды и уже даёт около восьмидесяти пяти процентов.',
-          'Эл-эс-тэ-эм и джи-ар-ю учитывают порядок и обходят бейзлайн, хотя эпоха у них в десять раз дольше. А простая эр-эн-эн на длинных отзывах теряет контекст из-за затухания и может оказаться даже хуже бейзлайна.',
-          'Подведём итог. Двунаправленная сеть читает отзыв слева направо и справа налево и склеивает оба состояния. Для классификации готового отзыва это отлично. Но предсказывать следующее слово в реальном времени так нельзя: правого контекста ещё нет.'],
-    terms:[['baseline', 'mean(embeddings) → Linear'], ['LSTM / GRU', 'порядок слов, дольше'], ['bidirectional', 'левый + правый контекст']] }
+  { intro:'Как магистраль c_t и три вентиля LSTM спасают долгую память.',
+    key:'В LSTM долгая память c_t обновляется через сложение, поэтому градиент не гаснет; три вентиля на σ — forget, input и output — управляют потоком.',
+    keySay:'Главное. Эл-эс-тэ-эм проводит отдельную магистраль долгой памяти цэ-тэ через сложение, поэтому градиент не затухает, а три вентиля на сигмоиде — форгет, инпут и аутпут — решают, что стереть, дописать и отдать наружу.',
+    says:['Чтобы сеть не забывала начало длинного отзыва, эл-эс-тэ-эм добавляет отдельную магистраль долгой памяти — вектор цэ-тэ. В отличие от простой эр-эн-эн, информация вдоль этой линии течёт через поэлементное сложение, без многократного умножения на матрицу весов, поэтому градиент спокойно проходит через сотни шагов.',
+          'Потоком на магистрали управляют вентили на сигмоиде — они выдают числа от нуля до единицы. Первый вентиль, форгет, решает, какую долю старой памяти стереть: ноль стирает признак, единица хранит. Второй вентиль, инпут, решает, сколько новой информации дописать в ячейку.',
+          'Третий вентиль — аутпут. Сама ячейка цэ-тэ остаётся внутренним архивом, а аутпут пропускает нужную часть нормированной памяти наружу, формируя рабочее скрытое состояние аш-тэ для следующего шага и классификатора.'],
+    terms:[['память c_t', 'магистраль через сложение'], ['forget и input', 'стереть старое · дописать'], ['output-вентиль', 'что выдать в h_t']] },
+  { intro:'Как GRU объединяет память и состояние за счёт двух вентилей.',
+    key:'GRU обходится без c_t: вентиль reset фильтрует прошлое, update z_t балансирует между h_{t−1} и кандидатом, экономя ~25% весов LSTM.',
+    keySay:'Главное. Джи-ар-ю обходится без отдельного вектора цэ-тэ за счёт двух вентилей — ресет и апдейт, экономит около четверти параметров эл-эс-тэ-эм и часто учится быстрее.',
+    says:['Можно ли сохранить долгую память проще, без второго вектора цэ-тэ? Именно так устроен блок джи-ар-ю. Вся память здесь живёт прямо в состоянии аш-тэ, а управляют ею всего два вентиля на сигмоиде: ресет и апдейт.',
+          'Вентиль ресет решает, сколько прошлого пустить при расчёте нового кандидата. А вентиль апдейт, зэт-тэ, работает как единый рычаг баланса: единица минус зэт-тэ удерживает старую память, а доля зэт-тэ впускает нового кандидата. Один гейт заменяет сразу форгет и инпут!',
+          'Внутри джи-ар-ю три матричных блока вместо четырёх у эл-эс-тэ-эм, что экономит около двадцати пяти процентов параметров — восемьдесят восемь тысяч против ста восемнадцати. На малых и средних выборках джи-ар-ю часто сходится быстрее, а победителя выбирают опытом.'],
+    terms:[['reset-вентиль r_t', 'фильтр прошлого для h̃_t'], ['update-вентиль z_t', 'баланс h_{t−1} и h̃_t'], ['экономия ~25%', '3 матрицы вместо 4 в LSTM']] },
+  { intro:'Когда включать Bi-RNN и как выбрать между MeanEmb, RNN, LSTM и GRU.',
+    key:'Bi-RNN склеивает [h_→ ; h_←] для классификации готового текста, но запрещена для генерации следующего слова; начинай с MeanEmb, затем сравни LSTM и GRU.',
+    keySay:'Главное. Двунаправленная би-эр-эн-эн видит левый и правый контекст для классификации готового текста, но запрещена при предсказании следующего слова; на практике начинают с усреднения эмбеддингов, а затем сравнивают эл-эс-тэ-эм и джи-ар-ю.',
+    says:['Когда весь отзыв уже написан, читать его только слева направо необязательно. Двунаправленная сеть, би-эр-эн-эн, пускает одну ячейку от начала к концу, а вторую — от конца к началу и склеивает оба финальных вектора. Так классификатор одинаково чётко видит и завязку, и концовку текста.',
+          'Но у двунаправленного чтения есть строгий запрет. В авторегрессионной генерации, где модель предсказывает следующее слово на ходу, включать би-эр-эн-эн нельзя: обратный проход заглянет в будущие токены, которых в реальности ещё не существует, и получится утечка из будущего.',
+          'Подведём итог на иллюстративном сравнении ай-эм-ди-би. Усреднение эмбеддингов без порядка слов учится за секунды и даёт крепкие восемьдесят пять сотых. Простая эр-эн-эн теряет длинный контекст, а эл-эс-тэ-эм и джи-ар-ю учитывают порядок и поднимаются к восьмидесяти восьми сотым!'],
+    terms:[['Bi-RNN [h_→ ; h_←]', 'контекст с обеих сторон'], ['запрет на next word', 'подглядывание в будущее'], ['MeanEmb → LSTM/GRU', 'быстрый baseline → порядок']] }
 ];
 
 const DL6_CHEAT = `<span class="kw">import</span> torch, torch.nn <span class="kw">as</span> nn
@@ -17070,10 +17138,12 @@ nn.utils.<span class="fn">clip_grad_norm_</span>(model.<span class="fn">paramete
 opt.<span class="fn">step</span>(); opt.<span class="fn">zero_grad</span>()`;
 
 applyMeta(DL6_SCENES, DL6_META);
+[[0,0,4.8],[0,1,4.4],[0,2,2.4],[1,0,5.5],[1,1,3.8],[1,2,4.2],[2,0,4.0],[2,1,4.7],[2,2,2.2],[3,0,4.0],[3,1,4.2],[3,2,3.8],[4,0,3.8],[4,1,3.8],[4,2,3.8],[5,0,3.8],[5,1,3.8],[5,2,3.8],[6,0,3.8],[6,1,3.8],[6,2,3.8]]
+  .forEach(([i, k, h]) => { DL6_SCENES[i].beats[k].hold = h; });
 DL_LESSONS.push({ short:'RNN, LSTM и GRU', title:'Последовательности: RNN, LSTM и GRU',
   intro:{ eyebrow:'Тема 06 · Deep Learning', title:'Как сеть читает текст слово за словом',
-          text:'Почему порядок слов важен, как RNN несёт hidden state, откуда берутся токены и Embedding, зачем padding, длины и маски, почему градиент гаснет или взрывается и как LSTM, GRU и bidirectional решают задачу тональности IMDB.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Почему порядок слов важен, как RNN несёт hidden state, откуда берутся токены и Embedding, зачем padding и маски, почему градиент гаснет в BPTT, как устроены магистраль LSTM и компактный GRU и когда уместна Bi-RNN.',
+          meta:'7 сцен · около 4,5 минут в спокойном темпе' },
   end:{ title:'Память о порядке слов', text:'RNN читает токены по одному и несёт hidden state, Embedding превращает индексы в обучаемые векторы, а маски и длины отделяют слова от PAD. BPTT гасит или раздувает градиент: clipping режет всплески, LSTM и GRU помнят дольше.',
         rule:'Начни с baseline, учитывай lengths и PAD, сравни LSTM и GRU на опыте.' },
   legend:[['#86A8F0', 'токен · RNN'], ['#F4A766', 'текущий шаг · LSTM'], ['#3A9E4F', 'реальное h · GRU'], ['#D9534A', 'PAD · взрыв']],
@@ -17315,52 +17385,92 @@ const DL7_SCENES = [
     mtChip(D, 2.15 * s, 1.62, 'd_model = 256', seg(t, 14.8, 15.4), { size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
-{ title:'Transformer-блок', dur:19.0, poster:16.0,
+{ title:'Add & Norm и FFN', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'Блок энкодера: x + MHA(x) и LayerNorm, затем x + FFN(x) и снова LayerNorm. Residual даёт градиенту короткий путь.', code:'x = ln(x + mha(x)); x = ln(x + ffn(x))' },
-    { t:6.0, text:'Encoder видит весь вход сразу — это то, что нужно для классификации; autoregressive decoder смотрит через causal mask.', code:'# encoder: всё; decoder: causal mask', hold:3.8 },
-    { t:12.0, text:'Классификатор AG News: ids → embedding + PE → N блоков → masked mean или CLS → Linear → 4 logits по классам.', code:'logits = fc(pool(enc(x)))  # [B, 4]' }],
-  hud:t => t < 6.0 ? [['блок', 'MHA + FFN']] : t < 12.0 ? [['decoder', 'causal', 'i']] : [['выход', '[B, 4]', 'f']],
+    { t:.3, text:'Одного Multi-Head Attention мало: вокруг каждого подслоя идёт обход residual x + f(x), спасающий градиент на глубине.', code:'x = x + mha(x)  # residual-магистраль', hold:3.8 },
+    { t:6.0, text:'LayerNorm выравнивает среднее и дисперсию каждого токена по оси d_model, стабилизируя масштаб в десятках блоков.', code:'x = norm1(x + mha(x))  # по d_model', hold:3.8 },
+    { t:12.0, text:'Дальше двухслойная FFN расширяет каждый токен d → 4d → d с нелинейностью и перерабатывает собранный контекст!', code:'x = norm2(x + ffn(x))  # d -> 4d -> d', hold:3.8 }],
+  hud:t => t < 6.0 ? [['обход', 'x + Sublayer(x)'], ['путь ∇', 'прямой', 'f']] : t < 12.0 ? [['LayerNorm', 'по d_model', 'i']] : [['FFN', 'd → 4d → d'], ['нелинейн.', 'GELU', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kL = seg(t, 6.0, 6.8), kF = seg(t, 12.0, 12.8);
+    const lc = wd ? -2.15 : -2.00, bw = 1.78, RX = wd ? 2.05 : 1.92;
+    D.text({ x:lc, y:3.62, z:.1, text:'Внутри Transformer-блока', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const sy = [1.54, 2.04, 2.58, 3.08];
+    [['MHA', 0xC9D6F7], [wd ? 'Add & LayerNorm' : 'Add & Norm', 0xC9EBD5], ['FFN (d→4d→d)', 0xFBD9B5], [wd ? 'Add & LayerNorm' : 'Add & Norm', 0xC9EBD5]].forEach(([lb, col], i) => {
+      const y = sy[i], k = seg(t, .4 + i * .45, 1.0 + i * .45);
+      D.box({ x:lc, y, z:0, w:bw, h:.36, d:.1, round:.3, shadow:false, color:col, alpha:k });
+      D.text({ x:lc, y, z:.12, text:lb, size:11, weight:700, color:C.ink, alpha:k });
+      if (i) D.arrow({ a:[lc, sy[i - 1] + .18, .08], b:[lc, y - .20, .08], color:'#7D869B', alpha:k });
+    });
+    D.arrow({ a:[lc, 1.12, .08], b:[lc, 1.34, .08], color:'#7D869B', alpha:a0 });
+    D.text({ x:lc - .30, y:1.20, z:.1, text:'x', size:11.5, mono:true, weight:700, color:M_INK, alpha:a0 });
+    [[1.26, 2.04], [2.28, 3.08]].forEach(([y0, y1], i) => {
+      const k = seg(t, 1.8 + i * .7, 2.5 + i * .7), xr = lc + bw / 2 + .24;
+      D.line({ a:[lc, y0, .06], b:[xr, y0, .06], color:'#25804D', width:.032, alpha:k, layer:57 });
+      D.line({ a:[xr, y0, .06], b:[xr, y1, .06], color:'#25804D', width:.032, alpha:k, layer:57 });
+      D.arrow({ a:[xr, y1, .08], b:[lc + bw / 2 + .02, y1, .08], color:'#25804D', alpha:k });
+    });
+    const p0 = a0 * (1 - kL), p1 = kL * (1 - kF);
+    D.text({ x:RX, y:3.62, z:.1, text:'Обходная магистраль', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    mtChip(D, RX, 3.04, 'x + Sublayer(x)', seg(t, 1.0, 1.6) * (1 - kL), { size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 2.42, '∂(x + f)/∂x = 1 + ∂f/∂x', seg(t, 2.1, 2.7) * (1 - kL), { size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 1.80, '∇ идёт сквозь десятки слоёв', seg(t, 3.2, 3.8) * (1 - kL), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    if (p1 > .01){
+      D.text({ x:RX, y:3.62, z:.1, text:'LayerNorm каждого токена', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const cs = .30;
+      [3.06, 2.66, 2.26].forEach((ry, r) => {
+        for (let j = 0; j < 5; j++)
+          D.box({ x:RX + (j - 2) * cs, y:ry, z:0, w:cs * .86, h:cs * .86, d:.06, round:.24, shadow:false, color:r === 1 ? 0xC9EBD5 : 0xC9D6F7, alpha:p1 });
+      });
+      dl5Rect(D, RX, 2.66, 5 * cs + .12, .38, { color:'#25804D', lw:.03, a:p1 * seg(t, 6.6, 7.2) });
+      mtChip(D, RX, 1.74, 'μ = 0, σ = 1 по оси d_model', seg(t, 7.2, 7.8) * (1 - kF), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX, 1.24, 'не зависит от батча ✓', seg(t, 8.4, 9.0) * (1 - kF), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (kF < .01) return;
+    D.text({ x:RX, y:3.62, z:.1, text:'Пословная FFN: d → 4d → d', size:11.5, weight:700, color:C.ink, alpha:kF });
+    const fx = [RX - 1.05, RX, RX + 1.05], fh = [.58, 1.12, .58], fc = [0xC9D6F7, 0xFBD9B5, 0xC9EBD5], fl = ['d', '4d', 'd'];
+    fx.forEach((x, i) => {
+      const k = kF * seg(t, 12.3 + i * .5, 12.9 + i * .5);
+      D.box({ x, y:2.62, z:0, w:.50, h:fh[i], d:.1, round:.28, shadow:false, color:fc[i], alpha:k });
+      D.text({ x, y:2.62, z:.12, text:fl[i], size:11.5, mono:true, weight:800, color:C.ink, alpha:k });
+      if (i) D.arrow({ a:[fx[i - 1] + .28, 2.62, .08], b:[x - .28, 2.62, .08], color:'#D97B29', alpha:k });
+    });
+    mtChip(D, RX, 1.72, '256 → 1024 (GELU) → 256', seg(t, 13.8, 14.4), { size:11, color:'#B4573A', bg:PILL_HOT });
+    mtChip(D, RX, 1.24, 'отдельно к каждому токену', seg(t, 14.6, 15.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+  } },
+
+{ title:'Encoder и Decoder', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Двунаправленный Encoder видит всю новость сразу: каждый токен читает левый и правый контекст для классификации и NER.', code:'enc = TransformerEncoder(layer, N)', hold:3.8 },
+    { t:6.0, text:'Авторегрессионный Decoder закрывает будущее треугольной causal mask и генерирует текст строго токен за токеном.', code:'dec_mask = torch.triu(ones(T, T), 1)', hold:3.8 },
+    { t:12.0, text:'Маршрут классификатора: ids [B, T] → Emb + PE [B, T, d] → Encoder × N → Masked Mean [B, d] → Linear выдаёт [B, 4]!', code:'logits = fc(masked_mean(enc(x)))  # 4', hold:3.8 }],
+  hud:t => t < 6.0 ? [['Encoder', 'весь текст'], ['задачи', 'класс · NER', 'i']] : t < 12.0 ? [['Decoder', 'causal mask'], ['режим', 'по токену']] : [['пулинг', 'Masked Mean'], ['выход', '[B, 4]', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
     const wd = pd6Wide(), a0 = seg(t, .2, .9), kD = seg(t, 6.0, 6.8), kF = seg(t, 12.0, 12.8);
-    const lc = wd ? -2.15 : -2.05, bw = 1.75, RX = wd ? 2.05 : 1.95;
-    // слева: стек блока энкодера (все фазы)
-    D.text({ x:lc, y:3.62, z:.1, text:'Блок энкодера × N', size:11.5, weight:700, color:C.ink, alpha:a0 });
-    const sy = [1.55, 2.03, 2.60, 3.08];
-    [['MHA', 0xC9D6F7], ['Add & Norm', 0xE9ECF2], ['FFN', 0xFBD9B5], ['Add & Norm', 0xE9ECF2]].forEach(([lb, col], i) => {
-      const y = sy[i];
-      const k = seg(t, .5 + i * .6, 1.1 + i * .6);
-      D.box({ x:lc, y, z:0, w:bw, h:.36, d:.1, round:.3, shadow:false, color:col, alpha:k });
-      D.text({ x:lc, y, z:.12, text:lb, size:11, weight:700, color:C.ink, alpha:k });
-      if (i) D.arrow({ a:[lc, sy[i - 1] + .18, .08], b:[lc, y - .2, .08], color:'#7D869B', alpha:k });
+    const lx = wd ? -2.05 : -1.92, gx = [lx - .86, lx + .86], RX = wd ? 2.05 : 1.92;
+    D.text({ x:lx, y:3.62, z:.1, text:'Матрица внимания 4 × 4', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    [['Encoder', (i, j) => .32, 0x3B6FD4, 'весь вход', a0],
+     ['Decoder', (i, j) => j > i ? null : .32, 0xD97B29, 'j ≤ i', kD]].forEach(([lb, fn, col, cap, ka], g) => {
+      if (ka < .01) return;
+      D.text({ x:gx[g], y:3.20, z:.1, text:lb, size:11.5, weight:700, color:C.ink, alpha:ka });
+      dl7Grid(D, gx[g], 2.44, 4, .29, fn, ka, col);
+      D.text({ x:gx[g], y:1.66, z:.1, text:cap, size:11, weight:700, color:g ? '#B4573A' : BLUE_INK, alpha:ka });
     });
-    D.arrow({ a:[lc, 1.10, .08], b:[lc, 1.35, .08], color:'#7D869B', alpha:a0 });
-    D.text({ x:lc - .3, y:1.18, z:.1, text:'x', size:11.5, mono:true, weight:700, color:M_INK, alpha:a0 });
-    // residual-обходы
-    [[1.26, 2.03], [2.28, 3.08]].forEach(([y0, y1], i) => {
-      const k = seg(t, 3.0 + i * .8, 3.6 + i * .8), xr = lc + bw / 2 + .25;
-      D.line({ a:[lc, y0, .06], b:[xr, y0, .06], color:'#25804D', width:.03, alpha:k, layer:57 });
-      D.line({ a:[xr, y0, .06], b:[xr, y1, .06], color:'#25804D', width:.03, alpha:k, layer:57 });
-      D.arrow({ a:[xr, y1, .08], b:[lc + bw / 2 + .02, y1, .08], color:'#25804D', alpha:k });
-    });
-    // справа, фаза 0: роли частей
-    [['residual: x + f(x)', PILL_OK, GREEN_INK], ['LayerNorm по d_model', TAG, BLUE_INK], ['FFN: d → 4d → d', PILL_HOT, '#B4573A']].forEach(([s2, bg, col], i) =>
-      mtChip(D, RX, 3.05 - i * .62, s2, seg(t, 3.2 + i * .8, 3.8 + i * .8) * (1 - kD), { mono:false, size:11, color:col, bg }));
-    if (kD < .01) return;
-    // фаза 1: encoder vs decoder
-    const pD = kD * (1 - kF), gx = [RX - .85, RX + .85];
-    [['encoder', (i, j) => .3, 0x3B6FD4, 'весь вход'], ['decoder', (i, j) => j > i ? null : .3, 0xD97B29, 'causal mask']].forEach(([lb, fn, col, cap], g) => {
-      const k = pD * seg(t, 6.6 + g * 1.6, 7.2 + g * 1.6);
-      D.text({ x:gx[g], y:3.22, z:.1, text:lb, size:11.5, weight:700, color:C.ink, alpha:k });
-      dl7Grid(D, gx[g], 2.40, 4, .3, fn, k, col);
-      D.text({ x:gx[g], y:1.55, z:.1, text:cap, size:11, weight:700, color:g ? '#B4573A' : BLUE_INK, alpha:k });
-    });
+    mtChip(D, lx, 1.24, 'классы · поиск · NER', seg(t, 1.6, 2.2) * (1 - kD), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, lx, 1.24, 'causal mask: без будущего', kD, { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    const p0 = a0 * (1 - kF);
+    D.text({ x:RX, y:3.62, z:.1, text:'Выбор архитектуры', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    mtChip(D, RX, 3.06, 'Encoder: двунаправленный', seg(t, .9, 1.5) * (1 - kF), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 2.48, 'Классификация, поиск, NER ✓', seg(t, 2.1, 2.7) * (1 - kF), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, RX, 1.90, 'Decoder: causal mask (−∞)', seg(t, 6.4, 7.0) * (1 - kF), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    mtChip(D, RX, 1.32, 'Генерация токен за токеном', seg(t, 7.6, 8.2) * (1 - kF), { mono:false, size:11, color:C.ink, bg:TAG });
     if (kF < .01) return;
-    // фаза 2: поток тензора классификатора
-    D.text({ x:RX, y:3.62, z:.1, text:'AG News: поток тензора', size:11.5, weight:700, color:C.ink, alpha:kF });
-    [['ids  [B, T]', TAG, C.ink], ['emb + PE  [B, T, d]', TAG, BLUE_INK], ['N блоков  [B, T, d]', TAG, BLUE_INK], ['mean / CLS  [B, d]', PILL_HOT, '#B4573A'], ['Linear → logits  [B, 4]', PILL_OK, GREEN_INK]].forEach(([s2, bg, col], i) =>
-      mtChip(D, RX, 3.22 - i * .45, s2, seg(t, 12.4 + i * .7, 13.0 + i * .7), { size:11, color:col, bg }));
+    D.text({ x:RX, y:3.62, z:.1, text:'Маршрут тензора AG News', size:11.5, weight:700, color:C.ink, alpha:kF });
+    [['ids  [B, T]', TAG, C.ink], ['Emb + PE  [B, T, d]', TAG, BLUE_INK], ['Encoder × N  [B, T, d]', TAG, BLUE_INK],
+     ['Masked Mean  [B, d]', PILL_HOT, '#B4573A'], ['Linear → [B, 4]', PILL_OK, GREEN_INK]].forEach(([s2, bg, col], i) =>
+      mtChip(D, RX, 3.20 - i * .47, s2, seg(t, 12.3 + i * .6, 12.9 + i * .6), { size:11, color:col, bg }));
   } }
 ];
 
@@ -17368,14 +17478,14 @@ const DL7_META = [
   { intro:'Почему attention сменил пошаговую память RNN.',
     key:'RNN несёт информацию по цепочке из T шагов; attention связывает любые два токена за один шаг и считает все пары параллельно.',
     keySay:'Главное. Эр-эн-эн передаёт смысл шаг за шагом, а в аттеншн каждый токен сразу смотрит на все остальные, и все пары считаются параллельно.',
-    says:['Возьмём задачу: по заголовку новости из эй-джи ньюс определить один из четырёх классов — мир, спорт, бизнес или наука и техника. Рекуррентная сеть читает заголовок по одному токену и передаёт память дальше по цепочке. Чтобы слово «Apple» повлияло на «earnings», сигнал должен пройти через все шаги между ними.',
-          'Аттеншн устроен иначе. Каждый токен напрямую смотрит на все остальные токены и сам решает, на кого обратить внимание. Путь от «earnings» до «Apple» — один шаг, сколько бы слов ни стояло между ними.',
+    says:['Возьмём задачу: по заголовку новости из эй-джи ньюс определить один из четырёх классов — мир, спорт, бизнес или наука и техника. Рекуррентная сеть читает заголовок по одному токену и передаёт память дальше по цепочке. Чтобы слово «Эппл» повлияло на «ёрнингс», сигнал должен пройти через все шаги между ними.',
+          'Аттеншн устроен иначе. Каждый токен напрямую смотрит на все остальные токены и сам решает, на кого обратить внимание. Путь от «ёрнингс» до «Эппл» — один шаг, сколько бы слов ни стояло между ними.',
           'И ещё одно важное отличие. Связи всех пар токенов считаются одной матричной операцией, параллельно, а не по очереди. Поэтому трансформер хорошо ложится на видеокарту и учится быстрее рекуррентной сети.'],
     terms:[['RNN', 'память по цепочке, T шагов'], ['attention', 'прямая связь любых токенов'], ['параллельность', 'все пары за раз']] },
   { intro:'Self-attention не видит порядок — позицию добавляют явно.',
     key:'Без позиции self-attention переставочно-эквивариантен; x = token embedding + positional encoding (синусы или обучаемый), форма [B, T, d_model].',
     keySay:'Главное. Селф-аттеншн сам порядок не видит, поэтому к эмбеддингу токена прибавляют позишнл энкодинг, и форма остаётся бэ на тэ на дэ-модел.',
-    says:['У селф-аттеншн есть неожиданное свойство: он не знает порядок слов. Если переставить токены местами, выходы будут те же, просто переставленные. Для него «Apple buys startup» и «startup buys Apple» — один и тот же набор слов, а смысл у заголовков разный.',
+    says:['У селф-аттеншн есть неожиданное свойство: он не знает порядок слов. Если переставить токены местами, выходы будут те же, просто переставленные. Для него «Эппл байс стартап» и «стартап байс Эппл» — один и тот же набор слов, а смысл у заголовков разный.',
           'Поэтому к эмбеддингу каждого токена прибавляют вектор его позиции — позишнл энкодинг. В классическом трансформере это синусоиды разной частоты, а можно просто учить отдельную таблицу позиций, как обычный эмбеддинг.',
           'Векторы складываются поэлементно, поэтому форма не меняется: батч на длину на дэ-модел. Теперь каждый вектор несёт сразу две вещи — смысл токена и его место в заголовке.'],
     terms:[['token embedding', 'смысл токена'], ['positional encoding', 'синусы или обучаемый'], ['[B, T, d_model]', 'батч × позиции × признаки']] },
@@ -17383,13 +17493,13 @@ const DL7_META = [
     key:'Q = XW_Q, K = XW_K, V = XW_V; веса = softmax(QKᵀ) по строке, выход — взвешенная сумма V.',
     keySay:'Главное. Квери спрашивает, ки отвечает, софтмакс превращает сходство в веса, а вэлью смешиваются с этими весами.',
     says:['Каждый вектор икс проходит через три линейных слоя и получает три роли. Квери — что этот токен ищет. Ки — что он может предложить другим. Вэлью — какую информацию он передаст, если на него посмотрят.',
-          'Возьмём токен «shares». Его квери умножаем на ки всех токенов заголовка и получаем строку оценок сходства. Софтмакс превращает эти оценки в веса от нуля до единицы, которые в сумме дают ровно один.',
-          'Выход для «shares» — это смесь вэлью всех токенов с найденными весами. Больше всего он берёт от «Apple» и «earnings»: чьи акции и почему выросли. На служебное слово «after» почти не смотрит.'],
+          'Возьмём токен «шерс». Его квери умножаем на ки всех токенов заголовка и получаем строку оценок сходства. Софтмакс превращает эти оценки в веса от нуля до единицы, которые в сумме дают ровно один.',
+          'Выход для «шерс» — это смесь вэлью всех токенов с найденными весами. Больше всего он берёт от «Эппл» и «ёрнингс»: чьи акции и почему выросли. На служебное слово «афтер» почти не смотрит.'],
     terms:[['Query', 'что ищу'], ['Key', 'что предлагаю'], ['Value', 'что передам']] },
   { intro:'Зачем делить на √d_k и как маски прячут лишнее.',
     key:'scores = QKᵀ / √d_k; padding mask и causal mask ставят −∞ до softmax, строка весов суммируется в 1 по разрешённым позициям.',
-    keySay:'Главное. Деление на корень из дэ-ка не даёт софтмаксу стать почти one-hot, а маски ставят минус бесконечность туда, куда смотреть нельзя.',
-    says:['Скалярное произведение квери и ки растёт вместе с размерностью дэ-ка. Большие числа в софтмакс дают почти one-hot: весь вес достаётся одному токену, а градиенты остальных пропадают. Поэтому оценки делят на корень из дэ-ка, и распределение остаётся мягким.',
+    keySay:'Главное. Деление на корень из дэ-ка не даёт софтмаксу стать почти уан-хот, а маски ставят минус бесконечность туда, куда смотреть нельзя.',
+    says:['Скалярное произведение квери и ки растёт вместе с размерностью дэ-ка. Большие числа в софтмакс дают почти уан-хот: весь вес достаётся одному токену, а градиенты остальных пропадают. Поэтому оценки делят на корень из дэ-ка, и распределение остаётся мягким.',
           'В батче короткие заголовки дополнены пэдами. Пэддинг маска ставит минус бесконечность в колонки пэдов ещё до софтмакса. Экспонента от минус бесконечности — ноль, поэтому вес пэдов ровно ноль, а строка по настоящим токенам суммируется в единицу.',
           'Козал маск — треугольная: токен видит себя и прошлое, а будущее закрыто. Она нужна декодеру, который генерирует текст слева направо. Энкодеру для классификации такая маска не нужна, ему достаточно маски пэдов.'],
     terms:[['√d_k', 'держит softmax мягким'], ['padding mask', 'PAD → −∞ → вес 0'], ['causal mask', 'только j ≤ i']] },
@@ -17397,16 +17507,23 @@ const DL7_META = [
     key:'h голов работают в подпространствах d_model / h параллельно, учат разные шаблоны; concat → W_O возвращает d_model.',
     keySay:'Главное. Мульти-хед аттеншн запускает несколько голов в маленьких подпространствах, каждая ловит свои связи, а проекция дабл-ю-о собирает их вместе.',
     says:['Одна голова внимания вынуждена смешивать все связи в одну картину. Мульти-хед аттеншн делит дэ-модел, например двести пятьдесят шесть, на четыре части по шестьдесят четыре и запускает четыре аттеншн параллельно, каждый со своими весами.',
-          'Каждый хед учит свой шаблон. Один чаще смотрит на соседние слова, локальный контекст. Другой тянется к далёким и важным токенам, например к названию компании или слову «earnings». Никто их этому не учит явно, шаблоны появляются из задачи.',
+          'Каждый хед учит свой шаблон. Один чаще смотрит на соседние слова, локальный контекст. Другой тянется к далёким и важным токенам, например к названию компании или слову «ёрнингс». Никто их этому не учит явно, шаблоны появляются из задачи.',
           'Выходы всех голов склеивают обратно в вектор длины дэ-модел и умножают на матрицу дабл-ю-о. Эта проекция смешивает находки голов, и на выходе снова та же форма, что и на входе.'],
     terms:[['head', 'attention в d_model / h'], ['шаблон', 'соседи · дальние связи'], ['W_O', 'concat → d_model']] },
-  { intro:'Из чего собран блок трансформера и классификатор новостей.',
-    key:'Блок: x + MHA(x) → LayerNorm → x + FFN(x) → LayerNorm; encoder видит всё, decoder — causal mask; ids → N блоков → pool → Linear → [B, 4].',
-    keySay:'Главное. Блок трансформера — мульти-хед аттеншн и фид-форвард, каждый с резидуал и лэйер-норм; энкодер для классификации, декодер с козал маск для генерации.',
-    says:['Соберём блок энкодера. Сначала мульти-хед аттеншн, его выход прибавляем ко входу — это резидуал связь — и нормируем лэйер-норм. Потом фид-форвард сеть, снова резидуал и снова лэйер-норм. Резидуал даёт градиенту короткий путь сквозь десятки блоков.',
-          'Энкодер видит весь вход сразу, и для классификации это именно то, что нужно. Декодер генерирует текст по одному токену, поэтому смотрит только назад, через козал маск. Энкодер-декодер, как в переводе, соединяет обе части.',
-          'Подведём итог на эй-джи ньюс. Индексы токенов превращаем в эмбеддинги плюс позицию, пропускаем через эн блоков энкодера, усредняем по настоящим токенам или берём токен си-эл-эс и линейным слоем получаем четыре логита — по одному на класс.'],
-    terms:[['residual', 'x + f(x)'], ['LayerNorm', 'нормировка по d_model'], ['encoder / decoder', 'всё / causal mask']] }
+  { intro:'Зачем внутри Transformer-блока нужны residual, LayerNorm и FFN.',
+    key:'Вокруг каждого подслоя идёт residual (x + Sublayer(x)) и LayerNorm по d_model, а пословная FFN (d → 4d → d) нелинейно перерабатывает контекст.',
+    keySay:'Главное. Внутри блока трансформера обходная связь резидуал пропускает градиент сквозь глубину, лэйер-норм стабилизирует масштаб каждого токена, а двухслойная эф-эф-эн нелинейно перерабатывает собранный контекст.',
+    says:['Одного мульти-хед аттеншн для глубокой сети недостаточно — он лишь линейно смешивает векторы вэлью. Чтобы складывать десятки блоков подряд, вокруг каждого подслоя проводят обходную магистраль резидуал: вход икс складывают с выходом подслоя, открывая градиенту прямой путь без затухания.',
+          'Сразу за сложением работает лэйер-норм. В отличие от батч-норм, она выравнивает среднее и дисперсию отдельно внутри каждого токена по его признакам дэ-модел. Поэтому масштаб активаций остаётся стабильным независимо от длины текста и размера батча.',
+          'Вторая половина блока — двухслойная пословная сеть эф-эф-эн. Она расширяет вектор каждого токена в четыре раза, например с двухсот пятидесяти шести до тысячи двадцати четырёх, пропускает через нелинейность джелу и сжимает обратно, перерабатывая собранный вниманием контекст.'],
+    terms:[['residual-связь', 'x + Sublayer(x) для ∇'], ['LayerNorm', 'нормировка внутри токена'], ['пословная FFN', 'd → 4d → d с GELU']] },
+  { intro:'Чем различаются Encoder и Decoder и как собран классификатор.',
+    key:'Encoder видит весь текст сразу (классификация, поиск, NER), Decoder закрыт causal mask для генерации; маршрут: ids → Emb+PE → Encoder×N → Masked Mean → Linear [B, 4].',
+    keySay:'Главное. Двунаправленный энкодер видит весь текст сразу для классификации, поиска и эн-е-эр, декодер с козал маск генерирует токен за токеном, а классификатор усредняет выходы энкодера без пэдов и выдаёт четыре логита.',
+    says:['Из блоков трансформера собирают два разных режима. Двунаправленный энкодер открывает всем токенам полный обзор текста слева и справа. Когда новость или запрос уже известны целиком — в задачах классификации, семантического поиска и разметки сущностей эн-е-эр — нужен именно энкодер.',
+          'Авторегрессионный декодер решает другую задачу — он пишет новый текст токен за токеном. Чтобы модель не подглядывала вперёд во время обучения, матрицу внимания накрывают треугольной козал маск: каждая позиция видит только себя и уже написанное прошлое.',
+          'Проследим сквозной маршрут тензора в нашем классификаторе новостей. Индексы размера батч на длину складываем с эмбеддингами и позицией в форму батч на тэ на дэ, прогоняем через эн блоков энкодера, берём маскед мин по реальным словам в батч на дэ и линейным слоем получаем четыре логита классов!'],
+    terms:[['Encoder', 'весь текст → классы, NER'], ['Decoder', 'causal mask → генерация'], ['Masked Mean → Linear', '[B, T, d] → [B, d] → [B, 4]']] }
 ];
 
 const DL7_CHEAT = `<span class="kw">import</span> math, torch, torch.nn <span class="kw">as</span> nn
@@ -17433,10 +17550,12 @@ const DL7_CHEAT = `<span class="kw">import</span> math, torch, torch.nn <span cl
         <span class="kw">return</span> self.<span class="fn">fc</span>((x * m).<span class="fn">sum</span>(1) / m.<span class="fn">sum</span>(1))  <span class="c"># masked mean → [B, 4]</span>`;
 
 applyMeta(DL7_SCENES, DL7_META);
+[[0,0,4.6],[0,1,3.2],[0,2,3.2],[1,0,4.4],[1,1,4.5],[1,2,3.0],[2,0,5.0],[2,1,3.8],[2,2,2.8],[3,0,4.4],[3,1,3.8],[3,2,3.6],[4,0,4.2],[4,1,4.4],[4,2,3.6],[5,0,3.8],[5,1,3.8],[5,2,3.8],[6,0,3.8],[6,1,3.8],[6,2,3.8]]
+  .forEach(([i, k, h]) => { DL7_SCENES[i].beats[k].hold = h; });
 DL_LESSONS.push({ short:'Transformers', title:'Attention и Transformers',
   intro:{ eyebrow:'Тема 07 · Deep Learning', title:'Как токены смотрят друг на друга',
-          text:'Почему attention заменил пошаговую память RNN, зачем self-attention позиция, как Query, Key и Value превращаются в веса, зачем √d_k и маски, что дают несколько голов и как из блоков собирается классификатор новостей AG News.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Почему attention заменил пошаговую память RNN, зачем self-attention позиция, как работают Query, Key и Value, √d_k, маски и Multi-Head Attention, зачем внутри блока Add&Norm и FFN и чем Encoder отличается от Decoder.',
+          meta:'7 сцен · около 4,5 минут в спокойном темпе' },
   end:{ title:'Внимание вместо памяти', text:'Attention связывает любые токены за шаг и считает пары параллельно. Позиция прибавляется к embedding, Q и K дают веса через softmax, V смешивается по ним, маски прячут PAD и будущее. Впереди — эксперименты и воспроизводимость.',
         rule:'Маскируй PAD, дели на √d_k, начинай с малого энкодера и mean pooling.' },
   legend:[['#86A8F0', 'K · head 1 · encoder'], ['#F4A766', 'Q · head 2 · decoder'], ['#3A9E4F', 'V · residual'], ['#B9BFCB', 'маска: −∞']],
@@ -17535,34 +17654,41 @@ const DL8_SCENES = [
     mtChip(D, L.X(14), 3.22, 'val loss растёт после 12', seg(t, 14.0, 14.6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
   } },
 
-{ title:'Один фактор за запуск', dur:19.0, poster:16.0,
+{ title:'Один фактор и таблица', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'От baseline растёт дерево запусков: lr, оптимизатор, регуляризация и аугментации — четыре отдельные ветки.', code:'baseline → 1 изменение → новый run' },
-    { t:6.0, text:'Каждый запуск меняет ровно одно: три lr, SGD с Momentum или AdamW, Dropout, BatchNorm и weight decay порознь.', code:'lr ∈ {1e-2, 1e-3, 1e-4}  # прочее =', hold:3.8 },
-    { t:12.0, text:'Поменяли lr, BatchNorm и аугментации сразу — точность выросла, но какое из трёх изменений помогло, уже не понять.', code:'# lr + BN + aug сразу → причина?' }],
-  hud:t => t < 6.0 ? [['ветки', '4']] : t < 12.0 ? [['изменение', '1', 'i']] : [['изменения', '3 → ?', 'f']],
+    { t:.3, text:'От baseline каждый запуск меняет ровно 1 фактор (lr, opt, BN, aug): если менять всё разом, причина роста теряется!', code:'baseline → 1 фактор → новый run' },
+    { t:6.0, text:'Сводная таблица CIFAR-10 показывает вклад каждого шага: лидируют BN и аугментации, а их пара даёт 85,1% на val.', code:"runs.sort_values('val_acc')  # 85.1%", hold:3.8 },
+    { t:12.0, text:'Победителя aug + BN выбираем строго по validation, грузим его best.pt и ровно один раз проверяем на test: 84,3%!', code:'test_acc = evaluate(best_m, test_dl)' }],
+  hud:t => t < 6.0 ? [['правило', '1 фактор / run']] : t < 12.0 ? [['best val', '85,1%', 'i']] : [['test (1 раз)', '84,3%', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
-    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k2);
-    // фаза 0–1: дерево запусков
-    D.text({ x:0, y:3.62, z:.1, text:'Дерево запусков от baseline', size:11.5, weight:700, color:C.ink, alpha:p0 });
-    dl8Tag(D, 0, 3.15, 2.1, 'baseline · 0.77', p0 * seg(t, .4, 1.0), { mono:true, size:11.5, fill:0xFBD9B5, h:.44 });
-    const bx = [-3.0, -1.0, 1.0, 3.0].map(v => v * s);
-    const BR = [['lr', ['1e-2', '1e-3', '1e-4']], ['optimizer', ['SGD+M', 'AdamW']], ['регуляризация', ['Dropout', 'BatchNorm', 'WD']], ['аугментации', ['flip', 'crop+pad']]];
-    BR.forEach(([nm, leaves], i) => {
-      const ka = p0 * seg(t, 1.4 + i * .8, 2.0 + i * .8);
-      D.line({ a:[0, 2.92, .04], b:[bx[i], 2.62, .04], color:'#7D869B', width:.022, alpha:ka, layer:55 });
-      dl8Tag(D, bx[i], 2.42, 1.8 * s, wd ? nm : ['lr', 'opt', 'reg', 'aug'][i], ka, { size:11, mono:!wd, fill:0xC9D6F7, h:.4 });
-      leaves.forEach((lf, j) => mtChip(D, bx[i], 1.92 - j * .38, lf, p0 * k1 * seg(t, 6.6 + i * .8 + j * .2, 7.1 + i * .8 + j * .2), { size:11, bg:TAG }));
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k1);
+    D.text({ x:0, y:3.58, z:.1, text:'Правило эксперимента: 1 запуск = 1 фактор', size:11.5, weight:700, color:C.ink, alpha:p0 });
+    dl8Tag(D, 0, 3.04, 2.2, 'baseline · 76,6%', p0 * seg(t, .35, .85), { mono:true, size:11.5, fill:0xFBD9B5, h:.42 });
+    const bx = [-2.7, -0.9, 0.9, 2.7].map(v => v * s);
+    (wd ? ['lr', 'AdamW', 'BatchNorm', 'flip+crop'] : ['lr', 'AdamW', 'BN', 'aug']).forEach((nm, i) => {
+      const ka = p0 * seg(t, .7 + i * .22, 1.2 + i * .22);
+      D.line({ a:[0, 2.82, .04], b:[bx[i], 2.52, .04], color:'#7D869B', width:.022, alpha:ka, layer:55 });
+      dl8Tag(D, bx[i], 2.32, 1.52 * s, nm, ka, { size:11, mono:true, fill:0xC9D6F7, h:.40 });
     });
+    mtChip(D, 0, 1.74, 'меняем по одному → вклад каждого виден ✓', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, 0, 1.22, 'lr + BN + aug сразу → 83%, но что помогло? ✗', p0 * seg(t, 2.1, 2.7), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    if (k1 < .01) return;
+    const ts = wd ? 1 : .93, cx = [-2.9, -1.45, 0, 1.4, 2.75].map(v => v * ts), dc = [0, -1, 0, 1, 1, 1];
+    const ROWS = [['run', 'фактор', 'val acc', 'время', 'парам.'],
+      ['base', '—', '76,6%', '4,1 мин', '114K'], ['lr_1e-2', 'lr ↑', '71,2%', '4,1 мин', '114K'], ['adamw', 'optimizer', '77,8%', '4,3 мин', '114K'],
+      ['bn', 'BatchNorm', '80,3%', '4,6 мин', '115K'], ['aug', 'flip+crop', '81,2%', '5,2 мин', '114K'], ['aug+bn', 'BN + aug', '85,1%', '5,8 мин', '115K']];
+    D.box({ x:0, y:1.46, z:-.06, w:6.4 * ts, h:.34, d:.04, round:.3, shadow:false, color:0xC9EBD5, alpha:seg(t, 8.0, 8.6) });
+    ROWS.forEach((r, i) => {
+      const y = 3.50 - i * .34, ka = k1 * seg(t, 6.1 + i * .22, 6.6 + i * .22);
+      r.forEach((v, j) => {
+        const good = j === 2 && i > 0 && dc[i - 1] > 0, bad = j === 2 && i > 0 && dc[i - 1] < 0;
+        D.text({ x:cx[j], y, z:.1, text:v, size:11, mono:i > 0 && j !== 1, weight:i ? 600 : 700, color:good ? GREEN_INK : bad ? '#B4573A' : i ? C.ink : M_MUTED, alpha:ka });
+      });
+    });
+    D.line({ a:[-3.3 * ts, 3.33, .04], b:[3.3 * ts, 3.33, .04], color:M_GRID, width:.02, alpha:k1, layer:55 });
     if (k2 < .01) return;
-    // фаза 2: три изменения сразу
-    D.text({ x:0, y:3.62, z:.1, text:'Три изменения в одном запуске', size:11.5, weight:700, color:C.ink, alpha:k2 });
-    dl8Tag(D, -2.4 * s, 2.45, 1.7, 'baseline 0.77', k2, { mono:true, size:11, fill:0xFBD9B5, h:.44 });
-    ['lr 1e-2 → 3e-3', '+ BatchNorm', '+ flip + crop'].forEach((c, i) => mtChip(D, 0, 3.05 - i * .6, c, seg(t, 12.6 + i * .5, 13.1 + i * .5), { size:11, bg:TAG }));
-    D.arrow({ a:[1.1 * s, 2.45, .08], b:[1.65 * s, 2.45, .08], color:'#7D869B', alpha:seg(t, 14.0, 14.4) });
-    dl8Tag(D, 2.45 * s, 2.45, 1.45, '0.83', seg(t, 14.2, 14.8), { mono:true, size:12, fill:0xC9EBD5, h:.44 });
-    mtChip(D, 0, 1.35, 'что именно помогло? неизвестно', seg(t, 15.2, 15.8), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, 0, 1.08, 'выбор по val (85,1%) → test 1 раз: 84,3% ✓', seg(t, 12.3, 12.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
 { title:'Логи в TensorBoard', dur:19.0, poster:16.0,
@@ -17601,33 +17727,6 @@ const DL8_SCENES = [
       const y = 2.95 - i * .4, ka = k2 * seg(t, 13.0 + i * .5, 13.5 + i * .5);
       r.forEach((v, j) => D.text({ x:cx[j], y, z:.1, text:v, size:11.5, mono:i > 0, weight:i ? 600 : 700, color:i === 4 && j === 3 ? GREEN_INK : i ? C.ink : M_MUTED, alpha:ka }));
     });
-  } },
-
-{ title:'Таблица и выбор', dur:19.0, poster:16.0,
-  beats:[
-    { t:.3, text:'Сводная таблица дополняет графики: имя запуска, изменённый фактор, val accuracy, время обучения и параметры.', code:"runs.sort_values('val_acc')" },
-    { t:6.0, text:'Лучший запуск выбираем только по validation: aug+BN с 0.85. Загружаем его checkpoint, а не веса последней эпохи.', code:'model.load_state_dict(torch.load(best))', hold:3.8 },
-    { t:12.0, text:'Test считаем один раз в самом конце. Помогли аугментации и BatchNorm, а lr 1e-2 сделал обучение нестабильным.', code:'test_acc = evaluate(model, test_dl)' }],
-  hud:t => t < 6.0 ? [['запуски', '6']] : t < 12.0 ? [['best val', '0.851', 'i']] : [['test', '0.843', 'f']],
-  frame:t => mtCam(t, 19.0),
-  draw(t, D){
-    const wd = pd6Wide(), s = wd ? 1 : .93, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
-    const cx = [-2.9, -1.45, 0, 1.4, 2.75].map(v => v * s), dc = [0, -1, 0, 1, 1, 1];
-    const ROWS = [['run', 'фактор', 'val acc', 'время', 'парам.'],
-      ['base', '—', '0.766', '4.1 мин', '114K'], ['lr_1e-2', 'lr', '0.712', '4.1 мин', '114K'], ['adamw', 'optimizer', '0.778', '4.3 мин', '114K'],
-      ['bn', 'BatchNorm', '0.803', '4.6 мин', '115K'], ['aug', 'flip+crop', '0.812', '5.2 мин', '114K'], ['aug+bn', 'BN + aug', '0.851', '5.8 мин', '115K']];
-    // строка-победитель подсвечивается в фазе 1
-    D.box({ x:0, y:1.46, z:-.06, w:6.4 * s, h:.34, d:.04, round:.3, shadow:false, color:0xC9EBD5, alpha:k1 });
-    ROWS.forEach((r, i) => {
-      const y = 3.50 - i * .34, ka = a0 * seg(t, .5 + i * .45, 1.0 + i * .45);
-      r.forEach((v, j) => {
-        const good = k2 > .5 && j === 2 && i > 0 && dc[i - 1] > 0, bad = k2 > .5 && j === 2 && i > 0 && dc[i - 1] < 0;
-        D.text({ x:cx[j], y, z:.1, text:v, size:11, mono:i > 0 && j !== 1, weight:i ? 600 : 700, color:good ? GREEN_INK : bad ? '#B4573A' : i ? C.ink : M_MUTED, alpha:ka });
-      });
-    });
-    D.line({ a:[-3.3 * s, 3.33, .04], b:[3.3 * s, 3.33, .04], color:M_GRID, width:.02, alpha:a0, layer:55 });
-    if (k2 < .01) return;
-    mtChip(D, 0, 1.08, 'best.pt → test один раз: 0.843', seg(t, 13.2, 13.8), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
 { title:'Ошибки и отчёт', dur:19.0, poster:16.0,
@@ -17682,13 +17781,13 @@ const DL8_META = [
           'Каждую эпоху пишем четыре числа: лосс и точность на обучении и на валидации. Лосс обучения падает всегда. А лосс валидации примерно с двенадцатой эпохи начинает расти: сеть запоминает обучающие картинки — это переобучение.',
           'Метрику выбора, точность на валидации, назначаем заранее. Чекпоинт сохраняем, когда она улучшилась. Лучшая эпоха — двенадцатая, ноль семьдесят семь, а последняя дала только ноль семьдесят три. Брать последнюю эпоху — значит терять качество.'],
     terms:[['baseline', 'простая точка отсчёта'], ['best.pt', 'лучшая эпоха по val'], ['переобучение', 'val loss растёт']] },
-  { intro:'Как менять одно и понимать, что сработало.',
-    key:'Дерево запусков от baseline: lr (1e-2 / 1e-3 / 1e-4), SGD+Momentum vs AdamW, Dropout / BatchNorm / weight decay порознь, flip + random crop; один запуск — одно изменение.',
-    keySay:'Главное. Один запуск меняет ровно один фактор, иначе причина улучшения теряется.',
-    says:['Дальше от бэйзлайна растёт дерево запусков. Четыре ветки: скорость обучения, оптимизатор, регуляризация и аугментации. Всё остальное в каждом запуске остаётся как у бэйзлайна: те же данные, тот же сид, то же число эпох.',
-          'Внутри ветки меняем ровно одно. Три значения эл-эр: десять в минус второй, третьей и четвёртой. Эс-джи-ди с моментумом против эй-ди-эм-дабл-ю. Дропаут, батч-норм и вэйт-дикей — отдельными запусками. И аугментации: горизонтальный флип плюс рэндом кроп с паддингом.',
-          'А если поменять три вещи сразу — эл-эр, батч-норм и аугментации? Точность выросла до ноль восьмидесяти трёх, но какое изменение помогло, а какое, может, даже мешало, понять уже нельзя. Придётся всё равно разбирать по одному.'],
-    terms:[['run', 'одно изменение'], ['ветка', 'lr · opt · reg · aug'], ['3 сразу', 'причина неизвестна']] },
+  { intro:'Почему меняют один фактор за запуск и как выбрать лучшую модель по таблице.',
+    key:'Каждый запуск меняет ровно один фактор от baseline; в сводной таблице CIFAR-10 победителя aug + BN (85,1%) отбирают по validation, а test (84,3%) считают один раз.',
+    keySay:'Главное. Меняй ровно один фактор за запуск, своди результаты в общую таблицу, выбирай лучший чекпоинт строго по валидации и открывай тест один раз в самом конце.',
+    says:['От бэйзлайна двигаемся строго по одному фактору за запуск: отдельно скорость обучения, оптимизатор, батч-норм и аугментации. Если поменять три настройки разом, точность вырастет, но какая из них помогла, а какая мешала — мы уже не узнаем.',
+          'Сведём все шесть запусков на сифар-десять в таблицу. Высокий эл-эр уронил точность до семидесяти одного и двух десятых процента, батч-норм и аугментации дали плюс три-четыре пункта по отдельности, а их пара набрала восемьдесят пять и одну десятую процента на валидации!',
+          'Победителя выбираем только по валидации, загружаем его лучший чекпоинт и ровно один раз в финале измеряем качество на отложенном тесте: восемьдесят четыре и три десятых процента!'],
+    terms:[['1 фактор / run', 'понятная причина роста метрики'], ['сводная таблица', 'run · фактор · val acc · время'], ['test один раз', 'финальная проверка best.pt (84,3%)']] },
   { intro:'Логи всех запусков в одном месте — TensorBoard.',
     key:"SummaryWriter(log_dir='runs/<имя>'), add_scalar для loss/acc/lr по эпохам, add_hparams для config и итога, гистограммы весов и примеры предсказаний; tensorboard --logdir runs.",
     keySay:'Главное. Каждому запуску — своё имя и свой конфиг, а саммари-райтер пишет кривые и гиперпараметры, которые тензорборд показывает рядом.',
@@ -17696,13 +17795,6 @@ const DL8_META = [
           'Каждую эпоху метод эд-скаляр пишет лосс, точность и текущий эл-эр. Команда тензорборд с параметром логдир ранс открывает в браузере все кривые разом. Видно, что аугментации учатся дольше, но поднимаются выше остальных.',
           'Метод эд-эйч-парамс связывает конфиг запуска с итоговой метрикой, и тензорборд строит из этого таблицу. Ещё полезны гистограммы весов по эпохам и вкладка с картинками предсказаний. Но графики дополняют итоговую таблицу, а не заменяют её.'],
     terms:[['SummaryWriter', 'runs/<имя>'], ['add_scalar', 'кривые по эпохам'], ['add_hparams', 'config → метрика']] },
-  { intro:'Сводная таблица, выбор по validation и один test.',
-    key:'Таблица: run, фактор, val acc, время, параметры; выбор только по validation, загрузка лучшего checkpoint, test — один раз; помогли аугментации и BatchNorm.',
-    keySay:'Главное. Выбираем по валидации, загружаем лучший чекпоинт и только потом один раз смотрим на тест.',
-    says:['Сведём запуски в таблицу: имя, изменённый фактор, точность на валидации, время обучения и число параметров. Параметров почти везде сто четырнадцать тысяч: батч-норм добавляет лишь несколько сотен. Дропаут дал ноль семьдесят семь — почти как бэйзлайн.',
-          'Лучшие одиночные изменения — батч-норм и аугментации. Их комбинация — это тоже один новый шаг, и она даёт ноль восемьдесят пять на валидации. Выбор делаем только по валидации и загружаем сохранённый чекпоинт этого запуска.',
-          'Тестовую выборку открываем один раз, в самом конце: ноль восемьдесят четыре — честная оценка на новых картинках. Если подбирать по тесту, он превращается во вторую валидацию. Эл-эр десять в минус второй дал скачущий лосс и худший результат.'],
-    terms:[['выбор', 'только по val'], ['test', 'один раз в конце'], ['помогло', 'аугментации · BatchNorm']] },
   { intro:'Где сеть ошибается и как коротко описать работу.',
     key:'Confusion Matrix CIFAR-10: кошка↔собака, авто↔грузовик, олень↔лошадь, птица↔самолёт; отчёт — окружение, запуск, решение, ограничения, следующие гипотезы.',
     keySay:'Главное. Конфьюжн-матрикс и примеры ошибок объясняют цифру, а короткий отчёт с гипотезами заканчивает эксперимент.',
@@ -17737,8 +17829,8 @@ test_loss, test_acc = <span class="fn">evaluate</span>(model, test_dl)        <s
 applyMeta(DL8_SCENES, DL8_META);
 DL_LESSONS.push({ short:'Эксперименты', title:'DL-эксперименты и воспроизводимость',
   intro:{ eyebrow:'Тема 08 · Deep Learning', title:'Как честно сравнивать нейросети',
-          text:'Что фиксировать для воспроизводимости, зачем простой baseline и лучший checkpoint, почему один запуск меняет один фактор, как логировать в TensorBoard, выбирать по validation и разбирать ошибки CNN на CIFAR-10.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Что фиксировать для воспроизводимости, зачем простой baseline и лучший checkpoint, правило одного фактора и сводная таблица запусков, логи в TensorBoard и разбор ошибок на CIFAR-10.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
   end:{ title:'Эксперимент, а не цифра', text:'Seed, split, transforms и версии делают запуск повторимым, baseline даёт точку отсчёта, а один фактор за run — понятную причину. TensorBoard и таблица сравнивают, выбор — по val, test — один раз, ошибки и отчёт ведут дальше.',
         rule:'Фиксируй seed и split, меняй одно, выбирай по val, смотри test один раз.' },
   legend:[['#3B78C4', 'train · base'], ['#F08A2C', 'val'], ['#3A9E4F', 'adamw · лучшее'], ['#D9534A', 'lr_1e-2 · ошибка']],
@@ -17955,26 +18047,34 @@ const NLP1_SCENES = [
     mtChip(D, 0, 1.44, '£, $ и ! сохранены как сильные маркеры спама ✓', kG, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
-{ title:'Слепая очистка', dur:19.0, poster:16.0,
+{ title:'Stop words и потеря not', dur:19.0, poster:16.0,
   beats:[
-    { t:.3, text:'Сравним режимы чистки на фразе "Not broken, do NOT pay!": здесь отрицания и заглавные NOT несут главный смысл.', code:"s = 'Not broken, do NOT pay!'" },
-    { t:6.0, text:'Перевод в lowercase склеивает "Not" и "NOT" в один токен "not": словарь компактнее, хотя акцент CAPS уже потерян.', code:'s.lower()  # not broken, do not pay!', hold:3.8 },
-    { t:12.0, text:'А слепое удаление пунктуации и всех стоп-слов оставляет лишь "broken pay" — смысл фразы вывернулся наизнанку!', code:"# слепо -> ['broken', 'pay']  ✗" }],
-  hud:t => t < 6.0 ? [['raw', 'смысл сохранён']] : t < 12.0 ? [['lower()', 'CAPS потерян', 'i']] : [['слепая чистка', 'смысл сломан ✗', 'f']],
+    { t:.3, text:'В классических моделях текст приводят к lowercase и убирают частый шум (the, to, and), одинаковый в ham и spam.', code:"# stop words: 'the', 'to', 'and'" },
+    { t:6.0, text:'Но готовые списки stop words содержат not: слепая чистка превратит "Not broken, do NOT pay!" в "broken pay"!', code:"# слепо -> ['broken', 'pay']  ✗", hold:3.8 },
+    { t:12.0, text:'Отрицания no, not, never защищают белым списком STOP − NEG, сохраняя "not broken, not pay!", а в BERT их не трогают.', code:"stops = STOP - {'no','not','never'}" }],
+  hud:t => t < 6.0 ? [['шум BoW', 'the · to · and']] : t < 12.0 ? [['слепо', 'broken pay ✗', 'i']] : [['защита', 'STOP − NEG ✓', 'f']],
   frame:t => mtCam(t, 19.0),
   draw(t, D){
-    const wd = pd6Wide(), lx = wd ? -1.45 : -1.15, rx = wd ? 2.55 : 2.15, bw = wd ? 3.8 : 3.2;
-    D.text({ x:0, y:3.62, z:.1, text:'Три степени очистки одной строки', size:11.5, weight:700, color:C.ink, alpha:seg(t, .2, .8) });
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8), p0 = a0 * (1 - k1);
+    D.text({ x:0, y:3.60, z:.1, text:'Фильтр stop words и ловушка отрицаний', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const tx = [-2.75, -1.65, -0.55, 0.55, 1.65, 2.75].map(v => v * s);
+    [['the', 0], ['to', 0], ['and', 0], ['no', 1], ['not', 1], ['never', 1]].forEach(([w, neg], i) =>
+      dl8Tag(D, tx[i], 2.90, .96 * s, w, p0 * seg(t, .4 + i * .12, .9 + i * .12), { mono:true, size:11, fill:neg ? 0xFAD4D0 : 0xE1E5EC, h:.44 }));
+    mtChip(D, 0, 2.16, 'the, to, and — 25% корпуса, общий шум BoW', p0 * seg(t, .9, 1.5), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, 0, 1.50, 'ловушка: no, not, never тоже лежат в STOP_WORDS!', p0 * seg(t, 1.8, 2.4), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    if (k1 < .01) return;
+    const lx = wd ? -1.45 : -1.10, rx = wd ? 2.55 : 2.22, bw = wd ? 3.8 : 3.65;
     const ROWS = [
-      ['"Not broken, do NOT pay!"', wd ? 'платить НЕ нужно ✓' : 'НЕ платить ✓', 0xC9EBD5, GREEN_INK, PILL_OK, .4],
-      ['"not broken, do not pay!"', wd ? 'CAPS снят · not цел' : 'not на месте', 0xBFD3F7, BLUE_INK, TAG, 6.0],
-      ['"broken pay"', wd ? 'смысл перевёрнут ✗' : 'инверсия ✗', 0xFAD4D0, '#B4573A', PILL_BAD, 12.0]
+      ['"Not broken, do NOT pay!"', wd ? 'исходный смысл: НЕ плати' : 'НЕ платить', 0xE9ECF2, BLUE_INK, TAG, 6.0],
+      ['"broken pay"', wd ? 'слепая чистка: инверсия ✗' : 'инверсия ✗', 0xFAD4D0, '#B4573A', PILL_BAD, 7.0],
+      ['"not broken not pay !"', wd ? 'STOP − NEG: смысл цел ✓' : 'смысл цел ✓', 0xC9EBD5, GREEN_INK, PILL_OK, 12.0]
     ];
     ROWS.forEach(([txt, verd, col, ink, bg, t0], i) => {
-      const y = 2.98 - i * .78, ka = seg(t, t0, t0 + .65); if (ka < .01) return;
-      dl8Tag(D, lx, y, bw, txt, ka, { mono:true, size:11, fill:col, h:.46 });
-      mtChip(D, rx, y, verd, seg(t, t0 + .35, t0 + .85), { mono:false, size:11, color:ink, bg });
+      const y = 3.02 - i * .68, ka = seg(t, t0, t0 + .6); if (ka < .01) return;
+      dl8Tag(D, lx, y, bw, txt, ka, { mono:true, size:11, fill:col, h:.44 });
+      mtChip(D, rx, y, verd, seg(t, t0 + .25, t0 + .75), { mono:false, size:11, color:ink, bg });
     });
+    mtChip(D, 0, 1.08, wd ? 'защита no, not, never · в Transformers стоп-слова не удаляют' : 'защита no, not, never · в BERT оставляют', seg(t, 12.6, 13.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
   } },
 
 { title:'Stemming и леммы', dur:19.0, poster:16.0,
@@ -18005,32 +18105,6 @@ const NLP1_SCENES = [
       mBar(D, R, x, v, { k, w:.48, c });
       D.text({ x:R.X(x), y:R.Y(v * k) + .16, z:.1, text:String(v).replace('.', ','), size:11, weight:700, color:C.ink, alpha:k });
     });
-  } },
-
-{ title:'Stop words и not', dur:19.0, poster:16.0,
-  beats:[
-    { t:.3, text:'Частые служебные слова the, to, and занимают четверть корпуса, но почти одинаково распределены в ham и в spam.', code:"# 'the', 'to', 'and' — общий шум" },
-    { t:6.0, text:'Но в готовых списках stop words лежат отрицания no, not, never и n’t: удалив их, модель путает жалобу с похвалой.', code:"'not' in ENGLISH_STOP_WORDS  # True!", hold:3.8 },
-    { t:12.0, text:'Для классических моделей вычитаем из стоп-слов белый список отрицаний, а для Transformers стоп-слова оставляют!', code:"stops = STOP_WORDS - {'no','not'}" }],
-  hud:t => t < 6.0 ? [['шум', 'the · to · and']] : t < 12.0 ? [['опасность', 'not в stop words!', 'i']] : [['защита', 'STOP − NEGATIONS', 'f']],
-  frame:t => mtCam(t, 19.0),
-  draw(t, D){
-    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), kW = seg(t, 6.0, 6.8), kS = seg(t, 12.0, 12.8);
-    D.text({ x:0, y:3.60, z:.1, text:'Фильтр стоп-слов с защитой отрицаний', size:11.5, weight:700, color:C.ink, alpha:a0 });
-    const tx = [-3.0, -2.0, -1.0, 0, 1.0, 2.0, 3.0].map(v => v * s);
-    const W0 = [['the', 1], ['code', 0], ['is', 1], ['not', 2], ['free', 0], ['to', 1], ['use', 0]];
-    W0.forEach(([w, tp], i) => {
-      const drop = tp === 1 && t > 1.8, warn = tp === 2 && kW > .4 && kS < .5, safe = tp === 2 && kS >= .5;
-      const col = safe ? 0xC9EBD5 : warn ? 0xFAD4D0 : drop ? 0xE1E5EC : 0xBFD3F7;
-      dl8Tag(D, tx[i], 2.86, .86 * s, w, a0 * (drop ? .45 : 1), { mono:true, size:11, fill:col, h:.44 });
-    });
-    mtChip(D, 0, 2.16, 'the, is, to — частый шум для BoW', seg(t, 1.6, 2.2) * (1 - kW), { mono:false, size:11, color:BLUE_INK, bg:TAG });
-    mtChip(D, 0, 2.16, 'стандартный список удалит "not" → "code free"! ✗', kW * (1 - kS), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
-    mtChip(D, 0, 2.16, "белый список: {'no', 'not', 'never', \"n't\"} ✓", kS, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
-    if (kS < .01) return;
-    const rx = [-1.95, -.65, .65, 1.95].map(v => v * s);
-    ['code', 'not', 'free', 'use'].forEach((w, i) =>
-      dl8Tag(D, rx[i], 1.40, 1.05 * s, w, kS * seg(t, 12.4 + i * .2, 12.9 + i * .2), { mono:true, size:11, fill:i === 1 ? 0xC9EBD5 : 0xBFD3F7, h:.44 }));
   } },
 
 { title:'N-граммы и pipeline', dur:19.0, poster:16.0,
@@ -18083,13 +18157,13 @@ const NLP1_META = [
           'Гораздо умнее заменить любой веб-адрес на единый спецтокен ю-эр-эл, а последовательности цифр — на токен нам. Так сотни разных номеров превращаются в один мощный общий признак.',
           'При этом не спешите стирать всю пунктуацию: знаки фунта, доллара и восклицания в спаме встречаются в разы чаще, чем в личной переписке, поэтому их оставляют отдельными токенами!'],
     terms:[['токенизация', 'разбиение строки на токены'], ['<url> и <num>', 'маркеры ссылок и чисел'], ['! и £/$', 'маркеры рекламного спама']] },
-  { intro:'Как агрессивная очистка способна перевернуть смысл сообщения.',
-    key:'Слепое удаление пунктуации и всех стоп-слов превращает "Not broken, do NOT pay!" в "broken pay" и ломает смысл.',
-    keySay:'Главное. Слепая агрессивная чистка опасна: убрав все стоп-слова и знаки из фразы нот брокен ду нот пэй, мы получим брокен пэй — прямо противоположный смысл.',
-    says:['Посмотрим, к чему приводит бездумная чистка по шаблону из интернета. Возьмём сообщение: нот брокен, ду нот пэй! Здесь отрицания и заглавные буквы предупреждают, что платить не нужно.',
-          'Шаг лоуэркейс приводит всё к нижнему регистру и склеивает разные написания слова нот. Словарь становится аккуратнее, хотя эмоциональный капс-сигнал мы уже потеряли.',
-          'Но если следом удалить всю пунктуацию и все стандартные стоп-вордс, от фразы останется только брокен пэй — сломано, плати! Смысл вывернулся наизнанку, поэтому чистку всегда проверяют глазами под задачу.'],
-    terms:[['lowercase', 'перевод в нижний регистр'], ['CAPS-сигнал', 'доля заглавных букв'], ['слепая чистка', 'потеря отрицаний и знаков']] },
+  { intro:'Зачем фильтруют стоп-слова и чем опасна потеря частицы not.',
+    key:'Служебные the, to, and убирают шум в BoW, но слепое удаление всех stop words стирает not ("broken pay"!) — отрицания хранят в белом списке.',
+    keySay:'Главное. Убирая частотный шум стоп-вордс в классических моделях, всегда защищайте белый список отрицаний ноу, нот и невер, иначе фраза нот брокен ду нот пэй превратится в брокен пэй с обратным смыслом.',
+    says:['Служебные слова вроде зэ, ту и энд занимают четверть корпуса, но одинаково часто встречаются и в спаме, и в обычных письмах. В классических моделях мешка слов текст приводят к нижнему регистру и убирают такой частотный шум.',
+          'Но в стандартных списках стоп-вордс по умолчанию лежат отрицания! Возьмём фразу: нот брокен, ду нот пэй! Если слепо стереть пунктуацию и все стоп-слова, останется только брокен пэй — сломано, плати, смысл вывернулся наизнанку!',
+          'Поэтому из стоп-слов всегда вычитают белый список отрицаний ноу, нот, невер, сохраняя частицу нот в токенах. А для современных трансформеров стоп-слова вообще не удаляют — они нужны механизму внимания!'],
+    terms:[['stop words', 'служебный шум (the, to, and)'], ['слепая чистка', 'потеря not ломает смысл'], ['STOP − NEG', 'защита no, not, never']] },
   { intro:'Чем быстрый стемминг отличается от словарной лемматизации.',
     key:'Stemming механически режет окончания (studies → studi), а Lemmatization возвращает словарную лемму (better → good, went → go).',
     keySay:'Главное. Стемминг грубо обрезает окончания по правилам, а лемматизация по словарю возвращает точную начальную форму, включая неправильные глаголы и степени сравнения.',
@@ -18097,13 +18171,6 @@ const NLP1_META = [
           'Стемминг решает задачу грубо и быстро: просто отрубает хвосты по правилам. Из стадис выходит обрубок стади, а неправильные формы вроде беттер и вент стеммер вообще не связывает с исходным словом.',
           'Лемматизация опирается на словарь и часть речи, поэтому возвращает настоящую начальную форму — лемму: стадис переходит в стади, беттер — в гуд, вент — в гоу, заметно сжимая словарь корпуса!'],
     terms:[['Stemming', 'обрезка окончаний правилами'], ['Lemmatization', 'приведение к словарной лемме'], ['сжатие словаря', 'меньше редких словоформ']] },
-  { intro:'Когда убирать стоп-слова и почему отрицания нужно защищать.',
-    key:'Из списков stop words для классических моделей исключают отрицания (no, not, never, n’t); для Transformers стоп-слова не удаляют.',
-    keySay:'Главное. Фильтруя частотный шум стоп-вордс для классических моделей, обязательно сохраняйте белый список отрицаний ноу, нот и невер.',
-    says:['Служебные слова вроде зэ, ту, энд составляют около четверти всех токенов корпуса, но встречаются почти одинаково и в спаме, и в обычных письмах. Для мешка слов это лишний шум.',
-          'Однако почти во всех готовых списках стоп-вордс по умолчанию лежат частицы ноу, нот, невер и сокращение эн-ти. Если выкинуть их вместе с артиклями, жалоба превратится в похвалу.',
-          'Правило простое: для классических моделей вычитайте из стоп-слов белый список отрицаний, а для современных трансформеров стоп-слова вообще не удаляют — предлоги и частицы нужны механизму внимания!'],
-    terms:[['stop words', 'частые служебные слова'], ['NEGATIONS', "белый список no, not, never, n't"], ['Transformers', 'читают текст без удаления стоп-слов']] },
   { intro:'Как биграммы возвращают локальный контекст и зачем нужна единая функция.',
     key:'Bigrams и trigrams ловят пары вроде "free entry" и "not working"; всю предобработку оформляют чистой функцией preprocess_sms(text).',
     keySay:'Главное. Биграммы и триграммы сохраняют локальный контекст соседних слов, а единая функция препроцесс-эс-эм-эс гарантирует одинаковую подготовку трейна и новых сообщений.',
@@ -18137,8 +18204,8 @@ bigrams = <span class="fn">Counter</span>(
 applyMeta(NLP1_SCENES, NLP1_META);
 NLP_LESSONS.push({ short:'Основы и очистка', title:'Основы NLP и предобработка текста',
   intro:{ eyebrow:'Тема 01 · NLP', title:'Как готовить текст и не потерять смысл',
-          text:'Корпус SMS Spam Collection (5 572 SMS), удаление 403 дубликатов до split, замена ссылок и чисел на <url> и <num>, ловушка слепой очистки, Stemming против Lemmatization, защита отрицаний и биграммы.',
-          meta:'6 сцен · около 4 минут в спокойном темпе' },
+          text:'Корпус SMS Spam Collection (5 572 SMS), удаление 403 дубликатов до split, спецтокены <url> и <num>, фильтр stop words с защитой отрицаний, Stemming против Lemmatization и биграммы.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
   end:{ title:'Чистить текст с умом', text:'Убирай дубликаты и дели корпус на train, val и test до сборки словарей. Заменяй ссылки и числа на <url> и <num>, береги отрицания и знаки-маркеры, нормализуй слова через леммы, а биграммы и чистку держи в одной функции.',
         rule:'Удаляй дубли до split, защищай отрицания и собирай словарь только по train.' },
   legend:[['#86A8F0', 'токены · ham'], ['#F4A766', '<url> · <num> · stem'], ['#3A9E4F', 'леммы · отрицания'], ['#D9534A', 'дубли · ошибка чистки']],
@@ -18467,8 +18534,8 @@ const NLP2_META = [
           'На правом краю лежат сверхчастые общие слова конкретного корпуса — например, стандартная подпись оператора в девяноста процентах строк. Порог макс-ди-эф ноль целых девять десятых срезает их справа, а потолок макс-фичерс ограничивает итоговый размер словаря.',
           'Важно помнить, что мин-ди-эф, макс-ди-эф и макс-фичерс — полноценные гиперпараметры модели. Частоты слов считаются только по трейну, а лучшую комбинацию порогов выбирают по метрике на валидации!'],
     terms:[['min_df=3', 'слово минимум в 3 документах'], ['max_df=0.9', 'отсев слов из >90 % текстов'], ['max_features', 'верхний предел числа фич']] },
-  { intro:'Почему линейные модели и наивный Байес так быстры и точны на разреженном тексте.',
-    key:'На разреженных векторах (10 000+ фич) MultinomialNB, LogisticRegression и LinearSVC обучаются за миллисекунды и дают сильный интерпретируемый baseline.',
+  { intro:'Почему линейные модели и Байес быстры на разреженном тексте.',
+    key:'На разреженных TF-IDF векторах MultinomialNB, LogisticRegression и LinearSVC учатся за миллисекунды и дают сильный baseline.',
     keySay:'Главное. На разреженных векторах ти-эф ай-ди-эф наив байес, логистическая регрессия и лайнер эс-ви-эм сходятся за миллисекунды и дают крепкий бэйзлайн.',
     says:['Когда каждое эс-эм-эс стало разреженным вектором в десяти тысячах координат, на сцену выходят классические модели. Малтиноумиал наив байес складывает сглаженные логарифмы вероятностей слов и обучается буквально за пару миллисекунд даже на слабом процессоре.',
           'Логистическая регрессия с эль-два регуляризацией выдаёт хорошо откалиброванные вероятности класса спам — удобно, когда нужно настроить порог блокировки. А линейный метод опорных векторов, лайнер эс-ви-эм, проводит разделяющую гиперплоскость с максимальным зазором.',
