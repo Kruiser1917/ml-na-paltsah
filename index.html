@@ -20497,8 +20497,572 @@ assert _np.isclose(float(acc_foreign), float(_np.mean(_pf == y_true))) and float
       okMsg:'Наглядно: код отработал без ошибок, но чужой словарь перепутал строки E_ckpt и обрушил точность с 1.0 до 0.0!' }
   ] });
 
+const NLP6_SCENES = [
+{ title:'Голова над Encoder', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Готовый Encoder (DistilBERT или RuBERT) читает input_ids и attention_mask, отдавая контекст [B, T, 768].', code:'H = encoder(input_ids, attention_mask)' },
+    { t:6.0, text:'Берём вектор фразы ([CLS] или masked mean [B, 768]) и ставим голову Dropout + Linear(768 → 6) на эмоции.', code:'logits = head(drop(pooled))  # [B, 6]', hold:3.8 },
+    { t:12.0, text:'Голова возвращает сырые logits без Softmax и argmax — их напрямую ждёт CrossEntropyLoss с метками int64!', code:'loss = CrossEntropyLoss()(logits, y)' }],
+  hud:t => t < 6.0 ? [['вход', 'ids + mask → [B, T, 768]']] : t < 12.0 ? [['голова', 'Dropout + Linear(768→6)', 'i']] : [['выход', 'сырые logits → CE loss', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Сырые logits и int64 labels → CrossEntropyLoss' : k1 > .5 ? 'Pooling [B, 768] + лёгкая голова на 6 эмоций' : 'Pretrained Encoder: DistilBERT / RuBERT', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      dl8Tag(D, -1.65 * s, 3.06, (wd ? 2.75 : 2.48) * s, 'input_ids [B, T]', p0, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      dl8Tag(D, 1.65 * s, 3.06, (wd ? 2.95 : 2.58) * s, wd ? 'attention_mask [B, T]' : 'att_mask [B, T]', p0, { mono:true, size:11, fill:0xFBD9B5, h:.44 });
+      [-1.35 * s, 1.35 * s].forEach(x => D.arrow({ a:[x, 2.80, .06], b:[x * .4, 2.42, .06], color:'#86A8F0', alpha:p0 * seg(t, .7, 1.2) }));
+      dl8Tag(D, 0, 2.14, (wd ? 4.95 : 4.25) * s, wd ? 'DistilBERT / RuBERT → H [B, T, 768]' : 'Encoder → H [B, T, 768]', p0 * seg(t, .9, 1.5), { mono:true, size:11, fill:0xDCCDF5, h:.48 });
+      mtChip(D, 0, 1.28, wd ? '6 эмоций: радость · грусть · гнев · страх · удивление · любовь' : '6 эмоций: радость · грусть · гнев…', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      dl8Tag(D, 0, 3.06, (wd ? 4.55 : 4.05) * s, wd ? '[CLS] или Masked Mean → [B, 768]' : '[CLS] / Mean → [B, 768]', p1, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      D.arrow({ a:[0, 2.81, .06], b:[0, 2.48, .06], color:'#86A8F0', alpha:p1 * seg(t, 6.5, 7.0) });
+      dl8Tag(D, 0, 2.22, (wd ? 4.65 : 4.10) * s, wd ? 'Dropout(0.1) + Linear(768 → 6)' : 'Dropout + Linear(768→6)', p1 * seg(t, 6.6, 7.2), { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 1.30, wd ? 'пример logits: радость +3,4 · удивление +1,5 · гнев −1,9' : 'пример logits: радость +3,4 · гнев −1,9', p1 * seg(t, 7.4, 8.0), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      dl8Tag(D, -1.72 * s, 3.02, (wd ? 2.95 : 2.58) * s, wd ? 'logits [B, 6] float32' : 'logits [B, 6]', p2, { mono:true, size:11, fill:0xCFEBD8, h:.44 });
+      dl8Tag(D, 1.72 * s, 3.02, (wd ? 2.85 : 2.52) * s, wd ? 'labels [B] int64' : 'y [B] int64', p2, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      [-1.35 * s, 1.35 * s].forEach(x => D.arrow({ a:[x, 2.76, .06], b:[x * .38, 2.40, .06], color:'#3A9E4F', alpha:p2 * seg(t, 12.4, 12.9) }));
+      dl8Tag(D, 0, 2.12, (wd ? 4.75 : 4.15) * s, wd ? 'CrossEntropyLoss (внутри log_softmax)' : 'CrossEntropyLoss(logits, y)', p2 * seg(t, 12.6, 13.2), { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 1.28, wd ? 'без Softmax и без argmax на выходе головы ✓' : 'без Softmax и без argmax ✓', p2 * seg(t, 13.3, 13.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Freeze и Fine-tuning', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В Feature Extraction все 66 млн весов заморожены: за минуты учится только голова на ~4,6 тыс. параметров.', code:'enc.requires_grad_(False)  # ~4.6K w' },
+    { t:6.0, text:'Полный Fine-tuning пускает градиенты во все слои внимания под тонкие оттенки эмоций и доменную лексику.', code:'enc.requires_grad_(True)   # все 66M', hold:3.8 },
+    { t:12.0, text:'Заморозка удобна как быстрый старт без GPU, а полный Fine-tuning поднимает Macro F1 до ~0,89 (пример).', code:'# пример F1: Freeze 0.76 -> FT 0.89' }],
+  hud:t => t < 6.0 ? [['Freeze', '~4,6 тыс. из 66 млн']] : t < 12.0 ? [['Fine-tuning', 'все 66 млн весов ∇', 'i']] : [['пример F1', '0,76 → 0,89 на GPU', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const xL = -1.82 * s, xR = 1.82 * s, bw = (wd ? 3.12 : 2.74) * s;
+    D.text({ x:0, y:3.60, z:.1, text:'Два режима адаптации DistilBERT (пример)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    D.text({ x:xL, y:3.24, z:.1, text:'Feature Extraction', size:11.5, weight:700, color:BLUE_INK, alpha:a0 });
+    dl8Tag(D, xL, 2.78, bw, wd ? 'Encoder: 66 млн (grad = 0)' : '66 млн: grad = 0', a0 * seg(t, .4, 1.0), { mono:true, size:11, fill:0xE1E5EC, h:.42 });
+    dl8Tag(D, xL, 2.26, bw, wd ? 'Head: ~4,6 тыс. (учится)' : 'Head: ~4,6 тыс. ∇', a0 * seg(t, .8, 1.4), { mono:true, size:11, fill:0xCFEBD8, h:.42 });
+    if (k1 > .01){
+      D.text({ x:xR, y:3.24, z:.1, text:'Full Fine-tuning', size:11.5, weight:700, color:'#B4573A', alpha:k1 });
+      dl8Tag(D, xR, 2.78, bw, wd ? 'Encoder: 66 млн (∇ слоёв)' : '66 млн: учится ∇', k1 * seg(t, 6.2, 6.8), { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      dl8Tag(D, xR, 2.26, bw, wd ? 'Head: ~4,6 тыс. (∇ головы)' : 'Head: ~4,6 тыс. ∇', k1 * seg(t, 6.5, 7.1), { mono:true, size:11, fill:0xCFEBD8, h:.42 });
+    }
+    if (k2 > .01){
+      dl8Tag(D, xL, 1.74, bw, wd ? 'CPU/GPU · F1 ≈ 0,76 (пример)' : 'F1 ≈ 0,76 (быстро)', k2 * seg(t, 12.2, 12.8), { size:11, fill:0xBFD3F7, h:.40 });
+      dl8Tag(D, xR, 1.74, bw, wd ? 'GPU · F1 ≈ 0,89 (пример)' : 'F1 ≈ 0,89 (на GPU)', k2 * seg(t, 12.5, 13.1), { size:11, fill:0xCFEBD8, h:.40 });
+    }
+    const chip = k2 > .5 ? (wd ? 'быстрый ориентир с Freeze → максимум качества с Fine-tuning ✓' : 'старт с Freeze → пик F1 с Fine-tune ✓')
+      : k1 > .5 ? (wd ? 'внимание перестраивается под оттенки эмоций и сленг' : 'слои внимания учат оттенки эмоций')
+      : (wd ? '99,99 % параметров заморожено — обучение за минуты' : 'учится только линейная голова ~4,6K');
+    mtChip(D, 0, 1.22, chip, a0 * seg(t, 1.4, 2.0), { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Шаг 2e-5 и warmup', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Большой шаг lr = 1e-3 при разморозке срывает веса внимания и разрушает знания pretraining за пару батчей!', code:'lr = 1e-3  # срыв весов pretraining!' },
+    { t:6.0, text:'Устойчивый Fine-tuning требует AdamW, малого шага 2e-5..5e-5 и линейного разогрева warmup (~10 % шагов).', code:'AdamW(lr=2e-5, weight_decay=0.01)', hold:3.8 },
+    { t:12.0, text:'Сходимость наступает за 2–4 эпохи: дальше val loss растёт, поэтому сохраняем лучший чекпоинт по валидации!', code:'epochs = 3  # best ckpt по val loss' }],
+  hud:t => t < 6.0 ? [['lr = 1e-3', 'разрушение весов ✗']] : t < 12.0 ? [['lr = 2e-5', 'warmup 10 % + AdamW', 'i']] : [['2–4 эпохи', 'ранняя остановка ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const L = mAx(wd ? -3.90 : -3.32, 1.48, wd ? 3.25 : 2.68, 1.80, [0, 100], [0, 2.6]);
+    const R = mAx(wd ? .65 : .62, 1.48, wd ? 3.25 : 2.68, 1.80, [1, 6], [0, 2.0]);
+    mFrame(D, L, { a:a0, spines:{ l:1, b:1 }, xt:[0, 50, 100], xtl:v => v + '%', yt:[0, 1, 2], grid:.4 });
+    mFrame(D, R, { a:a0, spines:{ l:1, b:1 }, xt:[1, 3, 6], yt:[0, 1, 2], grid:.4 });
+    D.text({ x:L.cx, y:L.y1 + .22, z:.1, text:wd ? 'Шаг lr (×10⁻⁵) и warmup' : 'lr (×10⁻⁵) · warmup', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    D.text({ x:R.cx, y:R.y1 + .22, z:.1, text:wd ? 'Loss по эпохам (пример)' : 'Loss (пример)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const pBad = a0 * (1 - k1);
+    if (pBad > .01){
+      mtChip(D, L.cx, 2.46, wd ? 'lr = 1e-3 (×50 выше!) ✗' : 'lr = 1e-3 ✗', pBad, { size:11, color:'#B4573A', bg:PILL_BAD });
+      mLine(D, R, [1, 2, 3, 4, 5, 6], [1.15, 1.72, 1.84, 1.81, 1.85, 1.83], { c:3, k:seg(t, .8, 2.4), a:pBad });
+    }
+    if (k1 > .01){
+      mLine(D, L, [0, 10, 100], [0, 2.0, 0.05], { c:2, k:seg(t, 6.2, 8.2), a:k1 });
+      D.line({ a:[L.X(10), L.y0, .05], b:[L.X(10), L.Y(2.0), .05], color:'#3A9E4F', width:.025, alpha:k1, dash:[5, 4], layer:57 });
+      D.text({ x:L.X(42), y:L.Y(2.18), z:.12, text:'пик 2e-5', size:11, mono:true, weight:700, color:GREEN_INK, alpha:k1 });
+    }
+    if (k1 > .01){
+      const ep = [1, 2, 3, 4, 5, 6], kc = seg(t, 6.6, 13.4);
+      mLine(D, R, ep, [0.95, 0.52, 0.34, 0.21, 0.13, 0.08], { c:0, k:kc, a:k1 });
+      mLine(D, R, ep, [0.88, 0.49, 0.42, 0.56, 0.72, 0.88], { c:1, k:kc, a:k1 });
+    }
+    if (k2 > .01){
+      const bx = R.X(3);
+      D.line({ a:[bx, R.y0, .05], b:[bx, R.y1, .05], color:'#25804D', width:.026, alpha:k2, dash:[6, 5], layer:57 });
+      mtChip(D, R.X(3.8), R.Y(1.58), wd ? 'best: эпоха 3 ✓' : 'эпоха 3 ✓', k2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Dynamic Padding', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Добивка коротких фраз нулями до глобального max_length = 512 тратит около 90 % расчётов на пустые PAD!', code:'padding="max_length"  # [B, 512] PAD' },
+    { t:6.0, text:'DataCollatorWithPadding ровняет батч динамически — только по самому длинному тексту в батче (L = 24).', code:'DataCollatorWithPadding(tokenizer)', hold:3.8 },
+    { t:12.0, text:'Маска одинаково отсекает нули: сырые logits те же самые, а квадратичный проход Attention в разы быстрее!', code:'512**2 / 24**2  # >450x меньше O(L^2)' }],
+  hud:t => t < 6.0 ? [['Static 512', '~90 % пустых PAD ✗']] : t < 12.0 ? [['Dynamic L=24', 'по максимуму батча', 'i']] : [['выигрыш', 'те же logits · в разы быстрее', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Квадратичная экономия Attention без потери точности' : k1 > .5 ? 'Dynamic Padding: ровняем только до L = 24 в батче' : 'Static Padding: добивка коротких фраз до 512', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p01 > .01){
+      const lens = [16, 24, 10, 19], x0 = -2.95 * s, fullW = 5.90 * s, dynW = 2.40 * s, totW = lerp(fullW, dynW, k1);
+      lens.forEach((ln, i) => {
+        const y = 3.12 - i * .42, kr = p01 * seg(t, .35 + i * .15, .85 + i * .15);
+        const liveFrac = k1 > .5 ? (ln / 24) : lerp(Math.max(.08, ln / 120), ln / 24, k1);
+        const lw = totW * liveFrac, pw = Math.max(.02, totW - lw);
+        D.box({ x:x0 + lw / 2, y, z:0, w:lw, h:.28, d:.08, round:.28, shadow:false, color:0x3B78C4, alpha:kr });
+        if (pw > .04) D.box({ x:x0 + lw + pw / 2, y, z:0, w:pw, h:.28, d:.08, round:.28, shadow:false, color:k1 > .5 ? 0xC5CCD8 : 0xFAD4D0, alpha:kr * .85 });
+      });
+      if (k1 > .05){
+        const cutX = x0 + dynW + .04;
+        D.line({ a:[cutX, 1.70, .08], b:[cutX, 3.30, .08], color:'#3A9E4F', width:.034, alpha:k1 * p01 });
+        dl8Tag(D, (wd ? 1.55 : 1.38) * s, 2.50, (wd ? 2.65 : 2.32) * s, wd ? 'L_max = 24 в батче' : 'L_max = 24', k1 * p01, { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      }
+      mtChip(D, 0, 1.26, k1 > .5 ? (wd ? 'DataCollatorWithPadding: форма [B, 24] вместо [B, 512] ✓' : 'форма батча [B, 24] вместо [B, 512] ✓')
+        : (wd ? '~90 % тензора [B, 512] занято пустыми нулями PAD ✗' : '~90 % тензора [B, 512] — пустые PAD ✗'),
+        p01 * seg(t, 1.1, 1.7), { mono:false, size:11, color:k1 > .5 ? GREEN_INK : '#B4573A', bg:k1 > .5 ? PILL_OK : PILL_BAD });
+    }
+    if (p2 > .01){
+      dl8Tag(D, -1.75 * s, 2.84, (wd ? 3.05 : 2.68) * s, wd ? 'Static 512² = 262 144' : '512² = 262k пар', p2, { mono:true, size:11, fill:0xFAD4D0, h:.46 });
+      dl8Tag(D, 1.75 * s, 2.84, (wd ? 3.05 : 2.68) * s, wd ? 'Dynamic 24² = 576 пар' : '24² = 576 пар', p2, { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 2.06, wd ? 'logits совпадают 1-в-1 (mask = 0 отсекает PAD)' : 'logits совпадают 1-в-1', p2 * seg(t, 12.5, 13.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, 0, 1.30, wd ? 'проход батча на GPU ускоряется в разы ✓' : 'обучение ускоряется в разы ✓', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Честный бой с TF-IDF', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Сравнение с TF-IDF + LogReg ведут строго на одинаковых splits и метрике Macro F1 по всем шести эмоциям.', code:'f1_score(y_val, pred, average="macro")' },
+    { t:6.0, text:'На простых ключевых словах и малых данных классика в сотни раз быстрее на CPU и почти не отстаёт от сети.', code:'Pipeline([("tfidf", v), ("clf", lr)])', hold:3.8 },
+    { t:12.0, text:'Fine-tuned Transformer выигрывает на отрицаниях, иронии и порядке слов (~0,90 vs ~0,78, пример) на GPU!', code:'# пример Macro F1: 0.78 -> 0.90 (GPU)' }],
+  hud:t => t < 6.0 ? [['протокол', 'единый split + Macro F1']] : t < 12.0 ? [['TF-IDF + LR', 'в сотни раз быстрее', 'i']] : [['Fine-tuned BERT', 'отрицания · ~0,90 F1 ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k1 > .5 ? 'Отрицание и смена смысла ломают мешок слов' : 'Честный протокол: единый split и Macro F1', size:11.5, weight:700, color:C.ink, alpha:a0 * (1 - k2) });
+    if (p0 > .01){
+      dl8Tag(D, 0, 3.04, (wd ? 4.45 : 3.95) * s, 'Единый train / val / test split', p0, { size:11, fill:0xBFD3F7, h:.44 });
+      [[-1.72 * s, wd ? 'TF-IDF (1..2) + LogReg' : 'TF-IDF + LogReg', 0xE9ECF2], [1.72 * s, wd ? 'Fine-tuned RuBERT' : 'Fine-tuned BERT', 0xDCCDF5]].forEach(([x, lb, f], i) => {
+        const kp = p0 * seg(t, .7 + i * .25, 1.2 + i * .25);
+        D.arrow({ a:[x * .35, 2.80, .06], b:[x, 2.42, .06], color:'#86A8F0', alpha:kp });
+        dl8Tag(D, x, 2.14, (wd ? 3.05 : 2.68) * s, lb, kp, { mono:true, size:11, fill:f, h:.46 });
+      });
+      mtChip(D, 0, 1.28, wd ? 'оцениваем по Macro F1 — редкие эмоции не теряются ✓' : 'общая метрика Macro F1 на том же val ✓', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      dl8Tag(D, 0, 3.04, (wd ? 5.15 : 4.25) * s, wd ? '"Сюрприз совсем не обрадовал — просто злит"' : '"Не обрадовал — просто злит"', p1, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      dl8Tag(D, -1.72 * s, 2.20, (wd ? 3.12 : 2.68) * s, wd ? 'TF-IDF: «обрадовал» → радость ✗' : 'TF-IDF → радость ✗', p1 * seg(t, 6.5, 7.1), { size:11, fill:0xFAD4D0, h:.46 });
+      dl8Tag(D, 1.72 * s, 2.20, (wd ? 3.12 : 2.68) * s, wd ? 'BERT: «не… злит» → гнев ✓' : 'BERT → гнев ✓', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 1.28, wd ? 'на простых словах TF-IDF учится за 0,1 с на CPU (×300 быстрее)' : 'на простых словах TF-IDF в сотни раз быстрее', p1 * seg(t, 7.5, 8.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const A = mAx(wd ? -3.75 : -3.40, 1.48, wd ? 3.05 : 2.50, 1.78, [.4, 3.6], [0, 1.1]);
+      mFrame(D, A, { a:p2, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => ['TF-IDF', wd ? 'Freeze' : 'Frz', 'FT'][i], yt:[0, .5, 1], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:'Macro F1 (пример)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [[1, .78, 0, '0,78'], [2, .81, 1, '0,81'], [3, .90, 2, '0,90']].forEach(([x, v, c, lb], i) => {
+        const ka = p2 * seg(t, 12.2 + i * .25, 12.8 + i * .25); if (ka < .01) return;
+        mBar(D, A, x, v, { k:ka, w:.50, c });
+        D.text({ x:A.X(x), y:A.Y(v * ka) + .14, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:ka });
+      });
+      const RX = wd ? 1.85 : 1.48;
+      D.text({ x:RX, y:A.y1 + .24, z:.1, text:wd ? 'Когда оправдан GPU' : 'Выбор модели', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      mtChip(D, RX, 2.90, wd ? 'маркеры и мало данных → TF-IDF' : 'маркеры → TF-IDF', p2 * seg(t, 12.6, 13.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX, 2.28, wd ? 'отрицания и ирония → BERT ✓' : 'контекст → BERT ✓', p2 * seg(t, 13.0, 13.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, RX, 1.66, wd ? 'прирост F1 окупает GPU' : '+0,12 F1 на GPU', p2 * seg(t, 13.4, 14.0), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    }
+  } }
+];
+
+const NLP6_META = [
+  { intro:'Как собрать классификатор эмоций поверх готового Encoder.',
+    key:'Encoder строит вектор текста [B, 768], а голова Dropout + Linear(768 → 6) отдаёт сырые logits в CrossEntropyLoss.',
+    keySay:'Главное. Предобученный энкодер вроде дистил-берт или ру-берт читает инпут ай-дис с аттеншн маск, а лёгкая линейная голова поверх вектора текста отдаёт сырые логитс прямо в функцию потерь кросс-энтропи.',
+    says:['Разберём сквозную задачу урока: по короткому сообщению распознать одну из шести эмоций — радость, грусть, гнев, страх, удивление или любовь. На вход предобученного энкодера, например дистил-берт или ру-берт, мы подаём тензоры инпут ай-дис и аттеншн маск и получаем контекстные векторы размера семьсот шестьдесят восемь.',
+          'Чтобы сжать всю фразу в один вектор, берут выход стартового токена си-эл-эс, как в классическом берт, либо усредняют живые токены по маске — маскед мин. Поверх этого вектора ставят лёгкую голову: слой дропаут для регуляризации и один линейный слой из семисот шестидесяти восьми признаков в шесть эмоций.',
+          'Важная деталь архитектуры: голова возвращает сырые оценки классов — логитс, без софтмакс и тем более без аргмакс. Стандартная функция кросс-энтропи сама считает устойчивый лог-софтмакс внутри и ждёт от нас сырые логитс вместе с целочисленными метками инт-шестьдесят-четыре.'],
+    terms:[['[CLS] / masked mean', 'сводный вектор [B, 768]'], ['Linear(768 → C)', 'голова на C классов'], ['сырые logits', 'вход CrossEntropyLoss']] },
+  { intro:'Когда хватает заморозки весов, а когда нужен Fine-tuning.',
+    key:'В Feature Extraction все 66 млн весов заморожены и учится голова (~4,6K), а Fine-tuning настраивает внимание под эмоции.',
+    keySay:'Главное. В режиме фича экстрэкшн весь трансформер заморожен и за минуты учится только голова, а полный файн-тюнинг подстраивает слои внимания под тонкие эмоции и поднимает макро эф-один.',
+    says:['Адаптировать готовый трансформер к нашей задаче можно в двух режимах. Первый режим — фича экстрэкшн: мы замораживаем все шестьдесят шесть миллионов весов дистил-берт, выключая у них градиенты, и обучаем только верхнюю линейную голову примерно на четыре с половиной тысячи параметров.',
+          'Второй режим — полный файн-тюнинг. Мы размораживаем энкодер, и обратный проход аккуратно перестраивает веса внимания на всех этажах сети. Теперь модель учится замечать тонкие оттенки эмоций, разговорный сленг и связки слов именно нашего домена.',
+          'В иллюстративном примере на эмоциях быстрая заморозка учится за пару минут даже без мощной видеокарты и даёт макро эф-один около ноль семьдесят шесть. А полный файн-тюнинг на видеокарте поднимает макро эф-один примерно до ноль восемьдесят девять.'],
+    terms:[['Feature Extraction', 'учим только ~4,6 тыс.'], ['Fine-tuning', 'градиенты во все слои'], ['компромисс', 'быстрый CPU vs пик F1']] },
+  { intro:'Зачем размороженной сети шаг 2e-5, warmup и мало эпох.',
+    key:'Шаг 1e-3 разрушает знания pretraining; Fine-tuning требует AdamW, lr 2e-5..5e-5, warmup и остановки на 2–4 эпохе.',
+    keySay:'Главное. Крупный шаг стирает память претрейнинга, поэтому файн-тюнинг ведут оптимизатором адам-дабл-ю с малым шагом две стотысячных, плавным разогревом вормап и ранней остановкой на второй-четвёртой эпохе.',
+    says:['Новичков при разморозке поджидает ловушка: привычный шаг одна тысячная в первые же десятки батчей срывает тонко настроенные веса энкодера. Случайная голова посылает вниз огромные шумные градиенты и буквально стирает языковые знания претрейнинга.',
+          'Поэтому устойчивый файн-тюнинг ведут оптимизатором адам-дабл-ю с крошечным шагом от двух до пяти стотысячных и линейным разогревом — вормап. На первых десяти процентах шагов скорость обучения плавно поднимают с нуля до пика, давая новой голове спокойно сориентироваться.',
+          'Большому предобученному энкодеру не нужны десятки эпох. В типичном примере уже к третьей эпохе ошибка на валидации достигает дна, а дальше начинается быстрое переобучение — поэтому мы сохраняем лучший чекпоинт строго по метрике валидации.'],
+    terms:[['lr = 2e-5 .. 5e-5', 'бережный шаг обучения'], ['warmup (~10 %)', 'плавный старт с нуля'], ['2–4 эпохи', 'остановка до переобучения']] },
+  { intro:'Как Dynamic Padding ускоряет батчи без потери точности.',
+    key:'Вместо добивки до max_length = 512 (90 % нулей) коллатор ровняет батч по его максимуму (L = 24), сохраняя те же logits.',
+    keySay:'Главное. Дайнамик пэддинг выравнивает батч только до самой длинной фразы внутри этого батча, не меняя итоговые логитс и в разы сокращая квадратичные расчёты внимания.',
+    says:['Посмотрим, на что видеокарта тратит время в задаче коротких сообщений. Если заранее добить каждую строку нулями пэд до глобального лимита пятьсот двенадцать токенов, свыше девяноста процентов каждого тензора окажется пустым балластом!',
+          'Гораздо умнее включить дайнамик пэддинг через сборщик батчей с автодополнением. Токенайзер режет фразы без добивки, а коллатор на лету выравнивает каждый батч только до самого длинного сообщения внутри этого батча — скажем, до двадцати четырёх токенов в нашем примере.',
+          'Поскольку аттеншн маск всё так же отключает пустые нули, выходные логитс остаются абсолютно теми же до последнего знака. Зато квадратичная матрица внимания сжимается с пятисот двенадцати до двадцати четырёх позиций, и проход батча ускоряется в разы!'],
+    terms:[['Static Padding', 'добивка всех до 512'], ['Dynamic Padding', 'добивка по батчу (L)'], ['DataCollator', 'те же logits быстрее']] },
+  { intro:'Как честно сравнить Transformer с классикой TF-IDF.',
+    key:'На едином split и Macro F1 связка TF-IDF + LogReg быстрее на маркерах, а Transformer побеждает на отрицаниях и иронии.',
+    keySay:'Главное. Честный бой с ти-эф ай-ди-эф ведут на одном сплите по метрике макро эф-один: на простых словах классика в сотни раз быстрее, а трансформер выигрывает на отрицаниях, иронии и порядке слов.',
+    says:['Запускать тяжёлую нейросеть имеет смысл только после честного боя с классическим бэйзлайном — ти-эф ай-ди-эф плюс логистическая регрессия. Обе модели обучают и проверяют строго на одних и тех же сплитах по общей метрике макро эф-один, где редкие эмоции весят наравне с частыми.',
+          'На коротких текстах с прямыми словами-маркерами и на малых выборках классика учится за доли секунды на обычном процессоре и почти не уступает. Но стоит встретиться фразе «сюрприз совсем не обрадовал, просто злит», как мешок слов цепляется за корень «обрадовал» и путает гнев с радостью.',
+          'Именно здесь полный файн-тюнинг модели вроде ру-берт раскрывает силу контекста: внимание связывает частицу «не» и финал фразы, поднимая макро эф-один в иллюстративном примере с ноль семьдесят восемь до ноль девяносто. Такой прирост на сложных смыслах и оправдывает цену видеокарты!'],
+    terms:[['split + Macro F1', 'честный протокол боя'], ['TF-IDF + LogReg', 'быстрый CPU baseline'], ['контекст BERT', 'отрицания и ирония']] }
+];
+
+const NLP6_CHEAT = `<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+<span class="kw">from</span> torch.optim <span class="kw">import</span> AdamW
+<span class="kw">from</span> transformers <span class="kw">import</span> (
+    AutoTokenizer, AutoModelForSequenceClassification,
+    DataCollatorWithPadding, get_linear_schedule_with_warmup,
+)
+
+CKPT = <span class="c">'distilbert-base-uncased'</span>  <span class="c"># или DeepPavlov/rubert-base-cased</span>
+tok = AutoTokenizer.<span class="fn">from_pretrained</span>(CKPT)
+collator = <span class="fn">DataCollatorWithPadding</span>(tok)  <span class="c"># Dynamic Padding внутри батча!</span>
+
+model = AutoModelForSequenceClassification.<span class="fn">from_pretrained</span>(CKPT, num_labels=<span class="num">6</span>)
+opt = <span class="fn">AdamW</span>(model.<span class="fn">parameters</span>(), lr=<span class="num">2e-5</span>, weight_decay=<span class="num">0.01</span>)
+sched = <span class="fn">get_linear_schedule_with_warmup</span>(opt, num_warmup_steps=<span class="num">100</span>, num_training_steps=<span class="num">1000</span>)
+loss_fn = nn.<span class="fn">CrossEntropyLoss</span>()  <span class="c"># ждёт сырые logits [B, 6] и labels int64 [B]</span>`;
+
+applyMeta(NLP6_SCENES, NLP6_META);
+NLP_LESSONS.push({ short:'Классификация BERT', title:'Классификация текста с Transformers',
+  intro:{ eyebrow:'Тема 06 · NLP', title:'От готового Encoder к эмоции текста',
+          text:'Как собрать голову классификации поверх DistilBERT или RuBERT, выбрать между заморозкой и полным fine-tuning, настроить шаг 2e-5 и warmup, ускорить батчи через Dynamic Padding и честно победить TF-IDF.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Голова, шаг и честный бой', text:'Линейная голова поверх Encoder отдаёт сырые логиты в CrossEntropyLoss. Малый шаг 2e-5 с warmup бережёт знания pretraining, Dynamic Padding убирает пустые нули, а честный бой с TF-IDF показывает выгоду контекста.',
+        rule:'Сверься с TF-IDF на едином сплите, ставь lr 2e-5, warmup и Dynamic Padding.' },
+  legend:[['#86A8F0', 'токены · TF-IDF'], ['#B7A1EC', 'Encoder BERT'], ['#F4A766', 'Fine-tuning ∇'], ['#3A9E4F', 'logits · Dynamic']],
+  cheat:NLP6_CHEAT,
+  scenes:NLP6_SCENES,
+  practice:[
+    { title:'Dynamic Padding коллатор и выигрыш по операциям Attention',
+      desc:"Дан список батчей <code>batches</code> (по 4 списка <code>token_id</code> длины от <code>5</code> до <code>16</code>) и глобальный лимит <code>STATIC_MAX = 128</code>. 1) Реализуй <code>dynamic_collate(seq_list, pad_id=0)</code>: найди максимальную длину <code>L</code> <b>внутри</b> <code>seq_list</code>, дополни последовательности значением <code>pad_id</code> справа до <code>L</code> и верни кортеж <code>(input_ids, attention_mask)</code> из двух массивов <code>np.int64</code> формы <code>(B, L)</code> (в маске <code>1</code> на токенах текста и <code>0</code> на добавленных <code>PAD</code>). 2) Посчитай суммарную квадратичную стоимость внимания по всем батчам при статической добивке <code>static_cost</code> (&Sigma; <code>B &middot; 128&sup2;</code>) и динамической <code>dyn_cost</code> (&Sigma; <code>B &middot; L<sub>b</sub>&sup2;</code>), а их отношение <code>static_cost / dyn_cost</code> сохрани во <code>float</code>-переменную <code>speedup</code>.",
+      vars:['batches', 'STATIC_MAX', 'dynamic_collate(seq_list, pad_id)', 'static_cost', 'dyn_cost', 'speedup'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+STATIC_MAX = 128
+batches = [
+    [[2, 14, 9, 41, 3], [2, 8, 15, 22, 7, 19, 4, 3], [2, 31, 12, 6, 18, 3], [2, 5, 27, 11, 9, 44, 3]],
+    [[2, 10, 4, 17, 23, 8, 12, 6, 3], [2, 19, 33, 5, 14, 28, 7, 11, 40, 16, 3], [2, 6, 21, 9, 13, 4, 3], [2, 15, 8, 25, 12, 30, 7, 18, 9, 3]],
+    [[2, 42, 7, 19, 11, 3], [2, 13, 29, 4, 16, 8, 22, 5, 3], [2, 35, 10, 6, 24, 15, 9, 3], [2, 18, 7, 31, 3]],
+    [[2, 9, 14, 27, 6, 11, 38, 5, 20, 13, 8, 3], [2, 4, 12, 19, 7, 25, 31, 10, 16, 22, 8, 14, 36, 5, 29, 3], [2, 17, 6, 23, 9, 15, 4, 28, 11, 7, 3], [2, 21, 8, 13, 34, 6, 19, 10, 26, 4, 15, 12, 9, 3]],
+]
+
+
+def dynamic_collate(seq_list, pad_id=0):
+    # Найди максимум длины L в seq_list и верни (input_ids, attention_mask) типа np.int64 формы (B, L)
+    pass
+
+
+static_cost = ...
+dyn_cost = ...
+speedup = ...
+print('static_cost:', static_cost, 'dyn_cost:', dyn_cost, 'speedup:', round(float(speedup), 2))`,
+      hint:"В <code>dynamic_collate</code> вычисли <code>max_l = max(len(s) for s in seq_list)</code>, создай <code>ids = np.full((len(seq_list), max_l), pad_id, dtype=np.int64)</code> и <code>mask = np.zeros((len(seq_list), max_l), dtype=np.int64)</code>, затем в цикле запиши <code>ids[r, :len(s)] = s</code> и <code>mask[r, :len(s)] = 1</code>. Для каждого батча <code>b</code> прибавляй <code>len(b) * STATIC_MAX ** 2</code> к <code>static_cost</code> и <code>b_ids.shape[0] * b_ids.shape[1] ** 2</code> к <code>dyn_cost</code>.",
+      solution:`import numpy as np
+
+STATIC_MAX = 128
+batches = [
+    [[2, 14, 9, 41, 3], [2, 8, 15, 22, 7, 19, 4, 3], [2, 31, 12, 6, 18, 3], [2, 5, 27, 11, 9, 44, 3]],
+    [[2, 10, 4, 17, 23, 8, 12, 6, 3], [2, 19, 33, 5, 14, 28, 7, 11, 40, 16, 3], [2, 6, 21, 9, 13, 4, 3], [2, 15, 8, 25, 12, 30, 7, 18, 9, 3]],
+    [[2, 42, 7, 19, 11, 3], [2, 13, 29, 4, 16, 8, 22, 5, 3], [2, 35, 10, 6, 24, 15, 9, 3], [2, 18, 7, 31, 3]],
+    [[2, 9, 14, 27, 6, 11, 38, 5, 20, 13, 8, 3], [2, 4, 12, 19, 7, 25, 31, 10, 16, 22, 8, 14, 36, 5, 29, 3], [2, 17, 6, 23, 9, 15, 4, 28, 11, 7, 3], [2, 21, 8, 13, 34, 6, 19, 10, 26, 4, 15, 12, 9, 3]],
+]
+
+
+def dynamic_collate(seq_list, pad_id=0):
+    bsz = len(seq_list)
+    max_l = max(len(seq) for seq in seq_list)
+    ids = np.full((bsz, max_l), pad_id, dtype=np.int64)
+    mask = np.zeros((bsz, max_l), dtype=np.int64)
+    for r, seq in enumerate(seq_list):
+        n = len(seq)
+        ids[r, :n] = seq
+        mask[r, :n] = 1
+    return ids, mask
+
+
+static_cost = 0
+dyn_cost = 0
+for b in batches:
+    b_ids, _ = dynamic_collate(b)
+    static_cost += b_ids.shape[0] * (STATIC_MAX ** 2)
+    dyn_cost += b_ids.shape[0] * (b_ids.shape[1] ** 2)
+speedup = float(static_cost / dyn_cost)
+print('static_cost:', static_cost, 'dyn_cost:', dyn_cost, 'speedup:', round(speedup, 2))`,
+      check:`import numpy as _np
+assert callable(globals().get('dynamic_collate')), 'Объяви функцию dynamic_collate(seq_list, pad_id=0).'
+_out0 = dynamic_collate(batches[0])
+assert isinstance(_out0, tuple) and len(_out0) == 2, 'dynamic_collate должна возвращать кортеж (input_ids, attention_mask).'
+_i0, _m0 = _out0
+assert isinstance(_i0, _np.ndarray) and isinstance(_m0, _np.ndarray), 'Оба элемента кортежа должны быть массивами numpy.'
+assert _i0.dtype == _np.int64 and _m0.dtype == _np.int64, f'Оба массива должны иметь dtype np.int64, получено {_i0.dtype} и {_m0.dtype}.'
+assert _i0.shape == (4, 8) and _m0.shape == (4, 8), f'Для batches[0] максимальная длина L=8, ожидалась форма (4, 8), получено {_i0.shape} и {_m0.shape} (не добивай до STATIC_MAX!).'
+assert _np.array_equal(_i0[0], [2, 14, 9, 41, 3, 0, 0, 0]) and _np.array_equal(_m0[0], [1, 1, 1, 1, 1, 0, 0, 0]), f'Проверь дополнение справа и маску на первой строке: ids={_i0[0].tolist()}, mask={_m0[0].tolist()}.'
+_ip, _mp = dynamic_collate([[10, 20], [30, 40, 50]], pad_id=99)
+assert _np.array_equal(_ip, [[10, 20, 99], [30, 40, 50]]) and _np.array_equal(_mp, [[1, 1, 0], [1, 1, 1]]), f'Аргумент pad_id должен подставляться в хвост: при pad_id=99 получено ids={_ip.tolist()}, mask={_mp.tolist()}.'
+_exp_sc = sum(len(_b) * (STATIC_MAX ** 2) for _b in batches)
+_exp_dc = sum(len(_b) * (max(len(_s) for _s in _b) ** 2) for _b in batches)
+assert isinstance(globals().get('static_cost'), (int, float, _np.integer, _np.floating)) and int(static_cost) == _exp_sc, f'Неверная static_cost: ожидалось {_exp_sc}, получено {globals().get("static_cost")}.'
+assert isinstance(globals().get('dyn_cost'), (int, float, _np.integer, _np.floating)) and int(dyn_cost) == _exp_dc, f'Неверная dyn_cost: ожидалось {_exp_dc}, получено {globals().get("dyn_cost")}.'
+assert isinstance(globals().get('speedup'), float), f'Сохрани отношение static_cost / dyn_cost именно в тип float (получен {type(globals().get("speedup")).__name__}).'
+assert _np.isclose(speedup, _exp_sc / _exp_dc) and speedup > 80.0, f'Неверный speedup: ожидалось {_exp_sc / _exp_dc:.2f} (> 80.0), получено {speedup}.'`,
+      okMsg:'Dynamic Padding сократил число пар внимания в 125,5 раза без единого лишнего нуля за пределами батча!' },
+    { title:'Feature Extraction: Masked Mean Pooling + линейная голова',
+      desc:"Даны выходы замороженного мини-энкодера <code>H_train</code> <code>(48, 12, 8)</code>, <code>mask_train</code> <code>(48, 12)</code>, <code>H_val</code> <code>(24, 12, 8)</code>, <code>mask_val</code> <code>(24, 12)</code> и метки четырёх эмоций <code>y_train, y_val</code>. На позициях <code>mask == 0</code> записан ненулевой выход <code>LayerNorm</code> над <code>[PAD]</code>, поэтому наивный <code>H.mean(axis=1)</code> разрушает признаки! 1) Реализуй <code>masked_mean_pool(H, mask)</code>: умножь <code>H</code> на <code>mask[..., None]</code>, просуммируй по оси токенов <code>axis=1</code> и раздели на число единиц маски <code>np.maximum(mask.sum(axis=1, keepdims=True), 1)</code>. 2) Получи <code>X_tr_pool</code> и <code>X_val_pool</code>, обучи линейную голову <code>clf = LogisticRegression(random_state=42).fit(X_tr_pool, y_train)</code> и сохрани <code>Macro F1</code> на валидации в <code>val_macro_f1</code>.",
+      vars:['H_train', 'mask_train', 'H_val', 'mask_val', 'y_train', 'y_val', 'masked_mean_pool(H, mask)', 'X_tr_pool', 'X_val_pool', 'clf', 'val_macro_f1'],
+      pkgs:['numpy', 'scikit-learn'],
+      starter:`import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+
+
+def _build_frozen_outputs():
+    protos = np.array([
+        [1.5, 1.1, -0.8, 0.5, -0.6, 0.9, -0.4, 0.7],
+        [-1.3, 0.9, 1.4, -0.7, 0.8, -0.5, 1.1, -0.6],
+        [0.7, -1.4, -0.6, 1.5, 1.1, -0.9, -0.7, 0.8],
+        [-0.8, -0.7, 0.9, -1.2, -1.1, 1.4, 1.1, -0.9],
+    ])
+    pad_vec = np.array([1.8, -1.6, 1.5, -1.7, 1.6, -1.4, 1.7, -1.5])
+
+    def _split(n_cls, seed):
+        rng = np.random.default_rng(seed)
+        y = np.repeat(np.arange(4), n_cls)
+        H = np.zeros((len(y), 12, 8), dtype=np.float64)
+        m = np.zeros((len(y), 12), dtype=np.int64)
+        for i, c in enumerate(y):
+            live = int(rng.integers(2, 5))
+            m[i, :live] = 1
+            H[i, :live] = protos[c] + rng.normal(0, 0.30, size=(live, 8))
+            H[i, live:] = pad_vec + protos[(c + 1 + (i % 3)) % 4] * 1.4 + rng.normal(0, 0.65, size=(12 - live, 8))
+        return H, m, y
+
+    return _split(12, 10) + _split(6, 20)
+
+
+H_train, mask_train, y_train, H_val, mask_val, y_val = _build_frozen_outputs()
+
+
+def masked_mean_pool(H, mask):
+    # Обнули позиции mask == 0 через mask[..., None], сложи по axis=1 и раздели на число живых токенов (>= 1)
+    pass
+
+
+X_tr_pool = ...
+X_val_pool = ...
+clf = ...
+val_macro_f1 = ...
+print('val_macro_f1:', round(float(val_macro_f1), 4))`,
+      hint:"Внутри <code>masked_mean_pool(H, mask)</code>: <code>weights = mask[..., None]</code>, <code>denom = np.maximum(mask.sum(axis=1, keepdims=True), 1)</code>, <code>return (H * weights).sum(axis=1) / denom</code>. Затем <code>X_tr_pool = masked_mean_pool(H_train, mask_train)</code>, <code>X_val_pool = masked_mean_pool(H_val, mask_val)</code>, <code>clf = LogisticRegression(random_state=42).fit(X_tr_pool, y_train)</code> и <code>val_macro_f1 = float(f1_score(y_val, clf.predict(X_val_pool), average='macro'))</code>.",
+      solution:`import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+
+
+def _build_frozen_outputs():
+    protos = np.array([
+        [1.5, 1.1, -0.8, 0.5, -0.6, 0.9, -0.4, 0.7],
+        [-1.3, 0.9, 1.4, -0.7, 0.8, -0.5, 1.1, -0.6],
+        [0.7, -1.4, -0.6, 1.5, 1.1, -0.9, -0.7, 0.8],
+        [-0.8, -0.7, 0.9, -1.2, -1.1, 1.4, 1.1, -0.9],
+    ])
+    pad_vec = np.array([1.8, -1.6, 1.5, -1.7, 1.6, -1.4, 1.7, -1.5])
+
+    def _split(n_cls, seed):
+        rng = np.random.default_rng(seed)
+        y = np.repeat(np.arange(4), n_cls)
+        H = np.zeros((len(y), 12, 8), dtype=np.float64)
+        m = np.zeros((len(y), 12), dtype=np.int64)
+        for i, c in enumerate(y):
+            live = int(rng.integers(2, 5))
+            m[i, :live] = 1
+            H[i, :live] = protos[c] + rng.normal(0, 0.30, size=(live, 8))
+            H[i, live:] = pad_vec + protos[(c + 1 + (i % 3)) % 4] * 1.4 + rng.normal(0, 0.65, size=(12 - live, 8))
+        return H, m, y
+
+    return _split(12, 10) + _split(6, 20)
+
+
+H_train, mask_train, y_train, H_val, mask_val, y_val = _build_frozen_outputs()
+
+
+def masked_mean_pool(H, mask):
+    weights = mask[..., None]
+    denom = np.maximum(mask.sum(axis=1, keepdims=True), 1)
+    return (H * weights).sum(axis=1) / denom
+
+
+X_tr_pool = masked_mean_pool(H_train, mask_train)
+X_val_pool = masked_mean_pool(H_val, mask_val)
+clf = LogisticRegression(random_state=42).fit(X_tr_pool, y_train)
+val_macro_f1 = float(f1_score(y_val, clf.predict(X_val_pool), average='macro'))
+print('val_macro_f1:', round(val_macro_f1, 4))`,
+      check:`import numpy as _np
+from sklearn.metrics import f1_score as _f1
+assert callable(globals().get('masked_mean_pool')), 'Объяви функцию masked_mean_pool(H, mask).'
+_ht = _np.array([[[2.0, 4.0], [6.0, 8.0], [99.0, -99.0]]])
+_mt = _np.array([[1, 1, 0]])
+_pt = masked_mean_pool(_ht, _mt)
+assert isinstance(_pt, _np.ndarray) and _pt.shape == (1, 2), f'masked_mean_pool должна возвращать массив формы (B, D), получено {getattr(_pt, "shape", type(_pt))}.'
+assert _np.allclose(_pt, [[4.0, 6.0]]), f'Хвост с mask == 0 не должен входить в среднее! Ожидалось [[4.0, 6.0]], получено {_pt}.'
+_pz = masked_mean_pool(_ht, _np.array([[0, 0, 0]]))
+assert _np.all(_np.isfinite(_pz)) and _np.allclose(_pz, [[0.0, 0.0]]), 'Защити знаменатель от деления на ноль через np.maximum(mask.sum(axis=1, keepdims=True), 1).'
+_ref_tr = (H_train * mask_train[..., None]).sum(axis=1) / _np.maximum(mask_train.sum(axis=1, keepdims=True), 1)
+_ref_va = (H_val * mask_val[..., None]).sum(axis=1) / _np.maximum(mask_val.sum(axis=1, keepdims=True), 1)
+assert isinstance(globals().get('X_tr_pool'), _np.ndarray) and _np.allclose(X_tr_pool, _ref_tr), 'X_tr_pool должен быть результатом masked_mean_pool(H_train, mask_train).'
+assert isinstance(globals().get('X_val_pool'), _np.ndarray) and _np.allclose(X_val_pool, _ref_va), 'X_val_pool должен быть результатом masked_mean_pool(H_val, mask_val).'
+assert hasattr(globals().get('clf'), 'predict'), 'Обучи LogisticRegression(random_state=42) на (X_tr_pool, y_train) и сохрани в clf.'
+_exp_f1 = float(_f1(y_val, clf.predict(_ref_va), average='macro'))
+assert isinstance(globals().get('val_macro_f1'), (float, _np.floating)) and _np.isclose(float(val_macro_f1), _exp_f1), f'Проверь расчёт val_macro_f1 с average="macro": ожидалось {_exp_f1:.4f}, получено {globals().get("val_macro_f1")}.'
+assert float(val_macro_f1) >= 0.95, f'С корректным masked_mean_pool качество на валидации >= 0.95 (наивное среднее без маски тонет в PAD-шуме): сейчас {float(val_macro_f1):.3f}.'`,
+      okMsg:'Маска отсекла ненулевой PAD-хвост LayerNorm: линейная голова взяла Macro F1 = 1.0 вместо 0.19 у наивного среднего!' },
+    { title:'Честное сравнение на едином сплите: где контекст обыгрывает TF-IDF',
+      desc:"Дан единый сплит коротких фраз трёх эмоций (<code>0</code> — радость, <code>1</code> — грусть, <code>2</code> — гнев) <code>texts_train, y_train, texts_val, y_val</code> и контекстные векторы трансформера <code>emb_tr, emb_val</code> для тех же самых объектов. 1) Обучи <code>TfidfVectorizer(ngram_range=(1, 2))</code> и <code>LogisticRegression(random_state=42)</code> строго на <code>texts_train, y_train</code>, получи прогнозы на <code>texts_val</code> и сохрани <code>Macro F1</code> в <code>f1_tfidf</code>. 2) Обучи <code>LogisticRegression(random_state=42)</code> на <code>emb_tr, y_train</code>, предскажи <code>emb_val</code> и сохрани <code>Macro F1</code> в <code>f1_transformer</code>. 3) Найди список индексов валидации <code>context_wins</code>, где <code>TF-IDF</code> ошибся, а контекстная модель ответила верно.",
+      vars:['texts_train', 'y_train', 'texts_val', 'y_val', 'emb_tr', 'emb_val', 'f1_tfidf', 'f1_transformer', 'context_wins'],
+      pkgs:['numpy', 'scikit-learn'],
+      starter:`import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+
+texts_train = [
+    'ура отличный подарок очень радует',
+    'прекрасный день праздник радует друзей',
+    'восторг чудесный сюрприз радует',
+    'счастье тёплый вечер отличный подарок',
+    'грустно пустой дом тихая тоска',
+    'печально дождь тоска одинокий вечер',
+    'слёзы грустно ушёл старый друг',
+    'печально пустой зал тихая грусть',
+    'бесит ужасный сбой злит сервис',
+    'ярость грубый ответ бесит поддержка',
+    'возмутительно снова обман ужасно злит',
+    'гнев сломали заказ грубый сервис',
+]
+y_train = np.array([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2], dtype=np.int64)
+
+texts_val = [
+    'чудесный праздник отличный подарок радует',
+    'печально тихая тоска одинокий дождь',
+    'грубый обман ужасно бесит и злит',
+    'подарок совсем не радует такой обман',
+    'уже не грустно и нет тоски ура',
+    'думал праздник радует а вечер тихая грусть',
+    'сюрприз вовсе не чудесный просто сервис',
+    'больше не злит и не бесит тёплый вечер',
+    'ждал восторг и счастье но слёзы и пустой дом',
+]
+y_val = np.array([0, 1, 2, 2, 0, 1, 2, 0, 1], dtype=np.int64)
+
+_rng = np.random.default_rng(7)
+_centers = np.array([
+    [1.5, 1.2, -0.9, 0.6, -0.5, 0.8],
+    [-1.2, 0.8, 1.5, -0.7, 0.9, -0.4],
+    [0.5, -1.5, -0.6, 1.4, -0.8, 1.1],
+])
+emb_tr = np.round(_centers[y_train] + _rng.normal(0, 0.22, size=(len(y_train), 6)), 3)
+emb_val = np.round(_centers[y_val] + _rng.normal(0, 0.25, size=(len(y_val), 6)), 3)
+
+# 1) TF-IDF (1..2-граммы) + LogisticRegression(random_state=42) строго по train -> f1_tfidf
+f1_tfidf = ...
+
+# 2) LogisticRegression(random_state=42) на emb_tr -> f1_transformer
+f1_transformer = ...
+
+# 3) Индексы i в валидации, где pred_tf[i] != y_val[i] и pred_tr[i] == y_val[i]
+context_wins = ...
+print('Macro F1 TF-IDF:', round(float(f1_tfidf), 3), 'Transformer:', round(float(f1_transformer), 3))
+print('context_wins:', context_wins)`,
+      hint:"Создай <code>vec = TfidfVectorizer(ngram_range=(1, 2))</code>, вызови <code>X_tr_tf = vec.fit_transform(texts_train)</code> и <code>X_va_tf = vec.transform(texts_val)</code>, затем <code>pred_tf = LogisticRegression(random_state=42).fit(X_tr_tf, y_train).predict(X_va_tf)</code>. Для трансформера: <code>pred_tr = LogisticRegression(random_state=42).fit(emb_tr, y_train).predict(emb_val)</code>. Метрики считай с <code>average='macro'</code>, а список: <code>[i for i in range(len(y_val)) if pred_tf[i] != y_val[i] and pred_tr[i] == y_val[i]]</code>.",
+      solution:`import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+
+texts_train = [
+    'ура отличный подарок очень радует',
+    'прекрасный день праздник радует друзей',
+    'восторг чудесный сюрприз радует',
+    'счастье тёплый вечер отличный подарок',
+    'грустно пустой дом тихая тоска',
+    'печально дождь тоска одинокий вечер',
+    'слёзы грустно ушёл старый друг',
+    'печально пустой зал тихая грусть',
+    'бесит ужасный сбой злит сервис',
+    'ярость грубый ответ бесит поддержка',
+    'возмутительно снова обман ужасно злит',
+    'гнев сломали заказ грубый сервис',
+]
+y_train = np.array([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2], dtype=np.int64)
+
+texts_val = [
+    'чудесный праздник отличный подарок радует',
+    'печально тихая тоска одинокий дождь',
+    'грубый обман ужасно бесит и злит',
+    'подарок совсем не радует такой обман',
+    'уже не грустно и нет тоски ура',
+    'думал праздник радует а вечер тихая грусть',
+    'сюрприз вовсе не чудесный просто сервис',
+    'больше не злит и не бесит тёплый вечер',
+    'ждал восторг и счастье но слёзы и пустой дом',
+]
+y_val = np.array([0, 1, 2, 2, 0, 1, 2, 0, 1], dtype=np.int64)
+
+_rng = np.random.default_rng(7)
+_centers = np.array([
+    [1.5, 1.2, -0.9, 0.6, -0.5, 0.8],
+    [-1.2, 0.8, 1.5, -0.7, 0.9, -0.4],
+    [0.5, -1.5, -0.6, 1.4, -0.8, 1.1],
+])
+emb_tr = np.round(_centers[y_train] + _rng.normal(0, 0.22, size=(len(y_train), 6)), 3)
+emb_val = np.round(_centers[y_val] + _rng.normal(0, 0.25, size=(len(y_val), 6)), 3)
+
+vec = TfidfVectorizer(ngram_range=(1, 2))
+X_tr_tf = vec.fit_transform(texts_train)
+X_va_tf = vec.transform(texts_val)
+pred_tf = LogisticRegression(random_state=42).fit(X_tr_tf, y_train).predict(X_va_tf)
+f1_tfidf = float(f1_score(y_val, pred_tf, average='macro'))
+
+pred_tr = LogisticRegression(random_state=42).fit(emb_tr, y_train).predict(emb_val)
+f1_transformer = float(f1_score(y_val, pred_tr, average='macro'))
+
+context_wins = [i for i in range(len(y_val)) if pred_tf[i] != y_val[i] and pred_tr[i] == y_val[i]]
+print('Macro F1 TF-IDF:', round(f1_tfidf, 3), 'Transformer:', round(f1_transformer, 3))
+print('context_wins:', context_wins)`,
+      check:`import numpy as _np
+from sklearn.feature_extraction.text import TfidfVectorizer as _TV
+from sklearn.linear_model import LogisticRegression as _LR
+from sklearn.metrics import f1_score as _f1
+for _obj in list(globals().values()):
+    _voc = getattr(_obj, 'vocabulary_', None)
+    if isinstance(_voc, dict):
+        assert 'вовсе' not in _voc, 'Утечка данных: TfidfVectorizer обучен с участием texts_val! Вызывай fit_transform только на texts_train.'
+_rv = _TV(ngram_range=(1, 2))
+_ptf = _LR(random_state=42).fit(_rv.fit_transform(texts_train), y_train).predict(_rv.transform(texts_val))
+_ptr = _LR(random_state=42).fit(emb_tr, y_train).predict(emb_val)
+_ef_tf = float(_f1(y_val, _ptf, average='macro'))
+_ef_tr = float(_f1(y_val, _ptr, average='macro'))
+_ewins = [i for i in range(len(y_val)) if _ptf[i] != y_val[i] and _ptr[i] == y_val[i]]
+assert isinstance(globals().get('f1_tfidf'), (float, _np.floating)), 'Сохрани Macro F1 модели TF-IDF в число f1_tfidf.'
+assert _np.isclose(float(f1_tfidf), _ef_tf), f'Проверь f1_tfidf (TfidfVectorizer(ngram_range=(1, 2)) + LogisticRegression(random_state=42), average="macro"): ожидалось {_ef_tf:.4f}, получено {f1_tfidf}.'
+assert isinstance(globals().get('f1_transformer'), (float, _np.floating)), 'Сохрани Macro F1 контекстной модели в число f1_transformer.'
+assert _np.isclose(float(f1_transformer), _ef_tr) and float(f1_transformer) > float(f1_tfidf), f'Проверь f1_transformer на emb_tr/emb_val с average="macro": ожидалось {_ef_tr:.4f}, получено {f1_transformer}.'
+assert isinstance(globals().get('context_wins'), list), 'context_wins должен быть списком индексов list.'
+assert context_wins == _ewins, f'Неверный список индексов context_wins: ожидалось {_ewins}, получено {context_wins}.'`,
+      okMsg:'Честный бой на едином сплите проведён: на прямых маркерах модели совпали, а на 5 фразах с отрицаниями и контрастом контекст победил TF-IDF!' }
+  ] });
+
 const NLP_UPCOMING = [
-  [6, 'Классификация с Transformers'],
   [7, 'Token Classification и NER'],
   [8, 'Sentence Embeddings и Search']
 ];
