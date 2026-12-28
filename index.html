@@ -18262,8 +18262,499 @@ assert set(_top_norm[:2]) == {('free entry', 3), ('claim prize', 3)} and _top_no
       okMsg:'Биграммы собраны строго по train без утечки из test!' }
   ] });
 
+const NLP2_SCENES = [
+{ title:'Мешок слов (BoW)', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'CountVectorizer строит словарь на V токенов и кодирует каждое SMS строкой частот — матрица на 99 % состоит из нулей.', code:'X = vec.fit_transform(tr)  # ~99% 0' },
+    { t:6.0, text:'Мешок слов теряет порядок: фразы "good, not spam" и "spam, not good" дают один и тот же вектор частот и путают смысл!', code:'# BoW("good, not spam") == 2-я строка', hold:3.8 },
+    { t:12.0, text:'Параметр ngram_range=(1, 2) добавляет в словарь биграммы "not spam" и "not good", возвращая модели локальный контекст!', code:'CountVectorizer(ngram_range=(1, 2))' }],
+  hud:t => t < 6.0 ? [['матрица X', '~99 % нулей']] : t < 12.0 ? [['порядок слов', 'потерян ✗', 'i']] : [['ngram (1, 2)', 'биграммы ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Биграммы ngram_range=(1, 2) спасают порядок' : k1 > .5 ? 'Потеря порядка слов при перестановке "not"' : 'Разреженная матрица CountVectorizer (~99 % нулей)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const cx = [-1.80, -.55, .70, 1.95].map(v => v * s);
+      ['call', 'free', 'not', 'prize'].forEach((w, j) =>
+        D.text({ x:cx[j], y:3.14, z:.1, text:w, size:11, mono:true, weight:700, color:M_MUTED, alpha:p0 }));
+      [['s1', [0, 1, 0, 2]], ['s2', [1, 0, 0, 0]], ['s3', [0, 0, 1, 0]]].forEach(([rn, row], i) => {
+        const y = 2.68 - i * .50, kr = p0 * seg(t, .5 + i * .3, 1.0 + i * .3);
+        D.text({ x:-2.95 * s, y, z:.1, text:rn, size:11, mono:true, weight:700, color:M_MUTED, alpha:kr });
+        row.forEach((v, j) =>
+          dl8Tag(D, cx[j], y, 1.05 * s, String(v), kr, { mono:true, size:11, fill:v === 2 ? 0xFBD9B5 : v === 1 ? 0xBFD3F7 : 0xE9ECF2, h:.40 }));
+      });
+      mtChip(D, 0, 1.18, wd ? 'в одном SMS активно 8–12 столбцов из 7 000 (~99 % нулей)' : '8–12 слов из 7 000 (~99 % нулей)', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      dl8Tag(D, -1.10 * s, 3.00, 3.40 * s, '"good, not spam"', p1, { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+      mtChip(D, 1.95 * s, 3.00, 'хэм ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      dl8Tag(D, -1.10 * s, 2.42, 3.40 * s, '"spam, not good"', p1, { mono:true, size:11, fill:0xFAD4D0, h:.44 });
+      mtChip(D, 1.95 * s, 2.42, 'жалоба ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+      [-1.55, 0, 1.55].forEach((vx, j) =>
+        dl8Tag(D, vx * s, 1.80, 1.35 * s, ['good: 1', 'not: 1', 'spam: 1'][j], p1, { mono:true, size:11, fill:0xBFD3F7, h:.40 }));
+      mtChip(D, 0, 1.24, 'векторы частот совпали: [1, 1, 1] ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      dl8Tag(D, -1.45 * s, 2.94, 3.25 * s, '"good, not spam"', p2, { mono:true, size:11, fill:0xC9EBD5, h:.46 });
+      mtChip(D, 1.75 * s, 2.94, '"not spam" = 1', p2, { size:11, color:GREEN_INK, bg:PILL_OK });
+      dl8Tag(D, -1.45 * s, 2.24, 3.25 * s, '"spam, not good"', p2, { mono:true, size:11, fill:0xFBD9B5, h:.46 });
+      mtChip(D, 1.75 * s, 2.24, '"not good" = 1', p2, { size:11, color:'#B4573A', bg:PILL_HOT });
+      mtChip(D, 0, 1.44, 'биграммы развели векторы двух SMS ✓', p2 * seg(t, 12.5, 13.1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Веса TF-IDF', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В сырых частотах BoW сквозные слова "the" и "today" из 85 % писем перекрикивают редкие, но важные маркеры спама.', code:'idf = ln((1 + N) / (1 + df)) + 1' },
+    { t:6.0, text:'Множитель IDF приглушает частые общие слова вниз и резко поднимает вес редких маркеров "prize", "claim" и "urgent".', code:'tfidf_raw = tf * idf  # редкие выше', hold:3.8 },
+    { t:12.0, text:'Финальная L2-нормализация приводит длину каждой строки к 1, чтобы длинное SMS не побеждало короткое числом слов!', code:'x = v / np.linalg.norm(v)  # ||x||=1' }],
+  hud:t => t < 6.0 ? [['общие слова', 'df = 85 % → шум']] : t < 12.0 ? [['вес TF·IDF', 'prize ↑ · the ↓', 'i']] : [['L2-норма', '||x||₂ = 1,00', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 7.0), k2 = seg(t, 12.0, 12.8);
+    const L = mAx(wd ? -3.75 : -3.50, 1.48, wd ? 3.05 : 2.65, 1.90, [.4, 3.6], [0, 5.8]);
+    mFrame(D, L, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[1, 2, 3], xtl:(v, i) => ['the', 'today', 'prize'][i], yt:[0, 2, 4], grid:.4 });
+    D.text({ x:L.cx, y:L.y1 + .24, z:.1, text:k1 > .5 ? 'Вес TF·IDF токена' : 'Сырая частота TF', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    [[1, 2.0, 2.3, 0], [2, 1.0, 1.2, 0], [3, 1.0, 5.2, 2]].forEach(([x, v0, v1, c], i) => {
+      const ka = seg(t, .5 + i * .3, 1.2 + i * .3); if (ka < .01) return;
+      const val = lerp(v0, v1, k1);
+      mBar(D, L, x, val, { k:ka, w:.50, c:i === 2 && k1 > .3 ? 2 : c });
+      D.text({ x:L.X(x), y:L.Y(val * ka) + .16, z:.1, text:val.toFixed(1).replace('.', ','), size:11, weight:700, color:C.ink, alpha:ka });
+    });
+    const RX = wd ? 1.95 : 1.75, pR = a0 * (1 - k2);
+    D.text({ x:RX, y:3.60, z:.1, text:k2 > .5 ? 'L2-норма строки' : 'Редкость слова (IDF)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (pR > .01){
+      mtChip(D, RX, 3.04, wd ? 'IDF = ln((1+N)/(1+df)) + 1' : 'ln((1+N)/(1+df)) + 1', pR, { size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX, 2.46, 'the · today: df = 85 % ↓', pR * seg(t, 1.0, 1.6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+      mtChip(D, RX, 1.88, 'prize · claim: df = 1,5 % ↑', pR * k1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, RX, 1.32, 'urgent: редкий сигнал ↑', pR * seg(t, 6.6, 7.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (k2 > .01){
+      mtChip(D, RX, 3.02, 'x = v / ||v||₂', k2, { size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX, 2.42, '[0,39 · 0,20 · 0,90]', k2 * seg(t, 12.4, 13.0), { size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, RX, 1.82, '||x||₂ = 1,00 для всех SMS ✓', k2 * seg(t, 12.9, 13.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'min_df и max_df', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Слева в словаре тысячи разовых опечаток вроде "pr1ze": порог min_df=3 отсекает токены реже трёх документов train.', code:'TfidfVectorizer(min_df=3)  # опечатки' },
+    { t:6.0, text:'Справа порог max_df=0.9 убирает сверхчастые общие слова, а потолок max_features оставляет топ полезных признаков.', code:'TfidfVectorizer(min_df=3, max_df=0.9)', hold:3.8 },
+    { t:12.0, text:'Пороги словаря — такие же гиперпараметры: считаем df по train, а лучшую пару выбираем строго по метрике validation!', code:'# подбор min_df, max_df: train -> val' }],
+  hud:t => t < 6.0 ? [['min_df = 3', 'режем опечатки']] : t < 12.0 ? [['max_df = 0,9', '+ max_features', 'i']] : [['подбор', 'train → val ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kL = seg(t, 1.3, 2.0), kR = seg(t, 6.0, 6.8), kV = seg(t, 12.0, 12.8);
+    const A = mAx(wd ? -3.65 : -3.35, 1.56, wd ? 7.30 : 6.70, 1.82, [.3, 5.7], [0, 10]);
+    mFrame(D, A, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[1, 2, 3, 4, 5], xtl:(v, i) => ['df<3', '1–5%', '5–30%', '30–89%', '≥90%'][i], yt:[0, 5, 10], ytl:v => v + 'k', grid:.35 });
+    D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:'Фильтрация словаря по частоте df (тыс. токенов)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    [[1, 6.6, 3], [2, 5.2, 2], [3, 4.1, 0], [4, 2.6, 0], [5, 1.9, 3]].forEach(([x, v, c], i) => {
+      const ka = seg(t, .4 + i * .18, 1.0 + i * .18); if (ka < .01) return;
+      const cut = (i === 0 && kL > .4) || (i === 4 && kR > .4);
+      mBar(D, A, x, v, { k:ka, w:.54, c:cut ? 3 : c, a:cut ? .38 : 1 });
+    });
+    if (kL > .01) D.line({ a:[A.X(1.5), A.y0, .08], b:[A.X(1.5), A.Y(8.0), .08], color:'#D9534A', width:.035, alpha:kL });
+    if (kR > .01) D.line({ a:[A.X(4.5), A.y0, .08], b:[A.X(4.5), A.Y(8.0), .08], color:'#F08A2C', width:.035, alpha:kR });
+    mtChip(D, A.X(3.1), 3.14, 'min_df=3 отсекает опечатки "pr1ze" ✂', kL * (1 - kR), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, A.X(3.0), 3.14, 'max_df=0,9 + max_features чистят шум', kR * (1 - kV), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, A.X(3.0), 3.14, 'df считаем по train · пороги по val ✓', kV, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Линейные модели', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'На разреженных векторах в 10 000+ признаков MultinomialNB складывает логарифмы частот за считаные миллисекунды.', code:'MultinomialNB(alpha=0.5).fit(X, y)' },
+    { t:6.0, text:'LogisticRegression даёт откалиброванные вероятности спама, а LinearSVC строит разделяющую гиперплоскость с зазором.', code:'LogisticRegression(C=2.0).fit(X, y)', hold:3.8 },
+    { t:12.0, text:'Все три модели обучаются за доли секунды и дают ~98,5 % точности — обязательный прозрачный baseline перед сетями!', code:'LinearSVC(C=1.0).fit(X_tr, y_tr)' }],
+  hud:t => t < 6.0 ? [['признаков', '10 000+ sparse']] : t < 12.0 ? [['модели', 'NB · LogReg · SVM', 'i']] : [['baseline', '~98,5 % за ~15 мс', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.04 : .94, xs = [-2.75 * s, 0, 2.75 * s], cw = wd ? 2.38 : 2.34, cy = 2.52;
+    D.text({ x:0, y:3.60, z:.1, text:'Классика на 10 000+ разреженных признаках', size:11.5, weight:700, color:C.ink, alpha:seg(t, .2, .8) });
+    const MD = [
+      ['MultinomialNB', 'sum log P(w|c)', 'наивный Байес', '3 мс · 97,8 %', 0xBFD3F7, .4],
+      ['LogReg (L2)', 'P(spam | x)', 'вероятности', '18 мс · 98,5 %', 0xC9EBD5, 6.0],
+      ['LinearSVC', 'w·x + b = 0', 'макс. зазор', '12 мс · 98,7 %', 0xFBD9B5, 7.2]
+    ];
+    MD.forEach(([hd, l1, l2, l3, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      D.box({ x:xs[i], y:cy, z:-.08, w:cw * p, h:1.72 * p, d:.1, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .55), alpha:p, layer:0 });
+      D.text({ x:xs[i], y:cy + .54, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy + .14, z:.12, text:l1, size:11, mono:true, weight:700, color:BLUE_INK, alpha:p });
+      D.text({ x:xs[i], y:cy - .22, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy - .56, z:.12, text:l3, size:11, weight:700, color:GREEN_INK, alpha:p });
+    });
+    mtChip(D, 0, 1.24, 'быстрый и интерпретируемый baseline перед DL ✓', seg(t, 12.2, 12.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Веса слов: рентген', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'У линейной модели вектор весов clf.coef_[0] прямо показывает вклад каждого токена словаря в итоговый логит спама.', code:'coefs = clf.coef_[0]  # веса токенов' },
+    { t:6.0, text:'Крупные плюсы тянут прогноз к spam: "prize" (+3,4), "claim" (+3,1), маркер "<url>" (+2,8) и биграмма "free entry".', code:'top_spam = vocab[np.argsort(coefs)]', hold:3.8 },
+    { t:12.0, text:'Отрицательные веса голосуют за ham ("meeting" −2,3, "home" −2,0, "later" −1,8), сразу выдавая утечки и артефакты!', code:'# проверка весов ловит утечки данных' }],
+  hud:t => t < 6.0 ? [['вектор w', 'clf.coef_[0]']] : t < 12.0 ? [['плюс → spam', '+3,4 prize', 'i']] : [['минус → ham', '−2,3 meeting', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), sc = wd ? .64 : .48, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    D.text({ x:0, y:3.60, z:.1, text:'Рентген весов clf.coef_[0]: ham (−) ↔ spam (+)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    D.line({ a:[0, 1.38, .05], b:[0, 3.36, .05], color:M_SPINE, width:.03, alpha:a0 });
+    mtChip(D, 0, 2.38, 'logit = b + Σ wⱼ · tfidfⱼ', a0 * (1 - k1), { size:11, color:BLUE_INK, bg:TAG });
+    const SP = [['prize', 3.4, '+3,4'], ['claim', 3.1, '+3,1'], ['<url>', 2.8, '+2,8'], ['free entry', 2.5, '+2,5']];
+    SP.forEach(([w, v, sVal], i) => {
+      const k = seg(t, 6.0 + i * .25, 6.7 + i * .25); if (k < .01) return;
+      const y = 3.14 - i * .50, bw = v * sc * k;
+      D.box({ x:.05 + bw / 2, y, z:0, w:Math.max(.02, bw), h:.28, d:.14, round:.35, shadow:false, color:i < 3 ? 0xD9534A : 0xF08A2C, alpha:k });
+      D.text({ x:.05 + bw + .10, y, z:.12, text:`${w} ${sVal}`, size:11, mono:true, weight:700, color:C.ink, align:'left', alpha:k });
+    });
+    const HM = [['meeting', 2.3, '−2,3'], ['home', 2.0, '−2,0'], ['later', 1.8, '−1,8']];
+    HM.forEach(([w, v, sVal], i) => {
+      const k = seg(t, 12.0 + i * .25, 12.7 + i * .25); if (k < .01) return;
+      const y = 2.92 - i * .54, bw = v * sc * k;
+      D.box({ x:-.05 - bw / 2, y, z:0, w:Math.max(.02, bw), h:.28, d:.14, round:.35, shadow:false, color:0x3B78C4, alpha:k });
+      D.text({ x:-.05 - bw - .10, y, z:.12, text:`${sVal} ${w}`, size:11, mono:true, weight:700, color:C.ink, align:'right', alpha:k });
+    });
+  } },
+
+{ title:'Pipeline без утечки', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Частая ошибка — вызвать fit_transform на всём корпусе до сплита: тогда словарь и веса IDF подсматривают в val и test!', code:'tfidf.fit_transform(X_all)  # утечка!' },
+    { t:6.0, text:'Конвейер Pipeline объединяет TfidfVectorizer и классификатор в один объект, обучаемый методом fit строго на X_train.', code:'Pipeline([("tfidf", v), ("clf", m)])', hold:3.8 },
+    { t:12.0, text:'На X_val и X_test конвейер вызывает только transform без пересчёта словаря и IDF — честно даже в кросс-валидации!', code:'pipe.predict(X_val)  # без fit!' }],
+  hud:t => t < 6.0 ? [['fit на X_all', 'утечка IDF ✗']] : t < 12.0 ? [['pipe.fit()', 'только X_train', 'i']] : [['val / test', 'только transform ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.04 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    D.text({ x:0, y:3.60, z:.1, text:'Утечка до сплита vs защита через Pipeline', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const aBad = a0 * (k1 > .5 ? .55 : 1);
+    dl8Tag(D, -1.95 * s, 3.04, 2.25 * s, wd ? 'X_all (до split)' : 'X_all (весь)', aBad, { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+    D.arrow({ a:[-.76 * s, 3.04, .08], b:[-.28 * s, 3.04, .08], color:'#B4573A', alpha:aBad });
+    dl8Tag(D, 1.45 * s, 3.04, 3.30 * s, wd ? 'fit_transform → утечка IDF ✗' : 'fit_transform ✗', aBad, { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+    mtChip(D, 0, 2.34, 'слова и IDF из test попали в словарь!', seg(t, 1.2, 1.8) * (1 - k1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    if (k1 < .01) return;
+    D.box({ x:.05 * s, y:1.94, z:-.10, w:6.50 * s, h:1.42, d:.08, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xC9EBD5, .45), alpha:k1, layer:0 });
+    const xs = [-2.25 * s, .05 * s, 2.35 * s], ws = [1.75 * s, 1.98 * s, 1.88 * s];
+    [['X_train', 0xBFD3F7], ['tfidf.fit', 0xC9EBD5], ['clf.fit ✓', 0xC9EBD5]].forEach(([lb, col], j) => {
+      dl8Tag(D, xs[j], 2.26, ws[j], lb, k1 * seg(t, 6.1 + j * .25, 6.6 + j * .25), { mono:true, size:11, fill:col, h:.42 });
+      if (j > 0) D.arrow({ a:[xs[j - 1] + ws[j - 1] / 2 + .05, 2.26, .08], b:[xs[j] - ws[j] / 2 - .05, 2.26, .08], color:'#3A9E4F', alpha:k1 });
+    });
+    if (k2 < .01) return;
+    [['X_val', 0xFBD9B5], ['transform', 0xC9EBD5], ['predict ✓', 0xC9EBD5]].forEach(([lb, col], j) => {
+      dl8Tag(D, xs[j], 1.62, ws[j], lb, k2 * seg(t, 12.1 + j * .25, 12.6 + j * .25), { mono:true, size:11, fill:col, h:.42 });
+      if (j > 0) D.arrow({ a:[xs[j - 1] + ws[j - 1] / 2 + .05, 1.62, .08], b:[xs[j] - ws[j] / 2 - .05, 1.62, .08], color:'#3A9E4F', alpha:k2 });
+    });
+  } }
+];
+
+const NLP2_META = [
+  { intro:'Как мешок слов превращает SMS в разреженную матрицу и почему теряет порядок.',
+    key:'CountVectorizer кодирует корпус разреженной матрицей частот (~99 % нулей); порядок слов теряется, но биграммы ngram_range=(1, 2) спасают локальный контекст.',
+    keySay:'Главное. Бэг оф вордс даёт разреженную матрицу частот почти из одних нулей, а потерю порядка слов вокруг отрицаний компенсируют биграммы.',
+    says:['После очистки превратим токены в числа через мешок слов — бэг оф вордс. Каунт-векторайзер собирает словарь токенов трейна и кодирует каждое эс-эм-эс строкой частот. Из семи тысяч столбцов в строке активны лишь около десяти, поэтому матрица на девяносто девять процентов состоит из нулей.',
+          'Главная слабость мешка слов — полная потеря порядка. Сравним две короткие фразы с переставленным отрицанием нот: хорошо, не спам — это обычный хэм, и спам, не хорошо — это жалоба. Набор слов один и тот же, поэтому оба сообщения получают одинаковый вектор единиц!',
+          'Спасти локальный контекст помогают биграммы: включаем параметр эн-грам рейндж от одного до двух. Теперь в словаре появляются пары нот спам и нот гуд, и векторы двух противоположных фраз чётко расходятся!'],
+    terms:[['Bag of Words', 'вектор частот слов без порядка'], ['разреженность', '~99 % нулей в матрице SMS'], ['ngram_range=(1, 2)', 'слова + пары соседей']] },
+  { intro:'Как формула TF-IDF приглушает сквозные слова и выделяет редкие маркеры спама.',
+    key:'TF-IDF умножает частоту слова TF на сглаженный IDF = ln((1 + N) / (1 + df)) + 1 и нормирует строку по L2, приглушая общие слова и поднимая редкие маркеры.',
+    keySay:'Главное. Ти-эф ай-ди-эф приглушает частые сквозные слова корпуса, поднимает редкие сигналы спама и выравнивает длину строк эль-два нормировкой.',
+    says:['В сырых частотах сквозные слова вроде зэ и тудэй встречаются в восьмидесяти пяти процентах писем и получают большие числа, хотя ничего не говорят о классе. Чтобы взвесить информативность слова, переходят к весам ти-эф ай-ди-эф.',
+          'Частоту слова в документе ти-эф умножают на обратную документную частоту ай-ди-эф: натуральный логарифм отношения единица плюс число документов к единице плюс ди-эф, плюс один. Сквозные слова приглушаются вниз, а редкие маркеры спама — прайз, клейм, ёрджент — получают высокий вес!',
+          'В конце векторайзер делит каждую строку на её евклидову эль-два норму. Все векторы получают единичную длину, поэтому длинное письмо из тридцати слов не перевешивает короткое эс-эм-эс из пяти слов.'],
+    terms:[['TF · IDF', 'частота × редкость в корпусе'], ['df (doc freq)', 'число документов со словом'], ['L2-норма', 'единичная длина строки ||x||₂ = 1']] },
+  { intro:'Зачем подрезать словарь слева и справа порогами min_df, max_df и max_features.',
+    key:'Порог min_df=3 убирает разовые опечатки, max_df=0.9 — сверхчастые общие слова, max_features ограничивает размер; подбор идёт по train и validation.',
+    keySay:'Главное. Мин-ди-эф срезает единичные опечатки слева, макс-ди-эф убирает сверхчастый шум справа, а подбирают эти пороги строго по трейну и валидации.',
+    says:['Посмотрим на распределение слов словаря по документной частоте. Левый край забит тысячами разовых опечаток и случайных кодов, которые встретились в одном-двух письмах. Порог мин-ди-эф равный трём отсекает этот хвост и защищает модель от запоминания шума.',
+          'На правом краю лежат сверхчастые общие слова конкретного корпуса — например, стандартная подпись оператора в девяноста процентах строк. Порог макс-ди-эф ноль целых девять десятых срезает их справа, а потолок макс-фичерс ограничивает итоговый размер словаря.',
+          'Важно помнить, что мин-ди-эф, макс-ди-эф и макс-фичерс — полноценные гиперпараметры модели. Частоты слов считаются только по трейну, а лучшую комбинацию порогов выбирают по метрике на валидации!'],
+    terms:[['min_df=3', 'слово минимум в 3 документах'], ['max_df=0.9', 'отсев слов из >90 % текстов'], ['max_features', 'верхний предел числа фич']] },
+  { intro:'Почему линейные модели и наивный Байес так быстры и точны на разреженном тексте.',
+    key:'На разреженных векторах (10 000+ фич) MultinomialNB, LogisticRegression и LinearSVC обучаются за миллисекунды и дают сильный интерпретируемый baseline.',
+    keySay:'Главное. На разреженных векторах ти-эф ай-ди-эф наив байес, логистическая регрессия и лайнер эс-ви-эм сходятся за миллисекунды и дают крепкий бэйзлайн.',
+    says:['Когда каждое эс-эм-эс стало разреженным вектором в десяти тысячах координат, на сцену выходят классические модели. Малтиноумиал наив байес складывает сглаженные логарифмы вероятностей слов и обучается буквально за пару миллисекунд даже на слабом процессоре.',
+          'Логистическая регрессия с эль-два регуляризацией выдаёт хорошо откалиброванные вероятности класса спам — удобно, когда нужно настроить порог блокировки. А линейный метод опорных векторов, лайнер эс-ви-эм, проводит разделяющую гиперплоскость с максимальным зазором.',
+          'В пространстве высокой размерности классы текста часто разделимы почти линейно. Все три модели берут около девяноста восьми с половиной процентов точности за доли секунды — это обязательный бэйзлайн перед запуском тяжёлых нейросетей!'],
+    terms:[['MultinomialNB', 'быстрый вероятностный baseline'], ['LogisticRegression', 'откалиброванная P(spam | x)'], ['LinearSVC', 'гиперплоскость с зазором']] },
+  { intro:'Как прочитать веса линейного классификатора и поймать артефакты данных.',
+    key:'Коэффициенты clf.coef_[0] показывают вклад каждого слова: крупные плюсы (+3,4 prize, +3,1 claim, +2,8 <url>) тянут к spam, минусы (−2,3 meeting) — к ham.',
+    keySay:'Главное. Вектор весов линейной модели работает как рентген: плюсы показывают главные маркеры спама, минусы — слова обычной переписки хэм.',
+    says:['Огромный плюс связки ти-эф ай-ди-эф и линейного классификатора — полная прозрачность. В массиве коэф-ноль лежит ровно один вес на каждый токен словаря: сумма произведений весов на признаки сообщения сразу даёт логит класса спам.',
+          'Отсортируем веса по убыванию. На самой вершине со знаком плюс стоят классические триггеры рекламы: прайз плюс три и четыре, клейм плюс три и один, спецтокен ссылки плюс два и восемь и биграмма фри энтри плюс два с половиной.',
+          'На противоположном полюсе с крупными минусами лежат слова живой переписки хэм: митинг минус два и три, хоум минус два и ноль, лейтер минус один и восемь. Такой рентген мгновенно выявляет утечки — например, если в топ вдруг вылез технический ай-ди!'],
+    terms:[['clf.coef_[0]', 'вектор весов признаков'], ['w > 0 → spam', 'prize · claim · <url> · free entry'], ['w < 0 → ham', 'meeting · home · later']] },
+  { intro:'Почему fit_transform до сплита создаёт утечку и как её закрывает sklearn Pipeline.',
+    key:'fit_transform(X_all) до split подсматривает словарь и IDF в test; Pipeline([("tfidf", ...), ("clf", ...)]) вызывает fit строго на X_train и transform на val/test.',
+    keySay:'Главное. Нельзя обучать векторайзер до разбиения выборки: объединяй ти-эф ай-ди-эф и модель в пайплайн, чтобы фит шёл только по трейну.',
+    says:['Самая коварная ошибка в классическом эн-эл-пи — вызвать фит-трансформ векторайзера на всей таблице до разбиения на выборки. Тогда в словарь и в знаменатель формулы ай-ди-эф попадают слова из валидации и теста, и оценка качества становится нечестной.',
+          'Чистое инженерное решение — завернуть ти-эф ай-ди-эф векторайзер и линейную модель в единый объект пайплайн из эс-ка-лёрн. При вызове пайп-фит на обучающей выборке словарь, веса ай-ди-эф и коэффициенты классификатора учатся строго по икс-трейн.',
+          'А когда мы подаём икс-вал или икс-тест в пайп-предикт, конвейер автоматически вызывает у векторайзера только трансформ — незнакомые слова просто игнорируются, а внутри кросс-валидации каждый фолд получает свой честный словарь без утечек!'],
+    terms:[['утечка IDF', 'fit_transform на всём корпусе'], ['Pipeline', 'единый конвейер tfidf + clf'], ['fit vs transform', 'учим на train · применяем к val']] }
+];
+
+const NLP2_CHEAT = `<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LogisticRegression
+
+pipe = <span class="fn">Pipeline</span>([
+    (<span class="c">'tfidf'</span>, <span class="fn">TfidfVectorizer</span>(ngram_range=(1, 2), min_df=3, max_df=0.9)),
+    (<span class="c">'clf'</span>, <span class="fn">LogisticRegression</span>(C=2.0, random_state=42)),
+])
+pipe.<span class="fn">fit</span>(X_train, y_train)                     <span class="c"># fit строго на X_train!</span>
+val_acc = pipe.<span class="fn">score</span>(X_val, y_val)             <span class="c"># на X_val — только transform</span>
+
+vocab = pipe.named_steps[<span class="c">'tfidf'</span>].<span class="fn">get_feature_names_out</span>()
+coefs = pipe.named_steps[<span class="c">'clf'</span>].coef_[0]
+top_spam = vocab[np.<span class="fn">argsort</span>(coefs)[::-1][:5]]  <span class="c"># рентген топ-маркеров спама</span>`;
+
+applyMeta(NLP2_SCENES, NLP2_META);
+NLP_LESSONS.push({ short:'BoW и TF-IDF', title:'BoW, TF-IDF и линейные модели',
+  intro:{ eyebrow:'Тема 02 · NLP', title:'От частот слов до быстрых классификаторов',
+          text:'Разреженная матрица BoW и спасение порядка биграммами, веса TF-IDF с L2-нормировкой, фильтрация словаря min_df и max_df, линейные модели и Naive Bayes, рентген весов слов и защита от утечки через Pipeline.',
+          meta:'6 сцен · около 4 минут в спокойном темпе' },
+  end:{ title:'От мешка слов к Pipeline', text:'BoW и TF-IDF переводят SMS в разреженные векторы, где редкие маркеры весят выше общих слов. Пороги min_df и max_df чистят словарь, линейные модели дают быстрый рентген весов, а Pipeline защищает от утечки.',
+        rule:'Обучай TfidfVectorizer и классификатор внутри Pipeline строго на train.' },
+  legend:[['#86A8F0', 'частоты · ham'], ['#F4A766', 'IDF · пороги df'], ['#3A9E4F', 'Pipeline · L2 · модели'], ['#D9534A', 'вес spam · утечка']],
+  cheat:NLP2_CHEAT,
+  scenes:NLP2_SCENES,
+  practice:[
+    { title:'Считаем TF-IDF руками на NumPy',
+      desc:'Дана матрица частот <code>tf</code> формы <code>(3, 4)</code> (3 SMS × 4 слова <code>vocab = [\'the\', \'call\', \'free\', \'prize\']</code>). Вычисли без <code>sklearn</code>: 1) документную частоту <code>df = np.sum(tf &gt; 0, axis=0)</code> (в скольких SMS встретилось слово), 2) сглаженный вектор <code>idf = np.log((1 + len(tf)) / (1 + df)) + 1.0</code>, 3) матрицу <code>tfidf_raw = tf * idf</code> и построчно нормированную по L2 матрицу <code>tfidf = tfidf_raw / np.linalg.norm(tfidf_raw, axis=1, keepdims=True)</code>.',
+      vars:['df', 'idf', 'tfidf_raw', 'tfidf'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+vocab = ['the', 'call', 'free', 'prize']
+tf = np.array([
+    [1.0, 1.0, 1.0, 1.0],
+    [1.0, 0.0, 1.0, 0.0],
+    [2.0, 1.0, 0.0, 0.0],
+])
+
+# 1. В скольких сообщениях встретилось каждое слово (axis=0)
+df = ...
+
+# 2. Сглаженный IDF: ln((1 + N) / (1 + df)) + 1.0, где N = len(tf)
+idf = ...
+
+# 3. Сырой TF-IDF и построчная L2-нормализация (keepdims=True)
+tfidf_raw = ...
+tfidf = ...
+
+print('df:', df)
+print('idf:', idf)
+print('tfidf:', tfidf)`,
+      hint:'Маска присутствия слова в документе — <code>tf &gt; 0</code>, сумма по строкам: <code>df = np.sum(tf &gt; 0, axis=0)</code>. Затем <code>idf = np.log((1 + len(tf)) / (1 + df)) + 1.0</code>, <code>tfidf_raw = tf * idf</code> и деление каждой строки на её норму <code>np.linalg.norm(tfidf_raw, axis=1, keepdims=True)</code>.',
+      solution:`import numpy as np
+
+vocab = ['the', 'call', 'free', 'prize']
+tf = np.array([
+    [1.0, 1.0, 1.0, 1.0],
+    [1.0, 0.0, 1.0, 0.0],
+    [2.0, 1.0, 0.0, 0.0],
+])
+
+df = np.sum(tf > 0, axis=0)
+idf = np.log((1 + len(tf)) / (1 + df)) + 1.0
+tfidf_raw = tf * idf
+tfidf = tfidf_raw / np.linalg.norm(tfidf_raw, axis=1, keepdims=True)
+
+print('df:', df)
+print('idf:', np.round(idf, 4))
+print('tfidf:', np.round(tfidf, 4))`,
+      check:`import numpy as _np
+_tf_ref = _np.array([[1.0, 1.0, 1.0, 1.0], [1.0, 0.0, 1.0, 0.0], [2.0, 1.0, 0.0, 0.0]])
+_df_ref = _np.array([3, 2, 2, 1])
+_idf_ref = _np.log(4.0 / (1.0 + _df_ref)) + 1.0
+_raw_ref = _tf_ref * _idf_ref
+_tfidf_ref = _raw_ref / _np.linalg.norm(_raw_ref, axis=1, keepdims=True)
+
+assert isinstance(globals().get('df'), _np.ndarray), 'Сохрани массив документных частот в переменную df (np.sum(tf > 0, axis=0)).'
+assert df.shape == (4,) and _np.allclose(df, _df_ref), f'Неверный df: ожидалось [3, 2, 2, 1] (число документов с tf > 0, а не сумма частот!), получено {df}.'
+assert isinstance(globals().get('idf'), _np.ndarray) and idf.shape == (4,), 'idf должен быть одномерным массивом NumPy формы (4,).'
+assert _np.allclose(idf, _idf_ref), f'Проверь формулу сглаженного IDF: np.log((1 + len(tf)) / (1 + df)) + 1.0. Получено: {idf}'
+assert int(_np.argmin(idf)) == 0, "Самый маленький IDF должен быть у сквозного слова 'the' (индекс 0)."
+assert int(_np.argmax(idf)) == 3, "Самый большой IDF должен быть у редкого маркера 'prize' (индекс 3)."
+assert isinstance(globals().get('tfidf_raw'), _np.ndarray) and tfidf_raw.shape == (3, 4), 'Сохрани произведение tf * idf в матрицу tfidf_raw формы (3, 4).'
+assert _np.allclose(tfidf_raw, _raw_ref), 'tfidf_raw должна равняться поэлементному произведению tf * idf.'
+assert isinstance(globals().get('tfidf'), _np.ndarray) and tfidf.shape == (3, 4), 'tfidf должна быть матрицей NumPy формы (3, 4).'
+_norms = _np.linalg.norm(tfidf, axis=1)
+assert _np.allclose(_norms, _np.ones(3)), f'Каждая строка tfidf должна иметь единичную L2-норму (axis=1, keepdims=True). Сейчас нормы строк: {_norms}'
+assert int(_np.argmin(tfidf[0])) == 0 and int(_np.argmax(tfidf[0])) == 3, "В первом SMS (где все слова по 1 разу) минимальный вес должен быть у 'the', а максимальный — у 'prize'."
+assert _np.allclose(tfidf, _tfidf_ref), 'Значения матрицы tfidf не совпадают с эталонным расчётом TF-IDF.'`,
+      okMsg:'Сглаженный IDF и построчная L2-нормализация TF-IDF посчитаны безупречно!' },
+    { title:'Классификатор спама без утечки: Pipeline и топ-признаки',
+      desc:'Собери <code>pipe = Pipeline([(\'tfidf\', TfidfVectorizer(ngram_range=(1, 2))), (\'clf\', LogisticRegression(C=2.0, random_state=42))])</code> и обучи его <b>строго на</b> <code>X_train, y_train</code>. Посчитай точность на валидации <code>val_acc = accuracy_score(y_val, pipe.predict(X_val))</code>, извлеки массив признаков <code>feature_names</code> через метод <code>get_feature_names_out()</code> шага <code>pipe.named_steps[\'tfidf\']</code> и веса <code>coefs</code> из <code>coef_[0]</code> шага <code>pipe.named_steps[\'clf\']</code>, а в <code>top_spam_terms</code> сохрани список из <b>3 признаков с наибольшим положительным весом</b> (в порядке убывания веса!).',
+      vars:['pipe', 'val_acc', 'feature_names', 'coefs', 'top_spam_terms'],
+      pkgs:['numpy', 'scikit-learn'],
+      starter:`import numpy as np
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+X_train = [
+    'win free prize claim urgent cash now',
+    'free entry claim prize call urgent',
+    'claim your free prize winner cash',
+    'urgent prize claim free entry today',
+    'free cash prize text win urgent',
+    'winner claim free prize call now',
+    'urgent free entry win cash prize',
+    'claim prize free offer text win',
+    'free prize urgent call claim cash',
+    'win cash free entry prize today',
+    'urgent offer claim your free prize',
+    'free entry winner claim cash now',
+    'text win free prize urgent offer',
+    'claim free cash prize call today',
+    'urgent winner free prize entry now',
+    'free prize claim cash text urgent',
+    'are we meeting at home later today',
+    'see you at home after the meeting',
+    'call me later when you get home',
+    'lunch meeting moved to tomorrow morning',
+    'going home now see you later',
+    'thanks for the notes after class today',
+    'can we talk later after dinner',
+    'on my way home from the office',
+    'meeting with team starts in ten minutes',
+    'bring coffee home later please',
+    'sorry i will call you back later',
+    'are you free for lunch meeting tomorrow',
+    'staying home tonight see you tomorrow',
+    'send the report before our meeting',
+    'dinner at home tonight at seven',
+    'let us catch up later after work',
+]
+y_train = [1] * 16 + [0] * 16
+
+X_val = [
+    'urgent claim your free prize now',
+    'win free cash prize entry today',
+    'free entry claim prize urgent call',
+    'winner claim free cash offer now',
+    'text win urgent free prize today',
+    'see you later at home tonight',
+    'our team meeting starts later today',
+    'heading home after the office meeting',
+    'call you later after dinner tonight',
+    'thanks see you tomorrow morning at work',
+    'lunch at home before the meeting',
+    'velvet sofa arrives home tomorrow later',
+]
+y_val = [1] * 5 + [0] * 7
+
+# 1. Собери Pipeline('tfidf' + 'clf') и обучи строго на X_train, y_train
+pipe = ...
+
+# 2. Точность на валидации X_val, y_val
+val_acc = ...
+
+# 3. Имена признаков, веса coef_[0] и список топ-3 маркеров спама по убыванию веса
+feature_names = ...
+coefs = ...
+top_spam_terms = ...
+
+print('val_acc:', val_acc)
+print('top_spam_terms:', top_spam_terms)`,
+      hint:'После <code>pipe.fit(X_train, y_train)</code> посчитай <code>val_acc = accuracy_score(y_val, pipe.predict(X_val))</code>. Из шага <code>pipe.named_steps[\'tfidf\']</code> вызови <code>.get_feature_names_out()</code>, а из <code>pipe.named_steps[\'clf\']</code> возьми <code>.coef_[0]</code>. Индексы по убыванию веса даёт <code>np.argsort(coefs)[::-1][:3]</code>.',
+      solution:`import numpy as np
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+X_train = [
+    'win free prize claim urgent cash now',
+    'free entry claim prize call urgent',
+    'claim your free prize winner cash',
+    'urgent prize claim free entry today',
+    'free cash prize text win urgent',
+    'winner claim free prize call now',
+    'urgent free entry win cash prize',
+    'claim prize free offer text win',
+    'free prize urgent call claim cash',
+    'win cash free entry prize today',
+    'urgent offer claim your free prize',
+    'free entry winner claim cash now',
+    'text win free prize urgent offer',
+    'claim free cash prize call today',
+    'urgent winner free prize entry now',
+    'free prize claim cash text urgent',
+    'are we meeting at home later today',
+    'see you at home after the meeting',
+    'call me later when you get home',
+    'lunch meeting moved to tomorrow morning',
+    'going home now see you later',
+    'thanks for the notes after class today',
+    'can we talk later after dinner',
+    'on my way home from the office',
+    'meeting with team starts in ten minutes',
+    'bring coffee home later please',
+    'sorry i will call you back later',
+    'are you free for lunch meeting tomorrow',
+    'staying home tonight see you tomorrow',
+    'send the report before our meeting',
+    'dinner at home tonight at seven',
+    'let us catch up later after work',
+]
+y_train = [1] * 16 + [0] * 16
+
+X_val = [
+    'urgent claim your free prize now',
+    'win free cash prize entry today',
+    'free entry claim prize urgent call',
+    'winner claim free cash offer now',
+    'text win urgent free prize today',
+    'see you later at home tonight',
+    'our team meeting starts later today',
+    'heading home after the office meeting',
+    'call you later after dinner tonight',
+    'thanks see you tomorrow morning at work',
+    'lunch at home before the meeting',
+    'velvet sofa arrives home tomorrow later',
+]
+y_val = [1] * 5 + [0] * 7
+
+pipe = Pipeline([
+    ('tfidf', TfidfVectorizer(ngram_range=(1, 2))),
+    ('clf', LogisticRegression(C=2.0, random_state=42)),
+])
+pipe.fit(X_train, y_train)
+
+val_acc = accuracy_score(y_val, pipe.predict(X_val))
+
+feature_names = pipe.named_steps['tfidf'].get_feature_names_out()
+coefs = pipe.named_steps['clf'].coef_[0]
+top_idx = np.argsort(coefs)[::-1][:3]
+top_spam_terms = [str(feature_names[i]) for i in top_idx]
+
+print('val_acc:', val_acc)
+print('top_spam_terms:', top_spam_terms)`,
+      check:`import numpy as _np
+from sklearn.pipeline import Pipeline as _Pipe
+assert isinstance(globals().get('pipe'), _Pipe), "Создай объект pipe класса sklearn.pipeline.Pipeline с шагами 'tfidf' и 'clf'."
+assert 'tfidf' in pipe.named_steps and 'clf' in pipe.named_steps, "Назови шаги конвейера 'tfidf' и 'clf': Pipeline([('tfidf', ...), ('clf', ...)])."
+_vec = pipe.named_steps['tfidf']
+_clf = pipe.named_steps['clf']
+assert hasattr(_vec, 'vocabulary_'), 'Обучи конвейер методом pipe.fit(X_train, y_train).'
+assert _vec.ngram_range == (1, 2), f'Укажи ngram_range=(1, 2) в TfidfVectorizer (сейчас {_vec.ngram_range}).'
+assert 'velvet' not in _vec.vocabulary_, 'Утечка данных: в словарь попало слово velvet из X_val! Обучай pipe строго на X_train, y_train.'
+assert isinstance(globals().get('val_acc'), (float, _np.floating)) and float(val_acc) >= 0.9, f'Проверь расчёт val_acc = accuracy_score(y_val, pipe.predict(X_val)). Получено: {val_acc}'
+assert _np.isclose(float(val_acc), float(accuracy_score(y_val, pipe.predict(X_val)))), 'val_acc должна равняться accuracy_score(y_val, pipe.predict(X_val)).'
+assert globals().get('feature_names') is not None and len(feature_names) == len(_vec.vocabulary_), "Извлеки массив имён признаков через pipe.named_steps['tfidf'].get_feature_names_out()."
+assert isinstance(globals().get('coefs'), _np.ndarray) and coefs.shape == (len(feature_names),), "Извлеки одномерный вектор весов coefs = pipe.named_steps['clf'].coef_[0]."
+assert isinstance(globals().get('top_spam_terms'), (list, _np.ndarray)) and len(top_spam_terms) == 3, 'Сохрани в top_spam_terms список ровно из 3 признаков с максимальным положительным весом.'
+_top_str = [str(x) for x in top_spam_terms]
+_ref_idx = _np.argsort(_clf.coef_[0])[::-1][:3]
+_ref_top = [str(_vec.get_feature_names_out()[i]) for i in _ref_idx]
+if _top_str == _ref_top[::-1]:
+    raise AssertionError(f'Признаки в top_spam_terms идут по возрастанию, а нужно по убыванию веса: {_ref_top}.')
+assert _top_str == _ref_top, f'Неверный список top_spam_terms: ожидалось {_ref_top} (3 максимальных положительных веса по убыванию), получено {_top_str}.'`,
+      okMsg:'Pipeline обучен строго на train без утечки, а топ-3 маркера спама извлечены верно!' }
+  ] });
+
 const NLP_UPCOMING = [
-  [2, 'BoW, TF-IDF и линейные модели'],
   [3, 'Статические Word Embeddings'],
   [4, 'Последовательные модели и Seq2Seq'],
   [5, 'Токенизация и Transformer'],
