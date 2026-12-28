@@ -10856,8 +10856,8 @@ function mtGrid(D, G, M = MT_I, a = 1, o = {}){
   mtClip(D, G.R, its, a, o.layer ?? 54);
   const ta = a * (o.ticks ?? 0);
   if (ta > .01 && M === MT_I){
-    for (let u = Math.ceil(G.u0 + .3); u <= G.u1 - .3; u++) if (u) D.text({ x:G.X(u), y:G.Y(0) - .2, z:0, text:String(u), size:10, color:C.muted, alpha:ta, weight:500 });
-    for (let v = Math.ceil(G.v0 + .3); v <= G.v1 - .3; v++) if (v) D.text({ x:G.X(0) - .18, y:G.Y(v), z:0, text:String(v), size:10, color:C.muted, alpha:ta, weight:500 });
+    for (let u = Math.ceil(G.u0 + .3); u <= G.u1 - .3; u++) if (u) D.text({ x:G.X(u), y:G.Y(0) - .2, z:0, text:String(u), size:11, color:C.muted, alpha:ta, weight:500 });
+    for (let v = Math.ceil(G.v0 + .3); v <= G.v1 - .3; v++) if (v) D.text({ x:G.X(0) - .18, y:G.Y(v), z:0, text:String(v), size:11, color:C.muted, alpha:ta, weight:500 });
   }
 }
 function mtVec(D, G, v, css, o = {}){
@@ -10885,9 +10885,12 @@ function mtEqLine(D, G, a, b, c, css, k, o = {}){
 /* 2×2 matrix drawn as cells with brackets; colors per column */
 function mtMat(D, x, y, M, a, o = {}){
   if (a < .01) return;
-  const cw = o.cw ?? .62, ch = o.ch ?? .44, cols = o.cols || [0xEEF1F6, 0xEEF1F6];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++)
-    D.box({ x:x + (c - .5) * (cw + .06), y:y + (.5 - r) * (ch + .06), z:0, w:cw, h:ch, d:.12, color:cols[c], alpha:a, label:o.fmt ? o.fmt(M[r][c]) : String(M[r][c]), labelSize:44, shadow:false, round:.5, layer:o.layer ?? 2 });
+  const cw = o.cw ?? .64, ch = o.ch ?? .46, cols = o.cols || [0xEEF1F6, 0xEEF1F6];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++){
+    const cx = x + (c - .5) * (cw + .06), cy = y + (.5 - r) * (ch + .06);
+    D.box({ x:cx, y:cy, z:0, w:cw, h:ch, d:.12, color:cols[c], alpha:a, shadow:false, round:.5, layer:o.layer ?? 2 });
+    D.text({ x:cx, y:cy, z:.14, text:o.fmt ? o.fmt(M[r][c]) : String(M[r][c]), size:o.ts ?? 11.5, mono:true, weight:700, color:C.ink, alpha:a });
+  }
   const bx = cw + .2, by = ch + .14, ink = o.ink || '#55607E';
   [[-1, 1], [1, -1]].forEach(([sx]) => {
     const x0 = x + sx * bx, x1 = x0 - sx * .1;
@@ -10906,9 +10909,9 @@ function mtAxes(D, A, a = 1, o = {}){
   D.line({ a:[A.x0, A.Y(oy), 0], b:[A.x1, A.Y(oy), 0], color:col, width:.026, alpha:a, layer:55 });
   D.line({ a:[A.X(ox), A.y0, 0], b:[A.X(ox), A.y1, 0], color:col, width:.026, alpha:a, layer:55 });
   (o.xt || []).forEach(v => { if (!v) return; D.line({ a:[A.X(v), A.Y(oy) - .05, 0], b:[A.X(v), A.Y(oy) + .05, 0], color:col, width:.02, alpha:a, layer:55 });
-    D.text({ x:A.X(v), y:A.Y(oy) - .22, z:0, text:o.xtl ? o.xtl(v) : mtNum(v, Number.isInteger(v) ? 0 : 1), size:10, color:C.muted, alpha:a, weight:500 }); });
+    D.text({ x:A.X(v), y:A.Y(oy) - .22, z:0, text:o.xtl ? o.xtl(v) : mtNum(v, Number.isInteger(v) ? 0 : 1), size:11, color:C.muted, alpha:a, weight:500 }); });
   (o.yt || []).forEach(v => { if (!v) return; D.line({ a:[A.X(ox) - .05, A.Y(v), 0], b:[A.X(ox) + .05, A.Y(v), 0], color:col, width:.02, alpha:a, layer:55 });
-    D.text({ x:A.X(ox) - .1, y:A.Y(v), z:0, text:o.ytl ? o.ytl(v) : mtNum(v, Number.isInteger(v) ? 0 : 1), size:10, color:C.muted, alpha:a, weight:500, align:'right' }); });
+    D.text({ x:A.X(ox) - .1, y:A.Y(v), z:0, text:o.ytl ? o.ytl(v) : mtNum(v, Number.isInteger(v) ? 0 : 1), size:11, color:C.muted, alpha:a, weight:500, align:'right' }); });
   if (o.xn) D.text({ x:A.x1 + .12, y:A.Y(oy) + .02, z:0, text:o.xn, size:12, mono:true, color:col, alpha:a, align:'left' });
   if (o.yn) D.text({ x:A.X(ox) + .1, y:A.y1 + .12, z:0, text:o.yn, size:12, mono:true, color:col, alpha:a, align:'left' });
 }
@@ -10961,49 +10964,50 @@ const mtMse = (w, b) => MT_FL.reduce((s, [x, y]) => s + (w * x + b - y) ** 2, 0)
 const mtFlatW = t => { const k = seg(t, 5.8, 9.8); return lerp(0, MT_FIT[0], k) + .03 * Math.sin(t * 4.5) * hop(k); };
 const MT_PIL = [['Линейная алгебра', 'данные и модель', 'линал'], ['Матанализ', 'обучение', 'матан'], ['Вероятности', 'неуверенность', 'вероятности'], ['Статистика', 'проверка выводов', 'статистика']];
 const MT_PIL_C = [0xBFD3F7, 0xFBD9B5, 0xC9EBD5, 0xDCCDF5];
-const mtPilPos = i => pd6Wide() ? [-3.45 + i * 2.3, 2.3] : [i % 2 ? 1.22 : -1.22, i < 2 ? 3.55 : .95];
+const mtPilPos = i => pd6Wide() ? [-3.45 + i * 2.3, 2.38] : [i % 2 ? 1.32 : -1.32, i < 2 ? 3.26 : 1.34];
 function mtPilVis(D, i, cx, cy, t, t0, a){
   if (a < .01) return;
   if (i === 0){
     const r = Math.floor(Math.max(0, t - t0 - 1) / .7) % 3, on = t > t0 + 1;
     for (let q = 0; q < 9; q++){ const rr = Math.floor(q / 3), cc = q % 3;
-      D.box({ x:cx - .82 + cc * .27, y:cy + (1 - rr) * .27, z:0, w:.19, h:.19, d:.12, color:on && rr === r ? MC[0] : 0xC9D6F7, alpha:a, shadow:false, round:.5 }); }
+      D.box({ x:cx - .82 + cc * .26, y:cy + (1 - rr) * .25, z:0, w:.18, h:.18, d:.12, color:on && rr === r ? MC[0] : 0xC9D6F7, alpha:a, shadow:false, round:.5 }); }
     D.text({ x:cx - .06, y:cy, z:.1, text:'@', size:13, mono:true, weight:700, color:C.ink, alpha:a });
-    for (let q = 0; q < 3; q++) D.box({ x:cx + .22, y:cy + (1 - q) * .27, z:0, w:.19, h:.19, d:.12, color:MC[1], alpha:a, shadow:false, round:.5 });
+    for (let q = 0; q < 3; q++) D.box({ x:cx + .22, y:cy + (1 - q) * .25, z:0, w:.18, h:.18, d:.12, color:MC[1], alpha:a, shadow:false, round:.5 });
     D.text({ x:cx + .48, y:cy, z:.1, text:'=', size:13, mono:true, weight:700, color:C.ink, alpha:a });
-    for (let q = 0; q < 3; q++) D.box({ x:cx + .74, y:cy + (1 - q) * .27, z:0, w:.19, h:.19, d:.12, color:on && q === r ? MC[2] : 0xC9EBD5, alpha:a, shadow:false, round:.5 });
+    for (let q = 0; q < 3; q++) D.box({ x:cx + .74, y:cy + (1 - q) * .25, z:0, w:.18, h:.18, d:.12, color:on && q === r ? MC[2] : 0xC9EBD5, alpha:a, shadow:false, round:.5 });
   } else if (i === 1){
-    const pts = []; for (let q = 0; q <= 30; q++){ const u = -1 + q / 15; pts.push([cx + u * .8, cy - .45 + u * u * .85, .05]); }
+    const pts = []; for (let q = 0; q <= 30; q++){ const u = -1 + q / 15; pts.push([cx + u * .8, cy - .34 + u * u * .68, .05]); }
     D.poly({ pts, color:'#C88A3E', width:.035, alpha:a, layer:56 });
     const e = Math.max(0, t - t0 - .6), u = .95 * Math.exp(-e * .55) * Math.cos(e * 2.6);
-    D.sphere({ x:cx + u * .8, y:cy - .45 + u * u * .85 + .09, z:.08, r:.09, color:MC[3], alpha:a, shadow:false, layer:58 });
+    D.sphere({ x:cx + u * .8, y:cy - .34 + u * u * .68 + .08, z:.08, r:.085, color:MC[3], alpha:a, shadow:false, layer:58 });
   } else if (i === 2){
     [-1, 1].forEach((s, q) => { const e = clamp01((t - t0 - .4) / 2.2), v = e < 1 ? 1 + (Math.floor(t * 9 + q * 3) % 6) : (q ? 4 : 3);
-      D.box({ x:cx + s * .33, y:cy + .1, z:.05, w:.46, h:.46, d:.46, rx:(1 - e) * 4.5 * (q ? 1 : -1), ry:(1 - e) * 3.1, color:0xF7F3EA, label:String(v), labelSize:52, alpha:a, shadow:false }); });
-    D.text({ x:cx, y:cy - .5, z:.1, text:'3 + 4 = 7 · P = 1/6', size:10, mono:true, color:C.ink, alpha:a * seg(t, t0 + 2.6, t0 + 3.0) });
+      D.box({ x:cx + s * .33, y:cy + .16, z:.05, w:.42, h:.42, d:.42, rx:(1 - e) * 4.5 * (q ? 1 : -1), ry:(1 - e) * 3.1, color:0xF7F3EA, alpha:a, shadow:false });
+      D.text({ x:cx + s * .33, y:cy + .16, z:.32, text:String(v), size:12.5, mono:true, weight:700, color:C.ink, alpha:a }); });
+    D.text({ x:cx, y:cy - .32, z:.1, text:'3 + 4 = 7 · P = 1/6', size:11, mono:true, color:C.ink, alpha:a * seg(t, t0 + 2.6, t0 + 3.0) });
   } else {
-    const pts = []; for (let q = 0; q <= 30; q++){ const u = -1 + q / 15; pts.push([cx + u * .85, cy - .4 + .75 * Math.exp(-u * u * 5), .05]); }
+    const pts = []; for (let q = 0; q <= 30; q++){ const u = -1 + q / 15; pts.push([cx + u * .85, cy - .26 + .58 * Math.exp(-u * u * 5), .05]); }
     D.poly({ pts, color:'#8A63C7', width:.03, alpha:a, layer:56, fill:'#DCCDF5', fillAlpha:.5 });
-    const m = cx + .12 * Math.sin(t * 1.3), y = cy - .58;
+    const m = cx + .12 * Math.sin(t * 1.3), y = cy - .40;
     D.line({ a:[m - .35, y, .1], b:[m + .35, y, .1], color:'#55607E', width:.035, alpha:a, layer:57 });
-    [m - .35, m + .35].forEach(x => D.line({ a:[x, y - .08, .1], b:[x, y + .08, .1], color:'#55607E', width:.03, alpha:a, layer:57 }));
+    [m - .35, m + .35].forEach(x => D.line({ a:[x, y - .07, .1], b:[x, y + .07, .1], color:'#55607E', width:.03, alpha:a, layer:57 }));
     D.sphere({ x:m, y, z:.12, r:.06, color:0x8A63C7, alpha:a, shadow:false, layer:58 });
-    D.line({ a:[cx, cy - .75, .08], b:[cx, cy + .45, .08], color:'#25804D', width:.02, dash:true, alpha:a, layer:56 });
+    D.line({ a:[cx, cy - .50, .08], b:[cx, cy + .36, .08], color:'#25804D', width:.02, dash:true, alpha:a, layer:56 });
   }
 }
 
 const MT0_SCENES = [
 { title:'Модель — это формула', dur:15.5, poster:12.6,
   beats:[
-    { t:.3, text:'Машинное обучение — это математика, в которой числа подбирает компьютер. Задача: предсказать цену квартиры по её площади.', code:'price = w * area + b' },
-    { t:5.4, text:'Модель — формула с неизвестными w и b. Обучение — поиск таких чисел, при которых прямая ошибается меньше всего. Красные отрезки — это ошибки.', code:'w, b = ?   # их подбирает обучение', hold:4.6 },
+    { t:.3, text:'Машинное обучение — математика, где числа подбирает компьютер. Задача: предсказать цену квартиры по площади.', code:'price = w * area + b' },
+    { t:5.4, text:'Модель — формула с неизвестными w и b. Обучение ищет числа, где прямая ошибается меньше всего (красные отрезки).', code:'w, b = ?   # их подбирает обучение', hold:4.6 },
     { t:10.6, text:'Чтобы понять, как устроено обучение, нужны четыре раздела математики. Каждый отвечает на свой вопрос о данных и модели.' }],
   hud:t => { const w = mtFlatW(t), b = MT_FLM[1] - w * MT_FLM[0];
     return t < 3.2 ? [['квартир', '10']] : [['w', w.toFixed(3)], ['b', b.toFixed(2)], ['ошибка', mtMse(w, b).toFixed(2)]]; },
   frame:t => mtCam(t, 15.5),
   draw(t, D){
     const wd = pd6Wide(), A = mAx(-4.15, 1.0, 4.5, 3.2, [20, 105], [2, 14]), la = seg(t, 3.0, 3.6);
-    mFrame(D, A, { sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[30, 50, 70, 90], yt:[4, 8, 12], ts:10, grid:.5,
+    mFrame(D, A, { sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[30, 50, 70, 90], yt:[4, 8, 12], grid:.5,
       xlabel:'площадь, м²', xlA:seg(t, .6, 1.0), ylabel:'цена, млн ₽', ylA:seg(t, .6, 1.0), ylOff:.62 });
     const w = mtFlatW(t), b = MT_FLM[1] - w * MT_FLM[0], ra = winK(t, 5.6, 15.5, .4, .1);
     MT_FL.forEach(([x, y], i) => {
@@ -11024,21 +11028,21 @@ const MT0_SCENES = [
 
 { title:'Четыре опоры', dur:19, poster:16.2,
   beats:[
-    { t:.3, text:'Линейная алгебра хранит данные и считает модель: таблица — это матрица, а предсказание — умножение матрицы на вектор весов.', code:'pred = X @ w' },
-    { t:4.8, text:'Матанализ учит модель. Производная показывает, куда сдвинуть веса, чтобы ошибка стала меньше, — шарик скатывается на дно.', code:'w = w - lr * grad' },
-    { t:9.6, text:'Теория вероятностей описывает неуверенность. Модель отвечает не «да» или «нет», а «спам с вероятностью 92%».', code:'model.predict_proba(X)' },
-    { t:14.2, text:'Статистика проверяет выводы: можно ли верить метрике, которую посчитали на небольшой выборке, и не случайна ли разница.' }],
+    { t:.3, text:'Линейная алгебра хранит данные: таблица — матрица X, а предсказание — её умножение на вектор весов w.', code:'pred = X @ w' },
+    { t:4.8, text:'Матанализ учит модель: производная показывает, куда сдвинуть веса, чтобы ошибка стала меньше.', code:'w = w - lr * grad' },
+    { t:9.6, text:'Теория вероятностей описывает неуверенность: модель отвечает не «да/нет», а «спам с вероятностью 92%».', code:'model.predict_proba(X)' },
+    { t:14.2, text:'Статистика проверяет выводы: можно ли верить метрике на небольшой выборке и не случайна ли разница.' }],
   hud:t => [['опор', String(t < 4.8 ? 1 : t < 9.6 ? 2 : t < 14.2 ? 3 : 4)]],
-  frame:t => mtCam(t, 19, pd6Wide() ? {} : { y:2.25, w:5.6, h:5.4 }),
+  frame:t => mlCardCam(t, 19),
   draw(t, D){
-    const wd = pd6Wide(), T0 = [.3, 4.8, 9.6, 14.2], cw = wd ? 2.1 : 2.3, ch = wd ? 3.0 : 2.3;
+    const wd = pd6Wide(), T0 = [.3, 4.8, 9.6, 14.2], cw = wd ? 2.16 : 2.38, ch = wd ? 2.86 : 1.78;
     MT_PIL.forEach(([nm, why], i) => {
       const [cx, cy] = mtPilPos(i), p = seg(t, T0[i], T0[i] + .6, backOut); if (p <= .003) return;
       const cur = winK(t, T0[i], i < 3 ? T0[i + 1] : 99, .3, .4), pp = clamp01(p);
       D.box({ x:cx, y:cy, z:-.15, w:cw * pp, h:ch * pp, d:.08, color:mixHex(0xFFFFFF, MT_PIL_C[i], .25 + .35 * cur), round:.35, shadow:false, layer:0, glow:.15 * cur });
-      D.text({ x:cx, y:cy + ch / 2 - .3, z:.1, text:nm, size:wd ? 13 : 12, weight:700, color:C.ink, alpha:pp });
-      D.text({ x:cx, y:cy - ch / 2 + .28, z:.1, text:why, size:11, color:C.axis, alpha:pp });
-      mtPilVis(D, i, cx, cy + (wd ? .05 : 0), t, T0[i], pp * (.55 + .45 * Math.max(cur, seg(t, T0[i], T0[i] + .5))));
+      D.text({ x:cx, y:cy + ch / 2 - .27, z:.1, text:nm, size:wd ? 13 : 12, weight:700, color:C.ink, alpha:pp });
+      D.text({ x:cx, y:cy - ch / 2 + .25, z:.1, text:why, size:11, color:C.axis, alpha:pp });
+      mtPilVis(D, i, cx, cy + (wd ? .05 : .02), t, T0[i], pp * (.55 + .45 * Math.max(cur, seg(t, T0[i], T0[i] + .5))));
     });
   } },
 
@@ -11050,9 +11054,10 @@ const MT0_SCENES = [
   hud:() => [['уроков', '4']],
   frame:t => introCam(t, 15),
   draw(t, D){
-    const T0 = [1.0, 5.4, 10.0, 10.3], SUB = ['векторы · матрицы', 'производная · спуск', 'распределения', 'оценки · гипотезы'];
-    introMap(D, t, ['линейная алгебра', 'матанализ', 'вероятности', 'статистика'], i => seg(t, T0[i], T0[i] + .6), { color:0xDCCDF5 });
-    SUB.forEach((s, i) => D.text({ x:(i - 1.5) * 2.0, y:2.42, z:.1, text:s, size:11, color:C.axis, alpha:seg(t, T0[i] + .3, T0[i] + .8) }));
+    const wd = pd6Wide(), T0 = [1.0, 5.4, 10.0, 10.3];
+    const SUB = wd ? ['векторы · матрицы', 'производная · спуск', 'распределения', 'оценки · гипотезы'] : ['векторы', 'производная', 'случайность', 'гипотезы'];
+    mlIntroMap(D, t, wd ? ['Линейная алгебра', 'Матанализ', 'Вероятности', 'Статистика'] : ['Лин. алгебра', 'Матанализ', 'Вероятности', 'Статистика'], i => seg(t, T0[i], T0[i] + .6), { color:0xDCCDF5 });
+    SUB.forEach((s, i) => D.text({ x:(i - 1.5) * 2.0, y:2.38, z:.1, text:s, size:11, color:C.axis, alpha:seg(t, T0[i] + .3, T0[i] + .8) }));
     D.text({ x:0, y:1.2, z:.1, text:'потом — Python, NumPy, Pandas, Matplotlib', size:12, color:BLUE_INK, bg:TAG, alpha:seg(t, 11.8, 12.3) });
   } }
 ];
@@ -11107,11 +11112,11 @@ function mtSquare(D, G, M, a, o = {}){
 }
 
 const MT1_SCENES = [
-{ title:'Вектор — стрелка из чисел', dur:16.5, poster:14.6,
+{ title:'Вектор на плоскости', dur:16.5, poster:14.6,
   beats:[
-    { t:.3, text:'Вектор — это просто список чисел. a = [2, 1] значит: два шага вправо и один вверх. На плоскости это стрелка из начала координат.', code:'a = np.array([2, 1])' },
-    { t:5.4, text:'Второй вектор b = [1, 3]. Сложить векторы — значит пройти сначала по a, а потом по b. Конец пути — [3, 4]: координаты просто складываются.', code:'a + b   # array([3, 4])', hold:4.4 },
-    { t:10.6, text:'Длина вектора — по теореме Пифагора: у a это √(2² + 1²) = √5 ≈ 2,24. А раз a и b не лежат на одной прямой, они линейно независимы.', code:'np.linalg.norm(a)   # 2.236', hold:4.2 }],
+    { t:.3, text:'Вектор — список чисел. a = [2, 1] значит два шага вправо и один вверх: стрелка из начала координат.', code:'a = np.array([2, 1])' },
+    { t:5.4, text:'Вектор b = [1, 3]. Сложить a + b — пройти по a, затем по b: попадаем в [3, 4], координаты складываются.', code:'a + b   # array([3, 4])', hold:4.4 },
+    { t:10.6, text:'Длина по Пифагору: |a| = √(2² + 1²) = √5 ≈ 2,24. Раз a и b не на одной прямой — они линейно независимы.', code:'np.linalg.norm(a)   # 2.236', hold:4.2 }],
   hud:t => [['a', '[2, 1]', 'i']].concat(t >= 5.6 ? [['b', '[1, 3]', 'i']] : [], t >= 9.0 ? [['a + b', '[3, 4]', 'i']] : [], t >= 11.4 ? [['|a|', '2.24', 'f']] : []),
   frame:t => mtCam(t, 16.5),
   draw(t, D){
@@ -11121,9 +11126,9 @@ const MT1_SCENES = [
       mtClip(D, G.R, [{ pts:[[G.X(0), G.Y(0)], [G.X(2 * seg(t, .8, 1.4)), G.Y(0)]], css:'#7D869B', w:.035, dash:[6, 5] },
                       { pts:[[G.X(2), G.Y(0)], [G.X(2), G.Y(seg(t, 1.4, 1.9))]], css:'#7D869B', w:.035, dash:[6, 5], a:seg(t, 1.4, 1.5) }], st, 56);
       D.text({ x:G.X(1), y:G.Y(0) - .45, z:.1, text:'2 вправо', size:11, color:C.axis, alpha:st * seg(t, 1.0, 1.4) });
-      D.text({ x:G.X(2) + .62, y:G.Y(.5), z:.1, text:'1 вверх', size:11, color:C.axis, alpha:st * seg(t, 1.6, 2.0) });
+      D.text({ x:G.X(2) + .68, y:G.Y(.42), z:.1, text:'1 вверх', size:11, color:C.axis, alpha:st * seg(t, 1.6, 2.0) });
     }
-    mtVec(D, G, MT_A, MCSS[0], { k:seg(t, 1.9, 2.8), label:'a', lx:.3, ly:-.12 });
+    mtVec(D, G, MT_A, MCSS[0], { k:seg(t, 1.9, 2.8), label:'a', lx:.24, ly:.24 });
     mtVec(D, G, MT_B, MCSS[1], { k:seg(t, 5.6, 6.5), label:'b', lx:-.3, ly:.15, a:1 - .6 * seg(t, 7.0, 7.6) });
     const mv = seg(t, 7.0, 8.4);
     if (mv > .01) mtVec(D, G, MT_B, MCSS[1], { from:[2 * mv, mv] });
@@ -11146,11 +11151,11 @@ const MT1_SCENES = [
     mtChip(D, RX, 1.6, pd6Wide() ? 'не на одной прямой → независимы' : 'независимы', seg(t, 14.2, 14.6), { mono:false, size:12, color:GREEN_INK, bg:PILL_OK });
   } },
 
-{ title:'Скалярное произведение и угол', dur:17.5, poster:12.8,
+{ title:'Скалярное произведение', dur:17.5, poster:12.8,
   beats:[
-    { t:.3, text:'Скалярное произведение перемножает координаты попарно и складывает: a · b = 2·1 + 1·3 = 5. Из двух векторов получается одно число.', code:'a @ b   # 5' },
-    { t:5.6, text:'Это число говорит, насколько стрелки смотрят в одну сторону. Через него находят угол: cos θ = 5 / (√5 · √10) ≈ 0,71, то есть θ = 45°.', code:'np.degrees(np.arccos(cos))   # 45.0', hold:3.2 },
-    { t:11.0, text:'Повернём b. Под прямым углом скалярное произведение равно нулю, а когда стрелки расходятся дальше — оно становится отрицательным.', code:'a @ [-1, 2]   # 0', hold:5.6 }],
+    { t:.3, text:'Скалярное произведение перемножает координаты попарно и складывает: a · b = 2·1 + 1·3 = 5 — одно число.', code:'a @ b   # 5' },
+    { t:5.6, text:'Оно показывает сонаправленность стрелок и угол: cos θ = 5 / (√5 · √10) ≈ 0,71, то есть θ = 45°.', code:'np.degrees(np.arccos(cos))   # 45.0', hold:3.2 },
+    { t:11.0, text:'Повернём b: под прямым углом a · b = 0, а когда стрелки смотрят в разные стороны — оно отрицательно.', code:'a @ [-1, 2]   # 0', hold:5.6 }],
   hud:t => { const d = mtDot2(MT_A, mtBv(t)), th = (mtPhi(t) - MT_TA) * 180 / Math.PI; return [['a · b', mtNum(d, 1), 'f'], ['θ', Math.round(th) + '°']]; },
   frame:t => mtCam(t, 17.5),
   draw(t, D){
@@ -11187,10 +11192,10 @@ const MT1_SCENES = [
     }
   } },
 
-{ title:'Матрица двигает плоскость', dur:18, poster:14.2,
+{ title:'Матрица и плоскость', dur:18, poster:14.2,
   beats:[
-    { t:.3, text:'Матрица — это правило, которое двигает всю плоскость. Возьмём A = [[2, 1], [1, 3]] и посмотрим, куда она отправит базисные векторы [1, 0] и [0, 1].', code:'A = np.array([[2, 1], [1, 3]])' },
-    { t:5.4, text:'[1, 0] попадает в [2, 1] — это первый столбец A, а [0, 1] — в [1, 3], второй столбец. Сетка тянется за ними: линии остаются прямыми и параллельными.', code:'A @ [1, 0]   # array([2, 1])', hold:4.2 },
+    { t:.3, text:'Матрица двигает всю плоскость. Возьмём A = [[2, 1], [1, 3]] и посмотрим, куда перейдут векторы [1, 0] и [0, 1].', code:'A = np.array([[2, 1], [1, 3]])' },
+    { t:5.4, text:'[1, 0] переходит в [2, 1] (1-й столбец A), а [0, 1] — в [1, 3] (2-й столбец). Сетка остаётся параллельной.', code:'A @ [1, 0]   # array([2, 1])', hold:4.2 },
     { t:11.4, text:'Порядок важен: AB и BA — разные матрицы. «Сначала B, потом A» — не то же самое, что «сначала A, потом B».', code:'A @ B   # не равно B @ A' }],
   hud:t => t < 8.8 ? [['базис', '[1, 0] · [0, 1]']] : [['A @ [1, 0]', '[2, 1]', 'i'], ['A @ [0, 1]', '[1, 3]', 'i']],
   frame:t => mtCam(t, 18),
@@ -11200,20 +11205,20 @@ const MT1_SCENES = [
     mtSquare(D, G, M, seg(t, .9, 1.5), { l1:k > .5 ? 'A·e₁' : 'e₁', l2:k > .5 ? 'A·e₂' : 'e₂' });
     const hc = winK(t, 9.0, 11.4, .3, .4);
     mtMat(D, RX, 3.85, MT_AM, seg(t, 1.6, 2.1), { name:'A', cols:[mixHex(0xEEF1F6, 0xF6C9C4, .4 + .6 * hc), mixHex(0xEEF1F6, 0xC9EBD5, .4 + .6 * hc)] });
-    mtChip(D, RX, 2.75, '[1, 0] → [2, 1]', seg(t, 8.0, 8.4), { color:'#B4573A' });
-    mtChip(D, RX, 2.2, '[0, 1] → [1, 3]', seg(t, 8.4, 8.8), { color:GREEN_INK });
-    mtChip(D, RX, 1.6, pd6Wide() ? 'столбцы A = куда попадут оси' : 'столбцы = новые оси', seg(t, 9.2, 9.6) * (1 - seg(t, 11.4, 11.8)), { mono:false, size:12, bg:PILL_HOT });
-    const ab = seg(t, 11.8, 12.3);
-    mtChip(D, RX, 1.6, 'AB = [[2, 5], [1, 5]]', ab, { size:12 });
-    mtChip(D, RX, 1.05, 'BA = [[4, 7], [1, 3]]', seg(t, 12.4, 12.9), { size:12 });
-    mtChip(D, RX, .45, 'AB ≠ BA', seg(t, 13.0, 13.5), { color:'#B4573A', bg:PILL_BAD });
+    const CX = pd6Wide() ? RX : 2.68, f1 = 1 - seg(t, 11.4, 11.8);
+    mtChip(D, RX, 2.75, '[1, 0] → [2, 1]', seg(t, 8.0, 8.4) * f1, { color:'#B4573A' });
+    mtChip(D, RX, 2.2, '[0, 1] → [1, 3]', seg(t, 8.4, 8.8) * f1, { color:GREEN_INK });
+    mtChip(D, CX, 1.6, pd6Wide() ? 'столбцы A = куда попадут оси' : 'столбцы = новые оси', seg(t, 9.2, 9.6) * f1, { mono:false, size:12, bg:PILL_HOT });
+    mtChip(D, CX, 2.45, 'AB = [[2, 5], [1, 5]]', seg(t, 11.8, 12.3), { size:12 });
+    mtChip(D, CX, 1.85, 'BA = [[4, 7], [1, 3]]', seg(t, 12.4, 12.9), { size:12 });
+    mtChip(D, CX, 1.25, 'AB ≠ BA', seg(t, 13.0, 13.5), { color:'#B4573A', bg:PILL_BAD });
   } },
 
-{ title:'Определитель — множитель площади', dur:17.5, poster:4.8,
+{ title:'Определитель и площадь', dur:17.5, poster:4.8,
   beats:[
-    { t:.3, text:'Единичный квадрат под действием A превратился в параллелограмм. Его площадь — 5. Это и есть определитель: det A = 2·3 − 1·1 = 5.', code:'np.linalg.det(A)   # 5.0', hold:3.2 },
-    { t:5.8, text:'Определитель показывает, во сколько раз матрица растягивает площади. Раз он не ноль, преобразование можно отменить — обратной матрицей A⁻¹.', code:'np.linalg.inv(A)', hold:3.4 },
-    { t:11.0, text:'А если det = 0, плоскость сплющивается в линию: столбцы лежат на одной прямой — они линейно зависимы. Обратной матрицы нет: сплющенное уже не восстановить.', code:'np.linalg.det([[2, 4], [1, 2]])   # 0.0', hold:4.6 }],
+    { t:.3, text:'Единичный квадрат стал параллелограммом площади 5. Это определитель: det A = 2·3 − 1·1 = 5.', code:'np.linalg.det(A)   # 5.0', hold:3.2 },
+    { t:5.8, text:'Определитель — множитель площади. Раз det ≠ 0, преобразование обратимо обратной матрицей A⁻¹.', code:'np.linalg.inv(A)', hold:3.4 },
+    { t:11.0, text:'При det = 0 плоскость сплющивается в прямую: столбцы линейно зависимы, и обратной матрицы A⁻¹ нет.', code:'np.linalg.det([[2, 4], [1, 2]])   # 0.0', hold:4.6 }],
   hud:t => [['det', mtNum(mtDet(mtDetM(t)), 1), 'f']],
   frame:t => mtCam(t, 17.5),
   draw(t, D){
@@ -11226,12 +11231,13 @@ const MT1_SCENES = [
     if (ln > .01) mtClip(D, G.R, [{ pts:[[G.X(-10), G.Y(-5)], [G.X(10), G.Y(5)]], css:MT_RED, w:.03, dash:[6, 5] }], ln, 56);
     const inv = winK(t, 6.4, 11.2, .4, .4);
     mtMat(D, RX, 3.85, MT_AM, seg(t, 1.4, 1.9) * (1 - seg(t, 6.2, 6.6)) + seg(t, 9.0, 9.4) * (1 - seg(t, 11.4, 11.8)), { name:'A' });
-    mtMat(D, RX + (pd6Wide() ? .1 : 0), 3.85, [[.6, -.2], [-.2, .4]], seg(t, 6.4, 6.9) * (1 - seg(t, 8.8, 9.2)), { name:'A⁻¹', fmt:v => mtNum(v, 1), cw:.72 });
+    const CX = pd6Wide() ? RX : 2.70;
+    mtMat(D, pd6Wide() ? RX + .1 : 2.85, 3.85, [[.6, -.2], [-.2, .4]], seg(t, 6.4, 6.9) * (1 - seg(t, 8.8, 9.2)), { name:'A⁻¹', fmt:v => mtNum(v, 1), cw:.74 });
     mtMat(D, RX, 3.85, MT_SM, seg(t, 11.6, 12.1), { name:'S', cols:[0xF6C9C4, 0xF6C9C4] });
-    mtChip(D, RX, 2.75, 'det = 2·3 − 1·1 = 5', seg(t, 2.0, 2.4) * (1 - seg(t, 11.4, 11.8)));
-    mtChip(D, RX, 2.2, pd6Wide() ? 'площадь × 5' : '× 5', seg(t, 2.6, 3.0) * (1 - seg(t, 6.2, 6.6)), { mono:false, bg:PILL_HOT });
-    mtChip(D, RX, 2.2, 'A⁻¹ отменяет A', inv, { mono:false, color:GREEN_INK, bg:PILL_OK });
-    mtChip(D, RX, 2.75, 'det = 2·2 − 4·1 = 0', seg(t, 12.0, 12.4), { color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, CX, 2.75, 'det = 2·3 − 1·1 = 5', seg(t, 2.0, 2.4) * (1 - seg(t, 11.4, 11.8)));
+    mtChip(D, CX, 2.2, pd6Wide() ? 'площадь × 5' : '× 5', seg(t, 2.6, 3.0) * (1 - seg(t, 6.2, 6.6)), { mono:false, bg:PILL_HOT });
+    mtChip(D, CX, 2.2, 'A⁻¹ отменяет A', inv, { mono:false, color:GREEN_INK, bg:PILL_OK });
+    mtChip(D, CX, 2.75, 'det = 2·2 − 4·1 = 0', seg(t, 12.0, 12.4), { color:'#B4573A', bg:PILL_BAD });
     mtChip(D, RX, 2.2, pd6Wide() ? 'столбцы на одной прямой' : 'на одной прямой', seg(t, 13.8, 14.2), { mono:false, size:12 });
     mtChip(D, RX, 1.6, 'обратной нет', seg(t, 14.6, 15.0), { mono:false, color:'#B4573A', bg:PILL_BAD });
   } },
@@ -11239,8 +11245,8 @@ const MT1_SCENES = [
 { title:'Система уравнений', dur:17, poster:9.4,
   beats:[
     { t:.3, text:'Система 2x + y = 5 и x + 3y = 7 — это тоже матрица: A · [x, y] = [5, 7]. А каждое уравнение — прямая на плоскости.', code:'A @ [x, y] == [5, 7]' },
-    { t:5.6, text:'Решение — точка, где прямые пересекаются: x = 1,6 и y = 1,8. NumPy находит её одной командой.', code:'np.linalg.solve(A, [5, 7])   # [1.6, 1.8]' },
-    { t:10.8, text:'Проверим подстановкой: 2·1,6 + 1,8 = 5 и 1,6 + 3·1,8 = 7. Сходится. А если det = 0, прямые параллельны — и решения нет.', code:'A @ [1.6, 1.8]   # array([5., 7.])', hold:4.6 }],
+    { t:5.6, text:'Решение — точка, где прямые пересекаются: x = 1,6 и y = 1,8. NumPy находит её одной командой.', code:'np.linalg.solve(A, [5, 7])  # [1.6, 1.8]' },
+    { t:10.8, text:'Проверка: 2·1,6 + 1,8 = 5 и 1,6 + 3·1,8 = 7. А при det = 0 прямые параллельны — решения нет.', code:'A @ [1.6, 1.8]   # array([5., 7.])', hold:4.6 }],
   hud:t => t < 6.4 ? [['уравнений', '2']] : [['x', '1.6', 'f'], ['y', '1.8', 'f']],
   frame:t => mtCam(t, 17),
   draw(t, D){
@@ -11253,7 +11259,7 @@ const MT1_SCENES = [
       mtClip(D, G.R, [{ pts:[[G.X(1.6), G.Y(0)], [G.X(1.6), G.Y(1.8)], [G.X(0), G.Y(1.8)]], css:'#55607E', w:.02, dash:[4, 4] }], clamp01(ip), 57);
       D.sphere({ x:G.X(1.6), y:G.Y(1.8), z:.1, r:.12 * clamp01(ip) + .03 * Math.sin(t * 5) * gl, color:0x27304A, shadow:false, layer:62 });
       D.text({ x:G.X(1.6), y:G.Y(0) - .5, z:.1, text:'1,6', size:11, mono:true, weight:700, color:C.ink, bg:TAG, alpha:clamp01(ip) });
-      D.text({ x:G.X(0) - .3, y:G.Y(1.8), z:.1, text:'1,8', size:11, mono:true, weight:700, color:C.ink, bg:TAG, alpha:clamp01(ip) });
+      D.text({ x:G.X(0) - .58, y:G.Y(1.8), z:.1, text:'1,8', size:11, mono:true, weight:700, color:C.ink, bg:TAG, alpha:clamp01(ip) });
     }
     const pa = seg(t, 13.8, 14.8);
     if (pa > .01) mtEqLine(D, G, 2, 1, 2, MCSS[0], pa, { dash:[7, 6], a:.7 });
@@ -11263,14 +11269,14 @@ const MT1_SCENES = [
     mtChip(D, RX, 2.3, 'x = 1,6 · y = 1,8', seg(t, 7.0, 7.4), { color:'#FFFFFF', bg:'#27304A' });
     mtChip(D, RX, 1.7, wd ? '2·1,6 + 1,8 = 5 ✓' : '5 ✓', seg(t, 11.2, 11.6), { color:GREEN_INK, bg:PILL_OK, size:12 });
     mtChip(D, RX, 1.15, wd ? '1,6 + 3·1,8 = 7 ✓' : '7 ✓', seg(t, 11.8, 12.2), { color:GREEN_INK, bg:PILL_OK, size:12 });
-    mtChip(D, RX, .5, wd ? 'параллельны → решения нет' : 'нет решения', seg(t, 14.6, 15.0), { mono:false, size:12, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, RX, .68, wd ? 'параллельны → решения нет' : 'нет решения', seg(t, 14.6, 15.0), { mono:false, size:12, color:'#B4573A', bg:PILL_BAD });
   } },
 
 { title:'Собственные векторы', dur:18, poster:10.6,
   beats:[
-    { t:.3, text:'Матрица C = [[2, 1], [1, 2]] поворачивает почти все векторы — посмотри на серые стрелки. Но есть особые направления, которые она только растягивает.', code:'C = np.array([[2, 1], [1, 2]])', hold:3.6 },
-    { t:5.8, text:'Вектор [1, 1] стал [3, 3] — растянулся в 3 раза. Вектор [1, −1] не изменился — растяжение в 1 раз. Это собственные векторы, а числа 3 и 1 — собственные значения.', code:'np.linalg.eig(C)   # λ = 3 и 1', hold:4.4 },
-    { t:11.6, text:'Записывается коротко: C · v = λ · v. На этом построен метод PCA: собственный вектор показывает главное направление, вдоль которого данные разбросаны сильнее всего.', code:'C @ [1, 1]   # = 3 * [1, 1]', hold:3.4 }],
+    { t:.3, text:'Матрица C = [[2, 1], [1, 2]] поворачивает почти все векторы, но особые направления только растягивает.', code:'C = np.array([[2, 1], [1, 2]])', hold:3.6 },
+    { t:5.8, text:'[1, 1] стал [3, 3] (×3), а [1, −1] не изменился (×1). Это собственные векторы, а λ = 3 и 1 — их значения.', code:'np.linalg.eig(C)   # λ = 3 и 1', hold:4.4 },
+    { t:11.6, text:'Формула: C · v = λ · v. На этом стоит PCA: собственный вектор задаёт главное направление разброса данных.', code:'C @ [1, 1]   # = 3 * [1, 1]', hold:3.4 }],
   hud:t => t < 9.4 ? [['C', '[[2, 1], [1, 2]]']] : [['λ₁', '3', 'f'], ['λ₂', '1', 'f']],
   frame:t => mtCam(t, 18),
   draw(t, D){
@@ -11292,19 +11298,19 @@ const MT1_SCENES = [
         D.sphere({ x, y, z:.05, r:.06, color:MC[0], alpha:cl * seg(t, 12.2 + i * .02, 12.5 + i * .02), shadow:false, layer:58 }); });
       mtVec(D, G, [2.6, 2.6], MT_GRN, { k:seg(t, 13.2, 14.0), label:'PC1', lx:.35, ly:.15, layer:62 });
     }
-    mtMat(D, RX, 3.85, MT_CM, seg(t, .8, 1.3), { name:'C' });
-    mtChip(D, RX, 2.75, wd ? 'C·[1, 1] = [3, 3] = 3·[1, 1]' : 'C·v₁ = 3·v₁', seg(t, 9.6, 10.0), { color:GREEN_INK, size:12 });
-    mtChip(D, RX, 2.2, wd ? 'C·[1, −1] = 1·[1, −1]' : 'C·v₂ = 1·v₂', seg(t, 10.0, 10.4), { color:MT_PUR, size:12 });
-    mtChip(D, RX, 1.6, 'λ = 3 и λ = 1', seg(t, 10.6, 11.0), { color:'#FFFFFF', bg:'#27304A' });
-    mtChip(D, RX, 1.0, 'C · v = λ · v', seg(t, 11.8, 12.2), { bg:PILL_HOT });
-    mtChip(D, RX, .4, wd ? 'PCA: главное направление' : 'PCA', seg(t, 13.6, 14.0), { mono:false, size:12, color:GREEN_INK, bg:PILL_OK });
+    mtMat(D, RX, 3.92, MT_CM, seg(t, .8, 1.3), { name:'C' });
+    mtChip(D, RX, 2.86, wd ? 'C·[1, 1] = [3, 3] = 3·[1, 1]' : 'C·v₁ = 3·v₁', seg(t, 9.6, 10.0), { color:GREEN_INK, size:12 });
+    mtChip(D, RX, 2.34, wd ? 'C·[1, −1] = 1·[1, −1]' : 'C·v₂ = 1·v₂', seg(t, 10.0, 10.4), { color:MT_PUR, size:12 });
+    mtChip(D, RX, 1.82, 'λ = 3 и λ = 1', seg(t, 10.6, 11.0), { color:'#FFFFFF', bg:'#27304A' });
+    mtChip(D, RX, 1.30, 'C · v = λ · v', seg(t, 11.8, 12.2), { bg:PILL_HOT });
+    mtChip(D, RX, .80, wd ? 'PCA: главное направление' : 'PCA', seg(t, 13.6, 14.0), { mono:false, size:12, color:GREEN_INK, bg:PILL_OK });
   } },
 
 { title:'Зачем это в ML', dur:17, poster:14.0,
   beats:[
-    { t:.3, text:'В ML почти всё — векторы. Слово, картинку или товар превращают в эмбеддинг — вектор из сотен чисел. Похожие по смыслу объекты получают похожие векторы.', code:"emb = model.encode('кошка')   # 384 числа", hold:3.6 },
-    { t:5.6, text:'Сходство считают косинусом угла — тем самым скалярным произведением. «Кошка» и «котёнок» смотрят почти в одну сторону: косинус 0,9. «Кошка» и «трактор» — почти под прямым углом: 0,1.', code:'cos = a @ b / (norm(a) * norm(b))', hold:3.4 },
-    { t:11.0, text:'Так работает поиск в RAG: запрос превращают в вектор и берут документы с самым большим косинусом. И предсказание модели X @ w — это тоже скалярные произведения.', code:'scores = docs @ query', hold:3.8 }],
+    { t:.3, text:'В ML слово, картинку или товар кодируют эмбеддингом — вектором чисел. Близкие по смыслу векторы похожи.', code:"emb = model.encode('кошка')  # 384", hold:3.6 },
+    { t:5.6, text:'Сходство считают косинусом угла: у «кошки» и «котёнка» cos = 0,90, а с «трактором» почти 90°: cos = 0,10.', code:'cos = a @ b / (norm(a) * norm(b))', hold:3.4 },
+    { t:11.0, text:'Так устроен поиск в RAG: берут документы с наибольшим косинусом к запросу. А X @ w — те же произведения.', code:'scores = docs @ query', hold:3.8 }],
   hud:t => t < 11.4 ? [['измерений', '384']] : [['лучший', 'котёнок · 0.98']],
   frame:t => mtCam(t, 17),
   draw(t, D){
@@ -11427,13 +11433,13 @@ const MT2_SCENES = [
 { title:'Производная — наклон', dur:17.5, poster:8.4,
   beats:[
     { t:.3, text:'Возьмём функцию f(x) = x³ − 3x² + 2. Производная отвечает на вопрос: как быстро меняется функция в этой точке?', code:'f = lambda x: x**3 - 3*x**2 + 2' },
-    { t:5.4, text:'Геометрически производная — это наклон касательной. Едем по графику: где функция растёт, наклон положительный, где падает — отрицательный. Формула наклона: f′(x) = 3x² − 6x.', code:'df = lambda x: 3*x**2 - 6*x', hold:5.6 },
-    { t:11.2, text:'Численно производную считают так: сдвигаемся на маленькое h и смотрим, насколько изменилась функция. Чем меньше h, тем точнее: в точке x = 1 получается −3.', code:'(f(1 + h) - f(1)) / h   # → -3', hold:4.0 }],
+    { t:5.4, text:'Производная — наклон касательной: где график растёт, f′ > 0, где падает — f′ < 0. Здесь f′(x) = 3x² − 6x.', code:'df = lambda x: 3*x**2 - 6*x', hold:5.6 },
+    { t:11.2, text:'Численно берут малый сдвиг h и делят приращение функции на h: при x = 1 наклон сходится к −3.', code:'(f(1 + h) - f(1)) / h   # → -3', hold:4.0 }],
   hud:t => { if (t < 11.6){ const x = mtSweepX(t); return t < 5.8 ? [['f(0)', '2']] : [['x', mtNum(x, 1)], ["f′(x)", mtNum(mtDF(x), 1), 'f']]; }
     const h = mtSecH(t); return [['h', h.toFixed(2)], ['наклон', mtNum((mtF(1 + h) - mtF(1)) / h, 2), 'f']]; },
   frame:t => mtCam(t, 17.5),
   draw(t, D){
-    const A = mAx(-4.0, .55, 5.2, 3.9, [-1.4, 3.4], [-4.5, 4.5]), RX = MT2_RX(), wd = pd6Wide();
+    const A = mAx(-4.0, .75, 5.2, 3.35, [-1.4, 3.4], [-4.5, 4.5]), RX = MT2_RX(), wd = pd6Wide();
     mtAxes(D, A, seg(t, .2, .7), { xt:[-1, 1, 2, 3], yt:[-4, -2, 2, 4], xn:'x', yn:'f(x)' });
     mtCurve(D, A, mtF, -1.4, 3.4, MCSS[0], seg(t, .6, 2.2), { w:.05 });
     const sw = seg(t, 5.8, 6.1) * (1 - seg(t, 11.2, 11.6));
@@ -11466,12 +11472,12 @@ const MT2_SCENES = [
 { title:'Максимум и минимум', dur:17, poster:10.2,
   beats:[
     { t:.3, text:'Нарисуем саму производную f′(x) = 3x² − 6x под графиком. Где f′ выше нуля — функция растёт, где ниже — падает.', hold:4.2 },
-    { t:5.6, text:'Там, где f′ = 0, касательная горизонтальна. Это критические точки x = 0 и x = 2. В нуле функция на вершине — это максимум, f = 2. В двойке — на дне, это минимум, f = −2.', code:'np.roots([3, -6, 0])   # [2., 0.]', hold:4.6 },
+    { t:5.6, text:'Где f′ = 0, касательная горизонтальна (x = 0 и x = 2). В x = 0 максимум f = 2, в x = 2 минимум f = −2.', code:'np.roots([3, -6, 0])   # [2., 0.]', hold:4.6 },
     { t:11.4, text:'Поиск минимума — главная задача обучения: мы ищем веса, при которых ошибка минимальна. А в минимуме производная равна нулю.' }],
   hud:t => t < 6.2 ? [["f′", '3x² − 6x']] : [['max', 'f(0) = 2', 'f'], ['min', 'f(2) = −2', 'f']],
   frame:t => mtCam(t, 17),
   draw(t, D){
-    const A1 = mAx(-4.0, 2.55, 5.2, 2.05, [-1.4, 3.4], [-4.5, 4.5]), A2 = mAx(-4.0, .15, 5.2, 1.8, [-1.4, 3.4], [-4, 12]), RX = MT2_RX(), wd = pd6Wide();
+    const wd = pd6Wide(), A1 = mAx(-4.0, 2.44, 5.2, 1.62, [-1.4, 3.4], [-4.5, 4.5]), A2 = mAx(-4.0, .82, 5.2, 1.34, [-1.4, 3.4], [-4, 12]), RX = wd ? MT2_RX() : 2.82;
     mtAxes(D, A1, seg(t, .2, .7), { xt:[-1, 1, 2, 3], yt:[-4, 4], xn:'x', yn:'f' });
     mtAxes(D, A2, seg(t, .6, 1.1), { xt:[-1, 1, 2, 3], yt:[-3, 6], xn:'x', yn:"f′" });
     const tint = seg(t, 2.4, 3.2), dn = seg(t, .9, 2.2);
@@ -11490,7 +11496,7 @@ const MT2_SCENES = [
       const pulse = i === 1 ? .03 * Math.sin(t * 5) * seg(t, 11.6, 12.0) : 0;
       D.sphere({ x:A1.X(x), y:A1.Y(y), z:.1, r:.1 + pulse, color:i ? MC[3] : MC[2], alpha:a, shadow:false, layer:62 });
       D.sphere({ x:A2.X(x), y:A2.Y(0), z:.1, r:.08, color:0x27304A, alpha:a, shadow:false, layer:62 });
-      D.text({ x:A1.X(x) + (i ? .1 : -.1), y:A1.Y(y) + (i ? -.38 : .38), z:.15, text:nm, size:11, weight:700, color:ink, bg:TAG, alpha:a });
+      D.text({ x:A1.X(x) + (i ? 0 : .62), y:A1.Y(y) + (i ? -.36 : .24), z:.15, text:nm, size:11, weight:700, color:ink, bg:TAG, alpha:a });
     });
     mtChip(D, RX, 4.1, "f′ > 0 → растёт", seg(t, 2.8, 3.2), { mono:false, size:12, color:GREEN_INK, bg:PILL_OK });
     mtChip(D, RX, 3.5, "f′ < 0 → падает", seg(t, 3.2, 3.6), { mono:false, size:12, color:'#B4573A', bg:PILL_BAD });
@@ -11502,37 +11508,36 @@ const MT2_SCENES = [
 
 { title:'Цепное правило', dur:17.5, poster:13.4,
   beats:[
-    { t:.3, text:'Часто функция — это цепочка: сначала u = x² + 1, потом u³. Так устроена g(x) = (x² + 1)³. Подадим x = 1: получим u = 2, а потом g = 8.', code:'g = lambda x: (x**2 + 1)**3', hold:5.2 },
+    { t:.3, text:'Цепочка функций g(x) = (x² + 1)³: сначала u = x² + 1, затем g = u³. При x = 1 получаем u = 2 и g = 8.', code:'g = lambda x: (x**2 + 1)**3', hold:5.2 },
     { t:5.8, text:'Производная цепочки — произведение производных звеньев. Внешнее звено даёт 3u² = 12, внутреннее — 2x = 2.', code:"g'(x) = 3(x² + 1)² · 2x", hold:3.6 },
-    { t:10.8, text:'Перемножаем: g′(1) = 12 · 2 = 24. Нейросеть — очень длинная цепочка таких звеньев, и учится она именно по этому правилу. Это называется обратным распространением ошибки.', code:'loss.backward()   # цепное правило', hold:4.2 }],
+    { t:10.8, text:'Перемножаем звенья: g′(1) = 12 · 2 = 24. Нейросеть — длинная цепочка, и backprop учит её по этому правилу.', code:'loss.backward()   # цепное правило', hold:4.2 }],
   hud:t => t < 5.8 ? [['x', '1', 'i'], ['u', t < 3.4 ? '…' : '2', 'i'], ['g', t < 5.2 ? '…' : '8', 'i']] : [["g′(1)", t < 11.2 ? '?' : '24', 'f']],
   frame:t => mtCam(t, 17.5),
   draw(t, D){
     const wd = pd6Wide(), Y = 3.0, X0 = -3.75, M1 = -1.75, U = .1, M2 = 1.95, X3 = 3.85, mw = wd ? 1.75 : 1.6;
-    const p1 = seg(t, .5, 1.0, backOut), p2 = seg(t, .8, 1.3, backOut);
-    if (p1 > .003) py4Mach(D, M1, Y, mw * p1, .95 * p1, 'u = x² + 1', { labelSize:30 });
-    if (p2 > .003) py4Mach(D, M2, Y, mw * p2, .95 * p2, 'g = u³', { labelSize:32 });
+    const p1 = seg(t, .5, 1.0, backOut), p2 = seg(t, .8, 1.3, backOut), ts = wd ? 12.5 : 11.5;
+    const mach = (x, y, k, txt) => { if (k <= .003) return; py4Mach(D, x, y, mw * k, .95 * k, ''); D.text({ x, y, z:.46, text:txt, size:ts, mono:true, weight:700, color:'#FFFFFF', alpha:clamp01(k) }); };
+    const val = (x, y, w, h, k, txt, tp, gl = 0) => { if (k <= .003) return; pyVal(D, x, y, '', tp, { w:w * k, h:h * k, glow:gl }); D.text({ x, y, z:.36, text:txt, size:ts, mono:true, weight:700, color:C.ink, alpha:clamp01(k) }); };
+    mach(M1, Y, p1, 'u = x² + 1'); mach(M2, Y, p2, 'g = u³');
     D.arrow({ a:[X0 + .55, Y, .3], b:[M1 - mw / 2 - .1, Y, .3], color:'#9AA3B5', alpha:p1 });
     D.arrow({ a:[M1 + mw / 2 + .1, Y, .3], b:[U - .55, Y, .3], color:'#9AA3B5', alpha:p1 });
     D.arrow({ a:[U + .55, Y, .3], b:[M2 - mw / 2 - .1, Y, .3], color:'#9AA3B5', alpha:p2 });
     D.arrow({ a:[M2 + mw / 2 + .1, Y, .3], b:[X3 - .55, Y, .3], color:'#9AA3B5', alpha:p2 });
     const vx = seg(t, 1.6, 2.1, backOut), vu = seg(t, 3.0, 3.5, backOut), vg = seg(t, 4.6, 5.1, backOut);
-    if (vx > .003) pyVal(D, X0, Y, 'x = 1', 'int', { w:1.05 * vx, h:.62 * vx, labelSize:34 });
-    if (vu > .003) pyVal(D, U, Y, 'u = 2', 'int', { w:1.05 * vu, h:.62 * vu, labelSize:34, glow:.3 * hop(vu) });
-    if (vg > .003) pyVal(D, X3, Y, 'g = 8', 'int', { w:1.05 * vg, h:.62 * vg, labelSize:34, glow:.3 * hop(vg) });
+    val(X0, Y, 1.05, .62, vx, 'x = 1', 'int'); val(U, Y, 1.05, .62, vu, 'u = 2', 'int', .3 * hop(vu)); val(X3, Y, 1.05, .62, vg, 'g = 8', 'int', .3 * hop(vg));
     [[2.2, 2.9, X0 + .55, M1 - mw / 2], [3.6, 4.4, U + .55, M2 - mw / 2]].forEach(([a, b, x0, x1]) => {
       const k = seg(t, a, b); if (k > 0 && k < 1) D.sphere({ x:lerp(x0, x1, k), y:Y, z:.45, r:.1, color:MC[1], shadow:false, layer:62 }); });
-    const BY = 1.65, d1 = seg(t, 7.2, 7.7, backOut), d2 = seg(t, 6.2, 6.7, backOut);
-    if (d2 > .003) pyVal(D, M2, BY, wd ? "3u² = 12" : '12', 'float', { w:(wd ? 1.6 : 1.1) * d2, h:.6 * d2, labelSize:32, glow:.3 * winK(t, 6.4, 8.0, .2, .5) });
-    if (d1 > .003) pyVal(D, M1, BY, wd ? '2x = 2' : '2', 'float', { w:(wd ? 1.6 : 1.1) * d1, h:.6 * d1, labelSize:32, glow:.3 * winK(t, 7.4, 9.0, .2, .5) });
-    D.text({ x:M2, y:BY + .55, z:.1, text:wd ? 'внешнее звено' : 'внешнее', size:11, color:C.axis, alpha:d2 });
-    D.text({ x:M1, y:BY + .55, z:.1, text:wd ? 'внутреннее звено' : 'внутреннее', size:11, color:C.axis, alpha:d1 });
+    const BY = 1.72, d1 = seg(t, 7.2, 7.7, backOut), d2 = seg(t, 6.2, 6.7, backOut);
+    val(M2, BY, wd ? 1.6 : 1.1, .6, d2, wd ? "3u² = 12" : '12', 'float', .3 * winK(t, 6.4, 8.0, .2, .5));
+    val(M1, BY, wd ? 1.6 : 1.1, .6, d1, wd ? '2x = 2' : '2', 'float', .3 * winK(t, 7.4, 9.0, .2, .5));
+    D.text({ x:M2, y:BY + .55, z:.1, text:wd ? 'внешнее звено' : 'внешнее', size:11, color:C.axis, alpha:clamp01(d2) });
+    D.text({ x:M1, y:BY + .55, z:.1, text:wd ? 'внутреннее звено' : 'внутреннее', size:11, color:C.axis, alpha:clamp01(d1) });
     const bk = seg(t, 11.0, 11.6);
     D.arrow({ a:[X3 - .1, BY, .3], b:[M2 + (wd ? .9 : .65), BY, .3], color:MT_RED, alpha:bk });
     D.arrow({ a:[M2 - (wd ? .9 : .65), BY, .3], b:[M1 + (wd ? .9 : .65), BY, .3], color:MT_RED, alpha:seg(t, 11.4, 12.0) });
     D.arrow({ a:[M1 - (wd ? .9 : .65), BY, .3], b:[X0 + .65, BY, .3], color:MT_RED, alpha:seg(t, 11.8, 12.4) });
     const res = seg(t, 12.4, 12.9, backOut);
-    if (res > .003) pyVal(D, X0, BY, wd ? '12 · 2 = 24' : '24', 'int', { w:(wd ? 1.6 : 1.0) * res, h:.62 * res, labelSize:32, glow:.35 * hop(res) });
+    val(X0, BY, wd ? 1.6 : 1.0, .62, res, wd ? '12 · 2 = 24' : '24', 'int', .35 * hop(res));
     const nn = seg(t, 13.6, 14.2);
     D.text({ x:0, y:BY - .65, z:.1, text:wd ? '← обратно по цепочке: перемножаем производные звеньев' : '← перемножаем звенья', size:12, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 11.8, 12.3) * (1 - nn) });
     if (nn > .01){
@@ -11541,7 +11546,7 @@ const MT2_SCENES = [
         if (i < 5) D.line({ a:[x + .38, .6, .1], b:[x + .78, .6, .1], color:'#9AA3B5', width:.025, alpha:nn, layer:56 }); }
       D.text({ x:0, y:BY - .65, z:.1, text:wd ? 'нейросеть — длинная цепочка звеньев · backprop' : 'нейросеть · backprop', size:12, color:'#B4573A', bg:PILL_BAD, alpha:nn });
     }
-    mtChip(D, 0, 4.2, t < 6.2 ? 'g(x) = (x² + 1)³' : "g′(x) = 3(x² + 1)² · 2x", seg(t, .4, .8), { size:wd ? 14 : 12 });
+    mtChip(D, 0, 4.02, t < 6.2 ? 'g(x) = (x² + 1)³' : "g′(x) = 3(x² + 1)² · 2x", seg(t, .4, .8), { size:wd ? 14 : 12 });
   } },
 
 { title:'Интеграл — площадь', dur:17.5, poster:13.6,
@@ -11553,7 +11558,7 @@ const MT2_SCENES = [
     return s === null ? [['точно', '2.667', 'f']] : t < 12.2 ? [['n', String(n)], ['сумма', s.toFixed(2), 'f']] : [['трапеции', '2.68', 'f'], ['точно', '2.667', 'f']]; },
   frame:t => mtCam(t, 17.5),
   draw(t, D){
-    const A = mAx(-4.0, .55, 5.0, 3.7, [-.3, 2.4], [-.3, 4.6]), RX = MT2_RX(), sq = x => x * x;
+    const A = mAx(-4.05, .75, pd6Wide() ? 4.95 : 4.55, 3.35, [-.3, 2.4], [-.3, 4.6]), RX = pd6Wide() ? MT2_RX() : 2.55, sq = x => x * x;
     mtAxes(D, A, seg(t, .2, .7), { xt:[1, 2], yt:[1, 2, 3, 4], xn:'x', yn:'f(x)' });
     const ex = seg(t, 1.4, 2.2) * (1 - .7 * seg(t, 5.6, 6.0));
     const pts = []; for (let i = 0; i <= 40; i++){ const x = 2 * i / 40; pts.push([A.X(x), A.Y(sq(x))]); } pts.push([A.X(2), A.Y(0)], [A.X(0), A.Y(0)]);
@@ -11575,11 +11580,11 @@ const MT2_SCENES = [
     mtChip(D, RX, 1.6, pd6Wide() ? '10 трапеций → 2,68' : 'трапеции → 2,68', seg(t, 13.0, 13.4), { color:'#B4573A', bg:'#FDF0E3' });
   } },
 
-{ title:'Градиент — куда круче вверх', dur:18, poster:13.6,
+{ title:'Градиент и чаша', dur:18, poster:13.6,
   beats:[
-    { t:.3, text:'У функции двух переменных график — поверхность. G(x, y) = (x − 3)² + 2(y + 1)² похожа на чашу с дном в точке (3, −1).', code:'G = lambda x, y: (x - 3)**2 + 2*(y + 1)**2', hold:3.2 },
-    { t:5.8, text:'Частная производная — это наклон вдоль одной оси, пока другую не трогаем. В точке (0, 1) по x он равен −6, по y — 8. Вместе они образуют вектор — градиент.', code:'grad = [2*(x - 3), 4*(y + 1)]   # [-6, 8]', hold:4.8 },
-    { t:11.8, text:'Градиент показывает, куда функция растёт быстрее всего, — вверх по склону. Значит, чтобы спуститься на дно, шагаем в обратную сторону, против градиента.', code:'step = -grad', hold:3.2 }],
+    { t:.3, text:'У функции двух переменных график — поверхность. G(x, y) = (x − 3)² + 2(y + 1)² похожа на чашу с дном в точке (3, −1).', code:'G = lambda x, y: (x-3)**2 + 2*(y+1)**2', hold:3.2 },
+    { t:5.8, text:'Частная производная — наклон вдоль одной оси. В точке (0, 1) по x наклон −6, по y равен 8: градиент [−6, 8].', code:'grad = [2*(x-3), 4*(y+1)]  # [-6, 8]', hold:4.8 },
+    { t:11.8, text:'Градиент указывает круче всего вверх. Чтобы спуститься на дно чаши, шагаем в обратную сторону: −∇G.', code:'step = -grad', hold:3.2 }],
   hud:t => t < 6.2 ? [['дно', '(3, −1)']] : [['∂G/∂x', '−6', 'f'], ['∂G/∂y', '8', 'f']],
   frame:t => ({ x:pd6Wide() ? .55 : .15, y:1.25, z:0, w:pd6Wide() ? 7.4 : 5.2, h:5.6, yaw:lerp(.42, .62, t / 18), pitch:.5 }),
   draw(t, D){
@@ -11590,7 +11595,7 @@ const MT2_SCENES = [
     [2, 6, 12, 20].forEach((c, i) => { const pts = []; for (let q = 0; q <= 48; q++){ const f = q / 48 * Math.PI * 2; pts.push(mtBW(3 + Math.sqrt(c) * Math.cos(f), -1 + Math.sqrt(c / 2) * Math.sin(f), .01)); }
       D.poly({ pts, color:'#B3BCCD', width:.018, alpha:fl * seg(t, .8 + i * .2, 1.2 + i * .2), layer:54 }); });
     D.sphere({ x:0, y:.05, z:0, r:.08, color:MC[2], alpha:seg(t, 2.0, 2.4), shadow:false, layer:62 });
-    D.text({ x:.2, y:-.3, z:.4, text:'дно (3, −1)', size:11, weight:700, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 2.2, 2.6) });
+    D.text({ x:.65, y:.24, z:.1, text:'дно (3, −1)', size:11, weight:700, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 2.2, 2.6) });
     const P0 = mtBW(0, 1), F0 = mtBW(0, 1, .02), pa = seg(t, 3.0, 3.5);
     D.sphere({ x:P0[0], y:P0[1] + .09, z:P0[2], r:.11, color:0x27304A, alpha:pa, shadow:false, layer:63 });
     D.line({ a:P0, b:F0, color:'#7D869B', width:.02, dash:true, alpha:pa, layer:56 });
@@ -11605,25 +11610,23 @@ const MT2_SCENES = [
     D.arrow({ a:fx, b:[fx[0] - .6 * gg, .03, fx[2] - .8 * gg], color:MT_PUR, alpha:gg });
     const ng = seg(t, 12.2, 13.0);
     D.arrow({ a:fx, b:[fx[0] + .9 * ng, .03, fx[2] + 1.2 * ng], color:MT_GRN, alpha:ng });
-    const tx = wd ? 3.2 : 0, ty = wd ? 0 : -1.0, CX = (dx, dy) => [tx + dx, ty + dy];
-    const chip = (dy, text, a, o) => { if (a < .01) return; const [x, y] = CX(0, dy); mtChip(D, wd ? x : 0, y, text, a, o); };
-    D.text({ x:wd ? -.2 : 0, y:wd ? 3.35 : 3.1, z:0, text:'G(x, y) = (x − 3)² + 2(y + 1)²', size:wd ? 13 : 11, mono:true, weight:600, color:C.ink, bg:TAG, alpha:seg(t, .8, 1.2) });
+    D.text({ x:wd ? 3.35 : 0, y:wd ? 3.08 : 2.96, z:0, text:'G(x, y) = (x − 3)² + 2(y + 1)²', size:wd ? 12.5 : 11, mono:true, weight:600, color:C.ink, bg:TAG, alpha:seg(t, .8, 1.2) });
     if (wd){
-      mtChip(D, 3.5, 2.55, '∂G/∂x = 2(x − 3) = −6', seg(t, 6.8, 7.2), { color:MCSS[0], size:12 });
-      mtChip(D, 3.5, 2.0, '∂G/∂y = 4(y + 1) = 8', seg(t, 8.2, 8.6), { color:MCSS[1], size:12 });
-      mtChip(D, 3.5, 1.45, '∇G = [−6, 8]', seg(t, 10.0, 10.4), { color:'#FFFFFF', bg:MT_PUR });
-      mtChip(D, 3.5, .9, '−∇G — к дну', seg(t, 12.8, 13.2), { color:'#FFFFFF', bg:'#25804D', mono:false });
+      mtChip(D, 3.45, 2.45, '∂G/∂x = 2(x − 3) = −6', seg(t, 6.8, 7.2), { color:MCSS[0], size:12 });
+      mtChip(D, 3.45, 1.90, '∂G/∂y = 4(y + 1) = 8', seg(t, 8.2, 8.6), { color:MCSS[1], size:12 });
+      mtChip(D, 3.45, 1.35, '∇G = [−6, 8]', seg(t, 10.0, 10.4), { color:'#FFFFFF', bg:MT_PUR });
+      mtChip(D, 3.45, .80, '−∇G — к дну', seg(t, 12.8, 13.2), { color:'#FFFFFF', bg:'#25804D', mono:false });
     } else {
-      chip(.5, '∂G/∂x = −6 · ∂G/∂y = 8', seg(t, 8.2, 8.6), { size:11 });
-      chip(0, '∇G = [−6, 8] · −∇G — к дну', seg(t, 12.8, 13.2), { size:11, color:'#FFFFFF', bg:MT_PUR });
+      mtChip(D, 0, -.20, '∂G/∂x = −6 · ∂G/∂y = 8', winK(t, 8.2, 12.2, .4, .4), { size:11 });
+      mtChip(D, 0, -.20, '∇G = [−6, 8] · −∇G — к дну', seg(t, 12.6, 13.0), { size:11, color:'#FFFFFF', bg:MT_PUR });
     }
   } },
 
-{ title:'Градиентный спуск и шаг', dur:19.5, poster:14.8,
+{ title:'Градиентный спуск', dur:19.5, poster:14.8,
   beats:[
     { t:.3, text:'Градиентный спуск: встаём в точку, считаем градиент и делаем маленький шаг против него. И повторяем, пока не окажемся на дне.', code:'p = p - lr * grad(p)', hold:5.2 },
-    { t:5.8, text:'Размер шага задаёт learning rate. С lr = 0,1 за 20 шагов мы почти у дна (3, −1). А с lr = 0,01 спуск ползёт: за те же 20 шагов не прошли и половины пути.', code:'lr = 0.01   # слишком осторожно', hold:4.2 },
-    { t:12.2, text:'А с lr = 0,8 шаг слишком большой: точку перебрасывает через дно, и с каждым шагом всё дальше — спуск разлетается. Подбор lr — одна из главных настроек обучения.', code:'lr = 0.8   # расходится', hold:3.6 }],
+    { t:5.8, text:'Шаг задаёт learning rate: с lr = 0,1 за 20 шагов мы у дна (3, −1), а с lr = 0,01 не прошли и половины.', code:'lr = 0.01   # слишком осторожно', hold:4.2 },
+    { t:12.2, text:'При lr = 0,8 шаг слишком велик: точку перебрасывает через дно, и спуск расходится. Выбор lr критичен.', code:'lr = 0.8   # расходится', hold:3.6 }],
   hud:t => { const i = t < 5.8 ? 1 : t < 12.2 ? 0 : 2, k = Math.floor(mtGdK(t, i)), p = MT_GD[i][k];
     return [['lr', String(MT_LR[i][0])], ['шаг', String(k)], ['точка', `(${(p[0] + 3).toFixed(1)}, ${(p[1] - 1).toFixed(1)})`]]; },
   frame:t => mtCam(t, 19.5),
@@ -11634,9 +11637,9 @@ const MT2_SCENES = [
       return { pts, fill:css(mixHex(0xEEF2FA, 0xBFD3F7, i / 4)), fa:.9, css:'#A9B7D3', w:.014 }; });
     mtClip(D, G.R, ell, ga, 53);
     D.sphere({ x:G.X(0), y:G.Y(0), z:.06, r:.08, color:MC[2], alpha:ga, shadow:false, layer:60 });
-    D.text({ x:G.X(0) + .5, y:G.Y(0) - .25, z:.1, text:'(3, −1)', size:10, mono:true, weight:700, color:GREEN_INK, alpha:ga });
+    D.text({ x:G.X(0) + .5, y:G.Y(0) - .25, z:.1, text:'(3, −1)', size:11, mono:true, weight:700, color:GREEN_INK, alpha:ga });
     D.sphere({ x:G.X(-7), y:G.Y(6), z:.06, r:.08, color:0x27304A, alpha:ga, shadow:false, layer:60 });
-    D.text({ x:G.X(-7) + .15, y:G.Y(6) + .3, z:.1, text:'старт (−4, 5)', size:10, mono:true, weight:700, color:C.ink, bg:TAG, alpha:ga });
+    D.text({ x:G.X(-7) + .15, y:G.Y(6) + .3, z:.1, text:'старт (−4, 5)', size:11, mono:true, weight:700, color:C.ink, bg:TAG, alpha:ga });
     MT_GD.forEach((path, i) => {
       const k = mtGdK(t, i); if (k <= 0) return;
       const n = Math.floor(k), f = k - n, pts = path.slice(0, n + 1).map(p => [G.X(p[0]), G.Y(p[1])]);
@@ -11660,25 +11663,25 @@ const MT2_SCENES = [
 
 { title:'Зачем это в ML', dur:17.5, poster:14.6,
   beats:[
-    { t:.3, text:'Обучение модели — это градиентный спуск по функции ошибки. Вернёмся к квартирам: ошибка зависит от весов w и b, и по ней мы спускаемся шаг за шагом.', code:'loss = np.mean((w * area + b - price) ** 2)' },
+    { t:.3, text:'Обучение модели — градиентный спуск по функции ошибки loss(w, b): шаг за шагом ищем дно для квартир.', code:'loss = np.mean((w*area + b - price)**2)' },
     { t:5.8, text:'На каждом шаге считаем градиент ошибки по весам и сдвигаем веса против него. Прямая поворачивается к точкам, а ошибка справа падает.', code:'w -= lr * dloss_dw', hold:5.4 },
-    { t:11.6, text:'В нейросети весов миллионы, а градиент считается цепным правилом — обратным распространением ошибки. Но идея та же: производная подсказывает, куда двигаться.', code:'loss.backward()   # PyTorch', hold:3 }],
+    { t:11.6, text:'В нейросети миллионы весов, и градиент считает backprop по цепному правилу — подсказывая шаг каждому весу.', code:'loss.backward()   # PyTorch', hold:3 }],
   hud:t => { const k = Math.floor(mtFitK(t)), p = MT_FIT_PATH[k]; return [['шаг', String(k)], ['w', p[0].toFixed(3)], ['ошибка', p[2].toFixed(2), 'f']]; },
   frame:t => mtCam(t, 17.5),
   draw(t, D){
-    const wd = pd6Wide(), fd = 1 - .94 * seg(t, 11.8, 12.4), A = mAx(-4.15, 1.15, 3.9, 3.0, [20, 105], [2, 14]), L0 = MT_FIT_PATH[0][2], B = mAx(.95, 1.15, 3.55, 3.0, [0, 15], [0, L0 * 1.08]);
-    mFrame(D, A, { a:fd, sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[30, 60, 90], yt:[4, 8, 12], ts:10, xlabel:'площадь', xlA:seg(t, .6, 1), ylabel:'цена', ylA:seg(t, .6, 1), ylOff:.5 });
+    const wd = pd6Wide(), fd = 1 - .94 * seg(t, 11.8, 12.4), A = mAx(-4.15, 1.25, 3.9, 2.65, [20, 105], [2, 14]), L0 = MT_FIT_PATH[0][2], B = mAx(.95, 1.25, 3.30, 2.65, [0, 15], [0, L0 * 1.08]);
+    mFrame(D, A, { a:fd, sp:seg(t, .2, .9), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[30, 60, 90], yt:[4, 8, 12], xlabel:'площадь', xlA:seg(t, .6, 1), ylabel:'цена', ylA:seg(t, .6, 1), ylOff:.5 });
     MT_FL.forEach(([x, y], i) => mDot(D, A, x, y, { a:seg(t, .6 + i * .08, .9 + i * .08) * fd, r:.075, c:0, z:.06 }));
     const kf = mtFitK(t), k = Math.floor(kf), fr = kf - k, P0 = MT_FIT_PATH[k], P1 = MT_FIT_PATH[Math.min(15, k + 1)], w = lerp(P0[0], P1[0], fr), b = MT_FLM[1] - w * MT_FLM[0];
     const la = seg(t, 1.6, 2.2);
     if (la > .01) mLine(D, A, [22, 103], [w * 22 + b, w * 103 + b], { css:MCSS[1], lw:.05, a:la * fd, k:la });
     const ba = seg(t, 2.6, 3.2);
-    mFrame(D, B, { a:ba * fd, sp:ba, spines:{ l:1, b:1 }, ticks:1, xt:[0, 5, 10, 15], yt:[0, Math.round(L0 / 2), Math.round(L0)], ts:10, xlabel:'шаг', ylabel:'ошибка', ylOff:.5 });
+    mFrame(D, B, { a:ba * fd, sp:ba, spines:{ l:1, b:1 }, ticks:1, xt:[0, 5, 10, 15], yt:[0, Math.round(L0 / 2), Math.round(L0)], xlabel:'шаг', ylabel:'ошибка', ylOff:.5 });
     const n = Math.max(1, Math.floor(kf) + 1), xs = [], ys = [];
     for (let i = 0; i < n && i <= 15; i++){ xs.push(i); ys.push(MT_FIT_PATH[i][2]); }
     if (t > 6.2 && xs.length > 1) mLine(D, B, xs, ys, { css:MCSS[3], lw:.04, marker:'o', ms:.05, color:MC[3], a:fd });
     else if (ba > .01) mDot(D, B, 0, L0, { r:.06, c:3, a:ba * fd });
-    mtChip(D, wd ? 2.75 : 2.7, 4.55, 'w −= lr · ∂loss/∂w', seg(t, 6.0, 6.4) * fd, { bg:PILL_HOT, size:wd ? 13 : 11 });
+    mtChip(D, wd ? 2.75 : 2.7, 4.18, 'w −= lr · ∂loss/∂w', seg(t, 6.0, 6.4) * fd, { bg:PILL_HOT, size:wd ? 13 : 11 });
     const nn = seg(t, 12.2, 12.8);
     if (nn > .01){
       const NY = 2.7, sp = 1.16, X = i => (i - 2.5) * sp;
@@ -11802,20 +11805,24 @@ const mtCltN = t => Math.exp(t < 9.7 ? lerp(0, Math.log(5), seg(t, 8.2, 9.2)) : 
 const mtCltF = n => x => x <= 0 ? 0 : Math.exp(n * Math.log(n) + (n - 1) * Math.log(x) - n * x - mtLgamma(n));
 
 const MT3_SCENES = [
-{ title:'Вероятность — доля исходов', dur:18, poster:15.8,
+{ title:'Вероятность события', dur:18, poster:15.8,
   beats:[
-    { t:.3, text:'Бросаем два кубика. Каждая пара — один исход: строка — первый кубик, столбец — второй. Всего 6 · 6 = 36 равновозможных исходов, в клетках — сумма очков.', code:'len(omega)   # 6 * 6 = 36 исходов', hold:4.4 },
-    { t:5.8, text:'Вероятность события — доля подходящих исходов. Сумма 7 выпадает в 6 клетках из 36: P = 6/36 = 1/6, около 17%.', code:'sum(1 for i, j in omega if i + j == 7) / 36', hold:3.8 },
-    { t:11.4, text:'«Хотя бы одна шестёрка» проще посчитать через противоположное событие. Ни одной шестёрки — 5 · 5 = 25 клеток. Значит, остаётся 11, и P = 11/36 ≈ 0,31.', code:'1 - (5/6) ** 2   # 11/36 ≈ 0.31', hold:4.6 }],
+    { t:.3, text:'Два кубика: строка — первый, столбец — второй. Всего 6 · 6 = 36 равновозможных исходов и сумм очков.', code:'len(omega)   # 6 * 6 = 36 исходов', hold:4.4 },
+    { t:5.8, text:'Вероятность события — доля подходящих исходов. Сумма 7 выпадает в 6 клетках из 36: P = 6/36 = 1/6, около 17%.', code:'sum(i + j == 7 for i, j in omega) / 36', hold:3.8 },
+    { t:11.4, text:'«Хотя бы одна 6» проще считать от противного: без шестёрок 5 · 5 = 25 клеток, остаётся 11, P = 11/36 ≈ 0,31.', code:'1 - (5/6) ** 2   # 11/36 ≈ 0.31', hold:4.6 }],
   hud:t => t < 5.8 ? [['исходов', '36', 'i']] : t < 11.4 ? [['сумма = 7', '6 из 36'], ['P', '0.167', 'f']] : [['хотя бы одна 6', '11 из 36'], ['P', '0.306', 'f']],
   frame:t => mtCam(t, 18),
   draw(t, D){
     const wd = pd6Wide(), RX = MT3_RX(), S = .6, X = c => -1.55 + (c - 2.5) * S, Y = r => 2.3 + (2.5 - r) * S;
     const k7 = winK(t, 6.4, 11.8, .5, .4), kN = seg(t, 12.2, 12.8), k6 = seg(t, 14.0, 14.6);
+    const ds = wd ? 12 : 11;
     for (let i = 0; i < 6; i++){
       const a = seg(t, .4 + i * .08, .8 + i * .08, backOut); if (a < .003) continue;
-      D.box({ x:X(i), y:Y(-1) - .05, z:0, w:.46 * a, h:.46 * a, d:.3, color:0xFFFFFF, label:String(i + 1), labelSize:46, round:.6, shadow:false });
-      D.box({ x:X(-1) - .05, y:Y(i), z:0, w:.46 * a, h:.46 * a, d:.3, color:0xFFFFFF, label:String(i + 1), labelSize:46, round:.6, shadow:false });
+      const ca = clamp01(a);
+      D.box({ x:X(i), y:Y(-1) - .05, z:0, w:.46 * a, h:.46 * a, d:.24, color:0xFFFFFF, round:.6, shadow:false });
+      D.text({ x:X(i), y:Y(-1) - .05, z:.18, text:String(i + 1), size:ds, mono:true, weight:700, color:C.ink, alpha:ca });
+      D.box({ x:X(-1) - .05, y:Y(i), z:0, w:.46 * a, h:.46 * a, d:.24, color:0xFFFFFF, round:.6, shadow:false });
+      D.text({ x:X(-1) - .05, y:Y(i), z:.18, text:String(i + 1), size:ds, mono:true, weight:700, color:C.ink, alpha:ca });
     }
     const la = seg(t, .9, 1.3);
     D.text({ x:X(-1) - .05, y:Y(-1) - .05, z:.1, text:'+', size:16, weight:700, color:C.muted, alpha:la });
@@ -11823,9 +11830,10 @@ const MT3_SCENES = [
     D.text({ x:X(-1) - .52, y:2.3, z:.1, text:'первый кубик', size:11, color:C.axis, alpha:la, rot:-Math.PI / 2 });
     for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++){
       const a = seg(t, 1.2 + (r + c) * .07, 1.6 + (r + c) * .07, backOut); if (a < .003) continue;
-      const s = r + c + 2, is7 = s === 7, has6 = r === 5 || c === 5;
+      const s = r + c + 2, is7 = s === 7, has6 = r === 5 || c === 5, ba = is7 ? 1 : 1 - .5 * k7;
       const col = mixHex(mixHex(0xEEF1F6, C.orange, is7 ? k7 : 0), has6 ? C.green : 0xC9D6F2, has6 ? k6 : kN);
-      D.box({ x:X(c), y:Y(r), z:0, w:.52 * a, h:.52 * a, d:.16, color:col, alpha:is7 ? 1 : 1 - .5 * k7, label:String(s), labelSize:40, round:.5, shadow:false, glow:is7 ? .3 * hop(seg(t, 6.6, 7.8)) : 0 });
+      D.box({ x:X(c), y:Y(r), z:0, w:.52 * a, h:.52 * a, d:.16, color:col, alpha:ba, round:.5, shadow:false, glow:is7 ? .3 * hop(seg(t, 6.6, 7.8)) : 0 });
+      D.text({ x:X(c), y:Y(r), z:.14, text:String(s), size:ds, mono:true, weight:700, color:C.ink, alpha:clamp01(a) * ba });
     }
     mtChip(D, RX, 3.75, '|Ω| = 6 · 6 = 36', seg(t, 3.0, 3.4));
     const b2 = winK(t, 7.0, 12.0, .4, .4);
@@ -11836,15 +11844,15 @@ const MT3_SCENES = [
     mtChip(D, RX, 1.9, 'P = 11/36 ≈ 0,31', seg(t, 15.2, 15.6), { bg:PILL_HOT });
   } },
 
-{ title:'Условная вероятность и Байес', dur:19.5, poster:16.6,
+{ title:'Формула Байеса', dur:19.5, poster:16.6,
   beats:[
-    { t:.3, text:'Болезнь есть у 1% людей. Тест находит 95% больных, но и у 5% здоровых даёт «+». Возьмём 2000 человек: больных 20, тест поймает 19. И ещё у 99 здоровых сработает зря.', code:'prev, sens, fpr = 0.01, 0.95, 0.05', hold:5.0 },
-    { t:6.0, text:'Тест показал «+». Какова вероятность, что человек болен? Соберём всех с «+»: их 118, а больных среди них только 19. Это 16% — так работает формула Байеса.', code:'p_sick = prev * sens / p_pos   # 0.16', hold:3.8 },
-    { t:12.4, text:'Если болезнь встречается у 10%, тот же тест даёт уже 68%: 190 больных из 280 с «+». Ответ зависит от базовой частоты — без неё точность теста ничего не говорит.', code:'bayes(0.10, 0.95, 0.05)   # 0.68', hold:4.6 }],
+    { t:.3, text:'Болезнь у 1%, точность теста 95%, ложных «+» 5%. Из 2000 людей больных 20 (тест даст 19 «+») и 99 ложных «+».', code:'prev, sens, fpr = 0.01, 0.95, 0.05', hold:5.0 },
+    { t:6.0, text:'Среди всех 118 людей с «+» реально больны только 19 — это 16%. Так формула Байеса учитывает редкую частоту.', code:'p_sick = prev * sens / p_pos   # 0.16', hold:3.8 },
+    { t:12.4, text:'При частоте болезни 10% тот же тест даёт 190 больных из 280 с «+» — уже 68%. Базовая частота меняет ответ.', code:'bayes(0.10, 0.95, 0.05)   # 0.68', hold:4.6 }],
   hud:t => t < 6.0 ? [['людей', '2000', 'i'], ['болеют', t < 2.0 ? '…' : '20', 'i']] : t < 12.4 ? [['с «+»', '118', 'i'], ['P(болен | +)', t < 9.2 ? '?' : '0.16', 'f']] : [['болеют', '10%'], ['P(болен | +)', t < 16.4 ? '?' : '0.68', 'f']],
   frame:t => mtCam(t, 19.5),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .15, sp = .075, s = t < 13.0 ? 0 : 1, st = MT_BAY[s];
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .15 : 2.86, sp = .075, s = t < 13.0 ? 0 : 1, st = MT_BAY[s];
     const kS = seg(t, 1.8, 2.4), kT = seg(t, 3.8, 4.4), kB = seg(t, 12.3, 13.0), kC = seg(t, 13.0, 13.6);
     const kD = s === 0 ? seg(t, 6.3, 6.9) * (1 - kB) : seg(t, 14.0, 14.6), items = [];
     for (let i = 0; i < 2000; i++){
@@ -11868,23 +11876,23 @@ const MT3_SCENES = [
     mtChip(D, RX, 2.05, (wd ? `P(болен | +) = ${n[3]} ≈ ` : 'P ≈ ') + n[4], al[3], { bg:PILL_HOT });
   } },
 
-{ title:'Биномиальное распределение', dur:19, poster:13.4,
+{ title:'Биномиальный закон', dur:19, poster:13.4,
   beats:[
-    { t:.3, text:'Монету бросают 10 раз, X — число орлов. Шарик на доске делает то же: на каждой развилке случайно уходит влево или вправо. Десять развилок — десять бросков, а лунка — число орлов.', code:'flips = rng.random((50_000, 10)) < 0.5', hold:6.4 },
-    { t:9.6, text:'Шарики сложились в биномиальное распределение. Чаще всего выпадает 5 орлов — P ≈ 0,25. Семь и больше — уже 0,17. Среднее E = n · p = 5.', code:'math.comb(10, 5) / 2**10   # 0.246', hold:3.6 },
-    { t:14.2, text:'Если монета нечестная и орёл выпадает с вероятностью 0,7, гора съезжает вправо: среднее 7, а семь орлов и больше выпадут уже в 65% случаев.', code:'stats.binom(10, 0.7).sf(6)   # 0.650', hold:2.8 }],
+    { t:.3, text:'10 бросков монеты: X — число орлов. На доске Гальтона шарик 10 раз случайно уходит влево/вправо в лунку X.', code:'flips = rng.random((50_000, 10)) < 0.5', hold:6.4 },
+    { t:9.6, text:'Сложилось биномиальное распределение: чаще всего 5 орлов (P ≈ 0,25), 7 и выше — 0,17. Среднее E = n·p = 5.', code:'math.comb(10, 5) / 2**10   # 0.246', hold:3.6 },
+    { t:14.2, text:'Для нечестной монеты с p = 0,7 пик сдвигается к E = 7, а 7 и больше орлов выпадают уже в 65% серий.', code:'stats.binom(10, 0.7).sf(6)   # 0.650', hold:2.8 }],
   hud:t => { if (t < 9.6){ let n = 0; for (const b of MT_GAL) if (t >= b.t0 + 1.2) n++; return [['шариков', String(n), 'i']]; }
     return t < 14.2 ? [['P(X = 5)', '0.246', 'f'], ['P(X ≥ 7)', '0.172', 'f']] : [['p', '0.7', 'f'], ['P(X ≥ 7)', '0.650', 'f']]; },
   frame:t => mtCam(t, 19),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .2, G = MT_GB, ga = seg(t, .2, .8), kG = seg(t, 11.6, 12.2), km = seg(t, 14.6, 15.8);
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .2 : 2.82, G = MT_GB, ga = seg(t, .2, .8), kG = seg(t, 11.6, 12.2), km = seg(t, 14.6, 15.8);
     const pegs = [];
     for (let r = 0; r < 10; r++) for (let i = 0; i <= r; i++) pegs.push([G.X + (i - r / 2) * G.DX, G.TOP - r * G.DY, '#8C95A8', ga * seg(t, .2 + r * .04, .6 + r * .04), .035]);
     mtDots(D, pegs, 57);
     for (let k = 0; k <= 11; k++){ const x = G.X + (k - 5.5) * G.DX; D.line({ a:[x, G.BASE, 0], b:[x, G.BASE + 1.55, 0], color:'#C9D0DC', width:.02, alpha:ga, layer:55 }); }
     D.line({ a:[G.X - 5.5 * G.DX, G.BASE, 0], b:[G.X + 5.5 * G.DX, G.BASE, 0], color:'#7D869B', width:.025, alpha:ga, layer:55 });
-    for (let k = 0; k <= 10; k++) D.text({ x:G.X + (k - 5) * G.DX, y:G.BASE - .22, z:0, text:String(k), size:10, color:C.muted, weight:500, alpha:ga });
-    D.text({ x:G.X - 6 * G.DX, y:G.BASE - .22, z:0, text:'орлов:', size:10, color:C.muted, alpha:ga, align:'right' });
+    for (let k = 0; k <= 10; k++) D.text({ x:G.X + (k - 5) * G.DX, y:G.BASE - .22, z:0, text:String(k), size:11, color:C.muted, weight:500, alpha:ga });
+    D.text({ x:G.X - 6 * G.DX, y:G.BASE - .22, z:0, text:'орлов:', size:11, color:C.muted, alpha:ga, align:'right' });
     const cnt = new Array(11).fill(0), balls = [];
     for (const b of MT_GAL){ if (t >= b.t0 + 1.2) cnt[b.h]++; else { const p = mtBall(b, t); if (p) balls.push([p[0], p[1], MCSS[0], 1, .055]); } }
     mtDots(D, balls, 59);
@@ -11896,7 +11904,7 @@ const MT3_SCENES = [
     if (ta > .01) for (let k = 0; k <= 10; k++){ const x = G.X + (k - 5) * G.DX, y = G.BASE + lerp(MT_B5[k], MT_B7[k], km) * G.HS;
       D.line({ a:[x - G.DX * .42, y, .15], b:[x + G.DX * .42, y, .15], color:'#27304A', width:.03, alpha:ta, layer:60 }); }
     D.line({ a:[G.X + 5.75 * G.DX, G.BASE + 1.75, .15], b:[G.X + 6.45 * G.DX, G.BASE + 1.75, .15], color:'#27304A', width:.03, alpha:ta, layer:60 });
-    D.text({ x:G.X + 6.65 * G.DX, y:G.BASE + 1.75, z:.1, text:wd ? 'теория' : 'теор.', size:10, color:C.ink, alpha:ta, align:'left' });
+    D.text({ x:G.X + 6.65 * G.DX, y:G.BASE + 1.75, z:.1, text:wd ? 'теория' : 'теор.', size:11, color:C.ink, alpha:ta, align:'left' });
     const sw = mtSwap(t, 14.4), b3 = t >= 14.4;
     mtChip(D, RX, 3.9, b3 ? 'X ~ Bin(10; 0,7)' : 'X ~ Bin(10; 0,5)', seg(t, 1.4, 1.8) * sw, { bg:PILL_HOT });
     mtChip(D, RX, 3.3, wd ? 'развилка = бросок монеты' : 'развилка = бросок', winK(t, 2.4, 9.8, .4, .4), { mono:false, size:11, color:C.axis });
@@ -11905,11 +11913,11 @@ const MT3_SCENES = [
     mtChip(D, RX, 2.1, b3 ? 'E = 7 · σ ≈ 1,45' : 'E = 5 · σ ≈ 1,58', seg(t, 12.8, 13.2) * sw);
   } },
 
-{ title:'Плотность и правило трёх сигм', dur:18.5, poster:15.8,
+{ title:'Правило трёх сигм', dur:18.5, poster:15.8,
   beats:[
-    { t:.3, text:'У непрерывной величины значений бесконечно много, поэтому её описывает плотность. Чем больше выборка, тем точнее гистограмма повторяет форму плотности: равномерной, экспоненциальной, нормальной.', code:'stats.norm(0, 1).rvs(size=100_000)', hold:6.2 },
-    { t:7.0, text:'Вероятность попасть в отрезок — это площадь под плотностью. У нормального распределения между −σ и +σ лежит 68% значений.', code:'stats.norm.cdf(1) - stats.norm.cdf(-1)   # 0.683', hold:2.4 },
-    { t:12.2, text:'Между ±2σ — 95%, между ±3σ — 99,7%. Значение дальше трёх сигм — большая редкость: так находят выбросы и аномалии.', code:'np.mean(np.abs(x) < 3)   # 0.997', hold:3.8 }],
+    { t:.3, text:'Непрерывную величину задаёт плотность: с ростом выборки гистограмма сходится к гладкой кривой плотности.', code:'stats.norm(0, 1).rvs(size=100_000)', hold:6.2 },
+    { t:7.0, text:'Вероятность отрезка — площадь под плотностью. У нормального закона в [−σ, +σ] лежит 68,3% значений.', code:'norm.cdf(1) - norm.cdf(-1)   # 0.683', hold:2.4 },
+    { t:12.2, text:'В пределах ±2σ лежит 95,4%, в ±3σ — 99,7%. Точки дальше трёх сигм редки — так ищут выбросы и аномалии.', code:'np.mean(np.abs(x) < 3)   # 0.997', hold:3.8 }],
   hud:t => t < 7.0 ? [['n', t < 2.6 ? '100' : t < 4.2 ? '1 000' : '100 000', 'i']] : t < 12.2 ? [['P(−σ < X < σ)', '0.683', 'f']] : [['±2σ', '0.954', 'f'], ['±3σ', '0.997', 'f']],
   frame:t => mtCam(t, 18.5),
   draw(t, D){
@@ -11918,7 +11926,7 @@ const MT3_SCENES = [
       const big = i === 2, k = big ? km : 0, a = big ? 1 : fo; if (a < .01) return;
       const A = mAx(lerp(-4.35 + i * 3.05, -3.4, k), lerp(1.55, 1.1, k), lerp(2.6, 6.8, k), lerp(2.0, 3.0, k), d.xr, d.yr);
       const fa = seg(t, .3 + i * .2, .8 + i * .2) * a, bt = big && k > .5;
-      mFrame(D, A, { a:fa, spines:{ l:1, b:1 }, xt:bt ? [-3, -2, -1, 0, 1, 2, 3] : d.xt, xtl:bt ? mtSig : undefined, ts:10 });
+      mFrame(D, A, { a:fa, spines:{ l:1, b:1 }, xt:bt ? [-3, -2, -1, 0, 1, 2, 3] : d.xt, xtl:bt ? mtSig : undefined });
       D.text({ x:A.cx, y:A.y1 + .32, z:.1, text:wd ? d.name : d.short, size:wd ? 12 : 11, weight:700, color:C.ink, alpha:fa * (1 - k) });
       const H = MT_CONT[i], hA = ha * a * (1 - .88 * seg(t, 6.4, 7.0));
       if (hA > .01) for (let b = 0; b < H.nb; b++){
@@ -11941,15 +11949,15 @@ const MT3_SCENES = [
     mtChip(D, A.X(2.85), A.Y(.2), wd ? 'дальше 3σ — выброс?' : 'выброс?', seg(t, 15.4, 15.8), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
   } },
 
-{ title:'Корреляция и зависимость', dur:19, poster:16.2,
+{ title:'Корреляция и связь', dur:19, poster:16.2,
   beats:[
-    { t:.3, text:'Две величины: X и Y = 2X + шум. Облако вытянуто вдоль прямой: когда X выше среднего, Y обычно тоже. Ковариация положительна, а корреляция r ≈ 0,89 — она всегда от −1 до 1.', code:'np.corrcoef(X, Y)[0, 1]   # 0.89', hold:5.4 },
-    { t:6.4, text:'Добавляем шума — облако расплывается, и корреляция падает: 0,71, потом 0,45. Корреляция показывает, насколько плотно точки ложатся на прямую.', code:'Y = 2 * X + rng.normal(0, 4, n)   # r = 0.45', hold:5.0 },
-    { t:12.6, text:'А здесь W = X²: W целиком зависит от X, но r ≈ 0 — подъём справа гасит спуск слева. Нулевая корреляция не значит независимость: она видит только линейную связь.', code:'np.corrcoef(X, X**2)[0, 1]   # ≈ 0', hold:3.4 }],
+    { t:.3, text:'Пусть Y = 2X + шум: облако вытянуто вдоль прямой, ковариация > 0, а корреляция Пирсона r ≈ 0,89 (из [−1, 1]).', code:'np.corrcoef(X, Y)[0, 1]   # 0.89', hold:5.4 },
+    { t:6.4, text:'Увеличим шум — облако расплывается, r падает до 0,71 и 0,45: корреляция меряет плотность вокруг прямой.', code:'Y = 2*X + rng.normal(0, 4, n)  # r=0.45', hold:5.0 },
+    { t:12.6, text:'Для W = X² связь точная, но r ≈ 0: ветви параболы гасят друг друга. Корреляция видит только линейную связь.', code:'np.corrcoef(X, X**2)[0, 1]   # ≈ 0', hold:3.4 }],
   hud:t => { const r0 = mtCorr(MT_COR.X, mtCorY(t)), r = Math.abs(r0) < .005 ? 0 : r0; return t < 12.6 ? [['D(ε)', String(Math.round(mtCorV(t))), 'i'], ['r', r.toFixed(2), 'f']] : [['r', r.toFixed(2), 'f']]; },
   frame:t => mtCam(t, 19),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .15, A = mAx(-3.6, .8, 4.6, 3.7, [-3.3, 3.3], [-12, 12]), ga = seg(t, .2, .8);
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .15 : 2.95, A = mAx(-3.6, .88, 4.6, 3.20, [-3.3, 3.3], [-12, 12]), ga = seg(t, .2, .8);
     mtPanel(D, [A.x0, A.y0, A.x1, A.y1], ga);
     mtAxes(D, A, ga, { xt:[-2, 2], yt:[-8, 8], xn:'X', yn:t < 13.4 ? 'Y' : 'W' });
     const ys = mtCorY(t), items = [];
@@ -11965,18 +11973,18 @@ const MT3_SCENES = [
     mtChip(D, RX, 1.55, wd ? 'r ≈ 0, но связь полная' : 'r ≈ 0, связь есть', seg(t, 15.4, 15.8), { mono:false, size:12, weight:700, color:'#B4573A', bg:PILL_BAD });
   } },
 
-{ title:'Закон больших чисел и ЦПТ', dur:19.5, poster:15.2,
+{ title:'ЗБЧ и теорема ЦПТ', dur:19.5, poster:15.2,
   beats:[
-    { t:.3, text:'Закон больших чисел: бросаем монету и следим за долей орлов. Сначала доля скачет, но с ростом числа бросков все пять опытов сходятся к 0,5. Разброс тает как 0,5 / √n.', code:'np.cumsum(flips) / np.arange(1, N + 1)', hold:5.6 },
-    { t:6.4, text:'Центральная предельная теорема — про форму. Берём кривое экспоненциальное распределение и считаем средние по n чисел. Уже при n = 5 средние ложатся колоколом, а при 30 — почти нормально.', code:'rng.exponential(1, (10_000, 30)).mean(axis=1)', hold:5.2 },
-    { t:12.6, text:'Чем больше n, тем колокол уже: σ / √n — 0,45 при n = 5 и 0,1 при n = 100. Чтобы оценка стала вдвое точнее, данных нужно вчетверо больше.', code:'sigma / np.sqrt(n)   # 0.1 при n = 100', hold:3.4 }],
+    { t:.3, text:'Закон больших чисел: доля орлов в сериях сначала скачет, но с ростом n сходится к 0,5 с коридором ±0,5/√n.', code:'np.cumsum(flips) / np.arange(1, N + 1)', hold:5.6 },
+    { t:6.4, text:'ЦПТ: берём скошенное Exp(1) и усредняем по n чисел. Уже при n = 5 средние дают колокол, при 30 — нормальный.', code:'rng.exponential(1, (9999, 30)).mean(1)', hold:5.2 },
+    { t:12.6, text:'Ширина колокола σ/√n: 0,45 при n = 5 и 0,10 при n = 100. Для точности вдвое выше нужно вчетверо больше данных.', code:'sigma / np.sqrt(n)   # 0.1 при n = 100', hold:3.4 }],
   hud:t => { if (t < 6.4) return [['бросков', String(Math.round(10 ** (4 * seg(t, 1.0, 5.4, linear))))]];
     const n = Math.round(mtCltN(t)); return [['n', String(n), 'i'], ['σ среднего', (1 / Math.sqrt(n)).toFixed(2), 'f']]; },
   frame:t => mtCam(t, 19.5),
   draw(t, D){
     const wd = pd6Wide(), fd = 1 - .6 * seg(t, 6.2, 6.8);
-    const A = mAx(-4.1, 1.2, 3.85, 3.0, [0, 4], [0, 1]), B = mAx(1.0, 1.2, 3.5, 3.0, [0, 3], [0, 4.3]);
-    mFrame(D, A, { a:fd, sp:seg(t, .2, .8), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[0, 1, 2, 3, 4], xtl:v => ['1', '10', '100', '1000', '10⁴'][v], yt:[0, .5, 1], ytl:v => mtNum(v, v === .5 ? 1 : 0), ts:10, xlabel:'бросков', ylabel:'доля орлов', ylOff:.5 });
+    const A = mAx(-4.1, 1.40, 3.85, 2.48, [0, 4], [0, 1]), B = mAx(1.0, 1.40, 3.45, 2.48, [0, 3], [0, 4.3]);
+    mFrame(D, A, { a:fd, sp:seg(t, .2, .8), spines:{ l:1, b:1 }, ticks:seg(t, .5, .9), xt:[0, 1, 2, 3, 4], xtl:v => ['1', '10', '100', '1000', '10⁴'][v], yt:[0, .5, 1], ytl:v => mtNum(v, v === .5 ? 1 : 0), xlabel:'бросков', ylabel:'доля орлов', ylOff:.5 });
     const kx = 4 * seg(t, 1.0, 5.4, linear), fa = seg(t, 4.2, 5.0) * fd;
     if (fa > .01){ const up = [], dn = [];
       for (let i = 0; i <= 60; i++){ const lx = 4 * i / 60, e = .5 / Math.sqrt(10 ** lx); up.push([A.X(lx), A.Y(Math.min(1, .5 + e))]); dn.push([A.X(lx), A.Y(Math.max(0, .5 - e))]); }
@@ -11985,30 +11993,32 @@ const MT3_SCENES = [
     MT_LLN.forEach((run, i) => { const pts = run.filter(p => p[0] <= kx).map(p => [A.X(p[0]), A.Y(p[1])]); if (pts.length > 1) mtClip(D, [A.x0, A.y0 - .05, A.x1, A.y1 + .05], [{ pts, css:MCSS[i], w:.028 }], fd, 57); });
     mtChip(D, A.X(2.9), A.Y(.86), '±0,5 / √n', seg(t, 4.8, 5.2) * fd, { size:11 });
     const ba = seg(t, 6.4, 7.0), n = mtCltN(t), f = mtCltF(n);
-    mFrame(D, B, { a:ba, sp:ba, spines:{ l:1, b:1 }, xt:[0, 1, 2, 3], yt:[0, 1, 2, 3, 4], ts:10, xlabel:'среднее выборки', ylabel:'плотность', ylOff:.45 });
+    mFrame(D, B, { a:ba, sp:ba, spines:{ l:1, b:1 }, xt:[0, 1, 2, 3], yt:[0, 1, 2, 3, 4], xlabel:'среднее выборки', ylabel:'плотность', ylOff:.45 });
     if (ba > .01){
       mtArea(D, B, f, .005, 3, '#F4A766', ba, { n:120, fa:.45 });
       mtCurve(D, B, f, .005, 3, MCSS[1], 1, { a:ba, n:160, w:.04, layer:58 });
       D.line({ a:[B.X(1), B.y0, .03], b:[B.X(1), B.y1, .03], color:'#7D869B', width:.02, dash:true, alpha:ba, layer:57 });
-      D.text({ x:B.X(1) + .1, y:B.y1 + .15, z:.1, text:'E = 1', size:10, color:C.muted, alpha:ba, align:'left' });
+      D.text({ x:B.X(1) + .1, y:B.y1 + .12, z:.1, text:'E = 1', size:11, color:C.muted, alpha:ba, align:'left' });
     }
     const lab = t < 8.7 ? (wd ? 'n = 1: исходное, кривое' : 'n = 1') : t < 10.7 ? 'n = 5 · σ ≈ 0,45' : t < 13.5 ? 'n = 30 · σ ≈ 0,18' : 'n = 100 · σ = 0,1';
-    mtChip(D, B.X(2.15), B.Y(3.75), lab, ba * mtSwap(t, 8.7) * mtSwap(t, 10.7) * mtSwap(t, 13.5), { size:12 });
-    mtChip(D, 0, 4.62, wd ? 'вдвое точнее → вчетверо больше данных' : 'точнее ×2 → данных ×4', seg(t, 15.0, 15.4), { mono:false, size:12, weight:700, bg:PILL_HOT });
+    mtChip(D, B.X(wd ? 2.05 : 1.70), B.Y(3.75), lab, ba * mtSwap(t, 8.7) * mtSwap(t, 10.7) * mtSwap(t, 13.5), { size:12 });
+    mtChip(D, 0, 4.20, wd ? 'вдвое точнее → вчетверо больше данных' : 'точнее ×2 → данных ×4', seg(t, 15.0, 15.4), { mono:false, size:12, weight:700, bg:PILL_HOT });
   } },
 
 { title:'Зачем это в ML', dur:18.5, poster:15.8,
   beats:[
-    { t:.3, text:'Классификатор отвечает вероятностями. Модель оттока говорит: этот клиент уйдёт с вероятностью 0,92 и останется с 0,08. Вместе — единица, а решение принимают по порогу.', code:'model.predict_proba(X)   # [[0.08, 0.92]]', hold:5.2 },
-    { t:6.2, text:'Учится модель по log-loss: штраф — минус логарифм вероятности верного ответа. Если клиент и правда ушёл, штраф 0,08. Если остался — модель уверенно ошиблась, и штраф 2,5.', code:'log_loss = -np.log(p_true)', hold:4.8 },
-    { t:12.0, text:'А Байес напоминает о базовой частоте. Если мошенников 1%, детектор с той же точностью, что тест из задачи, поднимет 118 тревог — и только 19 из них верные. Эта доля — precision.', code:'precision_score(y_true, y_pred)   # 0.16', hold:4.2 }],
+    { t:.3, text:'Модель оттока выдаёт вероятности: 0,92 за уход и 0,08 что останется (в сумме 1). Класс выбирают по порогу.', code:'model.predict_proba(X)  # [0.08, 0.92]', hold:5.2 },
+    { t:6.2, text:'Обучает модель log-loss = −log(p): если клиент ушёл, штраф мал (0,08), а за уверенную ошибку — велик (2,53).', code:'log_loss = -np.log(p_true)', hold:4.8 },
+    { t:12.0, text:'По Байесу при 1% мошенников детектор поднимет 118 тревог, но верных лишь 19: precision = 19/118 ≈ 16%.', code:'precision_score(y_true, y_pred)   # 0.16', hold:4.2 }],
   hud:t => t < 6.2 ? [['P(уйдёт)', '0.92', 'f'], ['P(останется)', '0.08', 'f']] : t < 12.0 ? [['штраф: ушёл', '0.08', 'f'], ['остался', '2.53', 'f']] : [['precision', '0.16', 'f']],
   frame:t => mtCam(t, 18.5),
   draw(t, D){
     const wd = pd6Wide(), fd = 1 - .94 * seg(t, 12.0, 12.6);
     const ca = seg(t, .4, 1.0, backOut), ma = seg(t, .8, 1.4, backOut);
-    if (ca > .003) D.box({ x:-3.6, y:3.75, z:0, w:1.15 * ca, h:.62 * ca, d:.3, color:0xEEF1F6, alpha:fd, label:'клиент', labelSize:30, round:.5, shadow:false });
-    if (ma > .003) py4Mach(D, -1.6, 3.75, 1.4 * ma, .75 * ma, 'модель', { labelSize:30, alpha:fd });
+    if (ca > .003){ D.box({ x:-3.6, y:3.75, z:0, w:1.15 * ca, h:.62 * ca, d:.3, color:0xEEF1F6, alpha:fd, round:.5, shadow:false });
+      D.text({ x:-3.6, y:3.75, z:.22, text:'клиент', size:12, weight:700, color:C.ink, alpha:clamp01(ca) * fd }); }
+    if (ma > .003){ py4Mach(D, -1.6, 3.75, 1.4 * ma, .75 * ma, '', { alpha:fd });
+      D.text({ x:-1.6, y:3.75, z:.46, text:'модель', size:12, weight:700, color:'#FFFFFF', alpha:clamp01(ma) * fd }); }
     D.arrow({ a:[-2.98, 3.75, .3], b:[-2.4, 3.75, .3], color:'#9AA3B5', alpha:ma * fd });
     D.arrow({ a:[-1.6, 3.3, .3], b:[-1.6, 3.0, .3], color:'#9AA3B5', alpha:seg(t, 1.6, 2.0) * fd });
     const x0 = -4.3, L = 3.8, gb = seg(t, 2.0, 3.0);
@@ -12019,9 +12029,9 @@ const MT3_SCENES = [
     });
     const th = seg(t, 3.6, 4.2) * fd;
     D.line({ a:[x0 + L * .5, 1.3, .2], b:[x0 + L * .5, 2.95, .2], color:'#7D869B', width:.025, dash:true, alpha:th, layer:60 });
-    D.text({ x:x0 + L * .5, y:1.08, z:.1, text:'порог 0,5', size:10, color:C.muted, alpha:th });
+    D.text({ x:x0 + L * .5, y:1.12, z:.1, text:'порог 0,5', size:11, color:C.muted, alpha:th });
     const B = mAx(1.0, 1.2, 3.4, 3.0, [0, 1], [0, 4]), ba = seg(t, 6.4, 7.0) * fd, ll = p => -Math.log(p);
-    mFrame(D, B, { a:ba, sp:ba, spines:{ l:1, b:1 }, xt:[0, .5, 1], xtl:v => mtNum(v, v === .5 ? 1 : 0), yt:[0, 1, 2, 3, 4], ts:10, xlabel:'p верного ответа', ylabel:'штраф', ylOff:.42 });
+    mFrame(D, B, { a:ba, sp:ba, spines:{ l:1, b:1 }, xt:[0, .5, 1], xtl:v => mtNum(v, v === .5 ? 1 : 0), yt:[0, 1, 2, 3, 4], xlabel:'p верного ответа', ylabel:'штраф', ylOff:.42 });
     mtCurve(D, B, ll, .0185, 1, MT_RED, seg(t, 6.8, 8.0), { a:fd, w:.04 });
     const g1 = seg(t, 8.6, 9.0, backOut), g2 = seg(t, 10.0, 10.4, backOut);
     if (g1 > .01) D.sphere({ x:B.X(.92), y:B.Y(ll(.92)), z:.1, r:.09 * g1, color:MC[2], alpha:fd, shadow:false, layer:62 });
@@ -12056,14 +12066,14 @@ const MT3_META = [
     says:['Монету бросают десять раз, икс — число орлов. Шарик на доске делает то же: на каждой развилке случайно уходит влево или вправо. Десять развилок — десять бросков, а лунка — число орлов.',
           'Шарики сложились в биномиальное распределение. Чаще всего выпадает пять орлов — вероятность около ноль двадцати пяти. Семь и больше — уже ноль семнадцать. Среднее — эн на пэ, то есть пять.',
           'Если монета нечестная и орёл выпадает с вероятностью ноль семь, гора съезжает вправо: среднее семь, а семь орлов и больше выпадут уже в шестидесяти пяти процентах случаев.'],
-    terms:[['случайная величина', 'число, которое зависит от случая'], ['Bin(n, p)', 'число успехов из n попыток'], ['E[X]', 'математическое ожидание — среднее'], ['σ', 'стандартное отклонение — типичный разброс']] },
+    terms:[['случайная величина', 'число, зависящее от случая'], ['Bin(n, p)', 'число успехов из n попыток'], ['E[X]', 'среднее (мат. ожидание)'], ['σ', 'типичный разброс']] },
   { intro:'Плотность непрерывной величины и правило трёх сигм.', key:'У непрерывной величины вероятность — площадь под плотностью. Нормальное: ±1σ — 68%, ±2σ — 95%, ±3σ — 99,7%.',
     keySay:'Главное. У непрерывной величины вероятность — это площадь под плотностью. У нормального распределения в пределах одной, двух и трёх сигм лежат шестьдесят восемь, девяносто пять и девяносто девять и семь десятых процента значений.',
     says:['У непрерывной величины значений бесконечно много, поэтому её описывает плотность. Чем больше выборка, тем точнее гистограмма повторяет форму плотности: равномерной, экспоненциальной, нормальной.',
           'Вероятность попасть в отрезок — это площадь под плотностью. У нормального распределения между минус сигмой и плюс сигмой лежит шестьдесят восемь процентов значений.',
           'Между плюс-минус двумя сигмами — девяносто пять процентов, между тремя — девяносто девять и семь. Значение дальше трёх сигм — большая редкость: так находят выбросы и аномалии.'],
     terms:[['плотность', 'вероятность = площадь под ней'], ['N(μ, σ)', 'нормальное распределение'], ['Exp(λ)', 'время до события'], ['правило 3σ', '68 / 95 / 99,7%']] },
-  { intro:'Как измерить связь двух величин.', key:'Ковариация — среднее произведение отклонений; корреляция r = cov / (σx · σy) от −1 до 1. r ≈ 0 не значит независимость: корреляция видит только линейную связь.',
+  { intro:'Как измерить связь двух величин.', key:'Корреляция r = cov / (σx·σy) от −1 до 1 меряет плотность вокруг прямой. r ≈ 0 не значит независимость: корреляция видит только линейную связь.',
     keySay:'Главное. Корреляция показывает, насколько плотно точки ложатся на прямую. Нулевая корреляция не значит, что связи нет: она видит только линейную связь.',
     says:['Две величины: икс и игрек, равный два икс плюс шум. Облако вытянуто вдоль прямой: когда икс выше среднего, игрек обычно тоже. Ковариация положительна, а корреляция — ноль восемьдесят девять. Она всегда от минус одного до одного.',
           'Добавляем шума — облако расплывается, и корреляция падает: ноль семьдесят один, потом ноль сорок пять. Корреляция показывает, насколько плотно точки ложатся на прямую.',
@@ -12146,17 +12156,17 @@ const MT_BOOT = (() => { const g = mtGauss(mtRng(5)), v = []; for (let i = 0; i 
 const mtAccHw = (p, n) => 196 * Math.sqrt(p * (1 - p) / n);
 
 const MT4_SCENES = [
-{ title:'Среднее, медиана и выбросы', dur:19.5, poster:15.6,
+{ title:'Среднее и выбросы', dur:19.5, poster:15.6,
   beats:[
-    { t:.3, text:'Время ответа сервера: 1000 запросов, в среднем около 200 мс. Распределение симметричное, поэтому среднее и медиана совпадают, а типичный разброс std ≈ 20 мс.', code:'x = rng.normal(200, 20, 1000)   # мс', hold:4.0 },
-    { t:6.0, text:'Добавим 10 таймаутов по 1–2 секунды — всего 1% данных. Среднее уехало до 211 мс, std вырос в шесть раз — до 124. А медиана почти не сдвинулась.', code:'x_out = np.concatenate([x, outliers])', hold:5.0 },
-    { t:12.4, text:'Box plot показывает медиану и квартили: половина запросов — между 186 и 212 мс. Размах IQR ≈ 26 мс выбросов не заметил. Медиана и IQR устойчивы к выбросам, среднее и std — нет.', code:'q1, q3 = np.percentile(x_out, [25, 75])', hold:4.2 }],
+    { t:.3, text:'1000 ответов сервера со средним ~200 мс и std ≈ 20 мс: распределение симметрично, среднее и медиана рядом.', code:'x = rng.normal(200, 20, 1000)   # мс', hold:4.0 },
+    { t:6.0, text:'Добавим 10 таймаутов по 1–2 с (1% данных): среднее прыгнуло к 211 мс, std — до 124, а медиана устояла.', code:'x_out = np.concatenate([x, outliers])', hold:5.0 },
+    { t:12.4, text:'Box plot держит половину данных в [186, 212] мс: IQR ≈ 26 мс и медиана устойчивы к выбросам, среднее — нет.', code:'q1, q3 = np.percentile(x_out, [25, 75])', hold:4.2 }],
   hud:t => t < 6.4 ? [['запросов', '1000', 'i']] : [['запросов', '1010', 'i'], ['таймаутов', '10', 'i']],
   frame:t => mtCam(t, 19.5),
   draw(t, D){
-    const wd = pd6Wide(), A = mAx(-4.2, 1.8, 5.0, 2.0, [130, 270], [0, 115]), O = mAx(1.45, 1.8, 1.7, 2.0, [1000, 2000], [0, 115]), ga = seg(t, .2, .8), oa = seg(t, 6.2, 6.8);
-    mFrame(D, A, { a:ga, spines:{ b:1 }, xt:[150, 200, 250], ts:10 });
-    mFrame(D, O, { a:oa, spines:{ b:1 }, xt:[1000, 1500, 2000], xtl:v => mtNum(v / 1000, v === 1500 ? 1 : 0) + ' с', ts:10 });
+    const wd = pd6Wide(), A = mAx(-4.2, 1.68, 5.0, 1.85, [130, 270], [0, 115]), O = mAx(1.45, 1.68, 1.7, 1.85, [1000, 2000], [0, 115]), ga = seg(t, .2, .8), oa = seg(t, 6.2, 6.8);
+    mFrame(D, A, { a:ga, spines:{ b:1 }, xt:[150, 200, 250] });
+    mFrame(D, O, { a:oa, spines:{ b:1 }, xt:[1000, 1500, 2000], xtl:v => mtNum(v / 1000, v === 1500 ? 1 : 0) + ' с' });
     [[1.0, 1.1], [1.1, 1.2]].forEach(([x0, x1]) => D.line({ a:[x0, A.y0 - .1, .02], b:[x1, A.y0 + .1, .02], color:'#7D869B', width:.025, alpha:oa, layer:57 }));
     D.text({ x:O.cx, y:O.y1 - .1, z:.1, text:wd ? '10 таймаутов' : 'таймауты', size:11, weight:700, color:'#B4573A', alpha:seg(t, 7.4, 7.8) });
     MT_LAT_H.forEach((c, b) => mBar(D, A, 132.5 + b * 5, c, { w:4.4, color:0x9DB8EE, a:ga, k:seg(t, .4 + b * .03, 1.0 + b * .03), d:.08 }));
@@ -12166,7 +12176,7 @@ const MT4_SCENES = [
     const mk = seg(t, 7.6, 8.6), mv = lerp(199.42, 211.37, mk), md = lerp(200.12, 200.25, mk), dimM = 1 - .6 * seg(t, 12.4, 13.0);
     mtVLine(D, A, mv, MCSS[1], seg(t, 1.8, 2.3) * dimM, { label:'среднее', align:'left', dx:.06, top:A.y1 + .05, dy:.16, w:.035 });
     mtVLine(D, A, md, MCSS[2], seg(t, 2.4, 2.9), { label:'медиана', align:'right', dx:-.06, top:A.y1 + .05, dy:.16, w:.035 });
-    const sw = mtSwap(t, 8.1), b2 = t >= 8.1, CY = 4.5, cs = wd ? 12 : 11;
+    const sw = mtSwap(t, 8.1), b2 = t >= 8.1, CY = 4.14, cs = wd ? 12 : 11;
     mtChip(D, -3.2, CY, (wd ? 'среднее ' : 'ср. ') + (b2 ? '211,4' : '199,4'), seg(t, 2.0, 2.4) * sw * dimM, { size:cs, color:b2 ? '#B4573A' : '#C9661C', bg:b2 ? PILL_BAD : TAG });
     mtChip(D, -1.0, CY, (wd ? 'медиана ' : 'Me ') + (b2 ? '200,3' : '200,1'), seg(t, 2.6, 3.0) * sw, { size:cs, color:GREEN_INK, bg:b2 ? PILL_OK : TAG });
     mtChip(D, 1.2, CY, 'std ' + (b2 ? '123,5' : '19,8'), seg(t, 3.4, 3.8) * sw * dimM, { size:cs, color:b2 ? '#B4573A' : C.ink, bg:b2 ? PILL_BAD : TAG });
@@ -12180,26 +12190,26 @@ const MT4_SCENES = [
       const pts = MT_LAT.filter(v => v < B.lw - .05 || v > B.hw + .05).map(v => [A.X(v), BY, '#FFFFFF', wk, .04, '#55607E']);
       MT_TO.forEach(v => pts.push([O.X(v), BY, MCSS[3], wk, .055]));
       mtDots(D, pts, 59);
-      D.text({ x:A.X(B.q1), y:BY - .32, z:.1, text:'186', size:10, mono:true, color:C.axis, alpha:wk });
-      D.text({ x:A.X(B.q3), y:BY - .32, z:.1, text:'212', size:10, mono:true, color:C.axis, alpha:wk });
+      D.text({ x:A.X(B.q1), y:BY - .30, z:.1, text:'186', size:11, mono:true, color:C.axis, alpha:wk });
+      D.text({ x:A.X(B.q3), y:BY - .30, z:.1, text:'212', size:11, mono:true, color:C.axis, alpha:wk });
     }
   } },
 
-{ title:'Выборка и стандартная ошибка', dur:19.5, poster:17.2,
+{ title:'Стандартная ошибка', dur:19.5, poster:17.2,
   beats:[
-    { t:.3, text:'Генеральная совокупность — все 100 000 запросов, их среднее μ = 200. Но обычно видна только выборка. Возьмём 10 запросов и посчитаем среднее: каждый раз x̄ получается немного другим.', code:'sample = rng.choice(pop, 10)   # x̄ ≠ μ', hold:5.4 },
-    { t:6.2, text:'Повторим 40 раз: средние разбросаны вокруг 200. Этот разброс оценок называется стандартной ошибкой. Для 10 запросов она равна σ / √n ≈ 6,3 мс.', code:'np.std(means)   # ≈ σ / √10 = 6.3', hold:4.8 },
-    { t:12.6, text:'Берём по 100 запросов — средние ложатся кучнее, ошибка 2 мс. Данных в 10 раз больше, а точность выросла только в √10 ≈ 3 раза. Для 1000 запросов SE ≈ 0,63.', code:'sigma / np.sqrt(100)   # 2.0', hold:4.4 }],
+    { t:.3, text:'Вся совокупность имеет среднее μ = 200 мс, но по выборке из 10 запросов оценка x̄ каждый раз слегка пляшет.', code:'sample = rng.choice(pop, 10)   # x̄ ≠ μ', hold:5.4 },
+    { t:6.2, text:'По 40 выборкам виден разброс средних — стандартная ошибка SE = σ/√n: для n = 10 она равна 20/√10 ≈ 6,3 мс.', code:'np.std(means)   # ≈ σ / √10 = 6.3', hold:4.8 },
+    { t:12.6, text:'При n = 100 средние кучнее: SE = 2 мс. Выборка в 10 раз больше снижает ошибку лишь в √10 ≈ 3,2 раза.', code:'sigma / np.sqrt(100)   # 2.0', hold:4.4 }],
   hud:t => { const o = t < 12.6 ? 0 : 40, n = o ? 100 : 10; let c = 0; for (let i = o; i < o + 40; i++) if (t >= MT_SAMP[i].tl) c++;
     return [['n', String(n), 'i'], ['выборок', String(c), 'i'], ['SE', o ? (t < 16.0 ? '?' : '2.0') : (t < 10.2 ? '?' : '6.3'), 'f']]; },
   frame:t => mtCam(t, 19.5),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .25, P = mAx(-4.2, 3.0, 5.6, 1.05, [150, 250], [0, .021]), M = mAx(-4.2, 1.0, 5.6, 1.5, [150, 250], [0, 1]), ga = seg(t, .2, .8);
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .25 : 3.02, P = mAx(-4.2, 3.0, 5.6, 1.05, [150, 250], [0, .021]), M = mAx(-4.2, 1.0, 5.6, 1.5, [150, 250], [0, 1]), ga = seg(t, .2, .8);
     const pdf = x => mtNpdf(x, 200, 20);
     mtArea(D, P, pdf, 150, 250, '#C9D4EC', ga, { fa:.85, layer:52 });
     mtCurve(D, P, pdf, 150, 250, '#7D869B', ga, { w:.025, layer:55 });
     D.line({ a:[P.x0, P.y0, 0], b:[P.x1, P.y0, 0], color:'#7D869B', width:.02, alpha:ga, layer:55 });
-    mFrame(D, M, { a:seg(t, 1.4, 2.0), spines:{ b:1 }, xt:[160, 180, 200, 220, 240], ts:10 });
+    mFrame(D, M, { a:seg(t, 1.4, 2.0), spines:{ b:1 }, xt:[160, 180, 200, 220, 240] });
     D.line({ a:[M.X(200), M.y0, .02], b:[M.X(200), P.y1 + .05, .02], color:'#27304A', width:.022, dash:true, alpha:.6 * ga, layer:56 });
     D.text({ x:M.X(200), y:P.y1 + .25, z:.1, text:'μ = 200', size:11, weight:700, color:C.ink, alpha:ga });
     D.text({ x:P.X(151), y:P.Y(.0165), z:.1, text:wd ? 'генеральная совокупность' : 'совокупность', size:11, color:C.axis, alpha:ga, align:'left' });
@@ -12214,7 +12224,7 @@ const MT4_SCENES = [
       const k = seg(t, ts, s.tl, easeIn), x = M.X(200 + s.b * 2), y = M.y0 + .07 + s.k * .1;
       const fade = big ? 1 : 1 - .65 * seg(t, 12.6, 13.2);
       means.push([lerp(P.X(s.m), x, k), lerp(P.y0 + .15, y, k), col, fade, .045]);
-      if (s.slow) D.text({ x:P.X(s.m), y:P.y0 + .5, z:.1, text:'x̄ = ' + mtNum(s.m, 1), size:10, weight:700, color:col, alpha:winK(t, s.t0 + .4, s.t0 + 1.3, .2, .2) });
+      if (s.slow) D.text({ x:P.X(s.m), y:P.y0 + .5, z:.1, text:'x̄ = ' + mtNum(s.m, 1), size:11, weight:700, color:col, alpha:winK(t, s.t0 + .4, s.t0 + 1.3, .2, .2) });
     });
     mtDots(D, vals, 57); mtDots(D, means, 59);
     mtChip(D, RX, 3.75, wd ? 'n = 10 → SE ≈ 6,3' : 'n=10: 6,3', seg(t, 10.2, 10.6), { size:12, color:'#2F5FA8' });
@@ -12223,31 +12233,31 @@ const MT4_SCENES = [
     mtChip(D, RX, 1.8, 'SE = σ / √n', seg(t, 10.6, 11.0), { bg:PILL_HOT });
   } },
 
-{ title:'Доверительный интервал', dur:19.5, poster:11.6,
+{ title:'Интервал доверия', dur:19.5, poster:11.6,
   beats:[
-    { t:.3, text:'Одна выборка из 30 запросов, её среднее — 203,7. Доверительный интервал — x̄ ± 1,96 · SE: от 196,5 до 210,8. Это диапазон, где правдоподобно лежит настоящее среднее.', code:'x.mean() + np.array([-1.96, 1.96]) * se', hold:5.2 },
-    { t:6.2, text:'Повторим 20 раз: каждая выборка даёт свой интервал. 19 из 20 накрыли настоящее μ = 200, один промахнулся. Это и значит 95%: метод ошибается примерно в одном случае из двадцати.', code:'np.mean((lo < mu) & (mu < hi))   # ≈ 0.95', hold:5.4 },
-    { t:12.8, text:'Ширина интервала зависит от размера выборки: при 20 запросах — ±8,8 мс, при 100 — ±3,9, при 1000 — ±1,2. Больше данных — уже интервал.', code:'stats.t.interval(0.95, n - 1, x.mean(), se)', hold:4.0 }],
+    { t:.3, text:'По 30 запросам x̄ = 203,7 мс, а 95% ДИ x̄ ± 1,96·SE даёт [196,5; 210,8] — правдоподобный коридор для μ.', code:'x.mean() + np.array([-1.96, 1.96]) * se', hold:5.2 },
+    { t:6.2, text:'Из 20 повторных выборок 19 интервалов накрыли μ = 200 и 1 промахнулся: в этом смысл надёжности метода 95%.', code:'np.mean((lo < mu) & (mu < hi))   # ≈ 0.95', hold:5.4 },
+    { t:12.8, text:'Ширина интервала тает как 1/√n: ±8,8 мс при n = 20, ±3,9 при n = 100 и ±1,2 мс при n = 1000.', code:'t.interval(0.95, n - 1, x.mean(), se)', hold:4.0 }],
   hud:t => { if (t < 6.2) return [['x̄', '203.7', 'f'], ['SE', '3.65', 'f']];
     if (t < 12.8){ let n = 0, c = 0; MT_CI.forEach((m, i) => { if (t >= (i === 0 ? 1.4 : 6.6 + (i - 1) * .16) + .45){ n++; if (Math.abs(m - 200) <= MT_CIH) c++; } }); return [['накрыли μ', `${c} из ${n}`]]; }
     return [['n = 20', '±8.8'], ['n = 1000', '±1.2']]; },
   frame:t => mtCam(t, 19.5),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .35, A = mAx(-4.0, 1.0, 6.2, 3.3, [180, 220], [0, 21]), ga = seg(t, .2, .8);
-    mFrame(D, A, { a:ga, spines:{ b:1 }, xt:[185, 190, 195, 200, 205, 210, 215], ts:10 });
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .35 : 3.02, A = mAx(-4.0, 1.05, wd ? 6.1 : 5.5, 2.92, [180, 220], [0, 21]), ga = seg(t, .2, .8);
+    mFrame(D, A, { a:ga, spines:{ b:1 }, xt:[185, 190, 195, 200, 205, 210, 215] });
     const mu = seg(t, .6, 1.2), dim = 1 - .82 * seg(t, 12.8, 13.4);
     D.line({ a:[A.X(200), A.y0, .02], b:[A.X(200), A.y1 + .05, .02], color:GREEN_INK, width:.03, dash:true, alpha:mu, layer:57 });
-    D.text({ x:A.X(200), y:A.y1 + .27, z:.1, text:'μ = 200', size:11, weight:700, color:GREEN_INK, alpha:mu });
+    D.text({ x:A.X(200), y:A.y1 + .22, z:.1, text:'μ = 200', size:11, weight:700, color:GREEN_INK, alpha:mu });
     MT_CI.forEach((c, i) => {
       const y = A.Y(20.3 - i), t0 = i === 0 ? 1.4 : 6.6 + (i - 1) * .16, k = seg(t, t0, t0 + .45, easeOut); if (k < .01) return;
       const miss = Math.abs(c - 200) > MT_CIH;
       mtInt(D, A, y, c - MT_CIH * k, c + MT_CIH * k, miss ? MT_RED : MCSS[0], dim * (miss ? 1 : .9), { mid:c, dot:miss ? MC[3] : 0x27304A, w:miss ? .045 : .03 });
-      if (miss) D.text({ x:A.X(c + MT_CIH) + .15, y, z:.1, text:'промах', size:10, weight:700, color:'#B4573A', alpha:seg(t, t0 + .5, t0 + .9) * dim, align:'left' });
+      if (miss) D.text({ x:A.X(c + MT_CIH) + .15, y, z:.1, text:'промах', size:11, weight:700, color:'#B4573A', alpha:seg(t, t0 + .5, t0 + .9) * dim, align:'left' });
     });
     const la = winK(t, 2.2, 6.4, .4, .3), y0 = A.Y(20.3) - .17;
-    D.text({ x:A.X(196.5), y:y0, z:.1, text:'196,5', size:10, mono:true, color:C.axis, alpha:la });
-    D.text({ x:A.X(203.66), y:y0, z:.1, text:'x̄ = 203,7', size:10, weight:700, color:C.ink, alpha:la });
-    D.text({ x:A.X(210.82), y:y0, z:.1, text:'210,8', size:10, mono:true, color:C.axis, alpha:la });
+    D.text({ x:A.X(196.5) - .05, y:y0, z:.1, text:'196,5', size:11, mono:true, color:C.axis, alpha:la, align:'right' });
+    D.text({ x:A.X(203.66), y:y0, z:.1, text:'x̄ = 203,7', size:11, weight:700, color:C.ink, alpha:la });
+    D.text({ x:A.X(210.82) + .05, y:y0, z:.1, text:'210,8', size:11, mono:true, color:C.axis, alpha:la, align:'left' });
     const q = 1 - .6 * seg(t, 12.8, 13.4);
     mtChip(D, RX, 3.9, t < 13.0 ? 'x̄ ± 1,96 · SE' : 'ширина ∝ 1 / √n', seg(t, 3.0, 3.4) * mtSwap(t, 13.0), { mono:false, weight:700, bg:PILL_HOT });
     mtChip(D, RX, 3.3, wd ? 'SE = 20 / √30 ≈ 3,65' : 'SE ≈ 3,65', seg(t, 3.8, 4.2) * q, { size:12 });
@@ -12260,17 +12270,17 @@ const MT4_SCENES = [
     });
   } },
 
-{ title:'Проверка гипотез: A/B-тест', dur:20, poster:11.6,
+{ title:'Гипотезы и A/B-тест', dur:20, poster:11.6,
   beats:[
-    { t:.3, text:'A/B-тест кэша: 100 запросов на старой версии и 100 с кэшем. Средние — 199 и 190 мс, разница −9 мс. Но может, это просто случайность выборки?', code:'control.mean(), treat.mean()   # 199.0, 189.7', hold:4.2 },
-    { t:5.8, text:'Нулевая гипотеза H₀: кэш ничего не меняет. Тогда t-статистика лежала бы около нуля, в этом колоколе. У нас t = −2,8 — далеко в хвосте. p-value — площадь хвостов: 0,006 < 0,05, и H₀ отвергаем.', code:'stats.ttest_ind(b, a, equal_var=False)', hold:6.2 },
-    { t:12.6, text:'Значимо — не значит важно. Размер эффекта d ≈ 0,4 — заметный. А на 200 000 запросов разница в 0,5 мс даст p ≈ 10⁻¹⁸, но d ≈ 0,03: кривые почти совпадают, пользователь разницы не почувствует.', code:'d = diff / np.sqrt((s1**2 + s2**2) / 2)', hold:4.0 }],
+    { t:.3, text:'A/B-тест кэша (по 100 запросов): среднее упало со 199 до 190 мс (Δ = −9,3 мс). Проверим, не шум ли это.', code:'a.mean(), b.mean()   # 199.0, 189.7', hold:4.2 },
+    { t:5.8, text:'При H₀ (эффекта нет) t лежит у 0, а у нас t = −2,8 в хвосте: p = 0,006 < 0,05 — отвергаем нулевую гипотезу.', code:'stats.ttest_ind(b, a, equal_var=False)', hold:6.2 },
+    { t:12.6, text:'Значимо ≠ важно: здесь эффект заметный (d ≈ 0,4), а на 200 000 запросов и 0,5 мс дадут малый p при d ≈ 0,03.', code:'d = diff / np.sqrt((s1**2 + s2**2) / 2)', hold:4.0 }],
   hud:t => t < 5.8 ? [['Δ', '−9.3 мс']] : t < 12.6 ? [['t', '−2.80', 'f'], ['p', '0.0057', 'f']] : [["Cohen's d", '−0.40', 'f']],
   frame:t => mtCam(t, 20),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .4, S = mAx(-3.5, 3.05, 6.1, 1.35, [110, 290], [0, 1]), ga = seg(t, .2, .8), RY = [4.05, 3.4];
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .35 : 2.92, S = mAx(-3.7, 3.02, wd ? 6.0 : 5.1, 1.32, [110, 290], [0, 1]), ga = seg(t, .2, .8), RY = [3.98, 3.36];
     D.line({ a:[S.x0, S.y0, 0], b:[S.x1, S.y0, 0], color:'#7D869B', width:.022, alpha:ga, layer:55 });
-    [120, 200, 280].forEach(v => D.text({ x:S.X(v), y:S.y0 - .22, z:0, text:String(v), size:10, color:C.muted, weight:500, alpha:ga }));
+    [120, 200, 280].forEach(v => D.text({ x:S.X(v), y:S.y0 - .22, z:0, text:String(v), size:11, color:C.muted, weight:500, alpha:ga }));
     [[MT_AB.a, MT_AB.ja, MCSS[0], wd ? 'без кэша' : 'A', 198.99, 'x̄ = 199,0'], [MT_AB.b, MT_AB.jb, MCSS[1], wd ? 'с кэшем' : 'B', 189.68, 'x̄ = 189,7']].forEach(([xs, js, col, name, m, lab], r) => {
       const y = RY[r], pts = [];
       xs.forEach((v, i) => { if (v > 110 && v < 290) pts.push([S.X(v), y + js[i] * .36, col, .7 * seg(t, .4 + r * .5 + i * .01, .8 + r * .5 + i * .01), .045]); });
@@ -12281,8 +12291,8 @@ const MT4_SCENES = [
       mtChip(D, RX, y, lab, ma, { size:12, mono:false, weight:700, color:r ? '#C9661C' : '#2F5FA8' });
     });
     mtChip(D, RX, 2.75, 'Δ = −9,3 мс', seg(t, 3.8, 4.2), { bg:PILL_HOT });
-    const N = mAx(-3.5, .85, 6.1, 1.45, [-4.5, 4.5], [0, .42]), na = seg(t, 6.2, 6.8) * (1 - .85 * seg(t, 12.8, 13.4));
-    mFrame(D, N, { a:na, spines:{ b:1 }, xt:[-4, -2, 0, 2, 4], xtl:v => mtNum(v, 0), ts:10 });
+    const N = mAx(-3.7, .92, wd ? 6.0 : 5.1, 1.40, [-4.5, 4.5], [0, .42]), na = seg(t, 6.2, 6.8) * (1 - .85 * seg(t, 12.8, 13.4));
+    mFrame(D, N, { a:na, spines:{ b:1 }, xt:[-4, -2, 0, 2, 4], xtl:v => mtNum(v, 0) });
     mtArea(D, N, x => mtNpdf(x), -4.5, 4.5, '#DCE3F1', na, { fa:.9, layer:52 });
     mtCurve(D, N, x => mtNpdf(x), -4.5, 4.5, '#55607E', 1, { a:na, w:.03 });
     D.text({ x:N.X(1.1), y:N.Y(.33), z:.1, text:wd ? 'если H₀ верна, t — около нуля' : 'если H₀ верна', size:11, color:C.axis, alpha:na * seg(t, 7.0, 7.4), align:'left' });
@@ -12294,7 +12304,7 @@ const MT4_SCENES = [
       mtArea(D, N, x => mtNpdf(x), x0, x1, '#D9534A', pa, { fa:.85, layer:54 });
       mtCurve(D, N, x => mtNpdf(x), x0, x1, MT_RED, 1, { a:pa, w:.08, layer:60 });
       D.arrow({ a:[N.X(xl), N.Y(.15), .1], b:[N.X(xl), N.Y(.03), .1], color:MT_RED, alpha:pa, layer:60 });
-      D.text({ x:N.X(xl), y:N.Y(.15) + .14, z:.1, text:'хвост', size:10, weight:700, color:'#B4573A', alpha:pa }); });
+      D.text({ x:N.X(xl), y:N.Y(.15) + .14, z:.1, text:'хвост', size:11, weight:700, color:'#B4573A', alpha:pa }); });
     const q = 1 - .8 * seg(t, 12.8, 13.4);
     mtChip(D, RX, 2.05, 't = −2,80', seg(t, 8.8, 9.2) * q, { size:12 });
     mtChip(D, RX, 1.45, 'p = 0,006 < 0,05', seg(t, 10.2, 10.6) * q, { size:12, bg:PILL_HOT });
@@ -12311,15 +12321,15 @@ const MT4_SCENES = [
     mtChip(D, RX, 1.45, wd ? 'значимо ≠ важно' : '≠ важно', seg(t, 16.0, 16.4), { mono:false, weight:700, color:'#B4573A', bg:PILL_BAD });
   } },
 
-{ title:'Много тестов — ложные находки', dur:19.5, poster:12.2,
+{ title:'Много проверок', dur:19.5, poster:12.2,
   beats:[
-    { t:.3, text:'A/A-тест: обе версии одинаковые, эффекта нет. Но p < 0,05 всё равно иногда выпадает — примерно в 5% опытов. Это ложная находка, ошибка первого рода. Здесь — 1 опыт из 20.', code:'stats.ttest_ind(a, b).pvalue < 0.05   # A/A', hold:5.2 },
-    { t:6.4, text:'Теперь сравним 5 одинаковых версий попарно — это 10 t-тестов в каждом опыте. Хотя бы одна ложная находка случилась в 8 опытах из 20: шанс 1 − 0,95¹⁰ ≈ 40%.', code:'1 - 0.95 ** 10   # 0.40', hold:5.4 },
-    { t:12.8, text:'Поправка Бонферрони делит порог на число тестов: 0,05 / 10 = 0,005. Ложная находка осталась в одном опыте из 20. Другой путь — ANOVA: один тест сразу для всех групп.', code:'p < 0.05 / 10   # поправка Бонферрони', hold:4.2 }],
+    { t:.3, text:'В A/A-тесте разницы нет, но порог p < 0,05 случайно срабатывает в ~5% опытов (ошибка I рода: 1 из 20).', code:'ttest_ind(a, b).pvalue < 0.05   # A/A', hold:5.2 },
+    { t:6.4, text:'Сравним 5 равных групп попарно (10 тестов): ложная находка вылезла уже в 8 опытах из 20 (1 − 0,95¹⁰ ≈ 40%).', code:'1 - 0.95 ** 10   # 0.40', hold:5.4 },
+    { t:12.8, text:'Поправка Бонферрони делит порог на число тестов (0,05/10 = 0,005), либо все группы сразу проверяют ANOVA.', code:'p < 0.05 / 10   # поправка Бонферрони', hold:4.2 }],
   hud:t => t < 6.4 ? [['тестов', '20', 'i'], ['p < 0.05', t < 3.4 ? '…' : '1', 'i']] : t < 12.8 ? [['тестов', '200', 'i'], ['опытов с находкой', t < 9.8 ? '…' : '8 из 20']] : [['порог', '0.005', 'f'], ['опытов с находкой', t < 13.8 ? '…' : '1 из 20']],
   frame:t => mtCam(t, 19.5),
   draw(t, D){
-    const wd = pd6Wide(), RX = MT3_RX() + .25, GX = j => -3.95 + j * .27, GY = i => 3.95 - i * .27;
+    const wd = pd6Wide(), RX = wd ? MT3_RX() + .25 : 2.82, GX = j => -3.95 + j * .27, GY = i => 3.95 - i * .27;
     const kb = seg(t, 13.4, 14.0), hl = seg(t, 9.8, 10.4), dots = [];
     for (let j = 0; j < 20; j++){
       const col = MT_MT.map(r => r[j]), any = col.some(p => p < .05), strict = col.some(p => p < .005);
@@ -12344,19 +12354,19 @@ const MT4_SCENES = [
 
 { title:'Зачем это в ML', dur:19, poster:16.4,
   beats:[
-    { t:.3, text:'Две модели на тесте из 500 примеров: 85% и 87% точности. Кажется, B лучше. Но тестовый набор — тоже выборка: у метрики есть погрешность ±3%, и интервалы перекрываются.', code:'acc ± 1.96 * np.sqrt(acc * (1 - acc) / n)', hold:5.6 },
-    { t:6.6, text:'Возьмём тест в 10 раз больше — 5000 примеров. Интервалы сжались в √10 ≈ 3 раза, до ±1%, и больше не перекрываются: разница похожа на настоящую.', code:'n = 5000   # ±1% вместо ±3%', hold:4.2 },
-    { t:12.4, text:'Интервал для любой метрики — F1, ROC-AUC, оценки LLM-судьи — даёт bootstrap: тысячу раз пересобираем тест с повторами и смотрим на разброс. Разница B − A — от 0,6 до 3,4%, ноль не входит.', code:'idx = rng.integers(0, n, n)   # bootstrap', hold:4.2 }],
+    { t:.3, text:'На тесте из 500 примеров точность моделей 85% и 87%, но погрешность ±3% — доверительные интервалы перекрыты.', code:'acc ± 1.96 * np.sqrt(acc*(1-acc) / n)', hold:5.6 },
+    { t:6.6, text:'Увеличим тест до 5000 примеров: погрешность сжалась в √10 раз до ±1%, интервалы разошлись — B правда лучше.', code:'n = 5000   # ±1% вместо ±3%', hold:4.2 },
+    { t:12.4, text:'Для F1 или ROC-AUC интервал строит bootstrap (1000 пересборок с возвратом): B − A в [0,6%; 3,4%] без нуля.', code:'idx = rng.integers(0, n, n)   # bootstrap', hold:4.2 }],
   hud:t => { if (t < 12.4){ const n = t < 8.0 ? 500 : 5000; return [['n', String(n), 'i'], ['± для A', mtAccHw(.85, n).toFixed(1) + '%']]; }
     return [['пересборок', String(Math.round(1000 * seg(t, 13.0, 15.6, linear))), 'i'], ['95% ДИ', '[0.6; 3.4]']]; },
   frame:t => mtCam(t, 19),
   draw(t, D){
     const wd = pd6Wide(), A = mAx(-3.4, 1.2, 3.1, 3.0, [.4, 2.6], [80, 92]), ga = seg(t, .2, .8), k = seg(t, 7.2, 8.8);
-    mFrame(D, A, { a:ga, sp:ga, spines:{ l:1, b:1 }, xt:[1, 2], xtl:v => v === 1 ? 'модель A' : 'модель B', yt:[80, 84, 88, 92], ytl:v => v + '%', ts:10, ylabel:'accuracy', ylOff:.75 });
+    mFrame(D, A, { a:ga, sp:ga, spines:{ l:1, b:1 }, xt:[1, 2], xtl:v => v === 1 ? 'модель A' : 'модель B', yt:[80, 84, 88, 92], ytl:v => v + '%', ylabel:'accuracy', ylOff:.75 });
     const hA = lerp(mtAccHw(.85, 500), mtAccHw(.85, 5000), k), hB = lerp(mtAccHw(.87, 500), mtAccHw(.87, 5000), k), ea = seg(t, 2.6, 3.2);
     const lo = 87 - hB, hi = 85 + hA;
     if (hi > lo) mtClip(D, [A.x0, A.y0, A.x1, A.y1], [{ pts:[[A.x0, A.Y(lo)], [A.x1, A.Y(lo)], [A.x1, A.Y(hi)], [A.x0, A.Y(hi)]], fill:'#F4C7C3', fa:.55 }], seg(t, 3.6, 4.2), 52);
-    D.text({ x:A.X(1.5), y:A.Y((lo + hi) / 2), z:.1, text:'перекрытие', size:10, weight:700, color:'#B4573A', alpha:seg(t, 4.0, 4.4) * clamp01((hi - lo) / 1.5) });
+    D.text({ x:A.X(1.5), y:A.Y((lo + hi) / 2), z:.1, text:'перекрытие', size:11, weight:700, color:'#B4573A', alpha:seg(t, 4.0, 4.4) * clamp01((hi - lo) / 1.5) });
     mtErr(D, A, 1, 85 - hA, 85 + hA, MCSS[0], ea); mtErr(D, A, 2, 87 - hB, 87 + hB, MCSS[1], ea);
     [[1, 85, MC[0]], [2, 87, MC[1]]].forEach(([x, v, c], i) => { const s = seg(t, .8 + i * .4, 1.3 + i * .4, backOut); if (s > .01) D.sphere({ x:A.X(x), y:A.Y(v), z:.1, r:.1 * s, color:c, shadow:false, layer:62 }); });
     const fo = 1 - seg(t, 12.2, 12.6), RX = 2.65, sw = mtSwap(t, 7.6), b2 = t >= 7.6;
@@ -12365,7 +12375,7 @@ const MT4_SCENES = [
     mtChip(D, RX, 2.6, b2 ? 'B: 87 ± 0,9%' : 'B: 87 ± 2,9%', seg(t, 3.2, 3.6) * sw * fo, { size:12, color:'#C9661C' });
     mtChip(D, RX, 1.9, 'погрешность ∝ 1 / √n', seg(t, 9.6, 10.0) * fo, { size:12 });
     const B = mAx(1.0, 1.2, 3.5, 3.0, [-1, 5], [0, 175]), ba = seg(t, 12.6, 13.2), m = Math.round(1000 * seg(t, 13.0, 15.6, linear));
-    mFrame(D, B, { a:ba, sp:ba, spines:{ b:1 }, xt:[0, 2, 4], xtl:v => v + '%', ts:10, xlabel:'B − A', xlA:1 });
+    mFrame(D, B, { a:ba, sp:ba, spines:{ b:1 }, xt:[0, 2, 4], xtl:v => v + '%', xlabel:'B − A', xlA:1 });
     if (ba > .01){
       const c = new Array(24).fill(0); for (let i = 0; i < m; i++){ const b = Math.floor((MT_BOOT[i] + 1) / .25); if (b >= 0 && b < 24) c[b]++; }
       c.forEach((v, b) => { if (v) mBar(D, B, -1 + (b + .5) * .25, v, { w:.22, color:0x9DB8EE, a:ba, d:.05 }); });
@@ -12442,7 +12452,7 @@ MATH_LESSONS.push({ short:'Введение', title:'Зачем математи
   intro:{ eyebrow:'Введение · Математика', title:'Математика — двигатель машинного обучения',
           text:'Почему модель — это формула, а обучение — подбор чисел в ней. Какие четыре раздела математики за это отвечают и что будет в модуле.',
           meta:'3 сцены · около 2 минут' },
-  end:{ title:'Введение', text:'Модель — это формула с неизвестными весами, а обучение — подбор весов, при которых формула ошибается меньше всего. Линейная алгебра хранит данные и считает модель, матанализ подсказывает, куда менять веса, теория вероятностей описывает неуверенность модели, а статистика проверяет, можно ли верить результату.',
+  end:{ title:'Введение', text:'Модель — это формула с весами, а обучение — поиск весов с минимальной ошибкой. Линейная алгебра отвечает за данные и матричные вычисления, матанализ направляет шаг обучения, вероятности выражают уверенность, а статистика проверяет выводы.',
         rule:'Запомни: обучение модели — это поиск чисел, при которых ошибка минимальна.' },
   legend:[['#3B78C4', 'данные'], ['#F08A2C', 'модель'], ['#D9534A', 'ошибка'], ['#DCCDF5', 'математика']],
   cheat:`<span class="c"># модель — формула с весами</span>
@@ -12463,8 +12473,8 @@ MATH_LESSONS.push({ short:'Линейная алгебра', title:'Линейн
   intro:{ eyebrow:'Урок 1 · Математика', title:'Линейная алгебра — стрелки и преобразования',
           text:'Что такое вектор и скалярное произведение, как матрица двигает плоскость, что показывает определитель, как решить систему уравнений и почему собственные векторы особенные. И как всё это работает в поиске по эмбеддингам.',
           meta:'7 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Линейная алгебра', text:'Вектор — это список чисел и стрелка: векторы складывают по координатам, а скалярное произведение одним числом говорит, смотрят ли они в одну сторону. Матрица двигает всю плоскость — её столбцы показывают, куда попадут базисные векторы, определитель — во сколько раз растёт площадь, а при det = 0 плоскость сплющивается и обратной матрицы нет. Собственные векторы матрица только растягивает, и на этом построен PCA. В ML так устроены эмбеддинги: сходство объектов — это косинус угла между их векторами.',
-        rule:'Запомни: скалярное произведение измеряет «похожесть» направлений, а матрица — это преобразование пространства.' },
+  end:{ title:'Линейная алгебра', text:'Векторы кодируют признаки и эмбеддинги, а скалярное произведение меряет их сходство. Матрица двигает плоскость, определитель отвечает за площадь и обратимость, а собственные векторы дают главные оси в PCA.',
+        rule:'Запомни: скалярное произведение меряет сходство, а матрица меняет пространство.' },
   legend:[['#3B78C4', 'вектор a'], ['#F08A2C', 'вектор b'], ['#D9534A', 'e₁ → 1-й столбец'], ['#3A9E4F', 'e₂ → 2-й столбец'], ['#B9A6EE', 'единичный квадрат']],
   cheat:MT1_CHEAT, scenes:MT1_SCENES });
 
@@ -12473,7 +12483,7 @@ MATH_LESSONS.push({ short:'Матанализ', title:'Математическ�
   intro:{ eyebrow:'Урок 2 · Математика', title:'Матанализ — наклоны, площади и спуск',
           text:'Производная как наклон касательной, поиск максимума и минимума, цепное правило, интеграл как площадь, градиент на поверхности-чаше и градиентный спуск с разным шагом. И как всё это превращается в обучение модели.',
           meta:'7 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Математический анализ', text:'Производная — это наклон касательной: она показывает, растёт функция или падает, а там, где она равна нулю, лежат вершины и впадины. Производную цепочки функций считают перемножением производных звеньев — так учатся нейросети. Интеграл — площадь под графиком, которую приближают узкими полосками. У функции нескольких переменных наклоны собираются в градиент, и шаги против него — градиентный спуск — приводят на дно. Размер шага важен: слишком маленький — ползём, слишком большой — разлетаемся.',
+  end:{ title:'Математический анализ', text:'Производная задаёт наклон графика, а цепное правило считает производную сложных цепочек в нейросетях. Интеграл находит площадь под кривой, а градиентный спуск с верным шагом learning rate ведёт веса модели к минимуму функции ошибки.',
         rule:'Запомни: обучение модели — это шаги против градиента функции ошибки.' },
   legend:[['#3B78C4', 'функция'], ['#3A9E4F', 'растёт · к минимуму'], ['#D9534A', 'падает · ошибка'], ['#8A63C7', 'градиент']],
   cheat:MT2_CHEAT, scenes:MT2_SCENES });
@@ -12483,8 +12493,8 @@ MATH_LESSONS.push({ short:'Вероятности', title:'Теория веро
   intro:{ eyebrow:'Урок 3 · Математика', title:'Теория вероятностей — как считать неуверенность',
           text:'Вероятность как доля исходов, формула Байеса на тесте с ложными срабатываниями, биномиальное распределение на доске Гальтона, плотность и правило трёх сигм, корреляция, закон больших чисел и центральная предельная теорема. И где всё это живёт в ML.',
           meta:'7 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Теория вероятностей', text:'Вероятность — доля подходящих исходов, а у непрерывной величины — площадь под плотностью. Формула Байеса показывает, что вывод по тесту зависит от базовой частоты: при редкой болезни «+» значит болезнь лишь в 16% случаев. Число успехов в серии бросков подчиняется биномиальному распределению, а нормальное держит 68, 95 и 99,7% значений в одной, двух и трёх сигмах. Корреляция ловит только линейную связь. С ростом выборки среднее сходится к истине, а средние ложатся колоколом шириной σ / √n.',
-        rule:'Запомни: модель отвечает вероятностями, а их смысл всегда зависит от базовой частоты.' },
+  end:{ title:'Теория вероятностей', text:'Вероятность считают долей исходов или площадью под плотностью, а теорема Байеса учитывает базовую частоту редких классов. Правило трёх сигм описывает разброс, корреляция ловит лишь линейную связь, а ЗБЧ и ЦПТ объясняют точность средних.',
+        rule:'Запомни: модель выдаёт вероятности, а их смысл зависит от базовой частоты.' },
   legend:[['#3B78C4', 'данные · распределение'], ['#D9534A', 'событие · ошибка'], ['#F08A2C', 'ложная тревога · среднее'], ['#3A9E4F', 'нужный исход']],
   cheat:MT3_CHEAT, scenes:MT3_SCENES });
 
@@ -12493,8 +12503,8 @@ MATH_LESSONS.push({ short:'Статистика', title:'Статистика',
   intro:{ eyebrow:'Урок 4 · Математика', title:'Статистика — можно ли верить цифрам',
           text:'Среднее, медиана и выбросы на времени ответа сервера, выборка и стандартная ошибка, доверительный интервал, A/B-тест с p-value и размером эффекта, ловушка множественных сравнений. И почему у метрики модели всегда есть погрешность.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Статистика', text:'Среднее и стандартное отклонение легко сдвигают выбросы, а медиана и IQR устойчивы — поэтому данные начинают с box plot. Любая выборка даёт оценку с погрешностью: стандартная ошибка σ / √n, и чтобы стать вдвое точнее, нужно вчетверо больше данных. Доверительный интервал показывает, где правдоподобно лежит истина, а «95%» — это надёжность метода. Проверка гипотез отвечает, случайна ли разница: p-value меньше 0,05 — повод отвергнуть H₀, но важность решает размер эффекта. Чем больше тестов, тем больше ложных находок — нужна поправка или ANOVA.',
-        rule:'Запомни: у любой метрики есть погрешность — сравнивай интервалы, а не голые числа.' },
+  end:{ title:'Статистика', text:'Медиана и IQR устойчивы к выбросам, а оценка по выборке всегда имеет погрешность σ / √n. Доверительный интервал и bootstrap задают коридор метрики, p-value с размером эффекта проверяют A/B-тесты, а поправки защищают от ложных находок.',
+        rule:'Запомни: у любой метрики есть погрешность — сравнивай интервалы, а не числа.' },
   legend:[['#3B78C4', 'данные · модель A'], ['#F08A2C', 'среднее · модель B'], ['#3A9E4F', 'медиана · истина'], ['#D9534A', 'выброс · ошибка']],
   cheat:MT4_CHEAT, scenes:MT4_SCENES });
 
