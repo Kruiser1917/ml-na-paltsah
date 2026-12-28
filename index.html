@@ -190,9 +190,58 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .p-desc b.p-tt{display:block;font-size:15px;margin-bottom:3px}
 .p-desc code,.p-box code,.p-vars code{font-family:var(--f-mono);font-size:.9em;background:#EEF1F7;padding:1px 6px;border-radius:6px;color:#27304A}
 .p-vars{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-.p-edwrap{display:flex;flex-direction:column;gap:5px;min-width:0}
-.p-ed{width:100%;max-width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#F7F9FC;color:var(--ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;padding:12px 14px;tab-size:4;white-space:pre;overflow-x:auto}
-.p-ed:focus{outline:2px solid var(--blue);outline-offset:0;background:#fff;border-color:var(--blue)}
+.p-edwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.p-codebox{position:relative;padding-left:46px;border:1px solid var(--line);border-radius:12px;background:#F7F9FC;overflow:hidden;min-width:0;transition:border-color .15s,box-shadow .15s,background .15s}
+.p-codebox:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);background:#fff}
+.p-gutter{position:absolute;left:0;top:0;bottom:0;width:46px;background:#EEF2F8;border-right:1px solid var(--line);color:#7E889E;font-family:var(--f-mono);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;user-select:none;-webkit-user-select:none}
+.p-gutter-in{padding:12px 0 44px}
+.p-gn{height:21px;line-height:21px;padding:0 7px 0 4px;display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.p-gn .p-gm{width:11px;text-align:center;font-size:10px;line-height:1;flex:none}
+.p-gn .p-gln{flex:1 1 auto;text-align:right}
+.p-gn.err{color:#C42B31;background:rgba(229,72,77,.11);cursor:pointer;font-weight:600}
+.p-gn.err .p-gm{color:#E5484D}
+.p-gn.warn{color:#9E6000;background:rgba(229,149,0,.12);cursor:pointer;font-weight:600}
+.p-gn.warn .p-gm{color:#E59500;font-size:9.5px}
+.p-stage{position:relative;min-width:0}
+.p-hl,.p-ed{margin:0;border:0;font-family:var(--f-mono);font-size:13.5px;font-weight:500;font-style:normal;line-height:21px;letter-spacing:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;tab-size:4;-moz-tab-size:4;white-space:pre;overflow-wrap:normal;word-break:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.p-hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--ink);background:transparent}
+.p-hl code{display:inline-block;min-width:100%;padding:12px 0 44px;font:inherit;line-height:inherit;letter-spacing:inherit;font-variant-ligatures:inherit;font-feature-settings:inherit;tab-size:inherit;white-space:pre;vertical-align:top}
+.p-ln{display:block;height:21px;line-height:21px;padding:0 44px 0 14px;white-space:pre}
+.p-ln.p-ln-err{background:rgba(229,72,77,.075)}
+.p-ln.p-ln-warn{background:rgba(229,149,0,.065)}
+.p-hl .tk-kw{color:#B4573A}
+.p-hl .tk-fn{color:var(--blue)}
+.p-hl .tk-str{color:#217A4B}
+.p-hl .tk-num{color:#C9661C}
+.p-hl .tk-com{color:#8A93A6}
+.p-wavy{border-radius:3px;text-decoration-line:underline;text-decoration-style:wavy;text-decoration-skip-ink:none;-webkit-text-decoration-skip-ink:none;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.p-wavy.err{text-decoration-color:#E5484D;background:rgba(229,72,77,.14)}
+.p-wavy.warn{text-decoration-color:#E59500;background:rgba(229,149,0,.15)}
+.p-ed{position:relative;display:block;width:100%;max-width:100%;min-height:190px;resize:vertical;padding:12px 14px;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);overflow:auto;border-radius:0}
+.p-ed:focus,.p-ed:focus-visible{outline:none}
+.p-ed::selection{background:rgba(79,115,221,.22);color:transparent;-webkit-text-fill-color:transparent}
+.p-diag{border:1px solid var(--line);border-radius:11px;background:#F7F9FC;overflow:hidden;font-size:13px;line-height:1.4}
+.p-diag.ok{background:#F2FAF5;border-color:#C5E7D3}
+.p-diag.has-warn{border-color:#F0CF90;background:#FFFDF7}
+.p-diag.has-err{border-color:#F2BFB7;background:#FFF9F8}
+.p-diag-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 12px;font-weight:600;color:var(--ink)}
+.p-diag.ok .p-diag-head{color:#207546;padding:6px 12px}
+.p-diag-counts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.p-dc-err{color:#C42B31}
+.p-dc-warn{color:#9E6000}
+.p-dc-zero{color:var(--muted);font-weight:500}
+.p-diag-eng{font-family:var(--f-mono);font-size:11px;font-weight:500;color:var(--muted)}
+.p-diag-list{list-style:none;margin:0;padding:0;border-top:1px solid rgba(30,36,51,.07);display:flex;flex-direction:column}
+.p-diag-item{width:100%;text-align:left;border:0;border-bottom:1px solid rgba(30,36,51,.05);background:transparent;padding:7px 12px;display:flex;align-items:baseline;gap:7px;font-size:13px;line-height:1.42;color:var(--ink)}
+.p-diag-list li:last-child .p-diag-item{border-bottom:0}
+.p-diag-item:hover{background:rgba(79,115,221,.08)}
+.p-diag-tag{flex:none;font-family:var(--f-mono);font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px}
+.p-diag-item.err .p-diag-tag{background:rgba(229,72,77,.14);color:#C42B31}
+.p-diag-item.warn .p-diag-tag{background:rgba(229,149,0,.16);color:#9E6000}
+.p-diag-loc{flex:none;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.p-diag-sep{flex:none;color:var(--muted)}
+.p-diag-msg{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.p-diag-msg code{font-family:var(--f-mono);font-size:.92em;background:rgba(30,36,51,.07);padding:1px 5px;border-radius:5px}
 .p-keys{font-size:12px;color:var(--muted)}
 .p-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .p-btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
@@ -225,7 +274,13 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .h-prac{flex:none;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
 .h-prac.ok{background:#DDF3E6;color:#25804D}
 @media (max-width:640px){
-  .p-ed{font-size:14px;padding:10px 12px;min-height:175px}
+  .p-codebox{padding-left:42px}
+  .p-gutter{width:42px;font-size:11.5px}
+  .p-gn{padding:0 5px 0 3px}
+  .p-ed{min-height:175px}
+  .p-diag-item{flex-wrap:wrap;gap:4px 7px}
+  .p-diag-sep{display:none}
+  .p-diag-msg{flex-basis:100%}
   .p-btn{padding:8px 12px;font-size:13.5px}
   .p-keys{display:none}
 }
@@ -323,8 +378,35 @@ html[data-theme="dark"] .legend i{box-shadow:0 0 0 1px rgba(255,255,255,.2)}
 html[data-theme="dark"] .cheat .c{color:#7E8CA6}
 html[data-theme="dark"] .cheat .kw{color:#F79A7E}
 html[data-theme="dark"] .p-desc code,html[data-theme="dark"] .p-box code,html[data-theme="dark"] .p-vars code{background:#222C42;color:#DCE6FA}
-html[data-theme="dark"] .p-ed{background:#101624;color:var(--ink)}
-html[data-theme="dark"] .p-ed:focus{background:#131B2C}
+html[data-theme="dark"] .p-codebox{background:#101624}
+html[data-theme="dark"] .p-codebox:focus-within{background:#131B2C}
+html[data-theme="dark"] .p-gutter{background:#0C111D;border-right-color:var(--line);color:#6D7B94}
+html[data-theme="dark"] .p-gn.err{color:#FF8B8F;background:rgba(229,72,77,.17)}
+html[data-theme="dark"] .p-gn.err .p-gm{color:#FF6369}
+html[data-theme="dark"] .p-gn.warn{color:#FFCA63;background:rgba(229,149,0,.16)}
+html[data-theme="dark"] .p-gn.warn .p-gm{color:#FFB224}
+html[data-theme="dark"] .p-ln.p-ln-err{background:rgba(229,72,77,.12)}
+html[data-theme="dark"] .p-ln.p-ln-warn{background:rgba(229,149,0,.1)}
+html[data-theme="dark"] .p-hl .tk-kw{color:#F79A7E}
+html[data-theme="dark"] .p-hl .tk-str{color:#7CE8AF}
+html[data-theme="dark"] .p-hl .tk-num{color:var(--orange)}
+html[data-theme="dark"] .p-hl .tk-com{color:#7E8CA6}
+html[data-theme="dark"] .p-wavy.err{text-decoration-color:#FF6369;background:rgba(229,72,77,.24)}
+html[data-theme="dark"] .p-wavy.warn{text-decoration-color:#FFB224;background:rgba(229,149,0,.22)}
+html[data-theme="dark"] .p-ed::selection{background:rgba(122,162,255,.28);color:transparent;-webkit-text-fill-color:transparent}
+html[data-theme="dark"] .p-diag{background:#111726;border-color:var(--line)}
+html[data-theme="dark"] .p-diag.ok{background:#11261D;border-color:#1F4A35}
+html[data-theme="dark"] .p-diag.ok .p-diag-head{color:#6EE7A8}
+html[data-theme="dark"] .p-diag.has-warn{background:#1E1912;border-color:#5C4218}
+html[data-theme="dark"] .p-diag.has-err{background:#221419;border-color:#63262D}
+html[data-theme="dark"] .p-dc-err{color:#FF7B80}
+html[data-theme="dark"] .p-dc-warn{color:#FFC453}
+html[data-theme="dark"] .p-diag-list{border-top-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] .p-diag-item{border-bottom-color:rgba(255,255,255,.05)}
+html[data-theme="dark"] .p-diag-item:hover{background:rgba(122,162,255,.1)}
+html[data-theme="dark"] .p-diag-item.err .p-diag-tag{background:rgba(229,72,77,.24);color:#FF8B8F}
+html[data-theme="dark"] .p-diag-item.warn .p-diag-tag{background:rgba(229,149,0,.22);color:#FFCA63}
+html[data-theme="dark"] .p-diag-msg code{background:rgba(255,255,255,.1);color:#E6ECF8}
 html[data-theme="dark"] .p-box.sol{background:#111726}
 html[data-theme="dark"] .p-link:hover{background:#283A63}
 html[data-theme="dark"] .p-verdict.ok{background:#142E22;border-color:#23573C;color:#7CE8AF}
@@ -437,7 +519,14 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
       <p class="p-desc" id="p-desc"></p>
       <div class="p-vars" id="p-vars" hidden></div>
       <div class="p-edwrap">
-        <textarea class="p-ed" id="p-ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="12" aria-label="Редактор Python-кода"></textarea>
+        <div class="p-codebox" id="p-codebox">
+          <div class="p-gutter" id="p-gutter" aria-hidden="true"><div class="p-gutter-in" id="p-gutter-in"></div></div>
+          <div class="p-stage">
+            <pre class="p-hl" id="p-hl" aria-hidden="true"><code id="p-hl-code"></code></pre>
+            <textarea class="p-ed" id="p-ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="12" aria-label="Редактор Python-кода"></textarea>
+          </div>
+        </div>
+        <div class="p-diag" id="p-diag" hidden></div>
         <div class="p-keys">Tab — 4 пробела · Ctrl/⌘+Enter — проверить · Shift+Enter — запустить</div>
       </div>
       <div class="p-actions">
@@ -18606,7 +18695,171 @@ const saveDraft = (k, val, starter) => {
 const PYODIDE_BASE = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
 const PY_EXEC_TIMEOUT = 8000;
 const PY_HARNESS = `
-import sys, io, json, base64, traceback
+import sys, io, json, base64, traceback, ast, difflib, importlib, importlib.util, re
+
+def _mlnp_b2c(line_str, byte_off):
+    if byte_off is None or byte_off <= 0:
+        return 0
+    b = line_str.encode('utf-8')
+    return len(b[:byte_off].decode('utf-8', errors='ignore'))
+
+def _mlnp_ru_syntax_msg(exc):
+    msg = getattr(exc, 'msg', '') or str(exc)
+    if isinstance(exc, TabError) or 'tabs and spaces' in msg:
+        return 'Смешаны табы и пробелы в отступах — используй только 4 пробела'
+    if isinstance(exc, IndentationError):
+        if 'expected an indented block' in msg:
+            return "Ожидался отступ (4 пробела) в теле блока после ':'"
+        if 'unexpected indent' in msg:
+            return "Неожиданный отступ — предыдущая строка не заканчивается на ':'"
+        if 'unindent does not match' in msg:
+            return 'Отступ строки не совпадает ни с одним внешним уровнем блока'
+        return 'Ошибка отступа в Python-коде'
+    if "expected ':'" in msg:
+        return "Пропущено двоеточие ':' в конце заголовка блока"
+    if "Maybe you meant '=='" in msg:
+        return "В условии стоит присваивание '=' вместо сравнения '=='"
+    m = re.search(r"(['\\"].+?['\\"]) was never closed", msg)
+    if m:
+        return f"Незакрытая скобка {m.group(1)}"
+    m = re.search(r"unmatched (['\\"].+?['\\"])", msg)
+    if m:
+        return f"Непарная закрывающая скобка {m.group(1)}"
+    if 'does not match opening parenthesis' in msg:
+        return 'Закрывающая скобка не совпадает с открывающей'
+    if 'unterminated triple-quoted' in msg:
+        return 'Незакрытая тройная кавычка строки'
+    if 'unterminated string' in msg or 'EOL while scanning string' in msg:
+        return 'Незакрытая строковая кавычка'
+    if 'unterminated f-string' in msg or msg.startswith('f-string:'):
+        return 'Ошибка в f-строке — проверь кавычки и фигурные скобки {}'
+    if 'cannot assign to' in msg:
+        return "Некорректная цель присваивания слева от '='"
+    if 'positional argument follows keyword argument' in msg:
+        return 'Позиционный аргумент не может идти после именованного (key=val)'
+    m = re.search(r"keyword argument repeated: (\\w+)", msg)
+    if m:
+        return f"Повтор именованного аргумента '{m.group(1)}'"
+    if "'return' outside function" in msg:
+        return "'return' можно использовать только внутри функции (def)"
+    if "'break' outside loop" in msg or "'continue' not properly in loop" in msg:
+        return "'break' и 'continue' можно использовать только внутри цикла"
+    return 'Синтаксическая ошибка Python: ' + msg
+
+def _mlnp_suggest_attr(obj, attr):
+    try:
+        names = dir(obj)
+    except Exception:
+        return None
+    pub = [a for a in names if not a.startswith('_')] if not attr.startswith('_') else names
+    low = attr.lower()
+    for a in pub:
+        if a.lower() == low and a != attr:
+            return a
+    m = difflib.get_close_matches(attr, pub, n=1, cutoff=0.6)
+    return m[0] if m else None
+
+def _mlnp_try_load_mod(mod_name):
+    if not mod_name:
+        return None
+    if mod_name in sys.modules:
+        return sys.modules[mod_name]
+    root = mod_name.split('.')[0]
+    # Only import modules already loaded in sys.modules or stdlib safe modules
+    try:
+        if importlib.util.find_spec(root) is None:
+            return None
+        if root == 'matplotlib' and 'matplotlib.pyplot' not in sys.modules:
+            import matplotlib
+            matplotlib.use('Agg')
+        return importlib.import_module(mod_name)
+    except BaseException:
+        return None
+
+def _mlnp_lint(user_code):
+    lines = user_code.split('\\n')
+    try:
+        tree = ast.parse(user_code, filename='<код ученика>')
+    except SyntaxError as e:
+        ln = max(1, min(len(lines), e.lineno or 1))
+        line_str = lines[ln - 1]
+        # Note: SyntaxError.offset in CPython is 1-based CHARACTER offset (unlike AST col_offset which is UTF-8 bytes)!
+        col = max(0, (e.offset or 1) - 1)
+        if getattr(e, 'end_lineno', None) == ln and getattr(e, 'end_offset', None):
+            end_col = max(col + 1, e.end_offset - 1)
+        else:
+            end_col = min(len(line_str), col + 1)
+        if col >= len(line_str) and len(line_str) > 0:
+            col = len(line_str) - 1
+            end_col = len(line_str)
+        return json.dumps({
+            'astError': True,
+            'issues': [{'sev': 'err', 'line': ln, 'col': col, 'endCol': max(col + 1, end_col), 'msg': _mlnp_ru_syntax_msg(e), 'src': 'py'}]
+        }, ensure_ascii=False)
+
+    issues = []
+    imported = {}
+    reassigned = set()
+
+    # Collect top-level imports and detect if any imported alias gets overwritten by assignment
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for al in node.names:
+                asname = al.asname or al.name.split('.')[0]
+                target_mod = al.name if al.asname else al.name.split('.')[0]
+                mod_obj = _mlnp_try_load_mod(target_mod)
+                if mod_obj is not None:
+                    imported[asname] = (asname, mod_obj)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mod_obj = _mlnp_try_load_mod(node.module)
+            if mod_obj is not None:
+                for al in node.names:
+                    if al.name == '*':
+                        continue
+                    if not hasattr(mod_obj, al.name):
+                        sug = _mlnp_suggest_attr(mod_obj, al.name)
+                        ln = getattr(al, 'lineno', node.lineno)
+                        line_str = lines[ln - 1]
+                        c0 = _mlnp_b2c(line_str, getattr(al, 'col_offset', node.col_offset))
+                        c1 = c0 + len(al.name)
+                        msg = f"В модуле '{node.module}' нет '{al.name}'" + (f" — возможно, '{sug}'?" if sug else '')
+                        issues.append({'sev': 'err', 'line': ln, 'col': c0, 'endCol': c1, 'msg': msg, 'src': 'py'})
+                    else:
+                        asname = al.asname or al.name
+                        imported[asname] = (asname, getattr(mod_obj, al.name))
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for t in targets:
+                if isinstance(t, ast.Name) and t.id in imported:
+                    reassigned.add(t.id)
+        elif isinstance(node, ast.FunctionDef) and node.name in imported:
+            reassigned.add(node.name)
+
+    for k in reassigned:
+        imported.pop(k, None)
+
+    # Walk AST to check attribute lookups on imported modules / classes
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            base = node.value.id
+            if base in imported:
+                label, obj = imported[base]
+                attr = node.attr
+                if not hasattr(obj, attr):
+                    sug = _mlnp_suggest_attr(obj, attr)
+                    ln = getattr(node, 'end_lineno', node.lineno)
+                    line_str = lines[ln - 1]
+                    end_c = _mlnp_b2c(line_str, getattr(node, 'end_col_offset', None))
+                    start_c = max(0, end_c - len(attr))
+                    if line_str[start_c:end_c] != attr:
+                        val_end = _mlnp_b2c(line_str, getattr(node.value, 'end_col_offset', 0))
+                        pos = line_str.find(attr, val_end)
+                        if pos >= 0:
+                            start_c, end_c = pos, pos + len(attr)
+                    msg = f"У '{label}' нет атрибута '{attr}'" + (f" — возможно, '{sug}'?" if sug else '')
+                    issues.append({'sev': 'err', 'line': ln, 'col': start_c, 'endCol': max(start_c + 1, end_c), 'msg': msg, 'src': 'py'})
+
+    return json.dumps({'astError': False, 'issues': issues}, ensure_ascii=False)
 
 def _mlnp_fmt_exc(exc):
     if isinstance(exc, SyntaxError):
@@ -18662,6 +18915,18 @@ def _mlnp_exec(user_code, check_code=''):
         except BaseException as e:
             res['status'] = 'error'
             res['error'] = _mlnp_fmt_exc(e)
+            if isinstance(e, SyntaxError):
+                res['errLine'] = e.lineno or 1
+                res['errCol'] = max(0, (e.offset or 1) - 1)
+                res['errEndCol'] = max(res['errCol'] + 1, (getattr(e, 'end_offset', None) or (res['errCol'] + 2)) - 1)
+                res['errShort'] = _mlnp_ru_syntax_msg(e)
+            else:
+                _uf = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == '<код ученика>']
+                if _uf:
+                    res['errLine'] = _uf[-1].lineno
+                    res['errCol'] = getattr(_uf[-1], 'colno', None)
+                    res['errEndCol'] = getattr(_uf[-1], 'end_colno', None)
+                    res['errShort'] = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
         if res['status'] == 'ok' and check_code:
             ns['__stdout__'] = out_buf.getvalue()
             try:
@@ -18670,11 +18935,31 @@ def _mlnp_exec(user_code, check_code=''):
             except AssertionError as ae:
                 res['status'] = 'fail'
                 res['checkMsg'] = str(ae) or 'Проверка не пройдена — сверь решение с условием задачи.'
+                try:
+                    _ut = ast.parse(user_code)
+                    _defs = {}
+                    for _nd in _ut.body:
+                        if isinstance(_nd, ast.FunctionDef): _defs[_nd.name] = _nd.lineno
+                        elif isinstance(_nd, ast.Assign):
+                            for _tg in _nd.targets:
+                                if isinstance(_tg, ast.Name): _defs[_tg.id] = _nd.lineno
+                    for _tok in re.findall(r'\\b[A-Za-z_]\\w*\\b', res['checkMsg']):
+                        if _tok in _defs:
+                            res['errLine'] = _defs[_tok]
+                            res['errShort'] = res['checkMsg']
+                            break
+                except BaseException:
+                    pass
             except BaseException as ce:
                 res['status'] = 'fail'
                 tb = traceback.extract_tb(ce.__traceback__)
-                if any(f.filename == '<код ученика>' for f in tb):
+                _uf = [f for f in tb if f.filename == '<код ученика>']
+                if _uf:
                     res['checkMsg'] = 'Ошибка при проверке твоего кода — ' + _mlnp_fmt_exc(ce)
+                    res['errLine'] = _uf[-1].lineno
+                    res['errCol'] = getattr(_uf[-1], 'colno', None)
+                    res['errEndCol'] = getattr(_uf[-1], 'end_colno', None)
+                    res['errShort'] = f"{type(ce).__name__}: {ce}" if str(ce) else type(ce).__name__
                 else:
                     res['checkMsg'] = f"{type(ce).__name__}: {ce}"
         try:
@@ -18722,6 +19007,11 @@ self.onmessage = async (e) => {
         }
       }
       self.postMessage({ id, ok: true });
+    } else if (cmd === 'lint'){
+      const fn = py.globals.get('_mlnp_lint');
+      const raw = fn(code);
+      if (fn.destroy) fn.destroy();
+      self.postMessage({ id, ok: true, data: JSON.parse(raw) });
     } else if (cmd === 'run'){
       const fn = py.globals.get('_mlnp_exec');
       const raw = fn(code, check || '');
@@ -18737,7 +19027,7 @@ self.onmessage = async (e) => {
 const pyEngine = (function(){
   let mode = 'auto'; // 'auto' | 'worker' | 'main'
   let wState = null, msgSeq = 0;
-  let mainPyPromise = null;
+  let mainPyPromise = null, mainPyInst = null;
   const mainLoaded = new Set();
 
   function killWorker(){
@@ -18792,6 +19082,7 @@ const pyEngine = (function(){
     wState = st;
     const initRes = await workerCall(st, { cmd: 'init' }, 90000);
     if (initRes && initRes.__timeout) throw new Error('Таймаут загрузки Pyodide с CDN');
+    st.ready = true;
     return st;
   }
 
@@ -18812,6 +19103,7 @@ const pyEngine = (function(){
         await injectPyScript(PYODIDE_BASE + 'pyodide.js');
         const py = await window.loadPyodide({ indexURL: PYODIDE_BASE });
         await py.runPythonAsync(PY_HARNESS);
+        mainPyInst = py;
         return py;
       })().catch(err => { mainPyPromise = null; throw err; });
     }
@@ -18840,6 +19132,22 @@ const pyEngine = (function(){
 
   return {
     get mode(){ return mode; },
+    isWarm(){
+      return mode === 'main' ? !!mainPyInst : !!(wState && wState.ready);
+    },
+    async lint(code){
+      if (!this.isWarm()) return null;
+      if (mode === 'main'){
+        const fn = mainPyInst.globals.get('_mlnp_lint');
+        const raw = fn(code);
+        if (fn.destroy) fn.destroy();
+        return JSON.parse(raw);
+      }
+      if (wState && wState.ready){
+        return await workerCall(wState, { cmd: 'lint', code }, 0);
+      }
+      return null;
+    },
     async run(code, checkCode, pkgs, onStatus){
       if (mode === 'main') return runMain(code, checkCode, pkgs, onStatus);
       let st = wState;
@@ -18876,7 +19184,8 @@ const pyEngine = (function(){
 
 const pUi = {
   root:$id('practice'), badge:$id('p-badge'), tabs:$id('p-tabs'), desc:$id('p-desc'), vars:$id('p-vars'),
-  ed:$id('p-ed'), check:$id('p-check'), run:$id('p-run'), hintBtn:$id('p-hint-btn'), solBtn:$id('p-sol-btn'),
+  codebox:$id('p-codebox'), gutter:$id('p-gutter'), gutterIn:$id('p-gutter-in'), hl:$id('p-hl'), hlCode:$id('p-hl-code'),
+  ed:$id('p-ed'), diag:$id('p-diag'), check:$id('p-check'), run:$id('p-run'), hintBtn:$id('p-hint-btn'), solBtn:$id('p-sol-btn'),
   reset:$id('p-reset'), status:$id('p-status'), hint:$id('p-hint'), sol:$id('p-sol'), solCode:$id('p-sol-code'),
   solUse:$id('p-sol-use'), res:$id('p-res'), verdict:$id('p-verdict'), out:$id('p-out'), err:$id('p-err'), plots:$id('p-plots')
 };
@@ -18900,7 +19209,7 @@ function updatePracHead(){
     pUi.tabs.querySelectorAll('.p-tab').forEach(b => b.addEventListener('click', () => {
       const ni = +b.dataset.ti; if (ni !== pracIdx){ pracIdx = ni; loadPracTask(); }
     }));
-  }
+  } else pUi.tabs.innerHTML = '';
 }
 
 function clearPracOutput(){
@@ -18909,6 +19218,1245 @@ function clearPracOutput(){
   pUi.out.hidden = true; pUi.out.textContent = '';
   pUi.err.hidden = true; pUi.err.textContent = '';
   pUi.plots.hidden = true; pUi.plots.innerHTML = '';
+}
+
+const PY_KEYWORDS = new Set([
+  'and','as','assert','async','await','break','class','continue','def','del',
+  'elif','else','except','finally','for','from','global','if','import','in',
+  'is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield'
+]);
+const PY_CONSTS = new Set(['True', 'False', 'None']);
+const PY_BUILTINS = new Set([
+  'abs','aiter','all','anext','any','ascii','bin','bool','breakpoint','bytearray','bytes',
+  'callable','chr','classmethod','compile','complex','delattr','dict','dir','divmod',
+  'enumerate','eval','exec','filter','float','format','frozenset','getattr','globals',
+  'hasattr','hash','help','hex','id','input','int','isinstance','issubclass','iter',
+  'len','list','locals','map','max','memoryview','min','next','object','oct','open',
+  'ord','pow','print','property','range','repr','reversed','round','set','setattr',
+  'slice','sorted','staticmethod','str','sum','super','tuple','type','vars','zip',
+  '__import__','__name__','__doc__','__stdout__','Ellipsis','NotImplemented',
+  'BaseException','Exception','ArithmeticError','AssertionError','AttributeError',
+  'EOFError','FloatingPointError','GeneratorExit','ImportError','ModuleNotFoundError',
+  'IndexError','KeyError','KeyboardInterrupt','LookupError','MemoryError','NameError',
+  'NotImplementedError','OSError','IOError','OverflowError','RecursionError',
+  'ReferenceError','RuntimeError','StopIteration','StopAsyncIteration','SyntaxError',
+  'IndentationError','TabError','SystemError','SystemExit','TypeError',
+  'UnboundLocalError','UnicodeError','UnicodeDecodeError','UnicodeEncodeError',
+  'ValueError','ZeroDivisionError','Warning','UserWarning','DeprecationWarning',
+  'RuntimeWarning','FutureWarning'
+]);
+const SHADOW_BUILTINS = new Set([
+  'list','dict','set','tuple','int','float','str','bool','len','sum','min','max',
+  'abs','round','sorted','range','enumerate','zip','map','filter','print','type',
+  'open','any','all','id','input','hash','next','iter'
+]);
+const HEADER_KWS = new Set(['def','if','elif','else','for','while','try','except','finally','with','class']);
+const BR_MATCH = { '(':')', '[':']', '{':'}' };
+const BR_CLOSE = { ')':'(', ']':'[', '}':'{' };
+
+function pyTokenize(code){
+  const tokens = [];
+  const strErrors = [];
+  const n = code.length;
+  let i = 0, line = 1, lineStart = 0;
+
+  const isIdStart = ch => (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_' || ch.charCodeAt(0) >= 0x80;
+  const isIdPart = ch => isIdStart(ch) || (ch >= '0' && ch <= '9');
+
+  while (i < n){
+    const ch = code[i];
+    if (ch === '\n'){
+      tokens.push({ type:'nl', val:'\n', line, col:i - lineStart, endCol:i - lineStart + 1, abs:i, endAbs:i + 1 });
+      i++; line++; lineStart = i;
+      continue;
+    }
+    if (ch === '\r'){ i++; continue; }
+    if (ch === ' ' || ch === '\t'){
+      let j = i + 1;
+      while (j < n && (code[j] === ' ' || code[j] === '\t')) j++;
+      i = j;
+      continue;
+    }
+    if (ch === '\\' && (i + 1 < n && (code[i + 1] === '\n' || (code[i + 1] === '\r' && code[i + 2] === '\n')))){
+      tokens.push({ type:'cont', val:'\\', line, col:i - lineStart, endCol:i - lineStart + 1, abs:i, endAbs:i + 1 });
+      i += (code[i + 1] === '\r' ? 3 : 2);
+      line++; lineStart = i;
+      continue;
+    }
+    if (ch === '#'){
+      const start = i, col = i - lineStart;
+      while (i < n && code[i] !== '\n') i++;
+      tokens.push({ type:'com', val:code.slice(start, i), line, col, endCol:i - lineStart, abs:start, endAbs:i });
+      continue;
+    }
+    // Check string with optional prefix (r, f, b, u, rf, fr, rb, br)
+    let strPref = '';
+    if ('rRfFbBuU'.includes(ch)){
+      const c1 = ch.toLowerCase(), c2 = (code[i + 1] || '').toLowerCase();
+      if (code[i + 1] === '\'' || code[i + 1] === '"') strPref = code[i];
+      else if (((c1 === 'r' && (c2 === 'f' || c2 === 'b')) || ((c1 === 'f' || c1 === 'b') && c2 === 'r')) && (code[i + 2] === '\'' || code[i + 2] === '"')){
+        strPref = code.slice(i, i + 2);
+      }
+    }
+    if (strPref || ch === '\'' || ch === '"'){
+      const start = i, startLine = line, startCol = i - lineStart;
+      i += strPref.length;
+      const q = code[i];
+      const isTriple = code[i + 1] === q && code[i + 2] === q;
+      const isRaw = strPref.toLowerCase().includes('r');
+      const isF = strPref.toLowerCase().includes('f');
+      if (isTriple){
+        i += 3;
+        let closed = false;
+        while (i < n){
+          if (code[i] === '\\' && !isRaw){
+            if (code[i + 1] === '\n'){ i += 2; line++; lineStart = i; continue; }
+            i += 2; continue;
+          }
+          if (code[i] === '\n'){
+            i++; line++; lineStart = i; continue;
+          }
+          if (code[i] === q && code[i + 1] === q && code[i + 2] === q){
+            i += 3; closed = true; break;
+          }
+          i++;
+        }
+        if (!closed){
+          strErrors.push({ sev:'err', line:startLine, col:startCol, endCol:startCol + strPref.length + 3, msg:`Незакрытая тройная кавычка строки ${q}${q}${q}` });
+        }
+        tokens.push({ type:'str', val:code.slice(start, i), isF, isTriple:true, line:startLine, endLine:line, col:startCol, endCol:i - lineStart, abs:start, endAbs:i });
+      } else {
+        i += 1;
+        let closed = false;
+        while (i < n){
+          if (code[i] === '\\'){
+            if (code[i + 1] === '\n'){ i += 2; line++; lineStart = i; continue; }
+            if (code[i + 1] === '\r' && code[i + 2] === '\n'){ i += 3; line++; lineStart = i; continue; }
+            i += 2; continue;
+          }
+          if (code[i] === '\n') break;
+          if (code[i] === q){ i++; closed = true; break; }
+          i++;
+        }
+        if (!closed){
+          strErrors.push({ sev:'err', line:startLine, col:startCol, endCol:Math.max(startCol + 1, i - lineStart), msg:`Незакрытая кавычка строки (${q})` });
+        }
+        tokens.push({ type:'str', val:code.slice(start, i), isF, isTriple:false, line:startLine, endLine:line, col:startCol, endCol:i - lineStart, abs:start, endAbs:i });
+      }
+      continue;
+    }
+    // Ellipsis ...
+    if (ch === '.' && code[i + 1] === '.' && code[i + 2] === '.'){
+      tokens.push({ type:'ell', val:'...', line, col:i - lineStart, endCol:i - lineStart + 3, abs:i, endAbs:i + 3 });
+      i += 3; continue;
+    }
+    // Numbers
+    if ((ch >= '0' && ch <= '9') || (ch === '.' && code[i + 1] >= '0' && code[i + 1] <= '9')){
+      const start = i, col = i - lineStart;
+      const sub = code.slice(i);
+      const m = /^(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?[jJ]?)/.exec(sub);
+      const len = m ? m[0].length : 1;
+      i += len;
+      tokens.push({ type:'num', val:code.slice(start, i), line, col, endCol:i - lineStart, abs:start, endAbs:i });
+      continue;
+    }
+    // Identifiers & keywords
+    if (isIdStart(ch)){
+      const start = i, col = i - lineStart;
+      i++;
+      while (i < n && isIdPart(code[i])) i++;
+      const val = code.slice(start, i);
+      const type = PY_CONSTS.has(val) ? 'const' : PY_KEYWORDS.has(val) ? 'kw' : 'id';
+      tokens.push({ type, val, line, col, endCol:i - lineStart, abs:start, endAbs:i });
+      continue;
+    }
+    // Multi-char operators
+    const three = code.slice(i, i + 3);
+    if (three === '**=' || three === '//=' || three === '<<=' || three === '>>='){
+      tokens.push({ type:'op', val:three, line, col:i - lineStart, endCol:i - lineStart + 3, abs:i, endAbs:i + 3 });
+      i += 3; continue;
+    }
+    const two = code.slice(i, i + 2);
+    if (['==','!=','<=','>=',':=','->','**','//','<<','>>','+=','-=','*=','/=','%=','@=','&=','|=','^='].includes(two)){
+      tokens.push({ type:'op', val:two, line, col:i - lineStart, endCol:i - lineStart + 2, abs:i, endAbs:i + 2 });
+      i += 2; continue;
+    }
+    // Brackets
+    if ('()[]{}'.includes(ch)){
+      tokens.push({ type:'br', val:ch, line, col:i - lineStart, endCol:i - lineStart + 1, abs:i, endAbs:i + 1 });
+      i++; continue;
+    }
+    // Single-char ops / punctuation
+    tokens.push({ type:'op', val:ch, line, col:i - lineStart, endCol:i - lineStart + 1, abs:i, endAbs:i + 1 });
+    i++;
+  }
+  return { tokens, strErrors };
+}
+
+function damerauLev(a, b){
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 2) return 99;
+  const dp = Array.from({ length: la + 1 }, () => new Array(lb + 1).fill(0));
+  for (let i = 0; i <= la; i++) dp[i][0] = i;
+  for (let j = 0; j <= lb; j++) dp[0][j] = j;
+  for (let i = 1; i <= la; i++){
+    for (let j = 1; j <= lb; j++){
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]){
+        v = Math.min(v, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = v;
+    }
+  }
+  return dp[la][lb];
+}
+
+function findClosestName(ident, userNames, builtins){
+  const low = ident.toLowerCase(), len = ident.length;
+  const maxD = len <= 2 ? 0 : len <= 4 ? 1 : 2;
+  let best = null, bestScore = 999;
+  const checkPool = (pool, penalty) => {
+    for (const cand of pool){
+      if (cand === ident) continue;
+      const clow = cand.toLowerCase();
+      if (clow === low){
+        const sc = 0.2 + penalty;
+        if (sc < bestScore){ bestScore = sc; best = cand; }
+        continue;
+      }
+      if (maxD === 0 || Math.abs(cand.length - len) > maxD) continue;
+      const d = damerauLev(low, clow);
+      if (d <= maxD){
+        const exactD = damerauLev(ident, cand);
+        const sc = d + (exactD > d ? 0.15 : 0) + penalty;
+        if (sc < bestScore){ bestScore = sc; best = cand; }
+      }
+    }
+  };
+  checkPool(userNames, 0);
+  checkPool(builtins, 0.35);
+  return best;
+}
+
+function extractFStringIdents(tok, outList){
+  // Scan single-line or multi-line f-string for {expr} placeholders
+  const raw = tok.val;
+  let qIdx = 0;
+  while (qIdx < raw.length && raw[qIdx] !== '\'' && raw[qIdx] !== '"') qIdx++;
+  const q = raw[qIdx];
+  const qLen = (raw[qIdx + 1] === q && raw[qIdx + 2] === q) ? 3 : 1;
+  const endLimit = raw.endsWith(q.repeat(qLen)) ? raw.length - qLen : raw.length;
+  let i = qIdx + qLen;
+  let ln = tok.line, colBase = tok.col; // for line === tok.line, col = tok.col + offsetFromLineStart
+  let lineStartInRaw = -tok.col;
+
+  while (i < endLimit){
+    if (raw[i] === '\n'){ ln++; lineStartInRaw = i + 1; i++; continue; }
+    if (raw[i] === '{'){
+      if (raw[i + 1] === '{'){ i += 2; continue; }
+      // parse until matching '}' at depth 0, stopping expression part at top-level ':' or '!'
+      const exprStart = i + 1;
+      let j = exprStart, depth = 0, exprEnd = -1;
+      let curLn = ln, curLineStart = lineStartInRaw;
+      const exprStartLn = ln, exprStartLS = lineStartInRaw;
+      while (j < endLimit){
+        const c = raw[j];
+        if (c === '\n'){ curLn++; curLineStart = j + 1; j++; continue; }
+        if (c === '\'' || c === '"'){
+          const sq = c; j++;
+          while (j < endLimit && raw[j] !== sq){ if (raw[j] === '\\') j++; j++; }
+          j++; continue;
+        }
+        if (c === '(' || c === '[' || c === '{') depth++;
+        else if (c === ')' || c === ']'){ if (depth > 0) depth--; }
+        else if (c === '}'){
+          if (depth === 0){ if (exprEnd < 0) exprEnd = j; break; }
+          depth--;
+        } else if (depth === 0 && exprEnd < 0 && (c === ':' || (c === '!' && raw[j + 1] !== '='))){
+          exprEnd = j;
+        }
+        j++;
+      }
+      if (exprEnd > exprStart){
+        const sub = raw.slice(exprStart, exprEnd);
+        const subToks = pyTokenize(sub).tokens;
+        for (let k = 0; k < subToks.length; k++){
+          const st = subToks[k];
+          if (st.type !== 'id') continue;
+          const prev = subToks[k - 1], next = subToks[k + 1];
+          if (prev && prev.val === '.') continue;
+          if (next && next.val === '=' && prev && (prev.val === '(' || prev.val === ',')) continue;
+          const realLn = exprStartLn + (st.line - 1);
+          const realCol = st.line === 1 ? (exprStart - exprStartLS) + st.col : st.col;
+          outList.push({ val:st.val, line:realLn, col:realCol, endCol:realCol + st.val.length });
+        }
+      }
+      ln = curLn; lineStartInRaw = curLineStart;
+      i = j + 1;
+      continue;
+    }
+    if (raw[i] === '}' && raw[i + 1] === '}'){ i += 2; continue; }
+    i++;
+  }
+}
+
+function lintPythonJS(code, taskVars = []){
+  const issues = [];
+  const lines = code.split('\n');
+  const { tokens, strErrors } = pyTokenize(code);
+  issues.push(...strErrors);
+
+  const strErrLines = new Set(strErrors.map(e => e.line));
+
+  // 1. Two-pass bracket matching:
+  // Pass 1 identifies truly unclosed/mismatched brackets so an unclosed '(' on line K
+  // doesn't swallow lines K+1..N into depth > 0 and cause cascade false warnings.
+  const rawCodeToks = tokens.filter(t => t.type !== 'nl' && t.type !== 'com' && t.type !== 'cont');
+  const p1Stack = [];
+  const unclosedOpens = new Set();
+  const badCloses = new Set();
+  for (const tk of rawCodeToks){
+    if (tk.type !== 'br') continue;
+    if (BR_MATCH[tk.val]){
+      p1Stack.push(tk);
+    } else if (BR_CLOSE[tk.val]){
+      const want = BR_CLOSE[tk.val];
+      if (!p1Stack.length){
+        badCloses.add(tk);
+        issues.push({ sev:'err', line:tk.line, col:tk.col, endCol:tk.endCol, msg:`Непарная закрывающая скобка '${tk.val}'` });
+      } else if (p1Stack[p1Stack.length - 1].val === want){
+        p1Stack.pop();
+      } else {
+        // Check if matching open exists deeper in p1Stack (e.g. `[1, (2 + 3]`)
+        let matchIdx = -1;
+        for (let k = p1Stack.length - 2; k >= 0; k--){
+          if (p1Stack[k].val === want){ matchIdx = k; break; }
+        }
+        if (matchIdx >= 0){
+          while (p1Stack.length - 1 > matchIdx){
+            const unc = p1Stack.pop();
+            unclosedOpens.add(unc);
+            issues.push({ sev:'err', line:unc.line, col:unc.col, endCol:unc.col + 1, msg:`Незакрытая скобка '${unc.val}' перед '${tk.val}'` });
+          }
+          p1Stack.pop(); // pop matching outer bracket
+        } else {
+          const top = p1Stack[p1Stack.length - 1];
+          badCloses.add(tk);
+          issues.push({ sev:'err', line:tk.line, col:tk.col, endCol:tk.endCol, msg:`Непарная закрывающая скобка '${tk.val}' (ожидалась '${BR_MATCH[top.val]}' для '${top.val}' со стр. ${top.line})` });
+        }
+      }
+    }
+  }
+  for (const b of p1Stack){
+    unclosedOpens.add(b);
+    issues.push({ sev:'err', line:b.line, col:b.col, endCol:b.col + 1, msg:`Незакрытая скобка '${b.val}'` });
+  }
+
+  // Pass 2 builds clean bracket depth & call frames, auto-closing unclosedOpens at EOL
+  const brStack = [];
+  const lineStartDepth = new Array(lines.length + 2).fill(0);
+  const lineEndDepth = new Array(lines.length + 2).fill(0);
+  const lineHasCont = new Set();
+  const codeToks = [];
+
+  const popUnclosedAtEol = () => {
+    for (let k = brStack.length - 1; k >= 0; k--){
+      if (brStack[k].autoCloseEol) brStack.splice(k, 1);
+    }
+  };
+
+  let curLine = 1;
+  lineStartDepth[1] = 0;
+
+  for (let idx = 0; idx < tokens.length; idx++){
+    const tk = tokens[idx];
+    if (tk.type === 'cont'){
+      lineHasCont.add(tk.line);
+      lineEndDepth[tk.line] = brStack.length;
+      curLine = tk.line + 1;
+      lineStartDepth[curLine] = brStack.length;
+      continue;
+    }
+    if (tk.type === 'nl'){
+      popUnclosedAtEol();
+      lineEndDepth[tk.line] = brStack.length;
+      curLine = tk.line + 1;
+      lineStartDepth[curLine] = brStack.length;
+      continue;
+    }
+    if (tk.type === 'com') continue;
+
+    if (tk.type === 'br'){
+      if (BR_MATCH[tk.val]){
+        tk.depth = brStack.length;
+        tk.topBr = brStack.length ? brStack[brStack.length - 1] : null;
+        tk.inAnyCall = brStack.some(b => b.isCall);
+        const prev = codeToks[codeToks.length - 1];
+        const isCall = tk.val === '(' && !!prev && (prev.type === 'id' || prev.val === ')' || prev.val === ']');
+        const frame = { ch:tk.val, line:tk.line, col:tk.col, isCall, tokIdx:codeToks.length, compVars:null, autoCloseEol:unclosedOpens.has(tk) };
+        tk.frame = frame;
+        brStack.push(frame);
+      } else if (BR_CLOSE[tk.val]){
+        if (badCloses.has(tk)){
+          tk.depth = brStack.length;
+          tk.topBr = brStack.length ? brStack[brStack.length - 1] : null;
+          tk.inAnyCall = brStack.some(b => b.isCall);
+        } else {
+          while (brStack.length && brStack[brStack.length - 1].ch !== BR_CLOSE[tk.val]) brStack.pop();
+          if (brStack.length){
+            brStack[brStack.length - 1].closeIdx = codeToks.length;
+            brStack.pop();
+          }
+          tk.depth = brStack.length;
+          tk.topBr = brStack.length ? brStack[brStack.length - 1] : null;
+          tk.inAnyCall = brStack.some(b => b.isCall);
+        }
+      }
+    } else {
+      tk.depth = brStack.length;
+      tk.topBr = brStack.length ? brStack[brStack.length - 1] : null;
+      tk.inAnyCall = brStack.some(b => b.isCall);
+    }
+    codeToks.push(tk);
+    if (tk.endLine && tk.endLine > tk.line){
+      for (let ln = tk.line; ln < tk.endLine; ln++){
+        lineEndDepth[ln] = brStack.length;
+        lineStartDepth[ln + 1] = brStack.length;
+      }
+      curLine = tk.endLine;
+    }
+  }
+  popUnclosedAtEol();
+  lineEndDepth[curLine] = brStack.length;
+
+  // Group codeToks by physical line
+  const lineToks = Array.from({ length: lines.length + 1 }, () => []);
+  for (const tk of codeToks){
+    lineToks[tk.line].push(tk);
+  }
+
+  // Pre-detect comprehension scopes on bracket frames: [... for t in ...], {... for t in ...}, (... for t in ...)
+  const collectTargetIds = (slice) => {
+    const out = [];
+    for (let i = 0; i < slice.length; i++){
+      const t = slice[i], prev = slice[i - 1], next = slice[i + 1];
+      if (t.type === 'id' && !(prev && prev.val === '.') && !(next && (next.val === '.' || next.val === '[' || next.val === '('))){
+        out.push(t);
+      }
+    }
+    return out;
+  };
+
+  for (let i = 0; i < codeToks.length; i++){
+    const tk = codeToks[i];
+    if (tk.frame && tk.frame.closeIdx !== undefined){
+      const fr = tk.frame, innerD = tk.depth + 1;
+      const clauses = [];
+      for (let j = i + 1; j < fr.closeIdx; j++){
+        const cj = codeToks[j];
+        if (cj.depth === innerD && cj.type === 'kw' && cj.val === 'for'){
+          // find matching 'in' at innerD
+          let inIdx = -1;
+          for (let k = j + 1; k < fr.closeIdx; k++){
+            if (codeToks[k].depth === innerD && codeToks[k].type === 'kw' && codeToks[k].val === 'in'){ inIdx = k; break; }
+          }
+          if (inIdx > j){
+            // find end of iter expr (next 'for' or 'if' at innerD, or closeIdx)
+            let iterEnd = fr.closeIdx;
+            for (let k = inIdx + 1; k < fr.closeIdx; k++){
+              if (codeToks[k].depth === innerD && codeToks[k].type === 'kw' && (codeToks[k].val === 'for' || codeToks[k].val === 'if')){
+                iterEnd = k; break;
+              }
+            }
+            const targets = collectTargetIds(codeToks.slice(j + 1, inIdx));
+            clauses.push({ forIdx:j, inIdx, iterEnd, targets });
+          }
+        }
+      }
+      if (clauses.length){
+        fr.compClauses = clauses;
+        fr.compVars = new Set();
+        for (const cl of clauses){
+          for (const tid of cl.targets){
+            tid.isDef = true;
+            fr.compVars.add(tid.val);
+          }
+        }
+        // Mark tokens in first clause's iter expr so they don't see compVars yet
+        const firstCl = clauses[0];
+        for (let k = firstCl.inIdx + 1; k < firstCl.iterEnd; k++){
+          codeToks[k].skipCompFrame = fr;
+        }
+      }
+    }
+  }
+
+  // 2. Indentation & Logical Statements at depth 0
+  let fileIndentChar = null; // ' ' or '\t'
+  const indentStack = [0];
+  let expectIndent = false;
+  let deadAfter = null; // { indent, kw }
+
+  // Parse task expected names & required functions
+  const expectedNames = new Set();
+  const requiredFuncs = new Set();
+  for (const rawV of taskVars){
+    const mFn = /^([A-Za-z_]\w*)\s*\(/.exec(rawV.trim());
+    if (mFn){ expectedNames.add(mFn[1]); requiredFuncs.add(mFn[1]); }
+    else {
+      const mId = /^([A-Za-z_]\w*)$/.exec(rawV.trim());
+      if (mId) expectedNames.add(mId[1]);
+    }
+  }
+
+  // Scope stack: [{ indent: -1, names: Set, fnName: null, hasReturn: false, hasRealStmt: false, defTok: null }]
+  const scopes = [{ indent: -1, names: new Set(), fnName: null }];
+  const allKnownUserNames = () => {
+    const s = new Set(expectedNames);
+    for (const sc of scopes) for (const nm of sc.names) s.add(nm);
+    return s;
+  };
+  const isNameDefined = (nm, tk) => {
+    if (PY_BUILTINS.has(nm) || PY_CONSTS.has(nm)) return true;
+    for (let s = scopes.length - 1; s >= 0; s--) if (scopes[s].names.has(nm)) return true;
+    // Check enclosing comprehension frames
+    for (let idx = 0; idx < codeToks.length; idx++){
+      // faster: check active comprehension frames containing tk
+    }
+    return false;
+  };
+
+  // Build logical statements (sequences of tokens from depth-0 line start until EOL at depth 0 without continuation)
+  const stmts = [];
+  let ln = 1;
+  while (ln <= lines.length){
+    const rawLine = lines[ln - 1];
+    const ltoks = lineToks[ln];
+    if (!ltoks.length){ ln++; continue; }
+
+    // Measure indentation on lines starting at depth 0 and not after backslash continuation
+    const isCont = ln > 1 && (lineStartDepth[ln] > 0 || lineHasCont.has(ln - 1));
+    let wsMatch = /^[ \t]*/.exec(rawLine)[0];
+    const hasSpace = wsMatch.includes(' '), hasTab = wsMatch.includes('\t');
+    let indentCols = 0;
+    for (const ch of wsMatch) indentCols += (ch === '\t' ? 4 : 1);
+
+    if (!isCont){
+      if (hasSpace && hasTab){
+        issues.push({ sev:'err', line:ln, col:0, endCol:wsMatch.length, msg:'Смешаны табы и пробелы в отступе строки — используй 4 пробела' });
+      } else if (wsMatch.length > 0){
+        const chType = hasTab ? '\t' : ' ';
+        if (!fileIndentChar) fileIndentChar = chType;
+        else if (fileIndentChar !== chType){
+          issues.push({ sev:'err', line:ln, col:0, endCol:wsMatch.length, msg:'Смешаны табы и пробелы в отступах файла — используй только пробелы' });
+        }
+      }
+    }
+
+    // Gather tokens of this logical statement across continuation / multi-line brackets
+    const stmtToks = [...ltoks];
+    let endLn = ln;
+    while (endLn < lines.length && (lineEndDepth[endLn] > 0 || lineHasCont.has(endLn))){
+      endLn++;
+      stmtToks.push(...lineToks[endLn]);
+    }
+    stmts.push({ startLine:ln, endLine:endLn, indent:indentCols, wsLen:wsMatch.length, toks:stmtToks, isCont });
+    ln = endLn + 1;
+  }
+
+  // Helper to check missing return when closing a function scope
+  const closeScopesAbove = (indent) => {
+    while (scopes.length > 1 && indent <= scopes[scopes.length - 1].indent){
+      const fnSc = scopes.pop();
+      if (fnSc.fnName && !fnSc.hasReturn && (requiredFuncs.has(fnSc.fnName) || !fnSc.hasNonPassStmt)){
+        issues.push({
+          sev:'warn',
+          line:fnSc.defTok.line,
+          col:fnSc.defTok.col,
+          endCol:fnSc.defTok.endCol,
+          msg:`В функции '${fnSc.fnName}' пока нет return (функция вернёт None)`
+        });
+      }
+    }
+  };
+
+  // Helper: collect active comprehension frames for token index
+  const compFrames = codeToks.filter(t => t.frame && t.frame.compVars).map(t => ({
+    start: t.frame.tokIdx,
+    end: t.frame.closeIdx,
+    frame: t.frame
+  }));
+  const isInCompVars = (tk, tokGlobalIdx) => {
+    for (const cf of compFrames){
+      if (tokGlobalIdx > cf.start && tokGlobalIdx < cf.end && tk.skipCompFrame !== cf.frame){
+        if (cf.frame.compVars.has(tk.val)) return true;
+      }
+    }
+    return false;
+  };
+  const tokIdxMap = new Map();
+  codeToks.forEach((t, i) => tokIdxMap.set(t, i));
+
+  // Helper: check identifier usages inside a slice of tokens
+  const checkExprTokens = (slice, extraLocal = null) => {
+    // Also track inline lambda params: lambda a, b=1: expr
+    const lambdaVars = new Set();
+    for (let i = 0; i < slice.length; i++){
+      const tk = slice[i];
+      if (tk.type === 'kw' && tk.val === 'lambda'){
+        const d = tk.depth;
+        let colonIdx = -1;
+        for (let j = i + 1; j < slice.length; j++){
+          if (slice[j].depth === d && slice[j].val === ':'){ colonIdx = j; break; }
+        }
+        if (colonIdx > i){
+          // params between i+1 and colonIdx at depth d (before '=' defaults)
+          let inDefault = false;
+          for (let j = i + 1; j < colonIdx; j++){
+            const pt = slice[j];
+            if (pt.depth === d && pt.val === ','){ inDefault = false; continue; }
+            if (pt.depth === d && pt.val === '='){ inDefault = true; continue; }
+            if (!inDefault && pt.depth === d && pt.type === 'id'){
+              pt.isDef = true;
+              lambdaVars.add(pt.val);
+            }
+          }
+        }
+      }
+      if (tk.type === 'str' && tk.isF){
+        const fIds = [];
+        extractFStringIdents(tk, fIds);
+        for (const fid of fIds){
+          const nm = fid.val;
+          if (PY_KEYWORDS.has(nm) || PY_CONSTS.has(nm) || PY_BUILTINS.has(nm)) continue;
+          if (extraLocal && extraLocal.has(nm)) continue;
+          if (lambdaVars.has(nm)) continue;
+          let found = false;
+          for (let s = scopes.length - 1; s >= 0; s--) if (scopes[s].names.has(nm)){ found = true; break; }
+          if (!found){
+            const sug = findClosestName(nm, allKnownUserNames(), PY_BUILTINS);
+            const msg = sug
+              ? `Имя '${nm}' не найдено. Возможно, вы имели в виду '${sug}'?`
+              : `Имя '${nm}' не объявлено выше по коду`;
+            issues.push({ sev:'warn', line:fid.line, col:fid.col, endCol:fid.endCol, msg });
+          }
+        }
+        continue;
+      }
+      if (tk.type !== 'id' || tk.isDef) continue;
+      const prev = slice[i - 1], next = slice[i + 1];
+      // Attribute access: obj.attr -> skip attr
+      if (prev && prev.val === '.') continue;
+      // Keyword argument in function call: func(key=val) -> skip key
+      if (tk.topBr && tk.topBr.isCall && next && next.val === '=' && prev && (prev.val === '(' || prev.val === ',')) continue;
+      // Walrus operator: (name := expr) -> define name!
+      if (next && next.val === ':='){
+        scopes[scopes.length - 1].names.add(tk.val);
+        continue;
+      }
+      const nm = tk.val;
+      if (PY_BUILTINS.has(nm) || PY_CONSTS.has(nm)) continue;
+      if (extraLocal && extraLocal.has(nm)) continue;
+      if (lambdaVars.has(nm)) continue;
+      if (isInCompVars(tk, tokIdxMap.get(tk))) continue;
+      let found = false;
+      for (let s = scopes.length - 1; s >= 0; s--) if (scopes[s].names.has(nm)){ found = true; break; }
+      if (!found){
+        const sug = findClosestName(nm, allKnownUserNames(), PY_BUILTINS);
+        const msg = sug
+          ? `Имя '${nm}' не найдено. Возможно, вы имели в виду '${sug}'?`
+          : `Имя '${nm}' не объявлено выше по коду`;
+        issues.push({ sev:'warn', line:tk.line, col:tk.col, endCol:tk.endCol, msg });
+      }
+    }
+  };
+
+  const defineName = (idTok) => {
+    if (SHADOW_BUILTINS.has(idTok.val)){
+      issues.push({
+        sev:'warn',
+        line:idTok.line,
+        col:idTok.col,
+        endCol:idTok.endCol,
+        msg:`Имя '${idTok.val}' перезаписывает встроенную функцию Python — лучше выбрать другое имя`
+      });
+    }
+    scopes[scopes.length - 1].names.add(idTok.val);
+  };
+
+  for (const st of stmts){
+    const { startLine, endLine, indent, wsLen, toks } = st;
+    const first = toks[0];
+    const last = toks[toks.length - 1];
+
+    // Indentation check
+    if (!st.isCont){
+      const curTop = indentStack[indentStack.length - 1];
+      if (expectIndent){
+        if (indent <= curTop){
+          issues.push({ sev:'err', line:startLine, col:0, endCol:Math.max(wsLen, first.endCol), msg:`Ожидался отступ (4 пробела) после заголовка блока с ':'` });
+        } else {
+          indentStack.push(indent);
+        }
+      } else {
+        if (indent > curTop){
+          issues.push({ sev:'err', line:startLine, col:0, endCol:Math.max(wsLen, 1), msg:`Неожиданный скачок отступа — предыдущая строка не заканчивается на ':'` });
+        } else if (indent < curTop){
+          while (indentStack.length > 1 && indentStack[indentStack.length - 1] > indent) indentStack.pop();
+          if (indentStack[indentStack.length - 1] !== indent){
+            issues.push({ sev:'err', line:startLine, col:0, endCol:Math.max(wsLen, 1), msg:`Отступ (${indent} проб.) не совпадает ни с одним внешним уровнем блока` });
+          }
+        }
+      }
+    }
+
+    // Close function scopes that ended before this statement's indent
+    closeScopesAbove(indent);
+
+    // Dead code check after return/break/continue/raise
+    if (deadAfter){
+      if (indent < deadAfter.indent){
+        deadAfter = null;
+      } else if (indent >= deadAfter.indent && !deadAfter.flagged){
+        issues.push({
+          sev:'warn',
+          line:startLine,
+          col:first.col,
+          endCol:last.line === startLine ? last.endCol : first.endCol,
+          msg:`Недостижимый код после '${deadAfter.kw}' — эта строка никогда не выполнится`
+        });
+        deadAfter.flagged = true;
+      }
+    }
+
+    // Track whether current function has real statements / return
+    const curScope = scopes[scopes.length - 1];
+    const isPassOrEllipsis = toks.length === 1 && ((first.type === 'kw' && first.val === 'pass') || first.type === 'ell');
+    const isDocstring = toks.length === 1 && first.type === 'str';
+    if (curScope.fnName && !isPassOrEllipsis && !isDocstring){
+      curScope.hasNonPassStmt = true;
+    }
+    if (curScope.fnName && toks.some(t => t.type === 'kw' && (t.val === 'return' || t.val === 'yield'))){
+      curScope.hasReturn = true;
+    }
+
+    // Check header keyword (including async def / async for / async with)
+    let headKw = null, headIdx = 0;
+    if (first.type === 'kw' && first.val === 'async' && toks[1] && toks[1].type === 'kw' && ['def','for','with'].includes(toks[1].val)){
+      headKw = toks[1].val; headIdx = 1;
+    } else if (first.type === 'kw' && HEADER_KWS.has(first.val)){
+      headKw = first.val; headIdx = 0;
+    }
+
+    // Find top-level colon ':' (depth 0, not inside lambda)
+    let colonIdx = -1;
+    let lambdaDepth0 = false;
+    for (let i = 0; i < toks.length; i++){
+      const t = toks[i];
+      if (t.depth === 0 && t.type === 'kw' && t.val === 'lambda') lambdaDepth0 = true;
+      else if (t.depth === 0 && t.val === ':'){
+        if (lambdaDepth0){ lambdaDepth0 = false; continue; }
+        colonIdx = i; break;
+      }
+    }
+
+    // Rule: Missing ':' at end of header (when brackets closed and no string error on line)
+    if (headKw && colonIdx < 0 && lineEndDepth[endLine] === 0 && !strErrLines.has(endLine)){
+      const startC = first.line === endLine ? first.col : toks.find(t => t.line === endLine).col;
+      issues.push({
+        sev:'err',
+        line:endLine,
+        col:startC,
+        endCol:last.endCol,
+        msg:`В конце заголовка '${headKw}' пропущено двоеточие ':'`
+      });
+    }
+
+    // Rule: Single '=' instead of '==' in if / elif / while condition
+    if (headKw === 'if' || headKw === 'elif' || headKw === 'while'){
+      const condEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      for (let i = headIdx + 1; i < condEnd; i++){
+        const t = toks[i];
+        if (t.val === '=' && !t.inAnyCall){
+          const prevT = i > headIdx + 1 && toks[i - 1].line === t.line ? toks[i - 1] : t;
+          const nextT = i + 1 < condEnd && toks[i + 1].line === t.line ? toks[i + 1] : t;
+          issues.push({
+            sev:'err',
+            line:t.line,
+            col:prevT.col,
+            endCol:nextT.endCol,
+            msg:`В условии '${headKw}' стоит присваивание '=' вместо сравнения '=='`
+          });
+        }
+      }
+    }
+
+    // Update expectIndent for next line
+    if (colonIdx >= 0 && colonIdx === toks.length - 1){
+      expectIndent = true;
+    } else if (headKw && colonIdx < 0){
+      // User forgot ':' on block header — allow indented body on next line without bogus indent error
+      expectIndent = true;
+    } else {
+      expectIndent = false;
+    }
+
+    // Process definitions & expression checks by statement kind:
+    const bodyAfterColon = (colonIdx >= 0 && colonIdx < toks.length - 1) ? toks.slice(colonIdx + 1) : null;
+
+    if (first.type === 'kw' && first.val === 'import'){
+      // import a, b.c as d
+      let i = 1;
+      while (i < toks.length){
+        if (toks[i].type === 'id'){
+          const firstId = toks[i];
+          let j = i + 1;
+          while (j < toks.length && toks[j].val === '.' && toks[j + 1] && toks[j + 1].type === 'id') j += 2;
+          if (toks[j] && toks[j].type === 'kw' && toks[j].val === 'as' && toks[j + 1] && toks[j + 1].type === 'id'){
+            defineName(toks[j + 1]);
+            i = j + 2;
+          } else {
+            defineName(firstId);
+            i = j;
+          }
+        } else i++;
+      }
+    } else if (first.type === 'kw' && first.val === 'from'){
+      // from pkg.mod import (a as b, c)
+      let impIdx = toks.findIndex(t => t.type === 'kw' && t.val === 'import');
+      if (impIdx > 0){
+        let i = impIdx + 1;
+        while (i < toks.length){
+          const t = toks[i];
+          if (t.type === 'id'){
+            if (toks[i + 1] && toks[i + 1].type === 'kw' && toks[i + 1].val === 'as' && toks[i + 2] && toks[i + 2].type === 'id'){
+              defineName(toks[i + 2]);
+              i += 3;
+            } else {
+              defineName(t);
+              i++;
+            }
+          } else i++;
+        }
+      }
+    } else if (headKw === 'def'){
+      const fnTok = toks[headIdx + 1];
+      const hdrEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      if (fnTok && fnTok.type === 'id'){
+        defineName(fnTok);
+        // Parse parameters inside (...)
+        const openP = toks.findIndex((t, idx) => idx > headIdx + 1 && idx < hdrEnd && t.val === '(');
+        let closeP = -1;
+        if (openP > 0){
+          for (let j = openP + 1; j < hdrEnd; j++){
+            if (toks[j].depth === toks[openP].depth && toks[j].val === ')'){ closeP = j; break; }
+          }
+        }
+        const paramNames = [];
+        if (openP > 0 && closeP > openP){
+          const pDepth = toks[openP].depth + 1;
+          let mode = 'param'; // 'param' | 'annot' | 'default'
+          let segStart = -1;
+          for (let j = openP + 1; j <= closeP; j++){
+            const pt = toks[j];
+            const atBoundary = j === closeP || (pt.depth === pDepth && pt.val === ',');
+            if (atBoundary){
+              if ((mode === 'annot' || mode === 'default') && segStart > 0){
+                checkExprTokens(toks.slice(segStart, j));
+              }
+              mode = 'param'; segStart = -1;
+              continue;
+            }
+            if (pt.depth === pDepth && pt.val === ':' && mode === 'param'){
+              mode = 'annot'; segStart = j + 1; continue;
+            }
+            if (pt.depth === pDepth && pt.val === '='){
+              if (mode === 'annot' && segStart > 0) checkExprTokens(toks.slice(segStart, j));
+              mode = 'default'; segStart = j + 1; continue;
+            }
+            if (mode === 'param' && pt.depth === pDepth && pt.type === 'id'){
+              paramNames.push(pt);
+            }
+          }
+          // Return annotation -> Type
+          const arrowIdx = toks.findIndex((t, idx) => idx > closeP && idx < hdrEnd && t.depth === 0 && t.val === '->');
+          if (arrowIdx > 0) checkExprTokens(toks.slice(arrowIdx + 1, hdrEnd));
+        }
+        const fnScope = { indent, names: new Set(), fnName: fnTok.val, hasReturn: false, hasNonPassStmt: false, defTok: fnTok };
+        for (const p of paramNames){
+          if (SHADOW_BUILTINS.has(p.val)){
+            issues.push({ sev:'warn', line:p.line, col:p.col, endCol:p.endCol, msg:`Параметр '${p.val}' перезаписывает встроенную функцию Python` });
+          }
+          fnScope.names.add(p.val);
+        }
+        if (bodyAfterColon){
+          // Single-line def f(x): return x
+          if (bodyAfterColon.some(t => t.type === 'kw' && (t.val === 'return' || t.val === 'yield'))) fnScope.hasReturn = true;
+          const singlePass = bodyAfterColon.length === 1 && ((bodyAfterColon[0].type === 'kw' && bodyAfterColon[0].val === 'pass') || bodyAfterColon[0].type === 'ell');
+          if (!singlePass) fnScope.hasNonPassStmt = true;
+          scopes.push(fnScope);
+          checkExprTokens(bodyAfterColon);
+          closeScopesAbove(indent);
+        } else {
+          scopes.push(fnScope);
+        }
+      }
+    } else if (headKw === 'class'){
+      const clsTok = toks[headIdx + 1];
+      const hdrEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      if (clsTok && clsTok.type === 'id'){
+        checkExprTokens(toks.slice(headIdx + 2, hdrEnd));
+        defineName(clsTok);
+        scopes.push({ indent, names: new Set(), fnName: null });
+      }
+    } else if (headKw === 'for'){
+      const hdrEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      const inIdx = toks.findIndex((t, idx) => idx > headIdx && idx < hdrEnd && t.depth === 0 && t.type === 'kw' && t.val === 'in');
+      if (inIdx > headIdx){
+        checkExprTokens(toks.slice(inIdx + 1, hdrEnd));
+        const targets = collectTargetIds(toks.slice(headIdx + 1, inIdx));
+        for (const tid of targets) defineName(tid);
+      } else {
+        checkExprTokens(toks.slice(headIdx + 1, hdrEnd));
+      }
+      if (bodyAfterColon) checkExprTokens(bodyAfterColon);
+    } else if (headKw === 'with'){
+      const hdrEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      // split by ',' at depth 0: expr [as target]
+      let seg = headIdx + 1;
+      for (let i = headIdx + 1; i <= hdrEnd; i++){
+        if (i === hdrEnd || (toks[i].depth === 0 && toks[i].val === ',')){
+          const item = toks.slice(seg, i);
+          const asPos = item.findIndex(t => t.depth === 0 && t.type === 'kw' && t.val === 'as');
+          if (asPos >= 0){
+            checkExprTokens(item.slice(0, asPos));
+            for (const tid of collectTargetIds(item.slice(asPos + 1))) defineName(tid);
+          } else checkExprTokens(item);
+          seg = i + 1;
+        }
+      }
+      if (bodyAfterColon) checkExprTokens(bodyAfterColon);
+    } else if (headKw === 'except'){
+      const hdrEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      const asPos = toks.findIndex((t, idx) => idx > headIdx && idx < hdrEnd && t.depth === 0 && t.type === 'kw' && t.val === 'as');
+      if (asPos >= 0){
+        checkExprTokens(toks.slice(headIdx + 1, asPos));
+        for (const tid of collectTargetIds(toks.slice(asPos + 1, hdrEnd))) defineName(tid);
+      } else {
+        checkExprTokens(toks.slice(headIdx + 1, hdrEnd));
+      }
+      if (bodyAfterColon) checkExprTokens(bodyAfterColon);
+    } else if (headKw){
+      // if, elif, else, while, try, finally
+      const hdrEnd = colonIdx >= 0 ? colonIdx : toks.length;
+      checkExprTokens(toks.slice(headIdx + 1, hdrEnd));
+      if (bodyAfterColon) checkExprTokens(bodyAfterColon);
+    } else if (first.type === 'kw' && (first.val === 'global' || first.val === 'nonlocal')){
+      for (let i = 1; i < toks.length; i++) if (toks[i].type === 'id') scopes[scopes.length - 1].names.add(toks[i].val);
+    } else {
+      // Normal statement(s), possibly separated by ';' at depth 0
+      let subStart = 0;
+      for (let si = 0; si <= toks.length; si++){
+        if (si === toks.length || (toks[si].depth === 0 && toks[si].val === ';')){
+          const sub = toks.slice(subStart, si);
+          subStart = si + 1;
+          if (!sub.length) continue;
+
+          // Check for assignment '=' at depth 0 (including chained a = b = expr, or annotated a: int = expr)
+          const eqPositions = [];
+          for (let k = 0; k < sub.length; k++){
+            if (sub[k].depth === 0 && sub[k].val === '=') eqPositions.push(k);
+          }
+          if (eqPositions.length){
+            const lastEq = eqPositions[eqPositions.length - 1];
+            // Evaluate RHS first!
+            checkExprTokens(sub.slice(lastEq + 1));
+            // Process each LHS segment
+            let prevBound = 0;
+            for (const eqIdx of eqPositions){
+              const lhs = sub.slice(prevBound, eqIdx);
+              prevBound = eqIdx + 1;
+              // Check for type annotation `x: int` on LHS
+              const annColon = lhs.findIndex(t => t.depth === 0 && t.val === ':');
+              const targetPart = annColon >= 0 ? lhs.slice(0, annColon) : lhs;
+              if (annColon >= 0) checkExprTokens(lhs.slice(annColon + 1));
+
+              // Distinguish bare variable targets vs subscript/attribute assignments (df['a'] = 1, obj.x = 1)
+              for (let m = 0; m < targetPart.length; m++){
+                const t = targetPart[m], prev = targetPart[m - 1], next = targetPart[m + 1];
+                if (prev && prev.val === '.') continue; // attr
+                if (next && (next.val === '[' || next.val === '.' || next.val === '(')){
+                  // Base object in df['col'] = ... is READ, not defined! Check base + index expressions!
+                  checkExprTokens(targetPart);
+                  break;
+                }
+                if (t.type === 'id'){
+                  defineName(t);
+                }
+              }
+            }
+          } else {
+            checkExprTokens(sub);
+          }
+
+          const s0 = sub[0];
+          if (s0.type === 'kw' && (s0.val === 'return' || s0.val === 'raise' || s0.val === 'break' || s0.val === 'continue')){
+            deadAfter = { indent, kw: s0.val, flagged: false };
+          }
+        }
+      }
+    }
+  }
+
+  // Close any remaining function scopes at EOF
+  closeScopesAbove(-1);
+
+  return issues;
+}
+
+// === IDE UI CONTROLLER, HIGHLIGHTER & DIAGNOSTICS PANEL ===
+let jsLintTm = 0, pyLintTm = 0, pyLintSeq = 0;
+let curJsIssues = [], curPyRes = null, runtimeDiag = null, activeIssues = [];
+
+function syncEdScroll(){
+  pUi.hl.scrollTop = pUi.ed.scrollTop;
+  pUi.hl.scrollLeft = pUi.ed.scrollLeft;
+  pUi.gutter.scrollTop = pUi.ed.scrollTop;
+}
+
+function mergePracIssues(){
+  const out = [];
+  if (curPyRes){
+    if (curPyRes.astError){
+      const pyLines = new Set(curPyRes.issues.map(x => x.line));
+      out.push(...curPyRes.issues);
+      for (const it of curJsIssues){
+        if (it.sev === 'warn' || !pyLines.has(it.line)) out.push(it);
+      }
+    } else {
+      out.push(...curPyRes.issues);
+      for (const it of curJsIssues) if (it.sev === 'warn') out.push(it);
+    }
+  } else {
+    out.push(...curJsIssues);
+  }
+  if (runtimeDiag && !out.some(x => x.sev === 'err' && x.line === runtimeDiag.line)){
+    out.push(runtimeDiag);
+  }
+  out.sort((a, b) => (a.sev === b.sev ? (a.line - b.line || a.col - b.col) : (a.sev === 'err' ? -1 : 1)));
+  activeIssues = out;
+  return out;
+}
+
+function paintPracLayers(code, issues){
+  const lines = code.split('\n'), nLines = lines.length;
+  const { tokens } = pyTokenize(code);
+  const synGrid = lines.map(L => new Array(L.length).fill(''));
+  const codeOnly = tokens.filter(t => t.type !== 'nl' && t.type !== 'cont');
+
+  for (let idx = 0; idx < codeOnly.length; idx++){
+    const tk = codeOnly[idx];
+    let cls = '';
+    if (tk.type === 'com') cls = 'tk-com';
+    else if (tk.type === 'str') cls = 'tk-str';
+    else if (tk.type === 'num' || tk.type === 'const') cls = 'tk-num';
+    else if (tk.type === 'kw') cls = 'tk-kw';
+    else if (tk.type === 'id'){
+      const prev = codeOnly[idx - 1], next = codeOnly[idx + 1];
+      if ((prev && prev.type === 'kw' && (prev.val === 'def' || prev.val === 'class')) ||
+          (next && next.val === '(') || PY_BUILTINS.has(tk.val)){
+        cls = 'tk-fn';
+      }
+    }
+    if (!cls) continue;
+    const endLn = tk.endLine || tk.line;
+    for (let ln = tk.line; ln <= endLn && ln <= nLines; ln++){
+      const row = synGrid[ln - 1], M = row.length;
+      const c0 = ln === tk.line ? tk.col : 0;
+      const c1 = ln === endLn ? Math.min(M, tk.endCol) : M;
+      for (let c = c0; c < c1; c++) row[c] = cls;
+    }
+  }
+
+  const byLine = Array.from({ length: nLines + 1 }, () => []);
+  for (const it of issues) if (it.line >= 1 && it.line <= nLines) byLine[it.line].push(it);
+
+  let hlHtml = '', gutHtml = '';
+  for (let ln = 1; ln <= nLines; ln++){
+    const L = lines[ln - 1], M = L.length, syn = synGrid[ln - 1], lIss = byLine[ln];
+    let lineSev = '', lineTip = '';
+    const wav = new Array(M).fill(''), tip = new Array(M).fill('');
+    let eolWave = null;
+
+    for (const it of lIss){
+      if (lineSev !== 'err') lineSev = it.sev;
+      if (!lineTip) lineTip = it.msg;
+      let c0 = clamp(it.col || 0, 0, M), c1 = clamp(it.endCol ?? (c0 + 1), c0, M);
+      if (M === 0 || c0 >= M){
+        if (!eolWave || it.sev === 'err') eolWave = it;
+        continue;
+      }
+      if (c1 <= c0) c1 = Math.min(M, c0 + 1);
+      for (let c = c0; c < c1; c++){
+        if (wav[c] !== 'err'){ wav[c] = it.sev; tip[c] = it.msg; }
+      }
+    }
+
+    const renderSyn = (a, b) => {
+      let s = '', i = a;
+      while (i < b){
+        const sc = syn[i]; let j = i + 1;
+        while (j < b && syn[j] === sc) j++;
+        const ch = esc(L.slice(i, j));
+        s += sc ? `<span class="${sc}">${ch}</span>` : ch;
+        i = j;
+      }
+      return s;
+    };
+
+    let rowHtml = '', i = 0;
+    while (i < M){
+      const wc = wav[i], tc = tip[i]; let j = i + 1;
+      while (j < M && wav[j] === wc && tip[j] === tc) j++;
+      const inner = renderSyn(i, j);
+      rowHtml += wc ? `<span class="p-wavy ${wc}" title="${esc(tc)}">${inner}</span>` : inner;
+      i = j;
+    }
+    if (eolWave) rowHtml += `<span class="p-wavy ${eolWave.sev}" title="${esc(eolWave.msg)}"> </span>`;
+
+    const lnCls = lineSev === 'err' ? ' p-ln-err' : lineSev === 'warn' ? ' p-ln-warn' : '';
+    hlHtml += `<span class="p-ln${lnCls}">${rowHtml}</span>`;
+    const gCls = lineSev ? ' ' + lineSev : '';
+    const gMark = lineSev === 'err' ? '●' : lineSev === 'warn' ? '▲' : '';
+    const gTitle = lineTip ? ` title="${esc(lineTip)}"` : '';
+    gutHtml += `<div class="p-gn${gCls}" data-ln="${ln}"${gTitle}><span class="p-gm">${gMark}</span><span class="p-gln">${ln}</span></div>`;
+  }
+
+  pUi.hlCode.innerHTML = hlHtml;
+  pUi.gutterIn.innerHTML = gutHtml;
+  syncEdScroll();
+}
+
+function fmtDiagMsg(msg){
+  return esc(msg).replace(/'([^']+)'/g, '<code>$1</code>');
+}
+
+function paintPracDiag(issues){
+  pUi.diag.hidden = false;
+  let nErr = 0, nWarn = 0;
+  for (const it of issues){ if (it.sev === 'err') nErr++; else nWarn++; }
+  const eng = curPyRes ? 'Python AST + difflib' : 'JS-линтер';
+  if (!nErr && !nWarn){
+    pUi.diag.className = 'p-diag ok';
+    pUi.diag.innerHTML = `<div class="p-diag-head"><span>✓ Ошибок синтаксиса нет</span><span class="p-diag-eng">${eng}</span></div>`;
+    return;
+  }
+  pUi.diag.className = 'p-diag ' + (nErr ? 'has-err' : 'has-warn');
+  const top = issues.slice(0, 5);
+  const more = issues.length > 5 ? ` <span class="p-dc-zero">(топ 5 из ${issues.length})</span>` : '';
+  const head = `<div class="p-diag-head"><span class="p-diag-counts">`
+    + `<span class="${nErr ? 'p-dc-err' : 'p-dc-zero'}">✕ Ошибок: ${nErr}</span>`
+    + `<span class="p-dc-zero">·</span>`
+    + `<span class="${nWarn ? 'p-dc-warn' : 'p-dc-zero'}">⚠ Предупреждений: ${nWarn}</span>${more}</span>`
+    + `<span class="p-diag-eng">${eng}</span></div>`;
+  const items = top.map((it, idx) => {
+    const tag = it.sev === 'err' ? 'Error' : 'Warning';
+    return `<li><button type="button" class="p-diag-item ${it.sev}" data-di="${idx}">`
+      + `<span class="p-diag-tag">${tag}</span>`
+      + `<span class="p-diag-loc">Строка ${it.line}, симв. ${(it.col || 0) + 1}</span>`
+      + `<span class="p-diag-sep" aria-hidden="true">—</span>`
+      + `<span class="p-diag-msg">${fmtDiagMsg(it.msg)}</span></button></li>`;
+  }).join('');
+  pUi.diag.innerHTML = head + `<ul class="p-diag-list">${items}</ul>`;
+  pUi.diag.querySelectorAll('.p-diag-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const it = top[+btn.dataset.di];
+      if (it) focusPracIssue(it.line, it.col, it.endCol);
+    });
+  });
+}
+
+function focusPracIssue(line, col, endCol){
+  const val = pUi.ed.value, lines = val.split('\n');
+  const ln = clamp(line || 1, 1, lines.length);
+  let off = 0;
+  for (let i = 0; i < ln - 1; i++) off += lines[i].length + 1;
+  const L = lines[ln - 1];
+  const c0 = clamp(col || 0, 0, L.length);
+  const c1 = clamp(endCol !== undefined ? endCol : c0 + 1, c0, L.length);
+  pUi.ed.focus();
+  pUi.ed.setSelectionRange(off + c0, off + (c1 > c0 ? c1 : Math.min(L.length, c0 + 1)));
+  const targetY = (ln - 1) * 21 + 12;
+  const vh = pUi.ed.clientHeight || 200;
+  pUi.ed.scrollTop = Math.max(0, targetY - Math.round(vh * 0.38));
+  if (c0 < 10) pUi.ed.scrollLeft = 0;
+  syncEdScroll();
+}
+
+function runJsLintNow(){
+  clearTimeout(jsLintTm); jsLintTm = 0;
+  const tasks = curTasks(); if (!tasks) return;
+  const tk = tasks[pracIdx], code = pUi.ed.value;
+  curJsIssues = lintPythonJS(code, tk.vars || []);
+  const merged = mergePracIssues();
+  paintPracLayers(code, merged);
+  paintPracDiag(merged);
+}
+
+async function runPyLintNow(){
+  clearTimeout(pyLintTm); pyLintTm = 0;
+  if (pracBusy || !pyEngine.isWarm()) return;
+  const code = pUi.ed.value, seq = ++pyLintSeq;
+  try {
+    const res = await pyEngine.lint(code);
+    if (seq !== pyLintSeq || pUi.ed.value !== code || !res) return;
+    curPyRes = res;
+    const merged = mergePracIssues();
+    paintPracLayers(code, merged);
+    paintPracDiag(merged);
+  } catch (e) {}
+}
+
+function resetPracLint(code){
+  clearTimeout(jsLintTm); clearTimeout(pyLintTm);
+  jsLintTm = 0; pyLintTm = 0; pyLintSeq++;
+  curPyRes = null; runtimeDiag = null;
+  pUi.ed.scrollTop = 0; pUi.ed.scrollLeft = 0;
+  runJsLintNow();
+  if (pyEngine.isWarm()) pyLintTm = setTimeout(runPyLintNow, 25);
+}
+
+function onPracInput(){
+  const code = pUi.ed.value, lines = code.split('\n');
+  if (runtimeDiag && lines.slice(0, runtimeDiag.line).join('\n') !== runtimeDiag.prefixText) runtimeDiag = null;
+  curPyRes = null; pyLintSeq++;
+  const caretPos = pUi.ed.selectionStart || 0;
+  const curLn = code.slice(0, caretPos).split('\n').length;
+  const kept = activeIssues.filter(it => it.line !== curLn && it.line <= lines.length);
+  paintPracLayers(code, kept);
+  clearTimeout(jsLintTm);
+  jsLintTm = setTimeout(runJsLintNow, 180);
+  clearTimeout(pyLintTm);
+  if (pyEngine.isWarm()) pyLintTm = setTimeout(runPyLintNow, 350);
+}
+
+function applyRuntimePinpoint(code, res){
+  const lines = code.split('\n');
+  let ln = res.errLine || 0;
+  if (!ln){
+    const m = /Строка (\d+):/.exec((res.error || '') + '\n' + (res.checkMsg || ''));
+    if (m) ln = +m[1];
+  }
+  if (ln >= 1 && ln <= lines.length){
+    const L = lines[ln - 1];
+    const ws = (/^[ \t]*/.exec(L) || [''])[0].length;
+    const codeEnd = L.replace(/\s+#.*$/, '').trimEnd().length;
+    let c0 = (typeof res.errCol === 'number' && res.errCol >= 0 && res.errCol < L.length) ? res.errCol : ws;
+    let c1 = (typeof res.errEndCol === 'number' && res.errEndCol > c0 && res.errEndCol <= L.length) ? res.errEndCol : Math.max(c0 + 1, codeEnd);
+    const shortMsg = res.errShort || ((res.error || res.checkMsg || '').split('\n').pop() || 'Ошибка выполнения').replace(/^Строка \d+:\s*/, '');
+    runtimeDiag = { sev:'err', line:ln, col:c0, endCol:c1, msg:shortMsg, lineText:L, prefixText:lines.slice(0, ln).join('\n'), src:'rt' };
+  }
 }
 
 function loadPracTask(){
@@ -18929,6 +20477,7 @@ function loadPracTask(){
   pUi.solBtn.textContent = 'Решение';
   pUi.status.textContent = '';
   clearPracOutput();
+  resetPracLint(code);
 }
 
 function renderPractice(L){
@@ -18988,6 +20537,8 @@ async function execPractice(isCheck){
       pUi.plots.hidden = false;
       pUi.plots.innerHTML = res.images.map((src, i) => `<img src="${src}" alt="График Matplotlib ${i + 1}">`).join('');
     }
+    if (res.status === 'ok') runtimeDiag = null;
+    else applyRuntimePinpoint(code, res);
   } catch (err) {
     if (mySeq !== pracRunSeq) return;
     pUi.status.textContent = '';
@@ -18995,7 +20546,13 @@ async function execPractice(isCheck){
     pUi.verdict.className = 'p-verdict err';
     pUi.verdict.textContent = String(err && err.message ? err.message : err);
   } finally {
-    if (mySeq === pracRunSeq){ pracBusy = false; pUi.check.disabled = false; pUi.run.disabled = false; }
+    if (mySeq === pracRunSeq){
+      pracBusy = false; pUi.check.disabled = false; pUi.run.disabled = false;
+      const merged = mergePracIssues();
+      paintPracLayers(pUi.ed.value, merged);
+      paintPracDiag(merged);
+      if (pyEngine.isWarm()) runPyLintNow();
+    }
   }
 }
 
@@ -19012,6 +20569,7 @@ pUi.solUse.addEventListener('click', () => {
   pUi.ed.value = tk.solution;
   pUi.ed.rows = clamp(tk.solution.split('\n').length + 1, 9, 22);
   saveDraft(pracKey(pracIdx), pUi.ed.value, tk.starter);
+  resetPracLint(pUi.ed.value);
   pUi.ed.focus();
 });
 pUi.reset.addEventListener('click', () => {
@@ -19022,10 +20580,31 @@ pUi.reset.addEventListener('click', () => {
   pUi.ed.rows = clamp(tk.starter.split('\n').length + 1, 9, 22);
   saveDraft(pracKey(pracIdx), tk.starter, tk.starter);
   clearPracOutput();
+  resetPracLint(tk.starter);
+});
+pUi.ed.addEventListener('scroll', syncEdScroll, { passive: true });
+pUi.gutter.addEventListener('click', e => {
+  const row = e.target.closest('.p-gn'); if (!row) return;
+  const ln = +row.dataset.ln;
+  const it = activeIssues.find(x => x.line === ln && x.sev === 'err') || activeIssues.find(x => x.line === ln);
+  if (it) focusPracIssue(it.line, it.col, it.endCol);
+  else {
+    const L = (pUi.ed.value.split('\n')[ln - 1] || '');
+    const ws = (/^[ \t]*/.exec(L) || [''])[0].length;
+    focusPracIssue(ln, ws, ws);
+  }
+});
+pUi.ed.addEventListener('mousemove', e => {
+  if (!activeIssues.length){ if (pUi.ed.title) pUi.ed.title = ''; return; }
+  const ln = Math.floor((e.offsetY - 12 + pUi.ed.scrollTop) / 21) + 1;
+  const lIss = activeIssues.filter(x => x.line === ln);
+  const nextTitle = lIss.length ? lIss.map(x => `[${x.sev === 'err' ? 'Error' : 'Warning'}] ${x.msg}`).join('\n') : '';
+  if (pUi.ed.title !== nextTitle) pUi.ed.title = nextTitle;
 });
 pUi.ed.addEventListener('input', () => {
   const tasks = curTasks(); if (!tasks) return;
   saveDraft(pracKey(pracIdx), pUi.ed.value, tasks[pracIdx].starter);
+  onPracInput();
 });
 pUi.ed.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); execPractice(true); return; }
