@@ -21062,8 +21062,532 @@ assert context_wins == _ewins, f'Неверный список индексов 
       okMsg:'Честный бой на едином сплите проведён: на прямых маркерах модели совпали, а на 5 фразах с отрицаниями и контрастом контекст победил TF-IDF!' }
   ] });
 
+const NLP7_SCENES = [
+{ title:'Тег каждому токену', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В классификации текста вся фраза сжималась в один вектор [B, 768], теряя точные координаты слов внутри строки.', code:'pooled [B, 768] -> 1 метка фразе' },
+    { t:6.0, text:'В Token Classification мы сохраняем все позиции Encoder [B, T, 768] и ставим общую голову Linear(768 → K) над каждой!', code:'logits = head(H)  # [B, T, K]', hold:3.8 },
+    { t:12.0, text:'Так в задаче NER модель размечает слова на месте: находит людей PER, организации ORG и локации LOC в тексте!', code:'Иван->PER · Сбер->ORG · Казани->LOC' }],
+  hud:t => t < 6.0 ? [['#nlp6', '1 вектор [B, 768]']] : t < 12.0 ? [['выход', 'H [B, T, 768] → [B, T, K]', 'i']] : [['NER', 'PER · ORG · LOC', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Именованные сущности NER прямо на местах слов' : k1 > .5 ? 'Общая голова Linear(768 → K) вдоль всей оси T' : 'Классификация текста vs разметка каждого токена', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const xL = -1.75 * s, xR = 1.75 * s, bw = (wd ? 3.05 : 2.66) * s;
+      dl8Tag(D, xL, 3.02, bw, wd ? 'Pooling → [B, 768]' : 'Pooling [B, 768]', p0, { mono:true, size:11, fill:0xE1E5EC, h:.44 });
+      D.arrow({ a:[xL, 2.78, .06], b:[xL, 2.42, .06], color:'#7D869B', alpha:p0 * seg(t, .6, 1.1) });
+      dl8Tag(D, xL, 2.14, bw, wd ? '1 метка на весь текст' : '1 метка тексту', p0 * seg(t, .7, 1.3), { size:11, fill:0xE9ECF2, h:.44 });
+      dl8Tag(D, xR, 3.02, bw, wd ? 'Encoder → H [B, T, 768]' : 'H [B, T, 768]', p0 * seg(t, .5, 1.1), { mono:true, size:11, fill:0xDCCDF5, h:.44 });
+      D.arrow({ a:[xR, 2.78, .06], b:[xR, 2.42, .06], color:'#3A9E4F', alpha:p0 * seg(t, .8, 1.3) });
+      dl8Tag(D, xR, 2.14, bw, wd ? 'тег каждому из T слов' : 'тег каждому слову', p0 * seg(t, .9, 1.5), { size:11, fill:0xCFEBD8, h:.44 });
+      mtChip(D, 0, 1.28, wd ? 'не схлопываем ось длины T — сохраняем вектор каждой позиции' : 'сохраняем вектор каждой позиции 1..T', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      const xs = wd ? [-2.45, -.82, .82, 2.45] : [-2.28, -.76, .76, 2.28], cw = wd ? 1.46 : 1.38;
+      ['h₁ [768]', 'h₂ [768]', 'h₃ [768]', 'h₄ [768]'].forEach((lb, i) => {
+        const kp = p1 * seg(t, 6.1 + i * .12, 6.6 + i * .12);
+        dl8Tag(D, xs[i], 3.04, cw, wd ? lb : 'h' + (i + 1) + '·768', kp, { mono:true, size:11, fill:0xDCCDF5, h:.42 });
+        D.arrow({ a:[xs[i], 2.80, .06], b:[xs[i], 2.44, .06], color:'#86A8F0', alpha:kp });
+      });
+      dl8Tag(D, 0, 2.16, wd ? 5.25 : 5.30, wd ? 'Dropout + Linear(768 → K)  →  logits [B, T, K]' : 'Linear(768→K) → [B, T, K]', p1 * seg(t, 6.6, 7.2), { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 1.28, wd ? 'одна и та же матрица весов головы работает на каждом шаге t ✓' : 'веса головы общие для всех позиций t ✓', p1 * seg(t, 7.3, 7.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      const xs = [-2.40, -.80, .80, 2.40].map(v => v * s), cw = (wd ? 1.42 : 1.24) * s;
+      const WDS = [['Иван', 'PER', 0xBFD3F7], ['посетил', 'O', 0xE9ECF2], ['Сбер', 'ORG', 0xFBD9B5], ['Казани', 'LOC', 0xCFEBD8]];
+      WDS.forEach(([w, tg, col], i) => {
+        const kp = p2 * seg(t, 12.1 + i * .18, 12.7 + i * .18);
+        dl8Tag(D, xs[i], 3.02, cw, w, kp, { size:11, fill:0xE9ECF2, h:.42 });
+        D.arrow({ a:[xs[i], 2.78, .06], b:[xs[i], 2.42, .06], color:'#3A9E4F', alpha:kp });
+        dl8Tag(D, xs[i], 2.14, cw, tg, kp, { mono:true, size:11, fill:col, h:.44 });
+      });
+      mtChip(D, 0, 1.28, wd ? 'PER — персона · ORG — организация · LOC — локация ✓' : 'PER · ORG · LOC · O (фон) ✓', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Схема BIO и границы', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Сущности часто состоят из нескольких слов: схема BIO ставит B- на начало, I- на продолжение и O на слова фона.', code:'"Иван Петров" -> B-PER, I-PER' },
+    { t:6.0, text:'Префикс B- разделяет соседей одного типа: в паре «Москва Казань» два тега B-LOC не дают городам слипнуться!', code:'"Москва Казань" -> B-LOC, B-LOC', hold:3.8 },
+    { t:12.0, text:'Переход O → I-ORG без начального B-ORG нарушает грамматику BIO — при сборке сущностей такие сбои открывают новый span.', code:'O -> I-ORG  # нет B-ORG (сбой BIO!)' }],
+  hud:t => t < 6.0 ? [['схема BIO', 'Begin · Inside · Outside']] : t < 12.0 ? [['граница', 'B-LOC + B-LOC = 2 города', 'i']] : [['правило', 'I-X только после B/I-X', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Грамматика переходов BIO: I-X требует открытого X' : k1 > .5 ? 'Зачем нужен B-: чёткая граница между соседями' : 'Схема BIO склеивает многословную сущность в span', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const xs = [-2.00, 0, 2.00].map(v => v * s), cw = (wd ? 1.72 : 1.50) * s;
+      [['Иван', 'B-PER', 0xBFD3F7], ['Петров', 'I-PER', 0xBFD3F7], ['вылетел', 'O', 0xE9ECF2]].forEach(([w, tg, col], i) => {
+        const kp = p0 * seg(t, .4 + i * .2, .9 + i * .2);
+        dl8Tag(D, xs[i], 3.08, cw, w, kp, { size:11, fill:0xE9ECF2, h:.40 });
+        dl8Tag(D, xs[i], 2.52, cw, tg, kp, { mono:true, size:11, fill:col, h:.40 });
+      });
+      dl8Tag(D, -1.00 * s, 1.88, (wd ? 3.72 : 3.24) * s, wd ? 'единый span [0, 2): "Иван Петров" (PER)' : 'span: "Иван Петров" (PER)', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xCFEBD8, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'B — начало сущности · I — продолжение · O — обычный фон' : 'B — начало · I — внутри · O — фон', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      const xL = -1.72 * s, xR = 1.72 * s, bw = (wd ? 3.08 : 2.66) * s;
+      dl8Tag(D, xL, 2.96, bw, wd ? 'без B-: LOC + LOC' : 'LOC + LOC', p1, { mono:true, size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, xR, 2.96, bw, wd ? 'слиплись: "Москва Казань" ✗' : '1 город вместо 2 ✗', p1 * seg(t, 6.3, 6.9), { size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, xL, 2.14, bw, wd ? 'с BIO: B-LOC + B-LOC' : 'B-LOC + B-LOC', p1 * seg(t, 6.6, 7.2), { mono:true, size:11, fill:0xCFEBD8, h:.44 });
+      dl8Tag(D, xR, 2.14, bw, wd ? '"Москва" и "Казань" (2) ✓' : '2 отдельных span ✓', p1 * seg(t, 6.9, 7.5), { size:11, fill:0xCFEBD8, h:.44 });
+      mtChip(D, 0, 1.26, wd ? 'второй B-LOC закрывает первый город и сразу открывает второй ✓' : 'второй B-LOC разделяет два города ✓', p1 * seg(t, 7.4, 8.0), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      const xL = -1.72 * s, xR = 1.72 * s, bw = (wd ? 3.08 : 2.66) * s;
+      dl8Tag(D, xL, 2.96, bw, 'O  →  I-ORG', p2, { mono:true, size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, xR, 2.96, bw, wd ? 'нет старта B-ORG — сбой ✗' : 'невалидный переход ✗', p2 * seg(t, 12.3, 12.9), { size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, xL, 2.14, bw, 'B-ORG  →  I-ORG', p2 * seg(t, 12.6, 13.2), { mono:true, size:11, fill:0xCFEBD8, h:.44 });
+      dl8Tag(D, xR, 2.14, bw, wd ? 'валидный span компании ✓' : 'валидная цепочка ✓', p2 * seg(t, 12.9, 13.5), { size:11, fill:0xCFEBD8, h:.44 });
+      mtChip(D, 0, 1.26, wd ? 'в декодере одиночный I-X после O трактуют как старт нового X' : 'декодер открывает новый X на одиночном I-X', p2 * seg(t, 13.4, 14.0), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } },
+
+{ title:'Subwords и word_ids', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Разметка NER в датасете дана по целым словам, но токенизатор BPE или WordPiece дробит редкие слова на subwords!', code:'"Казань" -> ["Каз", "##ань"]  # 1 -> 2' },
+    { t:6.0, text:'Длина последовательности растёт, метки сдвигаются — метод enc.word_ids() возвращает индекс исходного слова токена.', code:'wids = enc.word_ids()  # [None,0,0,1…]', hold:3.8 },
+    { t:12.0, text:'Спецтокены [CLS], [SEP] и [PAD] получают None, а все кусочки одного слова делят общий номер: 0, 0 или 2, 2!', code:'[None, 0, 0, 1, 2, 2, None]  # связь' }],
+  hud:t => t < 6.0 ? [['проблема', '3 слова → 7 subwords']] : t < 12.0 ? [['мост', 'enc.word_ids()', 'i']] : [['спецтокены', 'None · куски → один id', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Полный вектор word_ids() со спецтокенами и PAD' : k1 > .5 ? 'Метод word_ids() связывает каждый subword со словом' : 'Сдвиг длин: 3 слова превращаются в 7 токенов', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const xs = [-2.00, 0, 2.00].map(v => v * s), cw = (wd ? 1.74 : 1.50) * s;
+      [['0: Иван · B-PER', 0xBFD3F7], ['1: в · O', 0xE9ECF2], ['2: Казань · B-LOC', 0xCFEBD8]].forEach(([lb, col], i) => {
+        const kp = p0 * seg(t, .35 + i * .18, .85 + i * .18);
+        dl8Tag(D, xs[i], 3.02, cw, wd ? lb : lb.split(' · ')[0], kp, { size:11, fill:col, h:.44 });
+        D.arrow({ a:[xs[i], 2.78, .06], b:[xs[i] * .85, 2.42, .06], color:'#F4A766', alpha:kp });
+      });
+      dl8Tag(D, 0, 2.14, wd ? 5.55 : 5.50, wd ? '[CLS] · Ив · ##ан · в · Каз · ##ань · [SEP]' : 'CLS · Ив · ##ан · в · Каз · ##ань · SEP', p0 * seg(t, .9, 1.5), { mono:true, size:11, fill:0xFBD9B5, h:.46 });
+      mtChip(D, 0, 1.26, wd ? '3 пословные метки нельзя напрямую подать на 7 выходов сети ✗' : '3 метки слов ≠ 7 выходов токенизатора ✗', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      const xs = wd ? [-2.45, -.82, .82, 2.45] : [-2.28, -.76, .76, 2.28], cw = wd ? 1.46 : 1.38;
+      const COLS = [[wd ? '[CLS]/[SEP]' : 'CLS/SEP', 'None', 0xE1E5EC], [wd ? 'Ив · ##ан' : 'Ив+##ан', wd ? 'id: 0, 0' : '0, 0', 0xBFD3F7], ['в', 'id: 1', 0xE9ECF2], [wd ? 'Каз · ##ань' : 'Каз+##', wd ? 'id: 2, 2' : '2, 2', 0xFBD9B5]];
+      COLS.forEach(([top, bot, col], i) => {
+        const kp = p1 * seg(t, 6.1 + i * .15, 6.7 + i * .15);
+        dl8Tag(D, xs[i], 3.02, cw, top, kp, { mono:true, size:11, fill:col, h:.42 });
+        D.arrow({ a:[xs[i], 2.78, .06], b:[xs[i], 2.42, .06], color:'#86A8F0', alpha:kp });
+        dl8Tag(D, xs[i], 2.14, cw, bot, kp, { mono:true, size:11, fill:i === 0 ? 0xE1E5EC : 0xCFEBD8, h:.44 });
+      });
+      mtChip(D, 0, 1.26, wd ? 'is_split_into_words=True сохраняет точную связь с индексами слов' : 'is_split_into_words=True хранит индексы слов', p1 * seg(t, 7.2, 7.8), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const ww = wd ? 5.55 : 5.50;
+      dl8Tag(D, 0, 2.98, ww, wd ? 'токены: [CLS] · Ив · ##ан · в · Каз · ##ань · [SEP]' : 'CLS · Ив · ##ан · в · Каз · ##ань · SEP', p2, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      dl8Tag(D, 0, 2.16, ww, wd ? 'word_ids: [None,  0,   0,   1,   2,    2,    None]' : 'ids: [None, 0, 0, 1, 2, 2, None]', p2 * seg(t, 12.4, 13.0), { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 1.26, wd ? 'None — спецтокен или PAD · повтор номера — хвост подслова ## ✓' : 'None — спецтокен · повтор id — хвост ## ✓', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Индекс -100 вне ошибки', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Какую метку ставить на [CLS], [SEP], [PAD] и хвост ##ань? Если ставить O, сеть учится предсказывать фон на кусках имён!', code:'##ань -> O?  # шум в градиентах ✗' },
+    { t:6.0, text:'В PyTorch функция CrossEntropyLoss по умолчанию имеет ignore_index = -100 и полностью пропускает такие позиции!', code:'CrossEntropyLoss(ignore_index=-100)', hold:3.8 },
+    { t:12.0, text:'Ставим реальный тег только на первый subword слова, а спецтокенам и повторам word_id даём −100: их градиент равен нулю!', code:'labels = [-100, 1, -100, 0, 3, -100]' }],
+  hud:t => t < 6.0 ? [['дилемма', 'чем метить [CLS] и ##?']] : t < 12.0 ? [['PyTorch', 'ignore_index = -100', 'i']] : [['правило', '1-й subword → тег, хвост → −100', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Эталонное выравнивание: тег только на 1-м subword' : k1 > .5 ? 'Стандарт PyTorch: ignore_index = −100 выключает токен' : 'Почему нельзя ставить тег O на спецтокены и хвосты ##', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const xL = -1.72 * s, xR = 1.72 * s, bw = (wd ? 3.05 : 2.64) * s;
+      dl8Tag(D, xL, 2.98, bw, wd ? '[PAD] → O (пустой балласт)' : '[PAD] → тег O ✗', p0, { mono:true, size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, xR, 2.98, bw, wd ? '##ань → O внутри города!' : '##ань → тег O ✗', p0 * seg(t, .5, 1.1), { mono:true, size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, 0, 2.14, (wd ? 4.95 : 4.25) * s, wd ? 'ложные градиенты тянут веса головы к классу O ✗' : 'шумные градиенты смещают голову к O ✗', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xFAD4D0, h:.46 });
+      mtChip(D, 0, 1.26, wd ? 'служебные позиции и хвосты ## нужно убрать из функции потерь' : 'служебные позиции нужно исключить из loss', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      const xL = -1.72 * s, xR = 1.72 * s, bw = (wd ? 3.05 : 2.64) * s;
+      dl8Tag(D, xL, 3.00, bw, 'label ∈ {0 .. K−1}', p1, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      D.arrow({ a:[xL, 2.76, .06], b:[xL, 2.40, .06], color:'#3A9E4F', alpha:p1 * seg(t, 6.4, 6.9) });
+      dl8Tag(D, xL, 2.14, bw, wd ? 'входит в loss и ∇W ✓' : 'учит веса ∇W ✓', p1 * seg(t, 6.5, 7.1), { size:11, fill:0xCFEBD8, h:.44 });
+      dl8Tag(D, xR, 3.00, bw, 'label == −100', p1 * seg(t, 6.2, 6.8), { mono:true, size:11, fill:0xE1E5EC, h:.44 });
+      D.arrow({ a:[xR, 2.76, .06], b:[xR, 2.40, .06], color:'#7D869B', alpha:p1 * seg(t, 6.6, 7.1) });
+      dl8Tag(D, xR, 2.14, bw, wd ? 'loss = 0 · grad = 0' : 'пропуск (grad = 0)', p1 * seg(t, 6.7, 7.3), { mono:true, size:11, fill:0xE1E5EC, h:.44 });
+      mtChip(D, 0, 1.26, wd ? 'средний loss делится строго на число активных токенов ≠ −100' : 'loss усредняется только по позициям ≠ −100', p1 * seg(t, 7.3, 7.9), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const xs = wd ? [-2.45, -.82, .82, 2.45] : [-2.28, -.76, .76, 2.28], cw = wd ? 1.46 : 1.38;
+      const AL = [[wd ? '[CLS]/[SEP]' : 'CLS/SEP', '−100', 0xE1E5EC], [wd ? 'Ив | ##ан' : 'Ив+##ан', wd ? '1 | −100' : '1, −100', 0xCFEBD8], ['в', '0 (O)', 0xBFD3F7], [wd ? 'Каз | ##ань' : 'Каз+##', wd ? '3 | −100' : '3, −100', 0xCFEBD8]];
+      AL.forEach(([top, bot, col], i) => {
+        const kp = p2 * seg(t, 12.1 + i * .15, 12.7 + i * .15);
+        dl8Tag(D, xs[i], 3.02, cw, top, kp, { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+        D.arrow({ a:[xs[i], 2.78, .06], b:[xs[i], 2.42, .06], color:'#3A9E4F', alpha:kp });
+        dl8Tag(D, xs[i], 2.14, cw, bot, kp, { mono:true, size:11, fill:col, h:.44 });
+      });
+      mtChip(D, 0, 1.26, wd ? '3 исходных слова → ровно 3 активные метки в CrossEntropyLoss ✓' : '3 слова → ровно 3 активные позиции в loss ✓', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Ловушка O и Entity F1', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В обычных текстах около 90 % слов не являются сущностями и носят тег O — пословная доля угаданных тегов обманчива!', code:'pred = ["O"] * N  # Token Acc = 90%!' },
+    { t:6.0, text:'Честная оценка NER (seqeval) переводит BIO в целые spans и засчитывает успех лишь при точном совпадении границ и типа!', code:'(start, end, type) == gold_span', hold:3.8 },
+    { t:12.0, text:'Сдвиг правой границы на одно слово даёт сразу и ложную сущность FP, и пропуск эталона FN — считаем строгий Entity F1!', code:'Entity F1 = 2*P*R / (P + R)  # честный' }],
+  hud:t => t < 6.0 ? [['иллюзия', 'все "O" → Acc 90 % ✗']] : t < 12.0 ? [['seqeval', 'точное совпадение span', 'i']] : [['метрика NER', 'Entity Precision · Recall · F1', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      const A = mAx(wd ? -3.72 : -3.38, 1.48, wd ? 2.95 : 2.45, 1.78, [.4, 2.6], [0, 1.1]);
+      mFrame(D, A, { a:p0, spines:{ l:1, b:1 }, xt:[1, 2], xtl:(v, i) => [wd ? 'Tok Acc' : 'Acc', 'Ent F1'][i], yt:[0, .5, 1], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:'Прогноз «всегда O»', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      [[1, .90, 3, '0,90'], [2, .02, 2, '0,00']].forEach(([x, v, c, lb], i) => {
+        const ka = p0 * seg(t, .4 + i * .3, 1.0 + i * .3); if (ka < .01) return;
+        mBar(D, A, x, v, { k:ka, w:.52, c });
+        D.text({ x:A.X(x), y:A.Y(v * ka) + .15, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:ka });
+      });
+      const RX = wd ? 1.82 : 1.46;
+      D.text({ x:RX, y:A.y1 + .24, z:.1, text:'Ловушка фона', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      mtChip(D, RX, 2.88, wd ? '90 % слов текста — пустой фон O' : '90 % слов — фон O', p0 * seg(t, .7, 1.3), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX, 2.26, wd ? 'найдено 0 реальных сущностей ✗' : '0 сущностей найдено ✗', p0 * seg(t, 1.1, 1.7), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+      mtChip(D, RX, 1.64, wd ? 'Token Accuracy маскирует провал' : 'Token Acc обманчива', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.60, z:.1, text:'Строгое правило NER: обе границы span и тип сущности', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const ww = wd ? 5.05 : 5.30;
+      dl8Tag(D, 0, 2.98, ww, wd ? 'эталон: (0, 2, "ORG") → "Банк ВТБ"' : 'эталон: (0, 2, ORG) "Банк ВТБ"', p1, { mono:true, size:11, fill:0xCFEBD8, h:.44 });
+      dl8Tag(D, 0, 2.16, ww, wd ? 'прогноз: (0, 1, "ORG") → только "Банк" (край смазан!)' : 'прогноз: (0, 1, ORG) "Банк" ✗', p1 * seg(t, 6.4, 7.0), { mono:true, size:11, fill:0xFAD4D0, h:.46 });
+      mtChip(D, 0, 1.26, wd ? 'частичное пересечение НЕ засчитывается: верных сущностей TP = 0!' : 'частичное совпадение даёт TP = 0 ✗', p1 * seg(t, 7.1, 7.7), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.60, z:.1, text:'Промах границы бьёт дважды: +1 FP и +1 FN в Entity F1', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -1.75 : -1.50, xR = wd ? 1.75 : 1.50, bw = wd ? 3.12 : 2.84;
+      dl8Tag(D, xL, 2.96, bw, wd ? '(0, 1, ORG) → лишний FP ✗' : '(0, 1, ORG) → FP ✗', p2, { mono:true, size:11, fill:0xFAD4D0, h:.44 });
+      dl8Tag(D, xR, 2.96, bw, wd ? '(0, 2, ORG) → пропуск FN ✗' : '(0, 2, ORG) → FN ✗', p2 * seg(t, 12.3, 12.9), { mono:true, size:11, fill:0xFBD9B5, h:.44 });
+      dl8Tag(D, 0, 2.12, wd ? 5.05 : 5.10, wd ? 'TP = |true_spans ∩ pred_spans|  →  F1 = 2·P·R / (P + R)' : 'TP = |true ∩ pred| → Entity F1', p2 * seg(t, 12.6, 13.2), { mono:true, size:11, fill:0xCFEBD8, h:.46 });
+      mtChip(D, 0, 1.26, wd ? 'seqeval считает Precision, Recall и F1 строго по целым сущностям ✓' : 'seqeval оценивает NER строго по целым spans ✓', p2 * seg(t, 13.3, 13.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const NLP7_META = [
+  { intro:'Чем пословная разметка отличается от классификации всего текста.',
+    key:'В Token Classification сохраняют матрицу Encoder [B, T, 768] и головой Linear(768 → K) ставят метку каждому токену.',
+    keySay:'Главное. В задаче токен классификейшн мы не сжимаем фразу в один вектор, а применяем линейную голову к каждому выходу энкодера и находим сущности нер прямо на местах слов.',
+    says:['В прошлом уроке мы сжимали всё сообщение в один вектор размера семьсот шестьдесят восемь и ставили одну метку на весь текст. Но для поиска именованных сущностей — задачи нер — нам важно знать точные границы каждого имени, компании и города внутри строки.',
+          'Поэтому в токен классификейшн мы убираем пулинг и сохраняем полную матрицу выходов энкодера берт: для каждого токена остаётся свой контекстный вектор размера семьсот шестьдесят восемь. Поверх всех позиций ставится одна общая линейная голова на нужное число тегов.',
+          'В результате сеть выдаёт логиты для каждого слова на его месте: помечает человека тегом пер, компанию — тегом орг, город — тегом лок, а обычные фоновые слова — пустым тегом оу.'],
+    terms:[['Token Classification', 'метка каждой позиции T'], ['Linear(768 → K)', 'общая голова над H'], ['NER (PER/ORG/LOC)', 'поиск сущностей в строке']] },
+  { intro:'Как теги B-, I- и O кодируют многословные и соседние сущности.',
+    key:'В схеме BIO тег B- открывает сущность, I- продолжает тот же тип, O помечает фон, а два B- подряд разделяют соседей.',
+    keySay:'Главное. Схема би-ай-оу собирает многословный спэн через старт би и продолжение ай, отделяет соседние сущности двумя тегами би подряд и запрещает переход из фона оу сразу в ай.',
+    says:['Имена и названия редко укладываются в одно слово. Чтобы склеивать цепочки вроде «Иван Петров» в единый спэн, используют схему би-ай-оу: буква би открывает новую сущность, буква ай продолжает её, а буква оу помечает слова вне сущностей.',
+          'Зачем вообще делить теги на начало би и продолжение ай? Представьте строку расписания «рейс Москва Казань». Без префикса би два города подряд слипнутся в одну фальшивую локацию, а пара би-лок и би-лок чётко проводит границу между ними!',
+          'У схемы би-ай-оу есть строгая грамматика: тег продолжения ай допустим только после би или ай того же самого типа. Если шумная голова выдала ай-орг сразу после фона оу, декодер при сборке сущностей обязан аккуратно открыть новый спэн.'],
+    terms:[['B- / I- / O', 'начало · продолжение · фон'], ['B-LOC + B-LOC', 'граница двух соседей'], ['O → I-ORG', 'невалидный переход BIO']] },
+  { intro:'Как связать пословные теги датасета с подсловами токенизатора.',
+    key:'Токенизатор дробит редкие слова на subwords, а метод word_ids() возвращает номер исходного слова или None.',
+    keySay:'Главное. Подсловный токенизатор режет редкие имена на части сабворд, а метод ворд ай-дис возвращает для каждого кусочка номер исходного слова или пустое значение на спецтокенах.',
+    says:['В реальных корпусах нер разметка всегда дана по целым словам. Но предобученный трансформер использует подсловный словарь и дробит редкие фамилии и города на несколько кусочков сабворд — например, «Казань» распадается на основу «Каз» и хвост «ань».',
+          'Из-за этого число токенов становится больше числа слов, и вектор меток разъезжается с выходами сети. Выручает быстрый метод токенизатора ворд ай-дис: для каждой позиции он возвращает индекс того слова, из которого родился данный кусочек.',
+          'Служебные токены начала, конца и пустой добивки не принадлежат ни одному слову и получают пустое значение. А все подслова одного и того же слова делят общий номер — скажем, два нуля подряд у имени и две двойки у названия города!'],
+    terms:[['subwords (##)', 'кусочки редких слов'], ['enc.word_ids()', 'индекс слова или None'], ['is_split_into_words', 'вход по готовым словам']] },
+  { intro:'Как исключить спецтокены, PAD и хвостовые подслова из функции потерь.',
+    key:'Метка −100 (ignore_index в CrossEntropyLoss) ставится на спецтокены и хвосты подслов ##, обнуляя их вклад в loss.',
+    keySay:'Главное. Реальный тег получает только первый сабворд каждого слова, а всем спецтокенам, пустым пэд и хвостовым подсловам ставят метку минус сто — стандартный игнор индекс в кросс-энтропи.',
+    says:['Когда слово разбилось на части, возникает тонкий вопрос: какую метку подавать в ошибку на служебных токенах, пустых нулях пэд и хвостовых кусочках вроде «ань»? Если пометить их фоном оу, модель получит противоречивый сигнал прямо внутри названия города!',
+          'В пай-торч у функции потерь кросс-энтропи уже встроен изящный механизм: параметр игнор индекс по умолчанию равен минус ста. Любая позиция, где целевая метка равна минус ста, полностью вычёркивается из суммы ошибки.',
+          'Отсюда золотое правило выравнивания по ворд ай-дис для нер: если номер слова пустой или совпадает с предыдущим токеном, ставим минус сто. Настоящий тег слова достаётся ровно его первому подслову — и градиенты текут только по реальным словам!'],
+    terms:[['ignore_index = -100', 'пропуск позиции в loss'], ['1-й subword слова', 'получает тег word_labels[w]'], ['хвосты ## и PAD', 'получают −100 (grad = 0)']] },
+  { intro:'Почему пословная точность обманчива и как считают строгий Entity F1.',
+    key:'При 90 % фоновых слов O пустой прогноз даёт 90 % Token Accuracy; честный Entity F1 требует совпадения обеих границ и типа.',
+    keySay:'Главное. Из-за обилия фоновых слов токен аккураси легко обмануть пустым прогнозом, поэтому в нер считают строгие пресижн, реколл и энтити эф-один по точному совпадению границ и типа каждого спэна.',
+    says:['В обычных новостях и письмах около девяноста процентов слов вообще не относятся к сущностям и несут фоновый тег оу. Если сломанная модель просто предскажет оу на каждом слове, её пословная токен аккураси составит девяносто процентов при нулевой пользе!',
+          'Поэтому стандарт оценки нер — библиотека сик-эвал — сначала собирает теги в целые отрезки спэн с началом, концом и типом. Предсказание засчитывается как верное только тогда, когда совпали обе границы сущности и её класс одновременно.',
+          'Если вместо «Банк ВТБ» сеть выделила только слово «Банк», она получает двойной штраф: ложное срабатывание за обрубок и пропуск за потерянный эталон. Сводные пресижн, реколл и строгий энтити эф-один по множествам сущностей моментально вскрывают такие ошибки!'],
+    terms:[['Token Accuracy', 'завышена из-за 90 % фона O'], ['Entity F1 (seqeval)', 'точные границы + тип span'], ['ошибка границы', 'даёт сразу +1 FP и +1 FN']] }
+];
+
+const NLP7_CHEAT = `<span class="kw">from</span> transformers <span class="kw">import</span> (
+    AutoTokenizer, AutoModelForTokenClassification, DataCollatorForTokenClassification,
+)
+
+tok = AutoTokenizer.<span class="fn">from_pretrained</span>(<span class="c">'DeepPavlov/rubert-base-cased'</span>)
+enc = tok([<span class="c">'Иван'</span>, <span class="c">'в'</span>, <span class="c">'Казани'</span>], is_split_into_words=<span class="kw">True</span>)
+
+<span class="c"># Тег только на 1-й subword слова, спецтокенам и ##-хвостам -> -100 (ignore_index)</span>
+labels, prev = [], <span class="kw">None</span>
+<span class="kw">for</span> wid <span class="kw">in</span> enc.<span class="fn">word_ids</span>():
+    labels.<span class="fn">append</span>(<span class="num">-100</span> <span class="kw">if</span> (wid <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> wid == prev) <span class="kw">else</span> word_tags[wid])
+    prev = wid
+
+collator = <span class="fn">DataCollatorForTokenClassification</span>(tok)  <span class="c"># добивает метки PAD значением -100!</span>
+model = AutoModelForTokenClassification.<span class="fn">from_pretrained</span>(<span class="c">'DeepPavlov/rubert-base-cased'</span>, num_labels=<span class="num">7</span>)`;
+
+applyMeta(NLP7_SCENES, NLP7_META);
+NLP_LESSONS.push({ short:'Разметка и NER', title:'Token Classification и NER',
+  intro:{ eyebrow:'Тема 07 · NLP', title:'От одного вектора к тегу каждого слова',
+          text:'Чем пословная разметка отличается от классификации текста, как схема BIO кодирует границы сущностей, зачем нужны word_ids() и метка −100 на подсловах и почему вместо Token Accuracy считают строгий Entity F1.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Границы BIO, маска и F1', text:'Линейная голова над каждым выходом Encoder предсказывает BIO-теги сущностей. Метод word_ids() и метка −100 выключают спецтокены и хвосты подслов из CrossEntropyLoss, а качество NER измеряет строгий Entity F1.',
+        rule:'Ставь −100 на спецтокены и ##-хвосты, оценивай NER по строгому Entity F1.' },
+  legend:[['#86A8F0', 'слова · B-теги'], ['#B7A1EC', 'Encoder [B, T, 768]'], ['#F4A766', 'subwords · границы'], ['#3A9E4F', 'spans · Entity F1']],
+  cheat:NLP7_CHEAT,
+  scenes:NLP7_SCENES,
+  practice:[
+    { title:'Выравнивание BIO-меток по word_ids с маской -100',
+      desc:"Даны целочисленные метки 5 слов <code>word_labels = [1, 2, 0, 3, 0]</code> (<code>1=B-PER, 2=I-PER, 3=B-LOC, 0=O</code>) и выход подсловного токенизатора <code>word_ids = [None, 0, 0, 1, 2, 3, 3, 3, 4, None, None]</code> (включая <code>[CLS]</code>, кусочки <code>subwords</code>, <code>[SEP]</code> и <code>[PAD]</code>). 1) Реализуй функцию <code>align_labels(word_labels, word_ids)</code>: если <code>wid is None</code> &rarr; <code>-100</code>; если <code>wid != prev_wid</code> (первый <code>subword</code> слова) &rarr; <code>word_labels[wid]</code>; если <code>wid == prev_wid</code> (хвостовые подслова того же слова) &rarr; <code>-100</code>. 2) Сохрани список выровненных меток для примера в <code>aligned</code> и посчитай число активных (не равных <code>-100</code>) позиций в <code>active_count</code>.",
+      vars:['word_labels', 'word_ids', 'align_labels(word_labels, word_ids)', 'aligned', 'active_count'],
+      pkgs:[],
+      starter:`# 0=O, 1=B-PER, 2=I-PER, 3=B-LOC
+word_labels = [1, 2, 0, 3, 0]
+word_ids = [None, 0, 0, 1, 2, 3, 3, 3, 4, None, None]
+
+
+def align_labels(word_labels, word_ids):
+    # Поставь word_labels[wid] только на первый subword слова, а на None и повторы wid — метку -100
+    pass
+
+
+aligned = ...
+active_count = ...
+print('aligned:', aligned)
+print('active_count:', active_count)`,
+      hint:"Заведи <code>out = []</code> и <code>prev_wid = None</code>. В цикле <code>for wid in word_ids:</code> если <code>wid is None or wid == prev_wid</code>, добавляй <code>-100</code>, иначе <code>word_labels[wid]</code>, и в конце шага обновляй <code>prev_wid = wid</code>. Число активных позиций (включая метку <code>0</code> для <code>'O'</code>!): <code>sum(1 for lbl in aligned if lbl != -100)</code>.",
+      solution:`# 0=O, 1=B-PER, 2=I-PER, 3=B-LOC
+word_labels = [1, 2, 0, 3, 0]
+word_ids = [None, 0, 0, 1, 2, 3, 3, 3, 4, None, None]
+
+
+def align_labels(word_labels, word_ids):
+    out = []
+    prev_wid = None
+    for wid in word_ids:
+        if wid is None or wid == prev_wid:
+            out.append(-100)
+        else:
+            out.append(word_labels[wid])
+        prev_wid = wid
+    return out
+
+
+aligned = align_labels(word_labels, word_ids)
+active_count = sum(1 for lbl in aligned if lbl != -100)
+print('aligned:', aligned)
+print('active_count:', active_count)`,
+      check:`assert callable(globals().get('align_labels')), 'Объяви функцию align_labels(word_labels, word_ids).'
+_exp = [-100, 1, -100, 2, 0, 3, -100, -100, 0, -100, -100]
+_res = align_labels(word_labels, word_ids)
+assert isinstance(_res, list) and len(_res) == len(word_ids), f'align_labels должна возвращать список длины {len(word_ids)}, получено {_res}.'
+assert _res == _exp, f'Проверь маску -100 на спецтокенах и хвостах подслов: ожидалось {_exp}, получено {_res}.'
+_no_cls = align_labels([3, 0], [0, 0, 1])
+assert _no_cls == [3, -100, 0], f'Инициализируй prev_wid = None (а не 0!): без ведущего [CLS] на word_ids=[0, 0, 1] ожидалось [3, -100, 0], получено {_no_cls}.'
+assert globals().get('aligned') == _exp, f'Сохрани результат align_labels(word_labels, word_ids) в переменную aligned: ожидалось {_exp}.'
+assert isinstance(globals().get('active_count'), int), 'Сохрани целое число активных позиций в active_count.'
+assert active_count != 3, 'В active_count должны входить все позиции != -100, включая слова с фоновой меткой 0 (O)!'
+assert active_count == 5, f'Из 11 токенов ровно 5 являются первыми подсловами исходных 5 слов: ожидалось active_count = 5, получено {active_count}.'`,
+      okMsg:'Точно в цель: из 11 позиций батча в CrossEntropyLoss идут ровно 5 первых подслов, а 6 служебных и хвостовых позиций замаскированы через -100!' },
+    { title:'Сборка целых сущностей (spans) из BIO-последовательности',
+      desc:"Даны список слов <code>tokens</code> и последовательность тегов <code>tags</code>, где встречаются многословное имя (<code>'B-PER', 'I-PER'</code>), две соседние локации (<code>'B-LOC', 'B-LOC'</code>) и невалидный одиночный <code>'I-ORG'</code> сразу после <code>'O'</code>. Реализуй <code>bio_to_spans(tokens, tags)</code>, возвращающую список кортежей <code>(start, end, ent_type, surface_text)</code> с полуинтервалом <code>[start, end)</code> и текстом через пробел: <code>'O'</code> закрывает текущую сущность; <code>'B-X'</code> закрывает предыдущую и открывает новую <code>(i, i + 1, X)</code>; <code>'I-X'</code> продлевает текущую <b>только если</b> открыт тот же тип <code>X</code>, иначе (после <code>'O'</code> или другого типа <code>Y</code>) открывает новую сущность типа <code>X</code>. Сохрани результат на примере в <code>spans</code>.",
+      vars:['tokens', 'tags', 'bio_to_spans(tokens, tags)', 'spans'],
+      pkgs:[],
+      starter:`tokens = ['Иван', 'Петров', 'вылетел', 'рейсом', 'Москва', 'Казань', 'в', 'Яндекс']
+tags = ['B-PER', 'I-PER', 'O', 'O', 'B-LOC', 'B-LOC', 'O', 'I-ORG']
+
+
+def bio_to_spans(tokens, tags):
+    # Верни список кортежей (start, end, ent_type, ' '.join(tokens[start:end]))
+    pass
+
+
+spans = ...
+print('spans:', spans)`,
+      hint:"Держи <code>cur_start = -1</code> и <code>cur_type = ''</code>. На <code>'O'</code> закрывай открытую сущность. Иначе разбей тег через <code>prefix, ent_type = tag.split('-', 1)</code>: если <code>prefix == 'I' and cur_type == ent_type</code>, просто продолжай цикл; во всех остальных случаях сначала закрой старую сущность (если <code>cur_type</code> не пуст), а затем открой новую <code>cur_start, cur_type = idx, ent_type</code>. Не забудь закрыть открытую сущность после завершения цикла!",
+      solution:`tokens = ['Иван', 'Петров', 'вылетел', 'рейсом', 'Москва', 'Казань', 'в', 'Яндекс']
+tags = ['B-PER', 'I-PER', 'O', 'O', 'B-LOC', 'B-LOC', 'O', 'I-ORG']
+
+
+def bio_to_spans(tokens, tags):
+    res = []
+    cur_start = -1
+    cur_type = ''
+    for idx, tag in enumerate(tags):
+        if tag == 'O':
+            if cur_type:
+                res.append((cur_start, idx, cur_type, ' '.join(tokens[cur_start:idx])))
+                cur_type = ''
+        else:
+            prefix, ent_type = tag.split('-', 1)
+            if prefix == 'I' and cur_type == ent_type:
+                continue
+            if cur_type:
+                res.append((cur_start, idx, cur_type, ' '.join(tokens[cur_start:idx])))
+            cur_start = idx
+            cur_type = ent_type
+    if cur_type:
+        n_tok = len(tags)
+        res.append((cur_start, n_tok, cur_type, ' '.join(tokens[cur_start:n_tok])))
+    return res
+
+
+spans = bio_to_spans(tokens, tags)
+print('spans:', spans)`,
+      check:`assert callable(globals().get('bio_to_spans')), 'Объяви функцию bio_to_spans(tokens, tags).'
+_exp_main = [
+    (0, 2, 'PER', 'Иван Петров'),
+    (4, 5, 'LOC', 'Москва'),
+    (5, 6, 'LOC', 'Казань'),
+    (7, 8, 'ORG', 'Яндекс'),
+]
+_got_main = bio_to_spans(tokens, tags)
+assert isinstance(_got_main, list), f'bio_to_spans должна возвращать список list, получено {type(_got_main).__name__}.'
+assert len(_got_main) != 3, 'Не забудь сбросить (закрыть) последнюю открытую сущность после окончания цикла (и открыть новый span на I-ORG после O)!'
+assert _got_main == _exp_main, f'Неверная сборка spans: ожидалось {_exp_main}, получено {_got_main}.'
+_cross = bio_to_spans(['Офис', 'Сбер', 'Казань', 'открыт'], ['O', 'B-ORG', 'I-LOC', 'O'])
+assert _cross == [(1, 2, 'ORG', 'Сбер'), (2, 3, 'LOC', 'Казань')], f'Переход B-ORG -> I-LOC меняет тип сущности и должен закрыть ORG и открыть новый LOC: получено {_cross}.'
+_iorg2 = bio_to_spans(['в', 'Яндекс', 'Облако'], ['O', 'I-ORG', 'I-ORG'])
+assert _iorg2 == [(1, 3, 'ORG', 'Яндекс Облако')], f'После открытия новой сущности на невалидном I-ORG следующий I-ORG должен продлить её до (1, 3): получено {_iorg2}.'
+assert bio_to_spans(['просто', 'текст'], ['O', 'O']) == [], 'На строке из одних O функция должна возвращать пустой список [].'
+assert globals().get('spans') == _exp_main, f'Сохрани результат bio_to_spans(tokens, tags) в переменную spans: ожидалось {_exp_main}.'`,
+      okMsg:'BIO-декодер работает безупречно: склеил «Иван Петров», разделил соседние «Москва» и «Казань» и корректно восстановил сбойный переход O -> I-ORG!' },
+    { title:'Иллюзия Token Accuracy против строгого Entity-level F1',
+      desc:"Даны истинные <code>true_tags</code> и предсказанные <code>pred_tags</code> для мини-корпуса из 5 предложений (<code>100</code> токенов, ровно <code>90%</code> — фон <code>'O'</code>; модель верно находит начало большинства сущностей, но часто ошибается на 1 слово на правой границе) и готовая функция <code>tags_to_set(docs_tags)</code>, возвращающая <code>set</code> кортежей <code>(doc_id, start, end, ent_type)</code>. 1) Посчитай пословную точность <code>token_acc</code> по всем 100 токенам корпуса. 2) Получи множества сущностей <code>true_spans</code> и <code>pred_spans</code> и вычисли строгие <code>precision</code>, <code>recall</code> и <code>entity_f1</code> через пересечение <code>tp = len(true_spans &amp; pred_spans)</code>.",
+      vars:['true_tags', 'pred_tags', 'tags_to_set(docs_tags)', 'token_acc', 'true_spans', 'pred_spans', 'precision', 'recall', 'entity_f1'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+
+def _make_corpus():
+    lens = [18, 22, 16, 24, 20]
+    t_docs = [['O'] * n for n in lens]
+    p_docs = [['O'] * n for n in lens]
+    t_docs[0][2:4] = ['B-PER', 'I-PER']
+    p_docs[0][2:3] = ['B-PER']
+    t_docs[1][5:7] = ['B-ORG', 'I-ORG']
+    p_docs[1][5:7] = ['B-ORG', 'I-ORG']
+    t_docs[2][3] = 'B-LOC'
+    p_docs[2][3] = 'B-LOC'
+    t_docs[2][12] = 'B-ORG'
+    t_docs[3][6:8] = ['B-ORG', 'I-ORG']
+    p_docs[3][6:7] = ['B-ORG']
+    t_docs[4][1:3] = ['B-PER', 'I-PER']
+    p_docs[4][1:4] = ['B-PER', 'I-PER', 'I-PER']
+    return t_docs, p_docs
+
+
+def tags_to_set(docs_tags):
+    out = set()
+    for doc_id, seq in enumerate(docs_tags):
+        cur_start, cur_type = -1, ''
+        for idx, tag in enumerate(seq):
+            if tag == 'O':
+                if cur_type:
+                    out.add((doc_id, cur_start, idx, cur_type))
+                    cur_type = ''
+            else:
+                prefix, ent_type = tag.split('-', 1)
+                if prefix == 'I' and cur_type == ent_type:
+                    continue
+                if cur_type:
+                    out.add((doc_id, cur_start, idx, cur_type))
+                cur_start, cur_type = idx, ent_type
+        if cur_type:
+            out.add((doc_id, cur_start, len(seq), cur_type))
+    return out
+
+
+true_tags, pred_tags = _make_corpus()
+
+# 1) Пословная точность по всем токенам корпуса
+token_acc = ...
+
+# 2) Строгие Precision, Recall и Entity F1 по множествам сущностей
+true_spans = ...
+pred_spans = ...
+precision = ...
+recall = ...
+entity_f1 = ...
+print('token_acc:', round(float(token_acc), 4), 'entity_f1:', round(float(entity_f1), 4))`,
+      hint:"Вытяни все теги в плоские массивы <code>flat_true = np.concatenate(true_tags)</code> и <code>flat_pred = np.concatenate(pred_tags)</code>, тогда <code>token_acc = float(np.mean(flat_true == flat_pred))</code>. Далее <code>true_spans = tags_to_set(true_tags)</code>, <code>pred_spans = tags_to_set(pred_tags)</code>, <code>tp = len(true_spans &amp; pred_spans)</code>, <code>precision = tp / len(pred_spans)</code>, <code>recall = tp / len(true_spans)</code> и <code>entity_f1 = 2 * precision * recall / (precision + recall)</code>.",
+      solution:`import numpy as np
+
+
+def _make_corpus():
+    lens = [18, 22, 16, 24, 20]
+    t_docs = [['O'] * n for n in lens]
+    p_docs = [['O'] * n for n in lens]
+    t_docs[0][2:4] = ['B-PER', 'I-PER']
+    p_docs[0][2:3] = ['B-PER']
+    t_docs[1][5:7] = ['B-ORG', 'I-ORG']
+    p_docs[1][5:7] = ['B-ORG', 'I-ORG']
+    t_docs[2][3] = 'B-LOC'
+    p_docs[2][3] = 'B-LOC'
+    t_docs[2][12] = 'B-ORG'
+    t_docs[3][6:8] = ['B-ORG', 'I-ORG']
+    p_docs[3][6:7] = ['B-ORG']
+    t_docs[4][1:3] = ['B-PER', 'I-PER']
+    p_docs[4][1:4] = ['B-PER', 'I-PER', 'I-PER']
+    return t_docs, p_docs
+
+
+def tags_to_set(docs_tags):
+    out = set()
+    for doc_id, seq in enumerate(docs_tags):
+        cur_start, cur_type = -1, ''
+        for idx, tag in enumerate(seq):
+            if tag == 'O':
+                if cur_type:
+                    out.add((doc_id, cur_start, idx, cur_type))
+                    cur_type = ''
+            else:
+                prefix, ent_type = tag.split('-', 1)
+                if prefix == 'I' and cur_type == ent_type:
+                    continue
+                if cur_type:
+                    out.add((doc_id, cur_start, idx, cur_type))
+                cur_start, cur_type = idx, ent_type
+        if cur_type:
+            out.add((doc_id, cur_start, len(seq), cur_type))
+    return out
+
+
+true_tags, pred_tags = _make_corpus()
+
+flat_true = np.concatenate(true_tags)
+flat_pred = np.concatenate(pred_tags)
+token_acc = float(np.mean(flat_true == flat_pred))
+
+true_spans = tags_to_set(true_tags)
+pred_spans = tags_to_set(pred_tags)
+tp = len(true_spans & pred_spans)
+precision = float(tp / len(pred_spans))
+recall = float(tp / len(true_spans))
+entity_f1 = float(2 * precision * recall / (precision + recall))
+print('token_acc:', round(token_acc, 4), 'entity_f1:', round(entity_f1, 4))`,
+      check:`import numpy as _np
+_ft = _np.concatenate(true_tags)
+_fp = _np.concatenate(pred_tags)
+_exp_acc = float(_np.mean(_ft == _fp))
+_ts = tags_to_set(true_tags)
+_ps = tags_to_set(pred_tags)
+_tp = len(_ts & _ps)
+_exp_p = _tp / len(_ps)
+_exp_r = _tp / len(_ts)
+_exp_f1 = 2 * _exp_p * _exp_r / (_exp_p + _exp_r)
+assert isinstance(globals().get('token_acc'), (float, _np.floating)), 'Сохрани пословную точность во float-переменную token_acc.'
+assert _np.isclose(float(token_acc), _exp_acc), f'Неверная token_acc по всем 100 токенам: ожидалось {_exp_acc:.4f}, получено {token_acc}.'
+assert globals().get('true_spans') == _ts and globals().get('pred_spans') == _ps, 'Получи множества сущностей true_spans = tags_to_set(true_tags) и pred_spans = tags_to_set(pred_tags).'
+assert isinstance(globals().get('precision'), (float, _np.floating)) and isinstance(globals().get('recall'), (float, _np.floating)), 'Сохрани precision и recall как числа с плавающей точкой.'
+if _np.isclose(float(precision), _exp_r) and _np.isclose(float(recall), _exp_p):
+    raise AssertionError('Перепутаны знаменатели precision и recall: precision = tp / len(pred_spans), а recall = tp / len(true_spans)!')
+assert _np.isclose(float(precision), _exp_p), f'Неверный precision: ожидалось {_exp_p:.4f} (tp={_tp} из {len(_ps)} предсказанных), получено {precision}.'
+assert _np.isclose(float(recall), _exp_r), f'Неверный recall: ожидалось {_exp_r:.4f} (tp={_tp} из {len(_ts)} истинных), получено {recall}.'
+assert isinstance(globals().get('entity_f1'), (float, _np.floating)) and _np.isclose(float(entity_f1), _exp_f1), f'Неверный entity_f1: ожидалось {_exp_f1:.4f}, получено {globals().get("entity_f1")}.'
+assert float(token_acc) > 0.88 and (float(token_acc) - float(entity_f1)) > 0.35, 'Разрыв между token_acc (0.96) и entity_f1 (0.3636) должен превышать 0.35.'`,
+      okMsg:'Иллюзия разоблачена: Token Accuracy показывает блестящие 0,9600 за счёт 90% фона O, тогда как строгий Entity F1 равен лишь 0,3636 (разрыв почти 0,60)!' }
+  ] });
+
 const NLP_UPCOMING = [
-  [7, 'Token Classification и NER'],
   [8, 'Sentence Embeddings и Search']
 ];
 
