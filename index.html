@@ -1,8 +1,8 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{if(localStorage.getItem('mlnp-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0E131F;color:#E6ECF8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>ML на пальцах</title>
-<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, машинное обучение и Deep Learning с нуля.">
+<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, машинное обучение, Deep Learning и NLP с нуля.">
 <meta property="og:title" content="ML на пальцах">
-<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения и Deep Learning. С нуля, прямо в браузере.">
+<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning и NLP. С нуля, прямо в браузере.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +86,7 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(20px,1.9vw,26px)
 .keycard{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(92%,640px);background:rgba(255,255,255,.97);border-left:4px solid var(--orange);border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px rgba(30,36,51,.16);pointer-events:none}
 .keycard span{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange)}
 .keycard p{margin:2px 0 0;font-size:17px;line-height:1.35;font-weight:500}
-@media (max-width:640px){.caption{font-size:15px;bottom:12px;padding:8px 12px}.codechip{font-size:12.5px}.keycard p{font-size:15px}.stage.haspill .ov{right:150px}}
+@media (max-width:640px){.caption{font-size:15px;bottom:12px;padding:8px 12px}.codechip{font-size:11.4px;padding:5px 8px}.keycard p{font-size:15px}.stage.haspill .ov{right:150px}}
 .stepnext{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:9px 14px 9px 16px;font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(30,36,51,.25)}
 .stepnext:hover{background:#2C3449}
 .stepnext svg{width:16px;height:16px}
@@ -278,6 +278,60 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .h-foot{margin:0;text-align:center}
 .h-reset{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:6px}
 @media (max-width:640px){.h-map{grid-template-columns:minmax(0,1fr)}.h-hero{border-radius:18px}}
+
+.theme-btn{flex:none;margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;padding:0}
+.theme-btn:hover{border-color:#B9C1CF}
+.theme-btn svg{width:18px;height:18px}
+.theme-btn .ic-sun{display:none}
+html[data-theme="dark"] .theme-btn .ic-sun{display:block}
+html[data-theme="dark"] .theme-btn .ic-moon{display:none}
+@media (max-width:920px){.brand{order:1}.theme-btn{order:2}.modules{order:3}}
+
+html[data-theme="dark"]{
+  --bg:#0E131F; --panel:#171E2E; --ink:#E6ECF8; --muted:#94A1B8; --line:#28334A; --stage:#131A29;
+  --blue:#7AA2FF; --blue-soft:#1E2B4A; --orange:#F59E56; --orange-soft:#302218;
+  color-scheme:dark;
+}
+html[data-theme="dark"] .modules,html[data-theme="dark"] .seg{background:#101624;box-shadow:inset 0 0 0 1px var(--line)}
+html[data-theme="dark"] .mod.on,html[data-theme="dark"] .seg button[aria-pressed="true"]{background:#222C42;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+html[data-theme="dark"] .mod em,html[data-theme="dark"] .topic em,html[data-theme="dark"] .h-ls .soon{color:#66758F}
+html[data-theme="dark"] button.topic:hover,html[data-theme="dark"] .ib:hover,html[data-theme="dark"] .sc:hover,html[data-theme="dark"] .p-tab:hover,html[data-theme="dark"] .theme-btn:hover{border-color:#425273}
+html[data-theme="dark"] .topic.on .num,html[data-theme="dark"] .h-mnum{background:var(--ink);color:#0E131F}
+html[data-theme="dark"] .sceneplay{background:rgba(11,15,26,.54)}
+html[data-theme="dark"] .sceneplay span,html[data-theme="dark"] .stepnext{background:#25334F;color:var(--ink);border:1px solid #3A4D75;box-shadow:0 10px 28px rgba(0,0,0,.48)}
+html[data-theme="dark"] .sceneplay:hover span,html[data-theme="dark"] .stepnext:hover{background:#2F4063}
+html[data-theme="dark"] .codechip{background:rgba(23,30,46,.92);color:var(--ink);border:1px solid rgba(122,162,255,.16);box-shadow:0 2px 6px rgba(0,0,0,.36)}
+html[data-theme="dark"] .hud span{background:rgba(23,30,46,.82);border:1px solid rgba(255,255,255,.07)}
+html[data-theme="dark"] .caption{background:rgba(10,14,24,.9);color:#F1F5FD;border:1px solid rgba(255,255,255,.1)}
+html[data-theme="dark"] .keycard{background:rgba(23,30,46,.97);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+html[data-theme="dark"] .intro{background:rgba(11,15,26,.64)}
+html[data-theme="dark"] .intro-card{border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+html[data-theme="dark"] .go,html[data-theme="dark"] .pill.dark,html[data-theme="dark"] .ib.play,html[data-theme="dark"] .p-tab.on,html[data-theme="dark"] .p-btn.primary{background:var(--blue);border-color:var(--blue);color:#0B101B}
+html[data-theme="dark"] .go:hover,html[data-theme="dark"] .p-btn.primary:hover:not(:disabled){background:#93B4FF;border-color:#93B4FF}
+html[data-theme="dark"] .endcard{background:rgba(11,15,26,.88)}
+html[data-theme="dark"] .endcard .sum{background:rgba(23,30,46,.94)}
+html[data-theme="dark"] .endcard .done,html[data-theme="dark"] .practice .p-badge.ok,html[data-theme="dark"] .h-prac.ok,html[data-theme="dark"] .topic.done:not(.on) .num,html[data-theme="dark"] .h-stats span.ok,html[data-theme="dark"] .h-ls a.done .num{background:#163326;color:#6EE7A8}
+html[data-theme="dark"] .p-tab .tk,html[data-theme="dark"] .h-ls .ok{color:#6EE7A8}
+html[data-theme="dark"] .p-tab.on .tk{color:#0A3D22}
+html[data-theme="dark"] .h-bar i{background:#38B870}
+html[data-theme="dark"] .sw input{background:#2B364F}
+html[data-theme="dark"] .sc.seen .bar{background:#3F5999}
+html[data-theme="dark"] .n-beats button{color:#7F8CA3}
+html[data-theme="dark"] .n-beats button:hover,html[data-theme="dark"] .h-ls a:hover,html[data-theme="dark"] .p-btn.ghost:hover:not(:disabled),html[data-theme="dark"] .p-btn:hover:not(:disabled){background:#1F283D;border-color:#425273}
+html[data-theme="dark"] .n-key.on{box-shadow:0 0 0 2px #B86D35}
+html[data-theme="dark"] .legend i{box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+html[data-theme="dark"] .cheat .c{color:#7E8CA6}
+html[data-theme="dark"] .cheat .kw{color:#F79A7E}
+html[data-theme="dark"] .p-desc code,html[data-theme="dark"] .p-box code,html[data-theme="dark"] .p-vars code{background:#222C42;color:#DCE6FA}
+html[data-theme="dark"] .p-ed{background:#101624;color:var(--ink)}
+html[data-theme="dark"] .p-ed:focus{background:#131B2C}
+html[data-theme="dark"] .p-box.sol{background:#111726}
+html[data-theme="dark"] .p-link:hover{background:#283A63}
+html[data-theme="dark"] .p-verdict.ok{background:#142E22;border-color:#23573C;color:#7CE8AF}
+html[data-theme="dark"] .p-verdict.fail{background:#2E2015;border-color:#6E4520;color:#F7B983}
+html[data-theme="dark"] .p-verdict.err,html[data-theme="dark"] .p-err{background:#2E171A;border-color:#6B2A30;color:#FCA5A5}
+html[data-theme="dark"] .p-out{background:#0B0F19;color:#E6ECF8;border:1px solid var(--line)}
+html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radius:10px}
 </style>
 </head><body>
 
@@ -286,6 +340,10 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
     <div class="toprow">
       <a class="brand" href="#home" title="На главную"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>ML на пальцах</b></a>
       <nav class="modules" id="modules" aria-label="Модули"></nav>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Переключить тему" aria-pressed="false" title="Переключить тему">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7"/></svg>
+      </button>
     </div>
     <ol class="topics" id="topics" aria-label="Уроки модуля NumPy"></ol>
   </header>
@@ -294,7 +352,7 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
     <div class="h-hero">
       <span class="h-eyebrow">Курс с нуля</span>
       <h1 class="h-title">ML на пальцах</h1>
-      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения и Deep Learning.</p>
+      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning и NLP.</p>
       <p class="h-for">Для тех, кто начинает с нуля. Ничего не нужно устанавливать — достаточно браузера.</p>
       <div class="h-stats" id="h-stats"></div>
       <div class="h-cta" id="h-cta"></div>
@@ -431,8 +489,78 @@ const rgb = h => Array.isArray(h) ? h : [(h >> 16) & 255, (h >> 8) & 255, h & 25
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const mixHex = (a, b, k) => mix(rgb(a), rgb(b), clamp01(k));
 const css = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
-const COOL = [62, 74, 116], WHITE = [255, 255, 255];
-const shade = (c, f) => f <= 1 ? mix(COOL, c, .3 + .7 * f) : mix(c, WHITE, Math.min(1, (f - 1) * 1.5));
+const COOL = [62, 74, 116], DARK_COOL = [10, 14, 26], DARK_SPEC = [180, 198, 235], WHITE = [255, 255, 255];
+let darkOn = document.documentElement.dataset.theme === 'dark';
+const shade = (c, f) => darkOn
+  ? (f <= 1 ? mix(DARK_COOL, c, .3 + .7 * f) : mix(c, DARK_SPEC, Math.min(1, (f - 1) * .65)))
+  : (f <= 1 ? mix(COOL, c, .3 + .7 * f) : mix(c, WHITE, Math.min(1, (f - 1) * 1.5)));
+function rgb2hsl(r, g, b){
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (d < 1e-6) return [220 / 360, 0, l, 0];
+  const s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) / 6;
+  return [h, s, l, d];
+}
+function hsl2rgb(h, s, l){
+  if (s < 1e-6){ const v = l * 255; return [v, v, v]; }
+  const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = u => { u = ((u % 1) + 1) % 1; return u < 1 / 6 ? p + (q - p) * 6 * u : u < .5 ? q : u < 2 / 3 ? p + (q - p) * (2 / 3 - u) * 6 : p; };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+const relLum = c => {
+  const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]);
+};
+function darkSurfRgb(c){
+  const [h, s, l, d] = rgb2hsl(c[0], c[1], c[2]);
+  const cNeu = hsl2rgb(220 / 360, .20, clamp(.19 + (.96 - l) * .22, .18, .27));
+  const cCol = hsl2rgb(h, clamp(s * .85, .30, .68), clamp(.25 + (.92 - l) * .24, .24, .35));
+  const cHi = mix(cNeu, cCol, clamp01((d - .045) / .05) * clamp01((s - .10) / .10));
+  const satDark = clamp01((s - .38) / .12) * clamp01((d - .20) / .12);
+  const loL = lerp(clamp(.13 + (l / .52) * .11, .13, .24), clamp(.26 + l * .16, .26, .34), satDark);
+  const cLo = hsl2rgb(d > .03 ? h : 222 / 360, d > .03 ? clamp(s * .85, .18, .64) : .18, loL);
+  let out = mix(cLo, cHi, clamp01((l - .44) / .14));
+  const y = relLum(out);
+  if (y > .062){ const k = Math.pow(.062 / y, .46); out = [out[0] * k, out[1] * k, out[2] * k]; }
+  return out;
+}
+function darkInkRgb(c, isLine){
+  const [h, s, l, d] = rgb2hsl(c[0], c[1], c[2]);
+  if (isLine && l > .72 && (s < .28 || d < .10)) return hsl2rgb(220 / 360, .22, clamp(.25 + (1 - l) * .35, .24, .33));
+  const cNeu = hsl2rgb(220 / 360, clamp(s * 1.1, .16, .36), .75 + clamp01((.62 - l) / .42) * .18);
+  const cCol = hsl2rgb(h, clamp(Math.max(s, .62) * 1.08, .58, .92), clamp(.77 + (.55 - l) * .14, .76, .87));
+  const lifted = mix(cNeu, cCol, clamp01((d - .12) / .10) * clamp01((s - .16) / .12));
+  let out = mix(lifted, c, clamp01((l - .64) / .12));
+  if (relLum(out) < .59){
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 9; i++){ const m = (lo + hi) / 2; if (relLum(mix(out, WHITE, m)) < .59) lo = m; else hi = m; }
+    out = mix(out, WHITE, hi);
+  }
+  return out;
+}
+const _cCache = { surf:new Map(), ink:new Map(), line:new Map() };
+function parseCssCol(s){
+  if (typeof s === 'number') return [rgb(s), 1];
+  if (Array.isArray(s)) return [s, 1];
+  if (typeof s !== 'string') return null;
+  if (s[0] === '#'){
+    if (s.length === 4) return [[parseInt(s[1] + s[1], 16), parseInt(s[2] + s[2], 16), parseInt(s[3] + s[3], 16)], 1];
+    if (s.length >= 7) return [[parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)], 1];
+  }
+  const m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i.exec(s);
+  return m ? [[+m[1], +m[2], +m[3]], m[4] !== undefined ? +m[4] : 1] : null;
+}
+function remapCss(s, mode){
+  if (!darkOn || !s) return s;
+  const mp = _cCache[mode], hit = typeof s === 'string' && mp.get(s);
+  if (hit) return hit;
+  const p = parseCssCol(s); if (!p) return s;
+  const c = mode === 'surf' ? darkSurfRgb(p[0]) : darkInkRgb(p[0], mode === 'line');
+  const res = css(c, p[1]);
+  if (typeof s === 'string'){ if (mp.size > 2048) mp.clear(); mp.set(s, res); }
+  return res;
+}
 const FLOOR = -0.63, SHELF = -0.48;
 const SANS = '"Golos Text", system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 
@@ -508,7 +636,9 @@ const D = {
       vc[k] = view(wx, wy, wz); pc[k] = proj(vc[k]);
     }
     const cv0 = view(x, y, z), depth = CAM.D - cv0[2], sc = CAM.F / Math.max(depth, .5);
-    const base = rgb(o.color ?? C.blue), col = o.glow ? mix(base, WHITE, clamp01(o.glow)) : base;
+    const raw = rgb(o.color ?? C.blue), base = darkOn ? darkSurfRgb(raw) : raw;
+    const col = o.glow ? mix(base, darkOn ? DARK_SPEC : WHITE, clamp01(o.glow) * (darkOn ? .45 : 1)) : base;
+    const lblCol = o.label ? remapCss(o.labelColor || C.ink, 'ink') : null;
     const faces = [];
     for (const f of FACES){
       const n = R ? R(f[4], f[5], f[6]) : [f[4], f[5], f[6]];
@@ -537,7 +667,7 @@ const D = {
             const ar = w / h, maxW = 80 * ar;
             let fs = o.labelSize ?? 44; ctx.font = `600 ${fs}px ${MONO}`;
             const mw = ctx.measureText(o.label).width; if (mw > maxW){ fs = fs * maxW / mw; ctx.font = `600 ${fs}px ${MONO}`; }
-            ctx.fillStyle = o.labelColor || C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = lblCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.translate(50, 53); ctx.scale(1 / ar, 1); ctx.fillText(o.label, 0, 0);
           }
           ctx.restore();
@@ -558,7 +688,7 @@ const D = {
       .map(([px, pz]) => P(px + shx, o.gy, pz + shz));
     const c = view((o.x0 + o.x1) / 2, o.gy, (o.z0 + o.z1) / 2), s = CAM.F / Math.max(CAM.D - c[2], .5);
     push({ layer: o.layer ?? -2, depth: CAM.D - c[2], draw(){
-      ctx.save(); ctx.shadowColor = `rgba(46,58,98,${a})`; ctx.shadowBlur = (.10 + .30 * hgt) * s; ctx.shadowOffsetX = SHOFF;
+      ctx.save(); ctx.shadowColor = darkOn ? `rgba(4,7,15,${Math.min(.92, a * 1.35)})` : `rgba(46,58,98,${a})`; ctx.shadowBlur = (.10 + .30 * hgt) * s; ctx.shadowOffsetX = SHOFF;
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(pts[0][0] - SHOFF, pts[0][1]);
       for (let q = 1; q < 4; q++) ctx.lineTo(pts[q][0] - SHOFF, pts[q][1]);
       ctx.closePath(); ctx.fill(); ctx.restore();
@@ -566,7 +696,7 @@ const D = {
   },
   sphere(o){
     const a = o.alpha ?? 1, r = o.r, sx = o.sx ?? 1, sy = o.sy ?? 1; if (a < .004) return;
-    const p = P(o.x, o.y, o.z), R = r * p[3], base = rgb(o.color);
+    const p = P(o.x, o.y, o.z), R = r * p[3], raw = rgb(o.color), base = darkOn ? darkSurfRgb(raw) : raw;
     push({ layer: o.layer ?? 1, depth: p[2], draw(){
       ctx.globalAlpha = a;
       const g = ctx.createRadialGradient(p[0] - R * .35 * sx, p[1] - R * .42 * sy, R * .08, p[0], p[1], R * 1.05 * Math.max(sx, sy));
@@ -584,7 +714,7 @@ const D = {
   _round(o, cone){
     const a = o.alpha ?? 1; if (a < .004) return;
     const pb = P(o.x, o.y - o.h / 2, o.z), pt = P(o.x, o.y + o.h / 2, o.z), pc = P(o.x, o.y, o.z);
-    const base = rgb(o.color);
+    const raw = rgb(o.color), base = darkOn ? darkSurfRgb(raw) : raw;
     push({ layer: o.layer ?? 1, depth: pc[2], draw(){
       const rxb = o.r * pb[3], ryb = rxb * Math.max(.05, CAM.sp), rxt = o.r * pt[3], ryt = rxt * Math.max(.05, CAM.sp);
       ctx.globalAlpha = a;
@@ -607,10 +737,11 @@ const D = {
     const a = o.alpha ?? 1; if (a < .01) return;
     const pa = P(...o.a), pb = P(...o.b);
     const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]); if (len < 3) return;
+    const col = remapCss(o.color, 'ink');
     push({ layer: o.layer ?? 60, depth: 0, draw(){
       const ux = (pb[0] - pa[0]) / len, uy = (pb[1] - pa[1]) / len, sc = pb[3];
       const hl = Math.min(len * .5, .32 * sc), hw = .14 * sc;
-      ctx.globalAlpha = a; ctx.strokeStyle = o.color; ctx.fillStyle = o.color; ctx.lineCap = 'round';
+      ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round';
       ctx.lineWidth = Math.max(1.5, .055 * sc);
       ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0] - ux * hl * .8, pb[1] - uy * hl * .8); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pb[0], pb[1]); ctx.lineTo(pb[0] - ux * hl - uy * hw, pb[1] - uy * hl + ux * hw); ctx.lineTo(pb[0] - ux * hl + uy * hw, pb[1] - uy * hl - ux * hw); ctx.closePath(); ctx.fill();
@@ -619,9 +750,9 @@ const D = {
   },
   line(o){
     const a = o.alpha ?? 1; if (a < .01) return;
-    const pa = P(...o.a), pb = P(...o.b);
+    const pa = P(...o.a), pb = P(...o.b), col = remapCss(o.color, 'line');
     push({ layer: o.layer ?? 55, depth: 0, draw(){
-      ctx.globalAlpha = a; ctx.strokeStyle = o.color; ctx.lineCap = 'round';
+      ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineCap = 'round';
       ctx.lineWidth = Math.max(1.5, (o.width ?? .04) * pb[3]);
       ctx.setLineDash(o.dash ? [10 * DPR, 8 * DPR] : []);
       ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
@@ -631,14 +762,15 @@ const D = {
   poly(o){
     const a = o.alpha ?? 1; if (a < .01 || !o.pts || o.pts.length < 2) return;
     const pp = o.pts.map(q => P(q[0], q[1], q[2] ?? 0));
+    const fill = o.fill ? remapCss(o.fill, 'surf') : null, col = o.color ? remapCss(o.color, 'line') : null;
     push({ layer: o.layer ?? 56, depth: 0, draw(){
       ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(pp[0][0], pp[0][1]); for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
-      if (o.fill){ ctx.closePath(); ctx.fillStyle = o.fill; ctx.globalAlpha = a * (o.fillAlpha ?? 1); ctx.fill(); ctx.globalAlpha = a; }
-      if (o.color){
-        ctx.strokeStyle = o.color; ctx.lineWidth = Math.max(1.2, (o.width ?? .04) * pp[0][3]);
+      if (fill){ ctx.closePath(); ctx.fillStyle = fill; ctx.globalAlpha = a * (o.fillAlpha ?? 1); ctx.fill(); ctx.globalAlpha = a; }
+      if (col){
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.2, (o.width ?? .04) * pp[0][3]);
         ctx.setLineDash(o.dash ? o.dash.map(v => v * DPR * TS) : []);
-        if (!o.fill){ ctx.beginPath(); ctx.moveTo(pp[0][0], pp[0][1]); for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]); }
+        if (!fill){ ctx.beginPath(); ctx.moveTo(pp[0][0], pp[0][1]); for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]); }
         ctx.stroke(); ctx.setLineDash([]);
       }
       ctx.globalAlpha = 1;
@@ -646,25 +778,25 @@ const D = {
   },
   text(o){
     const a = o.alpha ?? 1; if (a < .01) return;
-    const p = P(o.x, o.y, o.z);
+    const p = P(o.x, o.y, o.z), col = remapCss(o.color ?? C.ink, 'ink'), bg = o.bg ? remapCss(o.bg, 'surf') : null;
     push({ layer: o.layer ?? 100, depth: 0, draw(){
       const fs = (o.size ?? 14) * DPR * TS;
       ctx.font = `${o.weight ?? 600} ${fs}px ${o.mono ? MONO : SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (o.rot || o.align){
         ctx.save(); ctx.translate(p[0], p[1]); if (o.rot) ctx.rotate(o.rot);
-        ctx.textAlign = o.align || 'center'; ctx.globalAlpha = a; ctx.fillStyle = o.color ?? C.ink; ctx.fillText(o.text, 0, fs * .05);
+        ctx.textAlign = o.align || 'center'; ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillText(o.text, 0, fs * .05);
         ctx.restore(); ctx.globalAlpha = 1; return;
       }
       const half = ctx.measureText(o.text).width / 2 + fs * .55 + 6 * DPR;
       p[0] = W > half * 2 ? clamp(p[0], half, W - half) : W / 2;
       ctx.globalAlpha = a;
-      if (o.bg){
+      if (bg){
         const w = ctx.measureText(o.text).width + fs * 1.1, h = fs * 1.75;
-        ctx.fillStyle = o.bg; ctx.beginPath();
+        ctx.fillStyle = bg; ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(p[0] - w / 2, p[1] - h / 2, w, h, h / 2); else ctx.rect(p[0] - w / 2, p[1] - h / 2, w, h);
         ctx.fill();
       }
-      ctx.fillStyle = o.color ?? C.ink; ctx.fillText(o.text, p[0], p[1] + fs * .05);
+      ctx.fillStyle = col; ctx.fillText(o.text, p[0], p[1] + fs * .05);
       ctx.globalAlpha = 1;
     }});
   }
@@ -677,7 +809,7 @@ function paint(scn, t){
   scn.draw(t, D);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   const g = ctx.createRadialGradient(W * .5, H * .32, 0, W * .5, H * .32, Math.max(W, H) * .85);
-  g.addColorStop(0, '#F8F9FB'); g.addColorStop(1, '#E3E7EE');
+  g.addColorStop(0, darkOn ? '#1B2438' : '#F8F9FB'); g.addColorStop(1, darkOn ? '#111726' : '#E3E7EE');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   LIST.sort((a, b) => (a.layer - b.layer) || (b.depth - a.depth));
   for (const it of LIST) it.draw();
@@ -1034,7 +1166,7 @@ const L2_SCENES = [
     }
   } },
 
-{ title:'Шкаф: строка и столбец', dur:18, poster:4.6,
+{ title:'Строка и столбец', dur:18, poster:4.6,
   beats:[
     { t:.3, text:'Теперь то же самое в шкафу 3 × 4. Здесь адрес ячейки — уже два числа: строка и столбец.', code:'M = np.arange(12).reshape(3, 4)' },
     { t:3.2, text:'M[1, 2] — строка 1, столбец 2. Там лежит число 6.', code:'M[1, 2]   # 6' },
@@ -1349,11 +1481,11 @@ const L3_SCENES = [
     for (let i = 0; i < n; i++){
       const x = slotX(i, n, sp), pop = seg(t, .2 + i * .1, .55 + i * .1, backOut), s = .9 * pop;
       const copying = hop(seg(t, 3.8 + i * .25, 4.6 + i * .25, linear));
-      if (s > .003) D.box({ x, y:-.45 + s / 2, z:0, w:s, h:s, d:s, color:C.orange, label:String(i + 1), glow:.25 * copying, ground:SHELF });
+      if (s > .003) D.box({ x, y:-.45 + s / 2, z:0, w:s, h:s, d:s, color:C.orange, label:String(i + 1), labelSize:48, glow:.25 * copying, ground:SHELF });
       const f = seg(t, 3.9 + i * .25, 4.7 + i * .25); if (f <= 0) continue;
       const sq = i === 0 ? squashAt(t, hit) : 0, ch = i === 0 && t >= hit + .1;
       D.box({ x, y:lerp(0, CY, f) - .45 * sq + hop(f) * .6, z:lerp(0, .0, f) + hop(f) * .9, w:.9 * (1 + sq * .4), h:.9 * (1 - sq), d:.9 * (1 + sq * .4), color:C.orange,
-              label:ch ? '99' : String(i + 1), glow:ch ? .4 * (1 - seg(t, hit + .3, hit + 1.4)) : 0, layer:3, ground:f > .9 ? CY - .48 : undefined, shadow:f > .9 });
+              label:ch ? '99' : String(i + 1), labelSize:48, glow:ch ? .4 * (1 - seg(t, hit + .3, hit + 1.4)) : 0, layer:3, ground:f > .9 ? CY - .48 : undefined, shadow:f > .9 });
     }
     stamp(D, t, slotX(0, n, sp), CY + .45, 0, hit);
     D.text({ x:-4.0, y:0, z:0, text:'a', size:16, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .5, 1.0) });
@@ -1925,7 +2057,7 @@ const L5_SCENES = [
     { t:9.0, text:'Нужно повернуть c в столбец формы (3, 1) — тем самым reshape(-1, 1) из прошлого урока.', code:'c.reshape(-1, 1)   # (3, 1)' },
     { t:12.8, text:'Теперь справа 4 и 1 — подходит: столбец растягивается вбок, и каждая строка получает своё число.', code:'M + c.reshape(-1, 1)   # (3, 4)' }],
   hud:t => t < 4.6 ? [['M', '(3, 4)'], ['c', '(3,)']] : t < 9.3 ? [['M + c', 'ValueError']] : t < 13.0 ? [['c.reshape(-1, 1)', '(3, 1)']] : [['M + c.reshape(-1, 1)', '(3, 4)']],
-  frame:t => ({ x:.15, y:2.1, z:.3, w:npWide() ? 10.6 : 11.6, h:9.2, yaw:lerp(.12, -.12, t / 18.5), pitch:.22 }),
+  frame:t => ({ x:.15, y:2.1, z:.3, w:npWide() ? 10.6 : 11.0, h:9.2, yaw:lerp(.12, -.12, t / 18.5), pitch:.22 }),
   draw(t, D){
     const CV = [100, 200, 300], CX = mCol(0) - 1.35, mk = r => seg(t, 15.0 + r * .3, 15.7 + r * .3);
     l5Cabinet(D, t, (r, c, q) => String(mk(r) >= 1 ? q + CV[r] : q), (r) => mk(r) >= 1 ? .4 * (1 - seg(t, 15.7 + r * .3, 16.8 + r * .3)) : 0);
@@ -1936,10 +2068,10 @@ const L5_SCENES = [
       const k2 = seg(t, 9.3 + j * .2, 10.3 + j * .2);
       let x = lerp(slotX(j, 3, L5P) - .8, mCol(j + 1), k1) + shake, y = L5TOP;
       x = lerp(x, CX, k2); y = lerp(y, mRow(j), k2) + hop(k2) * .5;
-      D.box({ x, y, z:0, w:.9 * ca, h:.9 * ca, d:.9 * ca, color:COL_B, label:String(CV[j]), shadow:false, layer:9 });
+      D.box({ x, y, z:0, w:.9 * ca, h:.9 * ca, d:.9 * ca, color:COL_B, label:String(CV[j]), labelSize:48, shadow:false, layer:9 });
       for (let c = 0; c < 4; c++){
         const kk = seg(t, 13.0 + c * .3, 13.8 + c * .3), m = mk(j); if (kk <= 0 || m >= 1) continue;
-        D.box({ x:lerp(CX, mCol(c), kk), y:mRow(j), z:lerp(0, .95, kk) * (1 - m), color:COL_B, alpha:.5 * (1 - m * .8), label:String(CV[j]), shadow:false, layer:9 });
+        D.box({ x:lerp(CX, mCol(c), kk), y:mRow(j), z:lerp(0, .95, kk) * (1 - m), color:COL_B, alpha:.5 * (1 - m * .8), label:String(CV[j]), labelSize:48, shadow:false, layer:9 });
       }
     }
     D.box({ x:mCol(0), y:L5TOP, z:0, color:CORAL, alpha:.45 * errA * (.55 + .45 * Math.sin(t * 6)), label:'?', shadow:false, layer:9 });
@@ -2323,7 +2455,7 @@ function l7Cab(D, t, labelOf, glowOf){
   for (let r = 0; r < 3; r++) D.box({ x:-.6, y:l7ry(r) - .55, z:0, w:4 * 1.15 + .25, h:.14, d:1.25, color:C.board, layer:2 * (3 - r) });
   for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++){
     const q = r * 4 + c, pop = seg(t, .2 + q * .04, .55 + q * .04, backOut), s = .9 * pop; if (s <= .003) continue;
-    D.box({ x:l7cx(c), y:l7ry(r) - .45 + s / 2, z:0, w:s, h:s, d:s, color:C.orange, label:labelOf ? labelOf(r, c, q) : String(q),
+    D.box({ x:l7cx(c), y:l7ry(r) - .45 + s / 2, z:0, w:s, h:s, d:s, color:C.orange, label:labelOf ? labelOf(r, c, q) : String(q), labelSize:48,
             glow:glowOf ? glowOf(r, c) : 0, layer:2 * (3 - r) + 1, ground:l7ry(r) - .48 });
   }
 }
@@ -2425,11 +2557,11 @@ const L7_SCENES = [
     if (flatB > .01) D.box({ x:-.6, y:-.55, z:0, w:3 * 1.15 + .25, h:.14, d:1.25, color:C.board, layer:0, alpha:flatB });
     for (let r = 0; r < 3; r++){
       const T = 1.6 + r * .55;
-      for (let c = 0; c < 4; c++) l7Fly(D, [l7cx(c), l7ry(r)], [RX, l7ry(r)], seg(t, T + c * .08, T + .9 + c * .08), String(r * 4 + c), C.orange, 9, .9, .7, .9);
+      for (let c = 0; c < 4; c++) l7Fly(D, [l7cx(c), l7ry(r)], [RX, l7ry(r)], seg(t, T + c * .08, T + .9 + c * .08), null, C.orange, 9, .9, .7, .9);
       const d = seg(t, T + 1.0, T + 1.3, backOut); if (d <= .003) continue;
       const kH = seg(t, 9.2 + r * .15, 10.2 + r * .15), kV = seg(t, 11.8 + r * .15, 12.8 + r * .15);
       const hx = -.6 + (r - 1) * 1.15, x = lerp(lerp(RX, hx, kH), RX, kV), y = lerp(lerp(l7ry(r), 0, kH), l7ry(r), kV) + (hop(kH) + hop(kV)) * .4;
-      D.box({ x, y, z:(hop(kH) + hop(kV)) * .8, w:.9 * d, h:.9 * d, d:.9 * d, color:C.orange, label:String(SUM[r]), glow:.4 * (1 - seg(t, T + 1.3, T + 2.4)), layer:9, shadow:false });
+      D.box({ x, y, z:(hop(kH) + hop(kV)) * .8, w:.9 * d, h:.9 * d, d:.9 * d, color:C.orange, label:String(SUM[r]), labelSize:48, glow:.4 * (1 - seg(t, T + 1.3, T + 2.4)), layer:9, shadow:false });
     }
     const ax = winK(t, .8, 5.4, .5, .4);
     D.arrow({ a:[l7cx(0) - .45, l7ry(0) + .8, .6], b:[l7cx(0) - .45 + 4.4 * ax, l7ry(0) + .8, .6], color:C.axis, alpha:ax });
@@ -2620,7 +2752,7 @@ const L8_SCENES = [
       die(D, slotX(i, n, sp), lerp(4.6, -.04, f) + bounce, 0, land ? L8_D42[i] : flick(i, t, 0), land ? 1 : f * .6, 1, SHELF, 1);
     }
     const ga = seg(t, 4.8, 5.3) * (1 - seg(t, 7.8, 8.4)), fall = seg(t, 7.0, 7.8, easeIn);
-    D.box({ x:slotX(5.95, n, sp), y:-.04 - fall * 2, z:0, w:.82, h:.82, d:.82, color:CORAL, alpha:.45 * ga, label:'7', shadow:false });
+    D.box({ x:slotX(5.95, n, sp), y:-.04 - fall * 2, z:0, w:.82, h:.82, d:.82, color:CORAL, alpha:.45 * ga, label:'7', labelSize:48, shadow:false });
     D.text({ x:slotX(5.95, n, sp), y:1.0, z:0, text:'7 не входит', size:12, color:'#B4573A', bg:TAG, alpha:ga });
     D.text({ x:0, y:1.05, z:0, text:'от 1 до 6', size:14, color:BLUE_INK, bg:TAG, alpha:winK(t, 5.2, 8.4, .4, .3) });
     const gA = seg(t, 8.6, 9.2);
@@ -7172,7 +7304,7 @@ const PY1_SCENES = [
     }
   } },
 
-{ title:'Четыре базовых типа', dur:16, poster:12.6,
+{ title:'Четыре типа', dur:16, poster:12.6,
   beats:[
     { t:.3, text:'У каждого значения есть тип. Целые числа — int, дробные — float.', code:'type(450)   # int' },
     { t:4.8, text:'Текст в кавычках — str, строка. А True и False — bool: ответ «да или нет».', code:"type('еда')   # str" },
@@ -7193,7 +7325,7 @@ const PY1_SCENES = [
     if (r > .003) pyVal(D, 1.75, .95, 'False', 'bool', { w:1.45 * r, h:.72 * r, glow:.3 * hop(r) });
   } },
 
-{ title:'Тип меняет смысл +', dur:17, poster:13.6,
+{ title:'Тип и оператор +', dur:17, poster:13.6,
   beats:[
     { t:.3, text:'Тип важен, потому что от него зависит смысл операций. Для чисел плюс — это сложение: 450 + 50 = 500.', code:'450 + 50   # 500' },
     { t:5.6, text:"А для строк плюс склеивает: '450' + '50' даёт '45050'. Не 500!", code:"'450' + '50'   # '45050'" },
@@ -10105,7 +10237,7 @@ const PY4_SCENES = [
   beats:[
     { t:.3, text:'Параметру можно дать значение по умолчанию. Не передали category — функция возьмёт «еда» и вернёт 1650.', code:"total_by_category(transactions)  # 1650" },
     { t:5.8, text:'Передали своё значение — оно заменит умолчание: для «кафе» получится 380.', code:"total_by_category(tx, 'кафе')  # 380" },
-    { t:10.6, text:"А если указать имя — category='транспорт', — сразу понятно, что куда передаём, и аргументы не перепутать. Получится 120.", code:"…(tx, category='транспорт')  # 120" }],
+    { t:10.6, text:"Укажем имя category='транспорт' — аргументы не перепутать, в ответе 120.", code:"…(tx, category='транспорт')  # 120" }],
   hud:t => [['category', t < 6.4 ? "'еда'" : t < 11.4 ? "'кафе'" : "'транспорт'"]],
   frame:t => introCam(t, 17),
   draw(t, D){
@@ -10293,7 +10425,7 @@ const PY5_SCENES = [
   beats:[
     { t:.3, text:'Опасный код кладём в try. Если всё прошло хорошо — блок except просто пропускается.', code:"text = '450'" },
     { t:5.8, text:"А если внутри случилось исключение нужного типа, Python прыгает в except — и программа продолжает работать, а не падает.", code:"text = 'abc'   # ValueError → except" },
-    { t:11.0, text:'Ловим конкретные ошибки: ValueError — не то значение, ZeroDivisionError — деление на ноль, KeyError — нет такого ключа в словаре.', code:"except ValueError:   # только то, что ждём" }],
+    { t:11.0, text:'Ловим конкретные типы: ValueError — не то значение, ZeroDivisionError — деление на 0, KeyError — нет ключа.', code:"except ValueError:   # только то, что ждём" }],
   hud:t => t < 5.8 ? [['text', "'450'"]] : t < 11 ? [['text', "'abc'"]] : [['ошибок', '3 типа']],
   frame:t => introCam(t, 17.5),
   draw(t, D){
@@ -10610,7 +10742,7 @@ const PY6_SCENES = [
   beats:[
     { t:.3, text:'Как объект получает свои значения? Специальный метод __init__ запускается сам в момент создания объекта.', code:'def __init__(self, date, category, …):' },
     { t:5.2, text:'self — это «этот самый объект». Строка self.amount = amount кладёт сумму внутрь именно этого объекта.', code:'self.amount = amount' },
-    { t:10.8, text:'Значения внутри объекта называют атрибутами. Снаружи их достают через имя и точку: t1.amount — 450. А self — то же самое, только изнутри класса.', code:'t1.amount   # 450' }],
+    { t:10.8, text:'Значения внутри объекта — атрибуты. Снаружи их читают через точку: t1.amount — 450, а внутри класса — через self.', code:'t1.amount   # 450' }],
   hud:t => t < 10.8 ? [['внутри', 'self']] : [['снаружи', 't1'], ['t1.amount', '450']],
   frame:t => introCam(t, 18),
   draw(t, D){
@@ -10802,7 +10934,7 @@ function py7Bars(D, x, top, w, n, a, o = {}){
 }
 
 const PY7_SCENES = [
-{ title:'Зачем нужны файлы', dur:16.5, poster:12.0,
+{ title:'Зачем файлы', dur:16.5, poster:12.0,
   beats:[
     { t:.3, text:'Пока программа работает, транзакции лежат в памяти. Закрыл программу — память очистилась, и всё пропало.' },
     { t:5.2, text:'Чтобы данные пережили перезапуск, их записывают в файл на диске. В следующий раз программа прочитает их обратно.' },
@@ -10832,7 +10964,7 @@ const PY7_SCENES = [
     [['JSON — списки и словари', -1.6], ['CSV — таблицы', 2.0]].forEach(([s, x], j) => D.text({ x:wd ? x : x * .9, y:.45, z:.2, text:wd ? s : s.split(' — ')[0], size:13, weight:700, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 11.6 + j * .5, 12.0 + j * .5) }));
   } },
 
-{ title:'with open и режимы', dur:17.5, poster:13.8,
+{ title:'with open', dur:17.5, poster:13.8,
   beats:[
     { t:.3, text:'open открывает файл, а with следит, чтобы он закрылся. Всё, что сдвинуто внутрь блока, работает с открытым файлом f.', code:"with open('log.txt', 'a', …) as f:" },
     { t:5.4, text:"Второй аргумент — режим: 'r' — читать, 'w' — записать заново, и старое содержимое сотрётся, 'a' — дописать в конец.", code:"open(p, 'r')  open(p, 'w')  open(p, 'a')" },
@@ -10868,7 +11000,7 @@ const PY7_SCENES = [
     D.text({ x:wd ? 1.9 : 1.75, y:1.3, z:.2, text:wd ? 'другая кодировка → РѕР±РµРґ' : 'иначе → РѕР±РµРґ', size:13, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 12.8, 13.3) });
   } },
 
-{ title:'Чтение и запись JSON', dur:18, poster:15.2,
+{ title:'Чтение и JSON', dur:18, poster:15.2,
   beats:[
     { t:.3, text:'JSON — текстовый формат, очень похожий на списки и словари Python. json.dump записывает весь список транзакций в файл.', code:'json.dump(transactions, f, indent=2)' },
     { t:5.8, text:'ensure_ascii=False сохраняет кириллицу без кодов \\u0435…, а indent=2 добавляет отступы, чтобы файл легко читался глазами.' },
@@ -10878,10 +11010,10 @@ const PY7_SCENES = [
   draw(t, D){
     const wd = pd6Wide(), LX = wd ? -3.05 : -3.05, FX = wd ? 1.35 : 1.5, FW = wd ? 4.8 : 5.45, lp = seg(t, .3, .9, backOut), mid = winK(t, 5.8, 11.4, .4, .4), back = seg(t, 11.6, 12.6);
     const la = lp * (1 - mid);
-    py6Panel(D, LX, 2.26, 2.5 * lp, 3.1 * lp, la, { title:back > .5 ? 'loaded' : 'transactions' });
+    py6Panel(D, LX, 2.26, 2.65 * lp, 3.1 * lp, la, { title:back > .5 ? 'loaded' : 'transactions' });
     PY6_TX.forEach(([, c, a], i) => { const p = seg(t, .6 + i * .12, 1.0 + i * .12); if (p < .01) return;
       const rv = back > 0 && back < 1 ? 1 - hop(back) * .9 : 1;
-      py6Card(D, LX, 3.08 - i * .53, `{${c}, ${a}}`, { w:2.0, h:.42, alpha:la * p * rv, glow:.35 * hop(back) }); });
+      py6Card(D, LX, 3.08 - i * .53, `{${c}, ${a}}`, { w:2.18, h:.42, alpha:la * p * rv, glow:.35 * hop(back) }); });
     const fp = seg(t, .9, 1.4, backOut);
     py7File(D, FX, 2.26, FW * fp, 3.22 * fp, 'transactions.json', fp);
     const esc = winK(t, 6.2, 8.4, .2, .2);
@@ -10901,7 +11033,7 @@ const PY7_SCENES = [
     D.text({ x:FX, y:.95, z:.2, text:'amount → 450, int', size:12, mono:true, color:C.ink, bg:css(rgb(PY_T.int)), alpha:seg(t, 13.6, 14.0) });
   } },
 
-{ title:'Таблица в файле CSV', dur:18.5, poster:15.4,
+{ title:'Таблица в CSV', dur:18.5, poster:15.4,
   beats:[
     { t:.3, text:'CSV — таблица в обычном тексте: первая строка — заголовки, дальше по строке на каждую транзакцию, значения через запятую.', code:"w = csv.DictWriter(f, fieldnames=[…])" },
     { t:5.6, text:'DictWriter пишет словари: writeheader() — строку заголовков, writerows() — сразу все транзакции.', code:'w.writeheader();  w.writerows(tx)' },
@@ -11148,8 +11280,8 @@ function mtClip(D, R, items, a = 1, layer = 55){
     for (const it of its){
       const pp = it.pp, ia = a * (it.a ?? 1); if (ia < .01) continue;
       ctx.beginPath(); ctx.moveTo(pp[0][0], pp[0][1]); for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
-      if (it.fill){ ctx.closePath(); ctx.fillStyle = it.fill; ctx.globalAlpha = ia * (it.fa ?? .3); ctx.fill(); }
-      if (it.css){ ctx.globalAlpha = ia; ctx.strokeStyle = it.css; ctx.lineWidth = Math.max(1, (it.w ?? .02) * pp[0][3]);
+      if (it.fill){ ctx.closePath(); ctx.fillStyle = remapCss(it.fill, 'surf'); ctx.globalAlpha = ia * (it.fa ?? .3); ctx.fill(); }
+      if (it.css){ ctx.globalAlpha = ia; ctx.strokeStyle = remapCss(it.css, 'line'); ctx.lineWidth = Math.max(1, (it.w ?? .02) * pp[0][3]);
         ctx.setLineDash(it.dash ? it.dash.map(v => v * DPR * TS) : []); ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.restore(); ctx.globalAlpha = 1;
@@ -11238,7 +11370,7 @@ function mtCurve(D, A, f, x0, x1, css, k = 1, o = {}){
 /* many flat dots in one draw call: items [x, y, css, alpha, r, ringCss] */
 function mtDots(D, items, layer = 58){
   if (!items.length) return;
-  const pp = items.filter(d => d[3] >= .01).map(d => { const p = P(d[0], d[1], .05); return [p[0], p[1], Math.max(.8, d[4] * p[3]), d[2], d[3], d[5]]; });
+  const pp = items.filter(d => d[3] >= .01).map(d => { const p = P(d[0], d[1], .05); return [p[0], p[1], Math.max(.8, d[4] * p[3]), remapCss(d[2], 'ink'), d[3], d[5] ? remapCss(d[5], 'ink') : null]; });
   push({ layer, depth:0, draw(){
     for (const [x, y, r, c, a, ring] of pp){
       ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -12930,7 +13062,7 @@ const ML0_SCENES = [
         D.sphere({ x:A.X(age), y:A.Y(fare), z:.03, r:.145, color:0xD9534A, alpha:errShow * .45, shadow:false, layer:56 });
       }
     });
-    const RX = wd ? 2.65 : 2.55;
+    const RX = wd ? 2.65 : 2.38;
     mtChip(D, RX, 3.92, '● выжил   ● погиб', seg(t, 1.0, 1.5), { mono:false, size:12 });
     mtChip(D, RX, 3.22, wd ? 'if age < 40 and fare > 30' : 'правило вручную', seg(t, 1.8, 2.3), { size:11.5, bg:PILL_HOT });
     mtChip(D, RX, 2.52, 'ручное правило: 4 ошибки', winK(t, 6.0, 11.4, .4, .4), { mono:false, size:12, color:'#B4573A', bg:PILL_BAD });
@@ -13049,13 +13181,13 @@ const ML0_META = [
           'В машинном обучении мы даём алгоритму примеры с ответами и меру ошибки. Вызываем фит — и модель сама проводит границу так, чтобы ошибок был минимум.'],
     terms:[['X (признаки)', 'таблица характеристик объектов'], ['y (таргет)', 'целевой ответ для предсказания'], ['.fit(X, y)', 'подбор параметров модели по данным']] },
   { intro:'Регрессия, классификация, обучение без учителя и с подкреплением.',
-    key:'С учителем: регрессия предсказывает число, классификация — класс. Без учителя ищем группы и выбросы, с подкреплением — учимся по наградам.',
+    key:'С учителем: число или класс. Без учителя — группы и выбросы, с подкреплением — награды.',
     keySay:'Главное. С учителем регрессия предсказывает число, а классификация — класс. Без учителя ищем структуру без ответов, а с подкреплением агент учится на наградах.',
     says:['Когда в таблице есть правильный ответ, это обучение с учителем. В регрессии предсказываем число: цену поездки в такси, спрос или время ответа.',
           'В классификации выбираем категорию: уйдёт ли клиент в отток, спам это или нет. Модель оценивает вероятность и выбирает класс.',
           'В обучении без учителя правильных ответов нет. Алгоритм сам ищет структуру: делит клиентов на похожие группы или ловит выбросы-аномалии.',
           'В обучении с подкреплением агент действует в среде и учится по наградам и штрафам — как автоскейлер между эс-эл-эй и счётом за облако.'],
-    terms:[['регрессия', 'таргет — непрерывное число'], ['классификация', 'таргет — категория или класс'], ['без учителя', 'кластеризация, аномалии, PCA'], ['подкрепление', 'агент, среда и награда']] },
+    terms:[['с учителем', 'регрессия (число) и класс'], ['без учителя', 'кластеры, аномалии и PCA'], ['подкрепление', 'агент, среда и награда']] },
   { intro:'Базовый ML-процесс от постановки задачи до честной проверки.',
     key:'Цикл ML: таргет → split на train и test → baseline → подготовка и fit строго на train → проверка метрик на test.',
     keySay:'Главное. Сначала делим данные на трейн и тест и строим простой бейзлайн. Модель учим только на трейне, а проверяем на закрытом тесте — без утечки данных.',
@@ -13064,12 +13196,12 @@ const ML0_META = [
           'Затем готовим признаки, учим модель только на трейне и оцениваем на тесте — получаем восемьдесят четыре и две десятых процента. Если подглядеть в тест заранее, случится утечка данных и оценка соврёт.'],
     terms:[['train / test split', 'разделение на обучение и проверку'], ['baseline', 'простейшая точка отсчёта качества'], ['data leakage', 'утечка данных из test в train']] },
   { intro:'Зачем приводить числовые признаки к единому масштабу.',
-    key:'Крупные числа подавляют остальные в расстояниях и градиентах. StandardScaler выравнивает масштаб (fit только на train!).',
+    key:'Большие числа подавляют остальные. StandardScaler выравнивает масштаб (fit только на train!).',
     keySay:'Главное. Признаки с большими числами перекрикивают остальные. Стандард-скейлер и Мин-макс-скейлер выравнивают масштаб, причём фит скейлера делают строго на трейне.',
     says:['Признаки в таблице бывают числовыми, бинарными и категориальными. У чисел часто разный масштаб: возраст — десятки лет, а доход — сотни тысяч.',
           'Для моделей, которые считают расстояния или шагают по градиенту, большие числа дохода полностью заглушат возраст: круг соседей сплющивается.',
           'Стандард-скейлер приводит каждый признак к среднему ноль и разбросу единица, а Мин-макс-скейлер — к отрезку от нуля до единицы. Оба признака начинают влиять наравне.'],
-    terms:[['StandardScaler', '(x − mean) / std → среднее 0, std 1'], ['MinMaxScaler', 'перевод значений в отрезок [0, 1]'], ['fit на train', 'статистики скейлера считаем только по train']] },
+    terms:[['StandardScaler', '(x − mean) / std → 0 и 1'], ['MinMaxScaler', 'перевод в отрезок [0, 1]'], ['fit на train', 'статистики только по train']] },
   { intro:'Что ждёт в следующих уроках модуля Machine Learning.',
     key:'Впереди шесть тем: линейная и логистическая регрессия, регуляризация, KNN, деревья с ансамблями и кластеризация.',
     keySay:'Главное. В модуле мы пройдём от линейных моделей и регуляризации до ближайших соседей, деревьев, ансамблей и обучения без учителя.',
@@ -13153,7 +13285,7 @@ const ML1_SCENES = [
       D.line({ a:[A.x0, A.Y(py), .05], b:[A.X(5.0), A.Y(py), .05], color:BLUE_INK, width:.028, dash:true, alpha:kPred, layer:57 });
       mDot(D, A, 5.0, py, { a:kPred, r:.105, c:2, z:.09 });
     }
-    const RX = wd ? 2.65 : 2.55;
+    const RX = wd ? 2.65 : 2.38;
     mtChip(D, RX, 3.92, 'ŷ = w · x + b', seg(t, 1.2, 1.7), { size:13 });
     mtChip(D, RX, 3.22, 'b = 0,24 (старт при x = 0)', kWB, { mono:false, size:12, bg:PILL_HOT });
     mtChip(D, RX, 2.52, 'w = +0,48 (наклон прямой)', kWB, { mono:false, size:12, color:GREEN_INK, bg:PILL_OK });
@@ -13216,7 +13348,7 @@ const ML1_SCENES = [
       }
     });
     mLine(D, A, [0.4, 7.6], [w * 0.4 + b, w * 7.6 + b], { css:MCSS[1], lw:.048, a:seg(t, .8, 1.4), k:1 });
-    const RX = wd ? 2.65 : 2.55;
+    const RX = wd ? 2.65 : 2.38;
     mtChip(D, RX, 3.92, 'остаток e = y − ŷ', aRes, { size:13, color:'#B4573A', bg:PILL_BAD });
     mtChip(D, RX, 3.20, 'MSE = mean((y − ŷ)²)', seg(t, 6.0, 6.6), { size:12, bg:PILL_HOT });
     mtChip(D, RX, 2.48, 'w = cov(x, y) / var(x)', seg(t, 11.6, 12.2), { size:12, color:GREEN_INK, bg:PILL_OK });
@@ -13290,7 +13422,7 @@ const ML1_SCENES = [
       mDot(D, A, 7.2, 0.45, { a:kOut, r:.115, c:3, z:.09 });
       D.line({ a:[A.X(0.5), A.Y(0.65), .05], b:[A.X(7.5), A.Y(lerp(ML1_W * 7.5 + ML1_B, 1.85, kOut)), .05], color:'#D9534A', width:.042, dash:true, alpha:kOut, layer:58 });
     }
-    const RX = wd ? 2.65 : 2.55;
+    const RX = wd ? 2.65 : 2.38;
     mtChip(D, RX, 3.92, 'зелёная — без выброса', seg(t, 1.0, 1.5), { mono:false, size:12, color:GREEN_INK, bg:PILL_OK });
     mtChip(D, RX, 3.26, 'красная — утянута выбросом', kOut, { mono:false, size:12, color:'#B4573A', bg:PILL_BAD });
     mtChip(D, RX, 2.54, '1. Очистка выбросов и cap 5,0', seg(t, 11.4, 12.0), { mono:false, size:11.5 });
@@ -14736,13 +14868,13 @@ const ML6_META = [
           'Первая компонента пи-си-один направлена вдоль максимального разброса облака точек: на данных Молл Кастомерс в трёх измерениях она удерживает сорок четыре целых три десятых процента дисперсии!',
           'Вторая компонента строго перпендикулярна первой и забирает максимум оставшейся вариативности — ещё тридцать три процента. Важно: пи-си-эй не строит кластеры, а только поворачивает и сжимает оси!'],
     terms:[['компонента PC', 'ось вдоль направления максимума дисперсии'], ['variance_ratio_', 'доля общей дисперсии в каждой компоненте'], ['components_', 'веса исходных признаков в новых осях']] },
-  { intro:'Как читать накопленную дисперсию и двумерный PCA Biplot.',
-    key:'Первые две компоненты Mall Customers сохраняют 77,6% дисперсии трёх признаков, теряя 22,4% вдоль третьей оси PC3.',
+  { intro:'Накопленная дисперсия и двумерный PCA Biplot.',
+    key:'Две компоненты Mall Customers хранят 77,6% дисперсии, теряя 22,4% вдоль оси PC3.',
     keySay:'Главное. Двумерная проекция пи-си-эй сохраняет семьдесят семь и шесть десятых процента дисперсии трёх признаков клиентов и позволяет наглядно отобразить кластеры и векторы признаков на плоскости.',
     says:['На графике накопленной объяснённой дисперсии видно: из трёх стандартизированных признаков первые две компоненты сохраняют семьдесят семь и шесть десятых процента информации.',
           'В пространстве двух главных компонент мы можем наглядно отобразить все шесть трёхмерных кластеров Кей-Минс и стрелки вклада исходных признаков — пи-си-эй байплот.',
           'Какую информацию потеряла двумерная картинка? Третью компоненту — двадцать два и четыре десятых процента дисперсии, поэтому на плоской проекции два возрастных кластера частично перекрываются!'],
-    terms:[['cumsum дисперсии', 'суммарная доля сохранённой информации'], ['PCA Biplot', 'проекция точек вместе с векторами признаков'], ['потеря проекции', 'дисперсия в отброшенных осях (22,4% в PC3)']] },
+    terms:[['cumsum дисперсии', 'доля сохранённой информации'], ['PCA Biplot', 'точки и векторы признаков'], ['потеря PC3', '22,4% в отброшенной оси']] },
   { intro:'Как интерпретировать сегменты клиентов в реальных единицах.',
     key:'Сегменты описывают средними исходных признаков: в 3D Mall Customers выделяются 6 портретов с учётом возраста и дохода.',
     keySay:'Главное. Любую кластеризацию завершают предметной интерпретацией в исходных единицах измерения: ни одна геометрическая метрика не заменяет понятного бизнес-портрета каждого сегмента.',
@@ -17526,6 +17658,531 @@ DL_LESSONS.push({ short:'Эксперименты', title:'DL-экспериме
 
 const DL_UPCOMING = [];
 
+/* =========================================================================
+   NLP — Intro (#nlp0) & Lesson 1 (#nlp1: SMS Spam Collection, 5 572 SMS)
+   ========================================================================= */
+const NLP0_SCENES = [
+{ title:'Текст → числа', dur:18.0, poster:15.2,
+  beats:[
+    { t:.3, text:'Модель умеет умножать матрицы и числа, но сырую строку SMS нельзя напрямую подставить в формулу весов.', code:"sms = 'WIN £1000 free!'  # строка" },
+    { t:5.8, text:'Поэтому текст проходит конвейер: строку режут на токены и переводят в числовые признаки или плотные векторы.', code:'tokens -> X  # частоты или векторы', hold:3.8 },
+    { t:11.6, text:'По готовому вектору классификатор считает вероятность класса: например, 0,97 за спам — сообщение блокируется!', code:'p_spam = model(X)  # -> 0.97' }],
+  hud:t => t < 5.8 ? [['вход', 'сырая строка str']] : t < 11.6 ? [['шаг', 'токены → вектор X', 'i']] : [['ответ', 'P(spam) = 0,97', 'f']],
+  frame:t => mtCam(t, 18.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), k1 = seg(t, 5.8, 6.6), k2 = seg(t, 11.6, 12.4);
+    const xs = [-3.15, -1.05, 1.05, 3.15].map(v => v * s), cy = 2.62;
+    D.text({ x:0, y:3.60, z:.1, text:'Конвейер NLP: от строки к решению', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const ST = [
+      ['Текст', '"WIN £1000!"', 0xE9ECF2, .3],
+      ['Токены', wd ? 'win · £ · <num>' : 'win,<num>', 0xBFD3F7, 5.8],
+      ['Вектор X', wd ? '[0.8, 1.4, …]' : '[0.8, 1.4]', 0xFBD9B5, 7.2],
+      ['Ответ', 'spam · 0,97', 0xC9EBD5, 11.6]
+    ];
+    ST.forEach(([hd, sub, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      D.box({ x:xs[i], y:cy, z:0, w:1.72 * s * p, h:.96 * p, d:.12, round:.32, shadow:false, color:col, alpha:p });
+      D.text({ x:xs[i], y:cy + .22, z:.14, text:hd, size:11.5, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy - .20, z:.14, text:sub, size:11, mono:true, weight:600, color:i === 3 ? GREEN_INK : BLUE_INK, alpha:p });
+      if (i > 0){
+        const pa = seg(t, t0 - .1, t0 + .4);
+        D.arrow({ a:[xs[i - 1] + .90 * s, cy, .08], b:[xs[i] - .90 * s, cy, .08], color:'#7D869B', alpha:pa });
+      }
+    });
+    mtChip(D, 0, 1.42, 'строка × матрица весов W — ошибка ✗', seg(t, 1.2, 1.8) * (1 - k1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, 0, 1.42, 'токены → числовое представление X', k1 * (1 - k2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, 0, 1.42, 'Текст → Токены → Векторы → Ответ ✓', k2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Три эпохи NLP', dur:18.5, poster:15.6,
+  beats:[
+    { t:.3, text:'Первая эпоха — мешок слов BoW и веса TF-IDF: текст кодируют частотами слов без учёта порядка — быстрый baseline.', code:'X = TfidfVectorizer().fit_transform(s)' },
+    { t:6.0, text:'Вторая эпоха — статические Word Embeddings и сети RNN/Seq2Seq: близкие слова рядом, а память читает ряд по шагам.', code:"v = word2vec['prize']  # d = 300", hold:3.8 },
+    { t:12.0, text:'Третья эпоха — контекстные Transformers: внимание связывает все слова сразу и меняет вектор слова от окружения.', code:'h = transformer(ids)  # контекст' }],
+  hud:t => t < 6.0 ? [['эпоха 1', 'BoW / TF-IDF']] : t < 12.0 ? [['эпоха 2', 'Embeddings + RNN', 'i']] : [['эпоха 3', 'Transformers', 'f']],
+  frame:t => mtCam(t, 18.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.04 : .94, xs = [-2.75 * s, 0, 2.75 * s], cw = wd ? 2.38 : 2.36, cy = 2.45;
+    D.text({ x:0, y:3.60, z:.1, text:'Эволюция представлений текста', size:11.5, weight:700, color:C.ink, alpha:seg(t, .2, .8) });
+    const ERAS = [
+      ['1 · TF-IDF', 'частоты слов', 'быстрый старт', 'без порядка', 0xBFD3F7, .4],
+      ['2 · Embeddings', 'вектор смысла', 'RNN / Seq2Seq', '1 вектор слову', 0xFBD9B5, 6.0],
+      ['3 · Transformer', 'Self-Attention', 'весь контекст', 'вектор на месте', 0xDCCDF5, 12.0]
+    ];
+    ERAS.forEach(([hd, l1, l2, l3, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      D.box({ x:xs[i], y:cy, z:-.08, w:cw * p, h:1.82 * p, d:.1, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .55), alpha:p, layer:0 });
+      D.text({ x:xs[i], y:cy + .58, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy + .14, z:.12, text:l1, size:11, mono:true, weight:700, color:BLUE_INK, alpha:p });
+      D.text({ x:xs[i], y:cy - .24, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy - .58, z:.12, text:l3, size:11, weight:600, color:i === 2 ? GREEN_INK : M_MUTED, alpha:p });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, cy, .08], b:[xs[i] - cw / 2 - .06, cy, .08], color:'#7D869B', alpha:seg(t, t0, t0 + .5) });
+    });
+    mtChip(D, 0, 1.20, 'сложные модели сравниваем с простым TF-IDF baseline', seg(t, 13.0, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Задачи NLP', dur:19.0, poster:16.2,
+  beats:[
+    { t:.3, text:'Классификация ставит метку всему сообщению: антиспам отличает spam от ham, а служба поддержки сортирует тикеты.', code:"sms -> 'spam'  # метка текста" },
+    { t:5.0, text:'Разметка токенов и NER находят сущности внутри строки: имена людей, города, даты и денежные суммы по словам.', code:"toks -> ['PER', 'O', 'LOC']  # NER" },
+    { t:9.8, text:'Генерация и Seq2Seq порождают новый текст токен за токеном: машинный перевод, краткий пересказ и ответы в чате.', code:'out_ids = model.generate(src_ids)' },
+    { t:14.5, text:'Семантический поиск Search & Rerank сближает векторы запроса и документа, находя ответ даже без общих слов!', code:'sim = cos_sim(q_emb, doc_emb)' }],
+  hud:t => [['семейств задач', String(t < 5.0 ? 1 : t < 9.8 ? 2 : t < 14.5 ? 3 : 4), 'i']],
+  frame:t => mlCardCam(t, 19.0),
+  draw(t, D){
+    mlCards(D, t, [
+      ['Классификация', 'spam / ham', ['Метка тексту', 'фильтр и тема'], 0xBFD3F7, .3],
+      ['Разметка NER', 'токен → тег', ['Имена и города', 'даты и суммы'], 0xFBD9B5, 5.0],
+      ['Seq2Seq', 'текст → текст', ['Перевод строк', 'сжатие и ответ'], 0xDCCDF5, 9.8],
+      ['Search & Rerank', 'cos(q, doc)', ['Поиск смысла', 'ранжирование'], 0xC9EBD5, 14.5]
+    ]);
+  } },
+
+{ title:'Карта модуля NLP', dur:17.5, poster:14.8,
+  beats:[
+    { t:.3, text:'В модуле 8 уроков: начнём с предобработки SMS и n-грамм, затем построим BoW, TF-IDF и быстрые линейные модели.' },
+    { t:5.8, text:'В уроках 3–5 разберём статические Word Embeddings, последовательные модели Seq2Seq, токенизацию и Transformer.', hold:3.6 },
+    { t:11.4, text:'В финале применим Transformers на практике: классификация текстов, разметка сущностей NER и поиск по эмбеддингам!' }],
+  hud:t => [['уроков в NLP', '8', 'i'], ['путь', 'очистка → Search']],
+  frame:t => introCam(t, 17.5),
+  draw(t, D){
+    const T0 = [.6, 1.8, 5.6, 6.8, 8.0, 11.2, 12.2, 13.2];
+    const NAMES = ['Очистка', 'BoW · TF-IDF', 'Embeddings', 'Seq2Seq', 'Transformer', 'Классы NLP', 'Теги NER', 'Search'];
+    mlIntroMap(D, t, NAMES, i => seg(t, T0[i], T0[i] + .6), { color:0xC9EBD5 });
+  } }
+];
+
+const NLP0_META = [
+  { intro:'Почему модель не читает сырой текст напрямую и как устроен конвейер NLP.',
+    key:'Конвейер NLP: сырой текст → токены → числовые признаки или плотные векторы → ответ модели.',
+    keySay:'Главное. В эн-эл-пи модель не читает буквы напрямую: текст режут на токены, переводят в числовые признаки или векторы и только по ним строят прогноз.',
+    says:['Добро пожаловать в модуль эн-эл-пи — обработка естественного языка. Любая модель машинного обучения умеет складывать и умножать числа, но сырую строку эс-эм-эс нельзя подставить в матрицу весов.',
+          'Поэтому текст всегда проходит конвейер. Сначала строку разбивают на токены — слова, числа или кусочки слов. Затем токены превращают в числовой вектор признаков или обучаемых координат.',
+          'И уже по готовому вектору классификатор принимает решение: например, с вероятностью девяносто семь сотых помечает рекламное сообщение как спам.'],
+    terms:[['NLP', 'обработка естественного языка'], ['токен', 'единица разбиения строки'], ['вектор X', 'числовое описание текста']] },
+  { intro:'Как развивались представления текста: от частот слов до контекстных моделей.',
+    key:'Три эпохи NLP: 1) частоты BoW / TF-IDF, 2) статические Word Embeddings и RNN/Seq2Seq, 3) контекстные Transformers.',
+    keySay:'Главное. Эн-эл-пи прошло три эпохи: быстрые таблицы частот ти-эф ай-ди-эф, статические эмбеддинги с рекуррентными сетями и контекстные трансформеры.',
+    says:['Представления текста развивались в три большие эпохи. Первая — мешок слов, би-о-дабл-ю, и веса ти-эф ай-ди-эф. Модель просто считает частоты слов без порядка, но даёт молниеносный и крепкий бейзлайн.',
+          'Вторая эпоха — статические ворд эмбеддингс и сети эр-эн-эн и сик-ту-сик. Близкие по смыслу слова получают похожие плотные векторы, а рекуррентная память читает последовательность шаг за шагом.',
+          'Третья эпоха — трансформеры. Механизм селф-аттеншн связывает все слова предложения напрямую, поэтому вектор одного и того же слова меняется в зависимости от окружающего контекста.'],
+    terms:[['BoW / TF-IDF', 'разреженные частоты слов'], ['Word Embeddings', 'статический плотный вектор'], ['Transformers', 'контекстный вектор токена']] },
+  { intro:'Четыре главных класса прикладных задач обработки текста.',
+    key:'Базовые задачи NLP: классификация текста, разметка токенов NER, генерация Seq2Seq и семантический поиск Search & Rerank.',
+    keySay:'Главное. Четыре опоры прикладного эн-эл-пи — это классификация всего текста, пословная разметка эн-и-ар, генерация сик-ту-сик и семантический поиск по векторам.',
+    says:['Большинство задач эн-эл-пи делятся на четыре семейства. Первое — классификация текста целиком: фильтр спам или хэм, тональность отзыва и маршрутизация обращений в поддержку.',
+          'Второе семейство — пословная разметка токенов, или эн-и-ар. Модель ставит тег каждому слову и находит в строке имена людей, компании, города, даты и суммы.',
+          'Третье семейство — генерация сик-ту-сик, когда из входной строки рождается новая: машинный перевод, краткая выжимка статьи или ответ ассистента.',
+          'Четвёртое — семантический поиск и реранкинг. Запрос и документы переводят в эмбеддинги и находят нужный смысл по косинусной близости даже без совпадения слов!'],
+    terms:[['классификация', 'одна метка на весь документ'], ['NER', 'поиск именованных сущностей'], ['Search & Rerank', 'поиск и сортировка по смыслу']] },
+  { intro:'План восьми практических уроков модуля NLP.',
+    key:'Пройдём путь от очистки SMS, TF-IDF и Word Embeddings до Seq2Seq, устройства и дообучения Transformers, NER и поиска.',
+    keySay:'Главное. За восемь уроков мы пройдём весь стек эн-эл-пи: от грамотной очистки текста и ти-эф ай-ди-эф до трансформеров, разметки эн-и-ар и семантического поиска.',
+    says:['В модуле восемь практических уроков. В первых двух разберём предобработку текста без потери смысла, эн-граммы, мешок слов, ти-эф ай-ди-эф и линейные классификаторы.',
+          'В уроках с третьего по пятый изучим статические ворд эмбеддингс, последовательные модели сик-ту-сик, подсловную токенизацию и архитектуру трансформера.',
+          'А в финальных трёх уроках дообучим трансформеры под классификацию текста, разметку сущностей эн-и-ар и построим семантический поиск на сентенс-эмбеддингах!'],
+    terms:[['предобработка', 'очистка, леммы и n-граммы'], ['fine-tuning', 'дообучение готового Transformer'], ['Sentence Embeddings', 'вектор всего предложения']] }
+];
+
+const NLP0_CHEAT = `<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LogisticRegression
+
+<span class="c"># Конвейер NLP: сырой текст -> токены и признаки -> модель -> ответ</span>
+train_sms = [<span class="c">'WIN £1000 free prize now!'</span>, <span class="c">'Are we meeting at 6 pm?'</span>]
+y_train = [1, 0]  <span class="c"># 1 = spam, 0 = ham</span>
+
+vec = <span class="fn">TfidfVectorizer</span>(ngram_range=(1, 2))      <span class="c"># словарь только по train!</span>
+X_tr = vec.<span class="fn">fit_transform</span>(train_sms)
+clf = <span class="fn">LogisticRegression</span>().<span class="fn">fit</span>(X_tr, y_train)
+
+X_new = vec.<span class="fn">transform</span>([<span class="c">'Free prize claim £500!'</span>])
+p_spam = clf.<span class="fn">predict_proba</span>(X_new)[0, 1]        <span class="c"># вероятность класса spam</span>`;
+
+const NLP_LESSONS = [];
+applyMeta(NLP0_SCENES, NLP0_META);
+NLP_LESSONS.push({ short:'Введение', title:'Что такое NLP и путь от текста к смыслу', isIntro:true,
+  intro:{ eyebrow:'Модуль 08 · NLP', title:'От сырой строки до контекстных моделей',
+          text:'Почему модель не читает текст напрямую, какие три эпохи прошло NLP — от частот TF-IDF до Transformers — какие задачи оно решает и план 8 уроков модуля.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'От строки к смыслу', text:'Любая модель работает с числами, поэтому NLP превращает сырой текст в токены и векторы признаков. От частот TF-IDF и статических эмбеддингов область пришла к Transformers, решающим задачи от фильтров до поиска.',
+        rule:'Сначала чистый конвейер и простой baseline, затем контекстные векторы.' },
+  legend:[['#86A8F0', 'токены · TF-IDF'], ['#F4A766', 'векторы · Embeddings'], ['#B7A1EC', 'Transformers · Seq2Seq'], ['#3A9E4F', 'ответ · Search']],
+  cheat:NLP0_CHEAT,
+  scenes:NLP0_SCENES });
+
+const NLP1_SCENES = [
+{ title:'Корпус и дубликаты', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В SMS Spam Collection 5 572 сообщения: 86,6 % обычных писем ham и 13,4 % спама — единицей анализа служит SMS.', code:"df['label'].value_counts(normalize=1)" },
+    { t:6.0, text:'В корпусе 403 полных дубликата: шаблонные акции повторяются десятками и при сплите легко утекают из train в test.', code:"df = df.drop_duplicates(subset='sms')", hold:3.8 },
+    { t:12.0, text:'Убираем дубликаты до 5 169 строк и сразу делим на train, val и test со стратификацией — строго до сборки словаря!', code:'train_test_split(df, stratify=df.y)' }],
+  hud:t => t < 6.0 ? [['корпус', '5 572 SMS'], ['spam', '13,4 %']] : t < 12.0 ? [['дубликаты', '−403 SMS', 'i']] : [['чистый корпус', '5 169 → split', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kD = seg(t, 6.0, 6.8), kS = seg(t, 12.0, 12.8);
+    const L = mAx(wd ? -3.55 : -3.35, 1.48, wd ? 2.85 : 2.55, 1.92, [.3, 2.7], [0, 100]);
+    mFrame(D, L, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[1, 2], xtl:(v, i) => ['ham', 'spam'][i], yt:[0, 50, 100], ytl:v => v + '%', grid:.4 });
+    D.text({ x:L.cx, y:L.y1 + .24, z:.1, text:'Баланс классов SMS', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    [[1, 86.6, 0, '86,6 %'], [2, 13.4, 3, '13,4 %']].forEach(([x, v, c, lb], i) => {
+      const k = seg(t, .6 + i * .5, 1.4 + i * .5); if (k < .01) return;
+      mBar(D, L, x, v, { k, w:.52, c });
+      D.text({ x:L.X(x), y:L.Y(v * k) + .17, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:k });
+    });
+    const RX = wd ? 2.05 : 1.85, s = wd ? 1 : .88;
+    D.text({ x:RX, y:3.60, z:.1, text:kS > .5 ? 'Порядок без утечек' : 'Шаблонные дубликаты', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const pDup = a0 * (1 - kS);
+    wd ? ['"FREE entry in 2 a wkly…"', '"FREE entry in 2 a wkly…"', '"Sorry, I\'ll call later"'] : ['"FREE entry in 2…"', '"FREE entry in 2…"', '"Sorry, call later"'].forEach((txt, i) => {
+      const y = 3.08 - i * .52, ka = pDup * seg(t, .9 + i * .4, 1.4 + i * .4);
+      dl8Tag(D, RX, y, 3.1 * s, txt, ka, { mono:true, size:11, fill:i === 1 && kD > .4 ? 0xFAD4D0 : 0xE9ECF2, h:.40 });
+    });
+    mtChip(D, RX, 1.42, '403 дубля → утечка train ↔ test ✗', kD * (1 - kS), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    if (kS < .01) return;
+    [[wd ? '1 · drop_duplicates → 5 169' : '1 · без дублей: 5 169', 0xBFD3F7], [wd ? '2 · stratify: train / val / test' : '2 · train / val / test', 0xFBD9B5], [wd ? '3 · словарь только по train ✓' : '3 · словарь по train ✓', 0xC9EBD5]].forEach(([lb, col], i) =>
+      dl8Tag(D, RX, 3.06 - i * .58, 3.15 * s, lb, kS * seg(t, 12.3 + i * .5, 12.8 + i * .5), { size:11, fill:col, h:.42 }));
+  } },
+
+{ title:'Токены и маркеры', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Простой split по пробелам склеивает слово со знаками ("£1000!"), а сотни разных ссылок и телефонов дробят словарь.', code:"raw.split()  # '£1000!', 'http://...'" },
+    { t:6.0, text:'Осознанная нормализация заменяет адреса на маркер <url>, а телефоны и суммы на <num>, собирая их в общий признак.', code:"re.sub(r'https?://\\S+', '<url>', s)", hold:3.8 },
+    { t:12.0, text:'При этом знаки валют £ и $ и восклицания ! не удаляем: в антиспаме это сильный сигнал рекламного сообщения!', code:"# ['win', '£', '<num>', '<url>', '!']" }],
+  hud:t => t < 6.0 ? [['split()', 'склейка и шум']] : t < 12.0 ? [['маркеры', '<url> · <num>', 'i']] : [['сигналы спама', '£ · $ · !', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), kM = seg(t, 6.0, 6.8), kG = seg(t, 12.0, 12.8);
+    dl8Tag(D, 0, 3.52, wd ? 6.6 : 5.2, wd ? 'SMS: "WIN £1000! Call 090617014 http://bit.ly/x"' : '"WIN £1000! Call 090617 bit.ly/x"', a0, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+    const p0 = a0 * (1 - kM), rx = [-2.55, -.85, .85, 2.55].map(v => v * s);
+    (wd ? ['"WIN"', '"£1000!"', '"090617014"', '"http://bit…"'] : ['"WIN"', '"£1000!"', '"090617"', '"bit.ly…"']).forEach((w, i) =>
+      dl8Tag(D, rx[i], 2.50, 1.55 * s, w, p0 * seg(t, .8 + i * .35, 1.3 + i * .35), { mono:true, size:11, fill:i ? 0xFAD4D0 : 0xBFD3F7, h:.44 }));
+    mtChip(D, 0, 1.44, 'уникальные номера и ссылки встречаются по 1 разу ✗', seg(t, 2.4, 3.0) * (1 - kM), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    if (kM < .01) return;
+    const tx = [-3.0, -2.0, -1.0, 0, 1.0, 2.0, 3.0].map(v => v * s);
+    const TK = [['win', 0xBFD3F7], ['£', 0xC9EBD5], ['<num>', 0xFBD9B5], ['!', 0xC9EBD5], ['call', 0xBFD3F7], ['<num>', 0xFBD9B5], ['<url>', 0xFBD9B5]];
+    TK.forEach(([w, col], i) => {
+      const hi = kG > .5 && (w === '£' || w === '!');
+      dl8Tag(D, tx[i], 2.50, .88 * s, w, kM * seg(t, 6.3 + i * .2, 6.8 + i * .2), { mono:true, size:11, fill:hi ? 0x9FD8B4 : col, h:.46 });
+    });
+    mtChip(D, 0, 1.44, 'все ссылки → <url>, все числа и номера → <num>', kM * (1 - kG), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, 0, 1.44, '£, $ и ! сохранены как сильные маркеры спама ✓', kG, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+
+{ title:'Слепая очистка', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Сравним режимы чистки на фразе "Not broken, do NOT pay!": здесь отрицания и заглавные NOT несут главный смысл.', code:"s = 'Not broken, do NOT pay!'" },
+    { t:6.0, text:'Перевод в lowercase склеивает "Not" и "NOT" в один токен "not": словарь компактнее, хотя акцент CAPS уже потерян.', code:'s.lower()  # not broken, do not pay!', hold:3.8 },
+    { t:12.0, text:'А слепое удаление пунктуации и всех стоп-слов оставляет лишь "broken pay" — смысл фразы вывернулся наизнанку!', code:"# слепо -> ['broken', 'pay']  ✗" }],
+  hud:t => t < 6.0 ? [['raw', 'смысл сохранён']] : t < 12.0 ? [['lower()', 'CAPS потерян', 'i']] : [['слепая чистка', 'смысл сломан ✗', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), lx = wd ? -1.45 : -1.15, rx = wd ? 2.55 : 2.15, bw = wd ? 3.8 : 3.2;
+    D.text({ x:0, y:3.62, z:.1, text:'Три степени очистки одной строки', size:11.5, weight:700, color:C.ink, alpha:seg(t, .2, .8) });
+    const ROWS = [
+      ['"Not broken, do NOT pay!"', wd ? 'платить НЕ нужно ✓' : 'НЕ платить ✓', 0xC9EBD5, GREEN_INK, PILL_OK, .4],
+      ['"not broken, do not pay!"', wd ? 'CAPS снят · not цел' : 'not на месте', 0xBFD3F7, BLUE_INK, TAG, 6.0],
+      ['"broken pay"', wd ? 'смысл перевёрнут ✗' : 'инверсия ✗', 0xFAD4D0, '#B4573A', PILL_BAD, 12.0]
+    ];
+    ROWS.forEach(([txt, verd, col, ink, bg, t0], i) => {
+      const y = 2.98 - i * .78, ka = seg(t, t0, t0 + .65); if (ka < .01) return;
+      dl8Tag(D, lx, y, bw, txt, ka, { mono:true, size:11, fill:col, h:.46 });
+      mtChip(D, rx, y, verd, seg(t, t0 + .35, t0 + .85), { mono:false, size:11, color:ink, bg });
+    });
+  } },
+
+{ title:'Stemming и леммы', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Слово встречается в формах studies, studying и studied: без нормализации модель считает их тремя разными фичами.', code:'# 3 словоформы = 3 разных признака' },
+    { t:6.0, text:'Stemming грубо режет хвосты по правилам: studies даёт обрубок studi, а неправильные формы better и went не видит.', code:"stemmer.stem('studies')  # -> 'studi'", hold:3.8 },
+    { t:12.0, text:'Lemmatization по словарю возвращает честную лемму: studies → study, better → good, went → go, сжимая словарь!', code:"lemmatize('better', 'a')  # -> 'good'" }],
+  hud:t => t < 6.0 ? [['формы слова', 'разные столбцы']] : t < 12.0 ? [['Stemming', 'обрезка хвоста', 'i']] : [['Lemmatization', 'словарная лемма', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const lx = wd ? -2.05 : -1.85, s = wd ? 1 : .86, cx = [lx - 1.15 * s, lx, lx + 1.15 * s];
+    ['слово', 'stem', 'lemma'].forEach((h, j) =>
+      D.text({ x:cx[j], y:3.52, z:.1, text:h, size:11, weight:700, color:M_MUTED, alpha:j === 0 ? a0 : j === 1 ? k1 : k2 }));
+    [['studies', 'studi', 'study'], ['better', 'better', 'good'], ['went', 'went', 'go']].forEach((r, i) => {
+      const y = 3.00 - i * .56;
+      dl8Tag(D, cx[0], y, 1.02 * s, r[0], a0 * seg(t, .5 + i * .3, 1.0 + i * .3), { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      dl8Tag(D, cx[1], y, 1.02 * s, r[1], k1 * seg(t, 6.3 + i * .3, 6.8 + i * .3), { mono:true, size:11, fill:i ? 0xFAD4D0 : 0xFBD9B5, h:.42 });
+      dl8Tag(D, cx[2], y, 1.02 * s, r[2], k2 * seg(t, 12.3 + i * .3, 12.8 + i * .3), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+    });
+    mtChip(D, lx, 1.28, k2 > .5 ? 'лемма сохраняет настоящее слово ✓' : k1 > .5 ? 'быстро, но режет до studi' : '3 формы дробят частоты', a0,
+      { mono:false, size:11, color:k2 > .5 ? GREEN_INK : k1 > .5 ? '#B4573A' : BLUE_INK, bg:k2 > .5 ? PILL_OK : k1 > .5 ? PILL_HOT : TAG });
+    const R = mAx(wd ? .95 : 1.00, 1.48, wd ? 2.65 : 2.35, 1.92, [.4, 3.6], [0, 10]);
+    mFrame(D, R, { sp:a0, spines:{ l:1, b:1 }, ticks:a0, xt:[1, 2, 3], xtl:(v, i) => ['raw', 'stem', 'lemma'][i], yt:[0, 5, 10], ytl:v => v + 'k', grid:.4 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'Словарь SMS, тыс.', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    [[1, 8.9, .6, 0], [2, 6.1, 6.6, 1], [3, 6.5, 12.6, 2]].forEach(([x, v, t0, c]) => {
+      const k = seg(t, t0, t0 + .9); if (k < .01) return;
+      mBar(D, R, x, v, { k, w:.48, c });
+      D.text({ x:R.X(x), y:R.Y(v * k) + .16, z:.1, text:String(v).replace('.', ','), size:11, weight:700, color:C.ink, alpha:k });
+    });
+  } },
+
+{ title:'Stop words и not', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Частые служебные слова the, to, and занимают четверть корпуса, но почти одинаково распределены в ham и в spam.', code:"# 'the', 'to', 'and' — общий шум" },
+    { t:6.0, text:'Но в готовых списках stop words лежат отрицания no, not, never и n’t: удалив их, модель путает жалобу с похвалой.', code:"'not' in ENGLISH_STOP_WORDS  # True!", hold:3.8 },
+    { t:12.0, text:'Для классических моделей вычитаем из стоп-слов белый список отрицаний, а для Transformers стоп-слова оставляют!', code:"stops = STOP_WORDS - {'no','not'}" }],
+  hud:t => t < 6.0 ? [['шум', 'the · to · and']] : t < 12.0 ? [['опасность', 'not в stop words!', 'i']] : [['защита', 'STOP − NEGATIONS', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), kW = seg(t, 6.0, 6.8), kS = seg(t, 12.0, 12.8);
+    D.text({ x:0, y:3.60, z:.1, text:'Фильтр стоп-слов с защитой отрицаний', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const tx = [-3.0, -2.0, -1.0, 0, 1.0, 2.0, 3.0].map(v => v * s);
+    const W0 = [['the', 1], ['code', 0], ['is', 1], ['not', 2], ['free', 0], ['to', 1], ['use', 0]];
+    W0.forEach(([w, tp], i) => {
+      const drop = tp === 1 && t > 1.8, warn = tp === 2 && kW > .4 && kS < .5, safe = tp === 2 && kS >= .5;
+      const col = safe ? 0xC9EBD5 : warn ? 0xFAD4D0 : drop ? 0xE1E5EC : 0xBFD3F7;
+      dl8Tag(D, tx[i], 2.86, .86 * s, w, a0 * (drop ? .45 : 1), { mono:true, size:11, fill:col, h:.44 });
+    });
+    mtChip(D, 0, 2.16, 'the, is, to — частый шум для BoW', seg(t, 1.6, 2.2) * (1 - kW), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, 0, 2.16, 'стандартный список удалит "not" → "code free"! ✗', kW * (1 - kS), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    mtChip(D, 0, 2.16, "белый список: {'no', 'not', 'never', \"n't\"} ✓", kS, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    if (kS < .01) return;
+    const rx = [-1.95, -.65, .65, 1.95].map(v => v * s);
+    ['code', 'not', 'free', 'use'].forEach((w, i) =>
+      dl8Tag(D, rx[i], 1.40, 1.05 * s, w, kS * seg(t, 12.4 + i * .2, 12.9 + i * .2), { mono:true, size:11, fill:i === 1 ? 0xC9EBD5 : 0xBFD3F7, h:.44 }));
+  } },
+
+{ title:'N-граммы и pipeline', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Одиночные unigrams теряют соседей: слова "free" и "entry" или "not" и "working" порознь дают совсем слабый сигнал.', code:"# unigrams: ['not', 'working'] врозь" },
+    { t:6.0, text:'Окно из 2–3 слов строит bigrams и trigrams: пары "free entry", "claim prize" и "not working" возвращают контекст.', code:'ngram_range=(1, 2)  # uni + bigrams', hold:3.8 },
+    { t:12.0, text:'Чтобы словарь не раздулся, режем редкие пары через min_df и собираем всю чистку в одну функцию preprocess_sms!', code:'X_tr = [preprocess_sms(s) for s in tr]' }],
+  hud:t => t < 6.0 ? [['n = 1', 'unigrams врозь']] : t < 12.0 ? [['n = 2', 'bigrams контекст', 'i']] : [['pipeline', 'preprocess_sms()', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .86, a0 = seg(t, .2, .9), kB = seg(t, 6.0, 6.8), kP = seg(t, 12.0, 12.8);
+    const lx = wd ? -2.05 : -1.85, ux = [-1.3, 0, 1.3].map(v => lx + v * s);
+    D.text({ x:lx, y:3.56, z:.1, text:kB > .5 ? 'Окно биграмм (n = 2)' : 'Одиночные unigrams', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    ['free', 'entry', 'prize'].forEach((w, i) =>
+      dl8Tag(D, ux[i], 2.95, 1.12 * s, w, a0 * seg(t, .5 + i * .25, 1.0 + i * .25), { mono:true, size:11, fill:0xBFD3F7, h:.42 }));
+    mtChip(D, lx, 2.25, 'слова поодиночке без связей', seg(t, 1.4, 2.0) * (1 - kB), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    if (kB > .01){
+      [['"free entry"', 2.30], ['"entry prize"', 1.78], ['"not working"', 1.26]].forEach(([bg, y], i) =>
+        mtChip(D, lx, y, bg, kB * seg(t, 6.3 + i * .35, 6.8 + i * .35), { size:11, color:GREEN_INK, bg:PILL_OK }));
+    }
+    const pG = a0 * (1 - kP), R = mAx(wd ? .85 : .95, 1.48, wd ? 2.75 : 2.40, 1.92, [.4, 3.6], [0, 125]);
+    mFrame(D, R, { a:pG, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => ['(1,1)', '(1,2)', '(1,3)'][i], yt:[0, 50, 100], ytl:v => v + 'k', grid:.4 });
+    D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:'Число признаков, тыс.', size:11.5, weight:700, color:C.ink, alpha:pG });
+    [[1, 7, .8, 0], [2, 42, 6.6, 2], [3, 115, 7.6, 3]].forEach(([x, v, t0, c]) => {
+      const k = seg(t, t0, t0 + .8) * (1 - kP); if (k < .01) return;
+      mBar(D, R, x, v, { k, w:.48, c, a:pG });
+      D.text({ x:R.X(x), y:R.Y(v * k) + .16, z:.1, text:v + 'k', size:11, weight:700, color:C.ink, alpha:pG * seg(t, t0, t0 + .8) });
+    });
+    if (kP < .01) return;
+    const RX = wd ? 2.10 : 1.90;
+    D.text({ x:RX, y:3.56, z:.1, text:'Единый pipeline', size:11.5, weight:700, color:C.ink, alpha:kP });
+    mtChip(D, RX, 2.95, 'preprocess_sms(text)', kP, { size:11, color:BLUE_INK, bg:TAG });
+    mtChip(D, RX, 2.35, 'min_df = 2 · словарь по train', seg(t, 12.6, 13.2), { mono:false, size:11, bg:PILL_HOT });
+    mtChip(D, RX, 1.75, 'та же функция для новых SMS ✓', seg(t, 13.4, 14.0), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } }
+];
+
+const NLP1_META = [
+  { intro:'Как устроен корпус SMS Spam Collection и почему дубликаты убирают до сплита.',
+    key:'В корпусе 5 572 SMS (86,6 % ham, 13,4 % spam) и 403 полных дубликата: удаляем их и делаем split до построения словаря.',
+    keySay:'Главное. В корпусе пять тысяч пятьсот семьдесят два эс-эм-эс и четыреста три дубликата: удаляем повторы и делим на трейн, вал и тест строго до сборки словарей и статистик.',
+    says:['Разберём основы предобработки текста на классическом датасете эс-эм-эс спам коллекшн. В нём пять тысяч пятьсот семьдесят два сообщения: восемьдесят шесть и шесть десятых процента обычных писем хэм и тринадцать и четыре десятых процента спама.',
+          'Первая ловушка ждёт прямо в сырых данных: четыреста три сообщения — полные дубликаты. Спам-рассылки идут по одному шаблону, и при случайном разбиении одна и та же строка попадёт и в трейн, и в тест, завышая качество.',
+          'Поэтому сначала удаляем полные дубликаты до пяти тысяч ста шестидесяти девяти эс-эм-эс, сразу делаем стратифицированный сплит на трейн, вал и тест, и любые словари строим только по трейну!'],
+    terms:[['корпус (corpus)', 'набор текстов задачи'], ['ham / spam', 'обычное SMS / спам'], ['утечка дублей', 'повтор в train и test']] },
+  { intro:'Зачем заменять ссылки и числа спецтокенами и оставлять знаки-сигналы.',
+    key:'Ссылки сводим к <url>, телефоны и суммы — к <num>, а знаки валют £/$ и ! сохраняем как полезный сигнал спама.',
+    keySay:'Главное. Осознанная токенизация заменяет редкие адреса и номера маркерами ю-эр-эл и нам, но сохраняет восклицания и знаки валют как сильные признаки спама.',
+    says:['Если просто порезать эс-эм-эс по пробелам, сумма склеится с восклицательным знаком, а каждая уникальная ссылка и телефонный номер встретятся в корпусе всего один раз и раздуют словарь.',
+          'Гораздо умнее заменить любой веб-адрес на единый спецтокен ю-эр-эл, а последовательности цифр — на токен нам. Так сотни разных номеров превращаются в один мощный общий признак.',
+          'При этом не спешите стирать всю пунктуацию: знаки фунта, доллара и восклицания в спаме встречаются в разы чаще, чем в личной переписке, поэтому их оставляют отдельными токенами!'],
+    terms:[['токенизация', 'разбиение строки на токены'], ['<url> и <num>', 'маркеры ссылок и чисел'], ['! и £/$', 'маркеры рекламного спама']] },
+  { intro:'Как агрессивная очистка способна перевернуть смысл сообщения.',
+    key:'Слепое удаление пунктуации и всех стоп-слов превращает "Not broken, do NOT pay!" в "broken pay" и ломает смысл.',
+    keySay:'Главное. Слепая агрессивная чистка опасна: убрав все стоп-слова и знаки из фразы нот брокен ду нот пэй, мы получим брокен пэй — прямо противоположный смысл.',
+    says:['Посмотрим, к чему приводит бездумная чистка по шаблону из интернета. Возьмём сообщение: нот брокен, ду нот пэй! Здесь отрицания и заглавные буквы предупреждают, что платить не нужно.',
+          'Шаг лоуэркейс приводит всё к нижнему регистру и склеивает разные написания слова нот. Словарь становится аккуратнее, хотя эмоциональный капс-сигнал мы уже потеряли.',
+          'Но если следом удалить всю пунктуацию и все стандартные стоп-вордс, от фразы останется только брокен пэй — сломано, плати! Смысл вывернулся наизнанку, поэтому чистку всегда проверяют глазами под задачу.'],
+    terms:[['lowercase', 'перевод в нижний регистр'], ['CAPS-сигнал', 'доля заглавных букв'], ['слепая чистка', 'потеря отрицаний и знаков']] },
+  { intro:'Чем быстрый стемминг отличается от словарной лемматизации.',
+    key:'Stemming механически режет окончания (studies → studi), а Lemmatization возвращает словарную лемму (better → good, went → go).',
+    keySay:'Главное. Стемминг грубо обрезает окончания по правилам, а лемматизация по словарю возвращает точную начальную форму, включая неправильные глаголы и степени сравнения.',
+    says:['Одно и то же слово приходит в разных формах: стадис, стадиинг, стадид. Без нормализации линейная модель заведёт под каждую форму отдельный столбец и размажет статистику.',
+          'Стемминг решает задачу грубо и быстро: просто отрубает хвосты по правилам. Из стадис выходит обрубок стади, а неправильные формы вроде беттер и вент стеммер вообще не связывает с исходным словом.',
+          'Лемматизация опирается на словарь и часть речи, поэтому возвращает настоящую начальную форму — лемму: стадис переходит в стади, беттер — в гуд, вент — в гоу, заметно сжимая словарь корпуса!'],
+    terms:[['Stemming', 'обрезка окончаний правилами'], ['Lemmatization', 'приведение к словарной лемме'], ['сжатие словаря', 'меньше редких словоформ']] },
+  { intro:'Когда убирать стоп-слова и почему отрицания нужно защищать.',
+    key:'Из списков stop words для классических моделей исключают отрицания (no, not, never, n’t); для Transformers стоп-слова не удаляют.',
+    keySay:'Главное. Фильтруя частотный шум стоп-вордс для классических моделей, обязательно сохраняйте белый список отрицаний ноу, нот и невер.',
+    says:['Служебные слова вроде зэ, ту, энд составляют около четверти всех токенов корпуса, но встречаются почти одинаково и в спаме, и в обычных письмах. Для мешка слов это лишний шум.',
+          'Однако почти во всех готовых списках стоп-вордс по умолчанию лежат частицы ноу, нот, невер и сокращение эн-ти. Если выкинуть их вместе с артиклями, жалоба превратится в похвалу.',
+          'Правило простое: для классических моделей вычитайте из стоп-слов белый список отрицаний, а для современных трансформеров стоп-слова вообще не удаляют — предлоги и частицы нужны механизму внимания!'],
+    terms:[['stop words', 'частые служебные слова'], ['NEGATIONS', "белый список no, not, never, n't"], ['Transformers', 'читают текст без удаления стоп-слов']] },
+  { intro:'Как биграммы возвращают локальный контекст и зачем нужна единая функция.',
+    key:'Bigrams и trigrams ловят пары вроде "free entry" и "not working"; всю предобработку оформляют чистой функцией preprocess_sms(text).',
+    keySay:'Главное. Биграммы и триграммы сохраняют локальный контекст соседних слов, а единая функция препроцесс-эс-эм-эс гарантирует одинаковую подготовку трейна и новых сообщений.',
+    says:['Одиночные слова — юниграммы — не видят соседей: токен фри бывает и в фразе свободен вечером, и в рекламе бесплатный вход. Скользящее окно длины два или три собирает эн-граммы.',
+          'Биграммы вроде фри энтри, клейм прайз и нот воркинг возвращают модели локальный контекст! Правда, с ростом эн число комбинаций взлетает в десятки раз, поэтому обычно берут юниграммы плюс биграммы и порог мин-ди-эф.',
+          'И главное инженерное правило: соберите все выбранные шаги в одну чистую функцию препроцесс-эс-эм-эс. Тогда и обучающий трейн, и любое новое сообщение в продакшене пройдут строго идентичную обработку!'],
+    terms:[['unigram / bigram', '1 токен / пара соседних слов'], ['min_df', 'отсев слишком редких n-грамм'], ['preprocess_sms()', 'единая чистая функция очистки']] }
+];
+
+const NLP1_CHEAT = `<span class="kw">import</span> re
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+STOP = {<span class="c">'the'</span>, <span class="c">'to'</span>, <span class="c">'and'</span>, <span class="c">'a'</span>, <span class="c">'or'</span>, <span class="c">'in'</span>, <span class="c">'is'</span>, <span class="c">'not'</span>, <span class="c">'no'</span>, <span class="c">'never'</span>}
+NEG = {<span class="c">'no'</span>, <span class="c">'not'</span>, <span class="c">'never'</span>}
+SAFE_STOP = STOP - NEG                              <span class="c"># защищаем отрицания!</span>
+
+<span class="kw">def</span> <span class="fn">preprocess_sms</span>(text: <span class="fn">str</span>) -&gt; <span class="fn">list</span>[<span class="fn">str</span>]:
+    s = text.<span class="fn">lower</span>()
+    s = re.<span class="fn">sub</span>(<span class="c">r'https?://\\S+|www\\.\\S+'</span>, <span class="c">' &lt;url&gt; '</span>, s)
+    s = re.<span class="fn">sub</span>(<span class="c">r'\\d+'</span>, <span class="c">' &lt;num&gt; '</span>, s)
+    toks = re.<span class="fn">findall</span>(<span class="c">r"&lt;url&gt;|&lt;num&gt;|[a-z']+|[£$!]"</span>, s)
+    <span class="kw">return</span> [w <span class="kw">for</span> w <span class="kw">in</span> toks <span class="kw">if</span> w <span class="kw">not in</span> SAFE_STOP]
+
+<span class="c"># Биграммы считаем строго по train_sms (после drop_duplicates и split)</span>
+bigrams = <span class="fn">Counter</span>(
+    <span class="c">f'{t[i]} {t[i + 1]}'</span>
+    <span class="kw">for</span> sms <span class="kw">in</span> train_sms <span class="kw">for</span> t <span class="kw">in</span> [<span class="fn">preprocess_sms</span>(sms)]
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(t) - 1)
+)`;
+
+applyMeta(NLP1_SCENES, NLP1_META);
+NLP_LESSONS.push({ short:'Основы и очистка', title:'Основы NLP и предобработка текста',
+  intro:{ eyebrow:'Тема 01 · NLP', title:'Как готовить текст и не потерять смысл',
+          text:'Корпус SMS Spam Collection (5 572 SMS), удаление 403 дубликатов до split, замена ссылок и чисел на <url> и <num>, ловушка слепой очистки, Stemming против Lemmatization, защита отрицаний и биграммы.',
+          meta:'6 сцен · около 4 минут в спокойном темпе' },
+  end:{ title:'Чистить текст с умом', text:'Убирай дубликаты и дели корпус на train, val и test до сборки словарей. Заменяй ссылки и числа на <url> и <num>, береги отрицания и знаки-маркеры, нормализуй слова через леммы, а биграммы и чистку держи в одной функции.',
+        rule:'Удаляй дубли до split, защищай отрицания и собирай словарь только по train.' },
+  legend:[['#86A8F0', 'токены · ham'], ['#F4A766', '<url> · <num> · stem'], ['#3A9E4F', 'леммы · отрицания'], ['#D9534A', 'дубли · ошибка чистки']],
+  cheat:NLP1_CHEAT,
+  scenes:NLP1_SCENES,
+  practice:[
+    { title:'Осознанная очистка SMS: спецтокены и защита отрицаний',
+      desc:'Даны множества <code>STOP_WORDS</code> (включая <code>\'not\'</code>, <code>\'no\'</code>, <code>\'to\'</code>, <code>\'the\'</code>, <code>\'or\'</code>, <code>\'me\'</code>) и <code>NEGATIONS = {\'no\', \'not\', \'never\'}</code>. Реализуй <code>preprocess_sms(text)</code>, которая: 1) приводит строку к нижнему регистру, 2) заменяет ссылки <code>https?://\\S+|www\\.\\S+</code> на <code>\'&lt;url&gt;\'</code>, 3) заменяет числа <code>\\d+</code> на <code>\'&lt;num&gt;\'</code>, 4) извлекает токены по шаблону <code>r"&lt;url&gt;|&lt;num&gt;|[a-z\']+"</code> и 5) удаляет слова из <code>STOP_WORDS</code>, <b>кроме</b> слов из <code>NEGATIONS</code>.',
+      vars:['preprocess_sms(text)'],
+      pkgs:[],
+      starter:`import re
+
+STOP_WORDS = {'the', 'to', 'and', 'a', 'or', 'me', 'in', 'is', 'not', 'no', 'never'}
+NEGATIONS = {'no', 'not', 'never'}
+
+def preprocess_sms(text):
+    # 1. Приведи к нижнему регистру, замени ссылки на <url>, затем цифры на <num>
+    # 2. Извлеки токены r"<url>|<num>|[a-z']+" и убери STOP_WORDS кроме NEGATIONS
+    ...
+
+print('spam:', preprocess_sms('WIN 1000! Go to https://prize.co/99 or call 090617014'))
+print('ham :', preprocess_sms("No, do NOT pay me 50! Check www.shop.org - it's not broken"))`,
+      hint:'Сначала приведи к нижнему регистру: <code>s = text.lower()</code>. Важно заменять ссылки <b>до</b> цифр, чтобы цифры внутри URL не превратились в <code>&lt;num&gt;</code>: <code>s = re.sub(r\'https?://\\S+|www\\.\\S+\', \' &lt;url&gt; \', s)</code>, затем <code>s = re.sub(r\'\\d+\', \' &lt;num&gt; \', s)</code>. Безопасное множество стоп-слов: <code>safe_stops = STOP_WORDS - NEGATIONS</code>.',
+      solution:`import re
+
+STOP_WORDS = {'the', 'to', 'and', 'a', 'or', 'me', 'in', 'is', 'not', 'no', 'never'}
+NEGATIONS = {'no', 'not', 'never'}
+
+def preprocess_sms(text):
+    s = text.lower()
+    s = re.sub(r'https?://\\S+|www\\.\\S+', ' <url> ', s)
+    s = re.sub(r'\\d+', ' <num> ', s)
+    tokens = re.findall(r"<url>|<num>|[a-z']+", s)
+    safe_stops = STOP_WORDS - NEGATIONS
+    return [w for w in tokens if w not in safe_stops]
+
+print('spam:', preprocess_sms('WIN 1000! Go to https://prize.co/99 or call 090617014'))
+print('ham :', preprocess_sms("No, do NOT pay me 50! Check www.shop.org - it's not broken"))`,
+      check:`assert callable(globals().get('preprocess_sms')), 'Объяви функцию preprocess_sms(text).'
+_r1 = preprocess_sms('WIN 1000! Go to https://prize.co/99 or call 090617014')
+assert isinstance(_r1, list), 'preprocess_sms(text) должна возвращать список (list) строк.'
+assert '<url>' in _r1, 'Ссылки https://... и www.... должны заменяться на токен <url> (заменяй ссылки до замены цифр!).'
+assert _r1 == ['win', '<num>', 'go', '<url>', 'call', '<num>'], f'Неверный результат на спам-SMS: {_r1}. Проверь замену <url>, <num> и удаление стоп-слов to/or.'
+_r2 = preprocess_sms("No, do NOT pay me 50! Check www.shop.org - it's not broken")
+assert 'no' in _r2 and _r2.count('not') == 2, f'Отрицания из NEGATIONS удалять нельзя! Получено: {_r2}'
+assert 'me' not in _r2, 'Служебное слово me из STOP_WORDS должно удаляться.'
+assert _r2 == ['no', 'do', 'not', 'pay', '<num>', 'check', '<url>', "it's", 'not', 'broken'], f'Неверный результат на ham-SMS: {_r2}'
+_r3 = preprocess_sms('The service never fails')
+assert _r3 == ['service', 'never', 'fails'], f'Проверь удаление the и сохранение never: {_r3}'`,
+      okMsg:'Ссылки и числа сведены к <url> и <num>, шум убран, а все отрицания сохранены!' },
+    { title:'Биграммы корпуса только по train',
+      desc:'Реализуй функцию <code>make_ngrams(tokens, n)</code>, возвращающую список n-грамм (строк вида <code>\'w1 w2\'</code> или кортежей <code>(\'w1\', \'w2\')</code>), и собери <code>Counter</code> частот всех биграмм (<code>n=2</code>) в переменную <code>bigram_counts</code> <b>строго по списку</b> <code>train_sms</code> (не заглядывая в <code>test_sms</code>!). Сохрани топ-3 самые частые биграммы в <code>top_bigrams</code> через <code>.most_common(3)</code>.',
+      vars:['make_ngrams(tokens, n)', 'bigram_counts', 'top_bigrams'],
+      pkgs:[],
+      starter:`from collections import Counter
+
+train_sms = [
+    ['free', 'entry', 'claim', 'prize'],
+    ['today', 'claim', 'prize', 'call'],
+    ['not', 'working', 'call', 'support'],
+    ['free', 'entry', 'win', 'now'],
+    ['app', 'not', 'working', 'again'],
+    ['free', 'entry', 'text', '<num>'],
+    ['fast', 'claim', 'prize'],
+]
+test_sms = [
+    ['secret', 'code', 'secret', 'code'],
+    ['secret', 'code', 'claim', 'prize'],
+]
+
+def make_ngrams(tokens, n):
+    # Верни список n-грамм длины n по списку tokens
+    ...
+
+# Посчитай Counter биграмм (n=2) строго по train_sms и возьми топ-3
+bigram_counts = ...
+top_bigrams = ...
+
+print('Топ-3 биграммы train:', top_bigrams)`,
+      hint:'В <code>make_ngrams(tokens, n)</code> пройди окном <code>for i in range(len(tokens) - n + 1)</code> и собирай <code>\' \'.join(tokens[i:i + n])</code> (или <code>tuple(tokens[i:i + n])</code>). Затем обойди только <code>for toks in train_sms: bigram_counts.update(make_ngrams(toks, 2))</code> и вызови <code>bigram_counts.most_common(3)</code>.',
+      solution:`from collections import Counter
+
+train_sms = [
+    ['free', 'entry', 'claim', 'prize'],
+    ['today', 'claim', 'prize', 'call'],
+    ['not', 'working', 'call', 'support'],
+    ['free', 'entry', 'win', 'now'],
+    ['app', 'not', 'working', 'again'],
+    ['free', 'entry', 'text', '<num>'],
+    ['fast', 'claim', 'prize'],
+]
+test_sms = [
+    ['secret', 'code', 'secret', 'code'],
+    ['secret', 'code', 'claim', 'prize'],
+]
+
+def make_ngrams(tokens, n):
+    return [' '.join(tokens[i:i + n]) for i in range(len(tokens) - n + 1)]
+
+bigram_counts = Counter()
+for toks in train_sms:
+    bigram_counts.update(make_ngrams(toks, 2))
+top_bigrams = bigram_counts.most_common(3)
+
+print('Топ-3 биграммы train:', top_bigrams)`,
+      check:`from collections import Counter as _C
+assert callable(globals().get('make_ngrams')), 'Объяви функцию make_ngrams(tokens, n).'
+assert make_ngrams(['only'], 2) == [], 'Если токенов меньше n, make_ngrams должна возвращать пустой список [].'
+_g2 = make_ngrams(['a', 'b', 'c'], 2)
+assert _g2 in (['a b', 'b c'], [('a', 'b'), ('b', 'c')]), f'Для [a, b, c] и n=2 ожидались пары a b и b c, получено: {_g2}'
+_g3 = make_ngrams(['a', 'b', 'c'], 3)
+assert _g3 in (['a b c'], [('a', 'b', 'c')]), f'Проверь работу make_ngrams при n=3: {_g3}'
+assert isinstance(globals().get('bigram_counts'), dict), 'Сохрани частоты биграмм в Counter (bigram_counts).'
+_norm = lambda k: ' '.join(k) if isinstance(k, tuple) else str(k)
+_cnt = {_norm(k): v for k, v in bigram_counts.items()}
+assert 'secret code' not in _cnt, 'Утечка данных: в bigram_counts попали биграммы из test_sms! Строй статистики только по train_sms.'
+assert _cnt.get('free entry') == 3 and _cnt.get('claim prize') == 3 and _cnt.get('not working') == 2, f'Неверные частоты биграмм по train_sms: {_cnt}'
+assert isinstance(globals().get('top_bigrams'), list) and len(top_bigrams) == 3, 'top_bigrams должен быть списком из 3 пар (биграмма, частота) из .most_common(3).'
+_top_norm = [(_norm(k), v) for k, v in top_bigrams]
+assert set(_top_norm[:2]) == {('free entry', 3), ('claim prize', 3)} and _top_norm[2] == ('not working', 2), f'Неверный top_bigrams: {top_bigrams}'`,
+      okMsg:'Биграммы собраны строго по train без утечки из test!' }
+  ] });
+
+const NLP_UPCOMING = [
+  [2, 'BoW, TF-IDF и линейные модели'],
+  [3, 'Статические Word Embeddings'],
+  [4, 'Последовательные модели и Seq2Seq'],
+  [5, 'Токенизация и Transformer'],
+  [6, 'Классификация с Transformers'],
+  [7, 'Token Classification и NER'],
+  [8, 'Sentence Embeddings и Search']
+];
+
 const UPCOMING = [];
 const MODULES = [
   { name:'Math', hash:'math', lessons:MATH_LESSONS, upcoming:MATH_UPCOMING },
@@ -17534,7 +18191,8 @@ const MODULES = [
   { name:'Pandas', hash:'pd', lessons:PD_LESSONS, upcoming:PD_UPCOMING },
   { name:'Matplotlib', hash:'mpl', lessons:MPL_LESSONS, upcoming:MPL_UPCOMING },
   { name:'ML', hash:'ml', lessons:ML_LESSONS, upcoming:ML_UPCOMING },
-  { name:'DL', hash:'dl', lessons:DL_LESSONS, upcoming:DL_UPCOMING }
+  { name:'DL', hash:'dl', lessons:DL_LESSONS, upcoming:DL_UPCOMING },
+  { name:'NLP', hash:'nlp', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING }
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
@@ -17806,6 +18464,21 @@ ui.scrub.addEventListener('input', () => {
   t = Math.min(S.dur - 1e-3, ui.scrub.value / 1000 * S.dur);
   spoken = beatAt(S, t); lastK = spoken; beatShownAt = performance.now();
   markBeat(spoken); tts.cancel();
+});
+
+/* theme toggle (UI + 3D canvas) */
+const themeBtn = $id('theme-btn');
+function syncThemeBtn(){ if (themeBtn) themeBtn.setAttribute('aria-pressed', String(darkOn)); }
+syncThemeBtn();
+if (themeBtn) themeBtn.addEventListener('click', () => {
+  darkOn = !darkOn;
+  document.documentElement.dataset.theme = darkOn ? 'dark' : 'light';
+  try { localStorage.setItem('mlnp-theme', darkOn ? 'dark' : 'light'); } catch (e) {}
+  syncThemeBtn();
+  if (!homeOn && SCENES && SCENES[idx]){
+    const waiting = started && !playing && phase === 'play' && t === 0;
+    try { paint(SCENES[idx], (!started || waiting) ? SCENES[idx].poster : t); } catch (err) {}
+  }
 });
 
 /* settings UI */
@@ -18408,7 +19081,8 @@ const DESC = {
   pd:'Таблицы с данными: загрузка, фильтры, очистка, группировки и сводные.',
   mpl:'Графики, которые объясняют данные: от линии до визуальной истории.',
   ml:'Классические модели: регрессии, соседи, деревья, кластеризация и PCA.',
-  dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.'
+  dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.',
+  nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.'
 };
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + ' ' + (d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c); };
 const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
