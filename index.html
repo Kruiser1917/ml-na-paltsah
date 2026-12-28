@@ -1,6 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>ML на пальцах</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, машинное обучение и Deep Learning с нуля.">
+<meta property="og:title" content="ML на пальцах">
+<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения и Deep Learning. С нуля, прямо в браузере.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Unbounded:wght@600;700&display=swap">
@@ -20,7 +23,7 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
 .app{max-width:1680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px;display:flex;flex-direction:column;gap:14px}
 
@@ -174,16 +177,83 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .cheat .kw{color:#B4573A}
 
 @media (prefers-reduced-motion: reduce){.sw input,.sw input::after{transition:none}}
+
+/* Home: hero + how-to + program map; .app.homeview hides the player */
+.app:not(.homeview) #home{display:none}
+.app.homeview>:not(.top):not(#home),.app.homeview #topics{display:none}
+.brand{color:inherit;text-decoration:none}
+/* done lesson in the rail: ✓ replaces the number, width unchanged */
+.topic.done:not(.on) .num{background:#DDF3E6;color:#25804D;font-weight:700}
+.home{display:flex;flex-direction:column;gap:20px}
+.h-hero{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3.2vw,40px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.h-eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.h-title{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,3.4vw,44px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.h-lead{margin:0;font-size:clamp(16px,1.4vw,19px);max-width:60ch}
+.h-for{margin:0;color:var(--muted);font-size:15px;max-width:60ch}
+.h-stats{display:flex;flex-wrap:wrap;gap:8px}
+.h-stats span{background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.h-stats span.ok{background:#DDF3E6;color:#25804D}
+.h-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px;max-width:100%}
+.h-cta .go{margin:0;text-decoration:none;max-width:100%;text-align:left}
+.h-cta .go svg{flex:none}
+.h-cta .pill{text-decoration:none;color:var(--ink)}
+.h-how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.h-how li{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;min-width:0}
+.h-how .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-family:var(--f-mono);font-size:13px;font-weight:600}
+.h-how b{display:block;font-size:15px;margin-bottom:2px}
+.h-how p{margin:0;font-size:14px;color:var(--muted)}
+.h-sec{font-family:var(--f-display);font-weight:700;font-size:20px;margin:6px 0 -6px}
+.h-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.h-mod{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.h-mhead{display:flex;align-items:center;gap:10px}
+.h-mnum{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:13px;font-weight:600}
+.h-mod h3{margin:0;font-family:var(--f-display);font-size:16px;font-weight:700;flex:1 1 auto;min-width:0}
+.h-mcount{flex:none;font-size:13px;color:var(--muted)}
+.h-mdesc{margin:0;font-size:14px;color:var(--muted)}
+.h-bar{height:6px;border-radius:999px;background:var(--bg);overflow:hidden}
+.h-bar i{display:block;height:100%;background:#25804D;border-radius:inherit}
+.h-ls summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:2px 0}
+.h-ls ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.h-ls a,.h-ls .soon{display:flex;align-items:center;gap:8px;padding:5px 8px;margin-inline:-8px;border-radius:9px;font-size:14px;color:var(--ink);text-decoration:none}
+.h-ls a:hover{background:#F3F5F9}
+.h-ls .num{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.h-ls a.done .num{background:#DDF3E6;color:#25804D}
+.h-ls .ok{margin-left:auto;color:#25804D;font-weight:700}
+.h-ls .soon{color:#9AA2B4}
+.h-ls em{font-style:normal;font-size:12px;margin-left:auto}
+.h-foot{margin:0;text-align:center}
+.h-reset{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:6px}
+@media (max-width:640px){.h-map{grid-template-columns:minmax(0,1fr)}.h-hero{border-radius:18px}}
 </style>
+</head><body>
 
 <div class="app">
   <header class="top">
     <div class="toprow">
-      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>ML на пальцах</b></div>
+      <a class="brand" href="#home" title="На главную"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>ML на пальцах</b></a>
       <nav class="modules" id="modules" aria-label="Модули"></nav>
     </div>
     <ol class="topics" id="topics" aria-label="Уроки модуля NumPy"></ol>
   </header>
+
+  <section class="home" id="home" aria-label="Главная">
+    <div class="h-hero">
+      <span class="h-eyebrow">Курс с нуля</span>
+      <h1 class="h-title">ML на пальцах</h1>
+      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения и Deep Learning.</p>
+      <p class="h-for">Для тех, кто начинает с нуля. Ничего не нужно устанавливать — достаточно браузера.</p>
+      <div class="h-stats" id="h-stats"></div>
+      <div class="h-cta" id="h-cta"></div>
+    </div>
+    <ol class="h-how" aria-label="Как проходить">
+      <li><span class="n">1</span><div><b>По порядку</b><p id="h-order"></p></div></li>
+      <li><span class="n">2</span><div><b>Урок — это сцены</b><p>Пауза — пробел или клик по картинке, сцены — стрелки и полоса сцен. Скорость и голос — под плеером.</p></div></li>
+      <li><span class="n">3</span><div><b>Итог в конце</b><p>Каждый урок завершает короткий вывод о главном. Пройденные уроки отмечаются в этом браузере.</p></div></li>
+    </ol>
+    <h2 class="h-sec">Карта программы</h2>
+    <div class="h-map" id="h-map"></div>
+    <p class="h-foot"><button class="h-reset" id="h-reset" hidden>Сбросить прогресс</button></p>
+  </section>
 
   <h1 id="title">Массив NumPy — полка из одинаковых ячеек</h1>
 
@@ -17007,7 +17077,8 @@ function outroReady(now){ return now - outroAt >= 1200 && phraseDone(outroUtt, o
 /* topics rail: finished lessons are clickable, the rest are "скоро" */
 function renderTopics(){
   ui.topics.setAttribute('aria-label', 'Уроки модуля ' + MODULES[mod].name);
-  ui.topics.innerHTML = CUR().map((L, i) => `<li><button class="topic${i === lesson ? ' on' : ''}" data-l="${i}"${i === lesson ? ' aria-current="page"' : ''}><span class="num">${i}</span>${esc(L.short)}</button></li>`).join('')
+  ui.topics.innerHTML = CUR().map((L, i) => (PROG.done[lkey(mod, i)] ? `<li><button class="topic done${i === lesson ? ' on' : ''}" data-l="${i}" title="Урок ${i} пройден"${i === lesson ? ' aria-current="page"' : ''}><span class="num">✓</span>${esc(L.short)}</button></li>`
+    : `<li><button class="topic${i === lesson ? ' on' : ''}" data-l="${i}"${i === lesson ? ' aria-current="page"' : ''}><span class="num">${i}</span>${esc(L.short)}</button></li>`)).join('')
     + MODULES[mod].upcoming.map(([n, s]) => `<li><span class="topic"><span class="num">${n}</span>${esc(s)} <em>скоро</em></span></li>`).join('');
   ui.topics.querySelectorAll('button.topic').forEach(b => b.addEventListener('click', () => { if (+b.dataset.l !== lesson) openLesson(+b.dataset.l, true); }));
 }
@@ -17059,7 +17130,7 @@ function overlays(S, k){
   let code = ''; for (let i = k; i >= 0; i--) if (S.beats[i].code !== undefined){ code = S.beats[i].code; break; }
   ui.code.textContent = code; ui.code.hidden = !code || !started;
   ui.keytext.textContent = S.key; ui.keycard.hidden = !keyOn;
-  ui.end.hidden = !endOn;
+  ui.end.hidden = !endOn; if (endOn) markDone();
   ui.pill.hidden = !pillOn; ui.pillText.textContent = 'Следующая сцена'; stage.classList.toggle('haspill', pillOn);
   ui.nKey.classList.toggle('on', keyOn || endOn);
   ui.scenePlay.hidden = !waitOn; ui.scenePlayText.textContent = `Сцена ${idx + 1} · ${S.title}`;
@@ -17087,10 +17158,12 @@ function begin(){
   started = true; ui.intro.hidden = true; ovKey = '';
 }
 function renderModules(){
-  ui.modules.innerHTML = MODULES.map((M, i) => `<button class="mod${i === mod ? ' on' : ''}" data-m="${i}"${i === mod ? ' aria-current="page"' : ''}>${esc(M.name)}</button>`).join('');
-  ui.modules.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (+b.dataset.m !== mod) openLesson(0, true, +b.dataset.m); }));
+  const cur = homeOn ? -1 : mod;
+  ui.modules.innerHTML = MODULES.map((M, i) => `<button class="mod${i === cur ? ' on' : ''}" data-m="${i}"${i === cur ? ' aria-current="page"' : ''}>${esc(M.name)}</button>`).join('');
+  ui.modules.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (homeOn) location.hash = '#' + lkey(+b.dataset.m, 0); else if (+b.dataset.m !== mod) openLesson(0, true, +b.dataset.m); }));
 }
-function openLesson(li, scroll, m){
+function openLesson(li, scroll, m, quiet){
+  setHome(false);
   if (m !== undefined) mod = clamp(m, 0, MODULES.length - 1);
   lesson = clamp(li, 0, CUR().length - 1);
   const L = CUR()[lesson];
@@ -17109,7 +17182,8 @@ function openLesson(li, scroll, m){
   ui.intro.hidden = false; ui.end.hidden = true;
   renderModules(); renderTopics(); renderStrip(); load(0, false);
   fitStage();
-  try { history.replaceState(null, '', '#' + MODULES[mod].hash + lesson); } catch (e) {}
+  // quiet = background init under the home screen: no hash rewrite, no 'last' update
+  if (!quiet){ try { history.replaceState(null, '', '#' + lkey(mod, lesson)); } catch (e) {} PROG.last = lkey(mod, lesson); saveProg(); }
   if (scroll) window.scrollTo({ top:0, behavior:reduceMotion ? 'auto' : 'smooth' });
 }
 function startOutro(now){
@@ -17202,6 +17276,7 @@ cv.addEventListener('click', () => { if (!started) return; if (playing) setPlayi
 
 document.addEventListener('keydown', e => {
   const tg = e.target;
+  if (homeOn) return;
   if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.tagName === 'BUTTON' || tg.tagName === 'SUMMARY')) return;
   if (e.key === ' '){ e.preventDefault(); ui.play.click(); }
   else if (e.key === 'ArrowRight') nextScene();
@@ -17212,6 +17287,7 @@ document.addEventListener('keydown', e => {
 let lastNow = performance.now(), lastScrub = -1;
 function tick(now){
   const dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
+  if (homeOn){ requestAnimationFrame(tick); return; } // player hidden: no painting
   let S = SCENES[idx];
   if (playing){
     if (phase === 'play'){
@@ -17254,8 +17330,91 @@ function fitStage(){
 }
 window.addEventListener('resize', fitStage);
 if ('ResizeObserver' in window) new ResizeObserver(fitStage).observe(document.querySelector('.top'));
-const startLesson = /^#(math|py|l|pd|mpl|ml|dl)(\d+)$/.exec(location.hash || '');
-openLesson(startLesson ? +startLesson[2] : 0, false, startLesson ? Math.max(0, MODULES.findIndex(M => M.hash === startLesson[1])) : 0);
+/* =========================================================================
+   HOME + PROGRESS — localStorage 'mlnp-progress' = { last:'dl3', done:{ dl3:true } }
+   ========================================================================= */
+const LESSON_RE = new RegExp('^#?(' + MODULES.map(M => M.hash).join('|') + ')(\\d+)$');
+const lkey = (m, l) => MODULES[m].hash + l;
+function parseKey(h){
+  const r = LESSON_RE.exec(h || ''); if (!r) return null;
+  const m = MODULES.findIndex(M => M.hash === r[1]), l = +r[2];
+  return m >= 0 && l < MODULES[m].lessons.length ? { m, l } : null;
+}
+const PKEY = 'mlnp-progress';
+const PROG = (() => {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { p = {}; }
+  const done = {};
+  if (p.done && typeof p.done === 'object') for (const k of Object.keys(p.done)) if (p.done[k] === true && parseKey(k)) done[k] = true;
+  return { last:typeof p.last === 'string' && parseKey(p.last) ? p.last : '', done };
+})();
+const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} };
+function markDone(){
+  const k = lkey(mod, lesson); if (PROG.done[k]) return;
+  PROG.done[k] = true; saveProg(); renderTopics();
+}
+const DESC = {
+  math:'Векторы, матрицы, производные и вероятности — язык ML.',
+  py:'Переменные, коллекции, циклы, функции и классы — основа для всего кода дальше.',
+  l:'Быстрые массивы: формы, срезы, broadcasting и агрегаты по осям.',
+  pd:'Таблицы с данными: загрузка, фильтры, очистка, группировки и сводные.',
+  mpl:'Графики, которые объясняют данные: от линии до визуальной истории.',
+  ml:'Классические модели: регрессии, соседи, деревья, кластеризация и PCA.',
+  dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.'
+};
+const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + ' ' + (d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c); };
+const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+const appEl = document.querySelector('.app');
+let homeOn = false;
+function setHome(on){ homeOn = on; appEl.classList.toggle('homeview', on); }
+function renderHome(){
+  const total = MODULES.reduce((s, M) => s + M.lessons.length, 0), soon = MODULES.reduce((s, M) => s + M.upcoming.length, 0);
+  const nDone = Object.keys(PROG.done).length, last = parseKey(PROG.last);
+  $id('h-stats').innerHTML = [plural(MODULES.length, 'модуль', 'модуля', 'модулей'), plural(total, 'урок', 'урока', 'уроков'), soon ? 'ещё ' + soon + ' скоро' : '']
+    .filter(Boolean).map(s => `<span>${s}</span>`).join('') + (nDone ? `<span class="ok">пройдено ${nDone} из ${total}</span>` : '');
+  // «Продолжить»: последний урок, а если он пройден — следующий по программе
+  let nx = last;
+  if (last && PROG.done[PROG.last]){
+    nx = last.l + 1 < MODULES[last.m].lessons.length ? { m:last.m, l:last.l + 1 }
+       : last.m + 1 < MODULES.length ? { m:last.m + 1, l:0 } : last;
+  }
+  $id('h-cta').innerHTML = nx
+    ? `<a class="go" href="#${lkey(nx.m, nx.l)}">${PLAY_SVG}<span>Продолжить: ${esc(MODULES[nx.m].name + ' · ' + MODULES[nx.m].lessons[nx.l].title)}</span></a><a class="pill" href="#${lkey(0, 0)}">Начать с нуля</a>`
+    : `<a class="go" href="#${lkey(0, 0)}">${PLAY_SVG}<span>Начать с нуля</span></a>`;
+  $id('h-order').textContent = MODULES.map(M => M.name).join(' → ') + '. Каждый модуль опирается на предыдущие.';
+  const wide = window.matchMedia('(min-width:641px)').matches;
+  $id('h-map').innerHTML = MODULES.map((M, mi) => {
+    const n = M.lessons.length, d = M.lessons.filter((_, l) => PROG.done[lkey(mi, l)]).length;
+    const items = M.lessons.map((L, l) => { const ok = PROG.done[lkey(mi, l)];
+      return `<li><a href="#${lkey(mi, l)}" title="${esc(L.title)}"${ok ? ' class="done"' : ''}><span class="num">${l}</span>${esc(L.short)}${ok ? '<span class="ok" aria-label="пройден">✓</span>' : ''}</a></li>`; }).join('')
+      + M.upcoming.map(([k, s]) => `<li><span class="soon"><span class="num">${k}</span>${esc(s)}<em>скоро</em></span></li>`).join('');
+    return `<article class="h-mod"><div class="h-mhead"><span class="h-mnum">${mi + 1}</span><h3>${esc(M.name)}</h3><span class="h-mcount">пройдено ${d} из ${n}</span></div>`
+      + `<p class="h-mdesc">${esc(DESC[M.hash] || '')}</p>`
+      + `<div class="h-bar" role="progressbar" aria-label="Прогресс: ${esc(M.name)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${(d / n * 100).toFixed(1)}%"></i></div>`
+      + `<details class="h-ls"${wide ? ' open' : ''}><summary>Уроки · ${n}${M.upcoming.length ? ' + ' + M.upcoming.length + ' скоро' : ''}</summary><ol>${items}</ol></details></article>`;
+  }).join('');
+  $id('h-reset').hidden = !(nDone || last);
+}
+$id('h-reset').addEventListener('click', () => {
+  if (!confirm('Сбросить прогресс? Отметки о пройденных уроках и место, где вы остановились, удалятся.')) return;
+  PROG.last = ''; PROG.done = {};
+  try { localStorage.removeItem(PKEY); } catch (e) {}
+  renderHome(); renderTopics();
+});
+function showHome(){
+  setPlaying(false); tts.cancel();
+  setHome(true); renderModules(); renderHome();
+  document.title = 'ML на пальцах — машинное обучение с нуля';
+  window.scrollTo(0, 0);
+}
+/* router: '' / '#home' / unknown → home; '#<mod><n>' → lesson. Home→lesson links push history; in-lesson moves replace it */
+function route(first){
+  const r = parseKey(location.hash);
+  if (r){ openLesson(r.l, false, r.m); if (!first) window.scrollTo(0, 0); }
+  else { if (first) openLesson(0, false, 0, true); showHome(); }
+}
+window.addEventListener('hashchange', () => route(false));
+route(true);
 requestAnimationFrame(tick);
 if (document.fonts && document.fonts.load){ ['600 20px "JetBrains Mono"', '600 20px "Golos Text"'].forEach(f => document.fonts.load(f).catch(() => {})); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage).catch(() => {});
