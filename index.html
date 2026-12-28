@@ -2750,9 +2750,43 @@ function pdColX(order, x0, defs = PD_COLS){ const xs = []; let x = x0; for (cons
 const PD_NAN_C = 0xE6E9EF;
 const PD_IDX_X = -3.62, PD_X0 = -3.11, PD_XS = pdColX([0, 1, 2, 3, 4], -3.11);
 const pdRow = r => (4 - r) * .74 + .25, PD_HEAD_Y = pdRow(0) + .64;
-function pdCell(D, x, y, z, w, label, color, o = {}){ D.box(Object.assign({ x, y, z, w, h:.6, d:.5, color, label, labelSize:40, shadow:false, round:.7 }, o)); }
-function pdHead(D, x, y, z, w, label, o = {}){ D.box(Object.assign({ x, y, z, w, h:.46, d:.5, color:PD_HEAD_C, label, labelColor:'#FFFFFF', labelSize:46, shadow:false, round:.7 }, o)); }
-function pdIdx(D, x, y, z, label, o = {}){ D.box(Object.assign({ x, y, z, w:.62, h:.5, d:.4, color:IDX_C, label:String(label), labelColor:BLUE_INK, labelSize:44, shadow:false, round:.7 }, o)); }
+function pdBox(D, o){
+  const { label, labelSize, labelColor, labelAlpha, textSize, textMono, textWeight, textZ, ...bo } = o;
+  D.box(bo);
+  if (label != null && label !== ''){
+    const popA = clamp01(Math.min(((o.h ?? .9) - .07) / .13, ((o.w ?? .9) - .14) / .18));
+    const rotA = Math.max(0, Math.cos(o.rx || 0) * Math.cos(o.ry || 0));
+    const a = (o.alpha ?? 1) * (labelAlpha ?? 1) * popA * rotA;
+    if (a >= .02){
+      const d = o.d ?? .9, wd = pd6Wide();
+      let s = String(label);
+      if (!wd && bo.w && s.length > 6){
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s) && bo.w < 1.85) s = s.slice(5);
+        else if (s === 'Unnamed: 0' && bo.w < 1.55) s = 'Unn: 0';
+        else if (s === 'неизвестно' && bo.w < 1.55) s = 'неизв.';
+        else if (s === 'customer_id' && bo.w < 1.65) s = 'cust_id';
+        else if (s === 'order_date' && bo.w < 1.85) s = 'ord_date';
+        else if (s === 'order_id' && bo.w < 1.35) s = 'ord_id';
+        else if (s === 'quantity' && bo.w < 1.35) s = 'qty';
+        else if (s === 'duplicated' && bo.w < 1.45) s = 'dupl';
+        else if (s === 'keep=False' && bo.w < 1.45) s = 'keep=F';
+        else if (s === 'city_order' && bo.w < 1.5) s = 'city_ord';
+        else if (s === 'city_home' && bo.w < 1.5) s = 'city_hm';
+        else if (s === 'left_only' && bo.w < 1.45) s = 'left_onl';
+        else if (s === 'datetime64' && bo.w < 1.65) s = 'datetime';
+        else if (s === 'price > 1000' && bo.w < 1.45) s = '> 1000';
+      }
+      const tight = bo.w && s.length * .165 > bo.w;
+      const defSz = wd ? (tight ? 10.6 : 11.5) : (tight || s.length > 7 ? 10.6 : 11);
+      D.text({ x:o.x ?? 0, y:o.y ?? 0, z:(o.z ?? 0) + d / 2 + (textZ ?? .04), text:s,
+               size:textSize ?? defSz, weight:textWeight ?? 700, mono:textMono ?? true,
+               color:labelColor ?? C.ink, alpha:a, layer:(o.layer ?? 1) + .2 });
+    }
+  }
+}
+function pdCell(D, x, y, z, w, label, color, o = {}){ pdBox(D, Object.assign({ x, y, z, w, h:.6, d:.5, color, label, shadow:false, round:.7 }, o)); }
+function pdHead(D, x, y, z, w, label, o = {}){ pdBox(D, Object.assign({ x, y, z, w, h:.46, d:.5, color:PD_HEAD_C, label, labelColor:'#FFFFFF', shadow:false, round:.7 }, o)); }
+function pdIdx(D, x, y, z, label, o = {}){ pdBox(D, Object.assign({ x, y, z, w:.62, h:.5, d:.4, color:IDX_C, label:String(label), labelColor:BLUE_INK, shadow:false, round:.7 }, o)); }
 function pdShadow(D, t, a = 1){ D.shadow({ x0:-3.9, x1:3.9, z0:-.3, z1:.3, gy:-.5, hgt:.25, alpha:a * seg(t, .3, 1.0) }); }
 /* the whole orders table; o.* hooks change single parts of it */
 function pdTable(D, t, o = {}){
@@ -2779,25 +2813,25 @@ function pdTable(D, t, o = {}){
     }
   }
 }
-const pdFrame = (t, dur, extra = {}) => Object.assign({ x:0, y:1.85, z:0, w:9.4, h:7.4, yaw:lerp(-.1, .1, t / dur), pitch:.12 }, extra);
+const pdFrame = (t, dur, extra = {}) => Object.assign({ x:0, y:2.22, z:0, w:pd6Wide() ? 9.8 : 10.6, h:9.05, yaw:lerp(-.1, .1, t / dur), pitch:.12 }, extra);
 
 /* =========================================================================
    PANDAS LESSON 1 — Series and DataFrame
    ========================================================================= */
 const PD1_SCENES = [
-{ title:'Series — полка с номерками', dur:14, poster:10.4,
+{ title:'Series и index', dur:14, poster:10.4,
   beats:[
-    { t:.3, text:'Вспомним полку NumPy — числа одного типа подряд. Series — это такая же полка, только у каждой ячейки есть номерок: index.', code:'prices = pd.Series([450, 1200, 300, 5600, 800])' },
+    { t:.3, text:'Вспомним полку NumPy — числа одного типа подряд. Series — это такая же полка, только у каждой ячейки есть номерок: index.', code:'prices = pd.Series([450, 1200, ...])' },
     { t:4.8, text:'По умолчанию номерки — 0, 1, 2… Но их можно заменить своими, например номерами заказов.', code:'prices.index = [101, 102, 103, 104, 105]' },
     { t:9.0, text:'Теперь ячейку находят по номерку: prices[103] — это 300. А ещё у Series есть имя — name.', code:"prices[103]   # 300,   name='price'" }],
   hud:t => [['dtype', 'int64', 'i'], ['index', t < 5.4 ? '0 … 4' : '101 … 105']],
-  frame:t => ({ x:0, y:.25, z:0, w:7.6, h:5.8, yaw:lerp(.12, -.1, t / 14), pitch:.2 }),
+  frame:t => ({ x:0, y:.25, z:0, w:pd6Wide() ? 7.6 : 8.8, h:5.8, yaw:lerp(.12, -.1, t / 14), pitch:.2 }),
   draw(t, D){
     const n = 5, V = [450, 1200, 300, 5600, 800], hot = seg(t, 9.4, 9.9);
     D.box({ x:0, y:-.55, z:0, w:n * 1.15 + .25, h:.14, d:1.25, color:C.board, layer:0 });
     for (let i = 0; i < n; i++){
       const pop = seg(t, .2 + i * .1, .55 + i * .1, backOut), s = .9 * pop; if (s <= .003) continue;
-      D.box({ x:slotX(i, n), y:-.45 + s / 2 + (i === 2 ? .45 * hot : 0), z:0, w:s, h:s, d:s, color:C.orange, label:String(V[i]), glow:i === 2 ? .35 * hot : 0, ground:SHELF });
+      pdBox(D, { x:slotX(i, n), y:-.45 + s / 2 + (i === 2 ? .45 * hot : 0), z:0, w:s, h:s, d:s, color:C.orange, label:String(V[i]), textSize:12.5, glow:i === 2 ? .35 * hot : 0, ground:SHELF });
       const pi = seg(t, 1.6 + i * .12, 2.0 + i * .12, backOut), fl = seg(t, 5.2 + i * .15, 5.9 + i * .15);
       if (pi > .003) pdIdx(D, slotX(i, n), -1.05, .55, fl >= .5 ? 101 + i : i, { w:.8 * pi, h:.42 * pi, d:.3 * pi, rx:Math.PI * 2 * fl, glow:(i === 2 ? .4 * hot : 0) + .3 * hop(fl) });
     }
@@ -2808,7 +2842,7 @@ const PD1_SCENES = [
     D.text({ x:slotX(2, n), y:1.75, z:0, text:'prices[103] → 300', size:14, mono:true, color:'#FFFFFF', bg:'#4F73DD', alpha:winK(t, 9.6, 14, .4, .1) * (1 - na * .0) });
   } },
 
-{ title:'DataFrame — столбцы рядом', dur:16.5, poster:12.4,
+{ title:'Таблица DataFrame', dur:16.5, poster:12.4,
   beats:[
     { t:.3, text:'В таблице каждая Series встаёт вертикально и становится столбцом. Вот столбец price.', code:"df['price']" },
     { t:4.6, text:'Рядом встают другие столбцы — у каждого своё имя и свой тип. Вместе они и есть DataFrame.', code:'df = pd.DataFrame({...})' },
@@ -2837,33 +2871,33 @@ const PD1_SCENES = [
       pdShadow(D, t);
     }
     D.text({ x:PD_IDX_X, y:PD_HEAD_Y, z:0, text:'index', size:13, mono:true, color:BLUE_INK, bg:TAG, alpha:winK(t, 9.6, 16.5, .4, .1) });
-    D.text({ x:PD_XS[2], y:PD_HEAD_Y + .62, z:0, text:'columns', size:13, mono:true, color:C.ink, bg:TAG, alpha:winK(t, 10.8, 16.5, .4, .1) });
-    D.text({ x:PD_XS[3], y:-.5, z:.4, text:'внутри — массив NumPy', size:13, color:'#B4573A', bg:TAG, alpha:seg(t, 13.2, 13.7) });
+    D.text({ x:PD_XS[2], y:PD_HEAD_Y + .62, z:0, text:'columns', size:13, mono:true, color:C.ink, bg:TAG, alpha:winK(t, 10.8, 13.1, .4, .3) });
+    D.text({ x:PD_XS[3] - .2, y:PD_HEAD_Y + .62, z:.4, text:'внутри — массив NumPy', size:13, color:'#B4573A', bg:TAG, alpha:seg(t, 13.2, 13.7) });
   } },
 
 { title:'Как создать таблицу', dur:15, poster:4.4,
   beats:[
-    { t:.3, text:'Самый частый способ — словарь. Ключ — название столбца, значение — список значений этого столбца.', code:"pd.DataFrame({'customer': [...], 'city': [...], ...})" },
-    { t:5.8, text:'Второй способ — список словарей. Каждый словарь — одна строка, то есть один заказ.', code:"pd.DataFrame([{'customer': 'Анна', 'price': 450, ...}, ...])" },
-    { t:10.6, text:'Результат одинаковый. Словарь удобен, когда данные лежат по столбцам, а список словарей — когда записи приходят по одной, например из API.' }],
+    { t:.3, text:'Самый частый способ — словарь. Ключ — название столбца, значение — список значений этого столбца.', code:"pd.DataFrame({'city': [...], ...})" },
+    { t:5.8, text:'Второй способ — список словарей. Каждый словарь — одна строка, то есть один заказ.', code:"pd.DataFrame([{'price': 450}, ...])" },
+    { t:10.6, text:'Результат один. Словарь удобен для готовых столбцов, а список словарей — когда записи приходят по одной.' }],
   hud:t => t < 5.8 ? [['ключ', 'столбец']] : [['словарь', 'строка']],
   frame:t => pdFrame(t, 15),
   draw(t, D){
     const out = seg(t, 5.9, 6.4), A = 1 - out;
     for (let j = 0; j < 5; j++){
       const c = PD_COLS[j], f = seg(t, 1.0 + j * .55, 1.8 + j * .55); if (f <= 0) continue;
-      const dy = (1 - f) * 3.4;
-      pdHead(D, PD_XS[j], PD_HEAD_Y + dy, 0, c.w, c.name, { glow:.3 * hop(f) });
-      for (let r = 0; r < 5; r++) if (A > .01) pdCell(D, PD_XS[j], pdRow(r) + dy, 0, c.w, String(c.v[r]), PD_TYPE_C[c.type], { alpha:A });
-      D.text({ x:PD_XS[j], y:PD_HEAD_Y + dy + .7, z:0, text:`'${c.name}': [...]`, size:12, mono:true, color:C.axis, bg:TAG, alpha:hop(f) });
+      const dy = (1 - f) * 1.1;
+      pdHead(D, PD_XS[j], PD_HEAD_Y + dy, 0, c.w, c.name, { glow:.3 * hop(f), alpha:seg(f, 0, .35) });
+      for (let r = 0; r < 5; r++) if (A > .01) pdCell(D, PD_XS[j], pdRow(r) + dy, 0, c.w, String(c.v[r]), PD_TYPE_C[c.type], { alpha:A * seg(f, 0, .35) });
+      D.text({ x:clamp(PD_XS[j], -2.6, 2.6), y:PD_HEAD_Y + .72, z:0, text:`'${c.name}': [...]`, size:12, mono:true, color:C.axis, bg:TAG, alpha:hop(f) * seg(f, .45, .75) });
     }
     for (let r = 0; r < 5; r++){
       const p = seg(t, .2 + r * .06, .6 + r * .06, backOut);
       if (p > .003) pdIdx(D, PD_IDX_X, pdRow(r), 0, r, { w:.62 * p, h:.5 * p, d:.4 * p });
       const g = seg(t, 6.6 + r * .55, 7.4 + r * .55); if (g <= 0) continue;
-      const dx = (1 - g) * 6.5;
-      for (let j = 0; j < 5; j++){ const c = PD_COLS[j]; pdCell(D, PD_XS[j] + dx, pdRow(r), 0, c.w, String(c.v[r]), PD_TYPE_C[c.type], { glow:.3 * winK(t, 10.8, 13.6, .4, .4) }); }
-      D.text({ x:PD_XS[4] + dx + 1.5, y:pdRow(r), z:0, text:`{'customer': '${PD_COLS[0].v[r]}', …}`, size:12, mono:true, color:C.axis, bg:TAG, alpha:hop(g) });
+      const dx = (1 - g) * 3.2;
+      for (let j = 0; j < 5; j++){ const c = PD_COLS[j]; pdCell(D, PD_XS[j] + dx, pdRow(r), 0, c.w, String(c.v[r]), PD_TYPE_C[c.type], { alpha:seg(g, 0, .35), glow:.3 * winK(t, 10.8, 13.6, .4, .4) }); }
+      D.text({ x:0, y:PD_HEAD_Y + .72, z:0, text:`{'customer': '${PD_COLS[0].v[r]}', …}`, size:12, mono:true, color:C.axis, bg:TAG, alpha:winK(t, 6.6 + r * .55, 7.12 + r * .55, .1, .1) });
     }
     pdShadow(D, t);
     D.text({ x:0, y:PD_HEAD_Y + .7, z:0, text:'одна и та же таблица', size:14, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 10.8, 11.3) });
@@ -2876,7 +2910,7 @@ const PD1_SCENES = [
     { t:9.4, text:'В pandas 2 текстовый столбец называется object — это то же самое. Не пугайся, если увидишь его в уроке или в Jupyter.', code:'# pandas 2: object  ·  pandas 3: str' },
     { t:12.4, text:'А head() и tail() показывают первые и последние строки — удобно, когда в таблице миллион строк.', code:'df.head(2)    df.tail(2)' }],
   hud:t => [['shape', '(5, 5)']],
-  frame:t => pdFrame(t, 16.5),
+  frame:t => pdFrame(t, 16.5, { w:pd6Wide() ? 9.8 : 11.4 }),
   draw(t, D){
     const HD = r => r < 2 ? 1 : .22, TL = r => r > 2 ? 1 : .22, h1 = winK(t, 12.6, 14.3, .3, .3), h2 = seg(t, 14.3, 14.6);
     pdTable(D, t, { rowAlpha:r => lerp(lerp(1, HD(r), h1), TL(r), h2) });
@@ -2889,7 +2923,7 @@ const PD1_SCENES = [
     const old = winK(t, 9.6, 12.4, .3, .3);
     for (let j = 0; j < 5; j++){
       const c = PD_COLS[j], txt = c.type === 'str' && old > .5 ? 'object' : PD_DTYPE[c.type];
-      D.text({ x:PD_XS[j], y:PD_HEAD_Y + .62, z:0, text:txt, size:13, mono:true, color:c.type === 'str' ? '#6B4FB8' : '#B4573A', bg:TAG, alpha:winK(t, 5.0 + j * .2, 12.4, .4, .3) });
+      D.text({ x:PD_XS[j], y:PD_HEAD_Y + .62, z:0, text:txt, size:pd6Wide() ? 12.5 : 11, mono:true, color:c.type === 'str' ? '#6B4FB8' : '#B4573A', bg:TAG, alpha:winK(t, 5.0 + j * .2, 12.4, .4, .3) });
     }
     D.text({ x:PD_IDX_X - 1.0, y:(pdRow(0) + pdRow(1)) / 2, z:.4, text:'head(2)', size:12, mono:true, color:BLUE_INK, bg:TAG, alpha:h1 });
     D.text({ x:PD_IDX_X - 1.0, y:(pdRow(3) + pdRow(4)) / 2, z:.4, text:'tail(2)', size:12, mono:true, color:BLUE_INK, bg:TAG, alpha:h2 });
@@ -2898,7 +2932,7 @@ const PD1_SCENES = [
 { title:'Столбец или таблица', dur:15, poster:7.2,
   beats:[
     { t:.3, text:'Одинарные скобки с именем достают один столбец — это Series.', code:"df['price']   # Series, форма (5,)" },
-    { t:4.4, text:'Двойные скобки — это список имён. Результат — снова таблица, DataFrame, даже если в списке один столбец.', code:"df[['customer', 'price']]   # DataFrame, форма (5, 2)" },
+    { t:4.4, text:'Двойные скобки — это список имён. Результат — снова таблица, DataFrame, даже если в списке один столбец.', code:"df[['customer', 'price']]  # (5, 2)" },
     { t:9.0, text:'Этим же списком столбцы переставляют в нужном порядке, а rename меняет их названия.', code:"df.rename(columns={'quantity': 'qty'})" }],
   hud:t => t < 4.6 ? [["df['price']", 'Series (5,)']] : t < 9.2 ? [["df[['customer', 'price']]", 'DataFrame (5, 2)']] : [['порядок', 'price, quantity, …']],
   frame:t => pdFrame(t, 15, { pitch:.2 }),
@@ -2924,7 +2958,7 @@ const PD1_SCENES = [
 { title:'Зачем это в ML', dur:14, poster:12.6,
   beats:[
     { t:.3, text:'В ML таблицу делят на две части: признаки X — по чему модель решает, и ответ y — что она должна угадать.' },
-    { t:4.8, text:'X берут двойными скобками — получается таблица. y — одинарными, это один столбец, Series.', code:"X = df[['price', 'quantity']];  y = df['category']" },
+    { t:4.8, text:'X берут двойными скобками — получается таблица. y — одинарными, это один столбец, Series.', code:"X = df[cols]; y = df['category']" },
     { t:9.4, text:'Именно так их и отдают модели: model.fit(X, y). А внутри всё равно лежат массивы NumPy.', code:'model.fit(X, y)' }],
   hud:t => t < 5.2 ? [['df', '(5, 5)']] : [['X', '(5, 2)'], ['y', '(5,)']],
   frame:t => pdFrame(t, 14, { pitch:.2 }),
@@ -2939,7 +2973,7 @@ const PD1_SCENES = [
     D.text({ x:lerp((PD_XS[3] + PD_XS[4]) / 2, -2.42, k), y:PD_HEAD_Y + .65, z:1.0 * k, text:k > .5 ? 'X · DataFrame (5, 2)' : 'X', size:14, mono:true, color:'#FFFFFF', bg:'#4F73DD', alpha:seg(t, 1.6, 2.1) });
     D.text({ x:lerp(PD_XS[YJ], 2.6, k), y:PD_HEAD_Y + .65, z:1.0 * k, text:k > .5 ? 'y · Series (5,)' : 'y', size:14, mono:true, color:'#FFFFFF', bg:'#25804D', alpha:seg(t, 1.8, 2.3) });
     const mb = seg(t, 9.6, 10.2, backOut), MX = .25, MY = 1.75, MZ = 1.0;
-    if (mb > .003) D.box({ x:MX, y:MY, z:MZ, w:1.8 * mb, h:1.2 * mb, d:1.0 * mb, color:GLASS, alpha:.7, label:'model', labelColor:'#3F5FC4', round:.4, shadow:false, glow:.4 * seg(t, 11.2, 11.8) * (1 - seg(t, 12.4, 13.4)) });
+    if (mb > .003) pdBox(D, { x:MX, y:MY, z:MZ, w:1.8 * mb, h:1.2 * mb, d:1.0 * mb, color:GLASS, alpha:.7, label:'model', labelColor:'#3F5FC4', textSize:13, round:.4, shadow:false, glow:.4 * seg(t, 11.2, 11.8) * (1 - seg(t, 12.4, 13.4)) });
     const ar = seg(t, 10.2, 10.8);
     D.arrow({ a:[-1.25, MY, MZ], b:[-1.25 + .55 * ar, MY, MZ], color:'#3F5FC4', alpha:ar });
     D.arrow({ a:[1.78, MY, MZ], b:[1.78 - .55 * ar, MY, MZ], color:'#25804D', alpha:ar });
@@ -3020,7 +3054,7 @@ const PD_LESSONS = [
     intro:{ eyebrow:'Урок 1 · Pandas', title:'Series и DataFrame — таблица с подписями',
             text:'Чем Series и DataFrame отличаются от массивов NumPy, как собрать таблицу, узнать её форму, столбцы и типы — и как из неё получаются X и y для модели.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Урок 1 Pandas готов', text:'Pandas — это NumPy с подписями. Series — столбец с номерками, DataFrame — несколько таких столбцов рядом, у каждого своё имя и свой тип. Одинарные скобки достают один столбец, двойные — таблицу; так данные и делят на признаки X и ответ y.', rule:'Запомни: df[\'a\'] — это Series, df[[\'a\', \'b\']] — это DataFrame.' },
+    end:{ title:'Series и DataFrame', text:'Pandas — это NumPy с подписями. Series — столбец с номерками, DataFrame — несколько таких столбцов рядом, у каждого своё имя и свой тип. Одинарные скобки достают один столбец, двойные — таблицу; так данные и делят на признаки X и ответ y.', rule:'Запомни: df[\'a\'] — это Series, df[[\'a\', \'b\']] — это DataFrame.' },
     legend:[['#CDBDF3', 'текст · str'], ['#F4A766', 'целые · int64'], ['#C9D6F7', 'index'], ['#3A4360', 'названия столбцов']],
     cheat:PD1_CHEAT, scenes:PD1_SCENES }
 ];
@@ -3041,38 +3075,45 @@ const PD2_T = { defs:PD2_COLS, xs:PD2_XS, idxX:PD2_IDX };
 const PD2_UN = { name:'Unnamed: 0', type:'int', w:1.3, v:[0, 1, 2, 3, 4], head:0xD9675E };
 const PD2_COLS6 = [PD2_UN].concat(PD2_COLS);
 const PD2_X06 = -3.915, PD2_XS6 = pdColX([0, 1, 2, 3, 4, 5], PD2_X06, PD2_COLS6), PD2_IDX6 = PD2_X06 - .51;
-const PD_CW = .162, PD_SH = .54, PD_PAPER = 0xF3F5F9, PD_INK = [39, 48, 74], PD_TINT = 0xF4BDB5;
+const PD_CW = .19, PD_SH = .54, PD_PAPER = 0xF3F5F9, PD_INK = [39, 48, 74], PD_TINT = 0xF4BDB5;
 const pdLineY = li => li === 0 ? PD_HEAD_Y : pdRow(li - 1);
 
 /* one CSV line. k = 0: a strip of text "a,b,c"; k = 1: separate table cells.
    toks: [{ s, x, w, kind:'cell'|'head'|'idx', color, nan, fin, tint, glow, a, dy }] */
 function pdCsvLine(D, toks, y, k, o = {}){
   const a = o.alpha ?? 1, cw = PD_CW; if (a < .01) return;
-  let x = o.xL ?? -3.95;
+  let x = o.xL ?? -4.42;
   for (let i = 0; i < toks.length; i++){
     const tk = toks[i], w0 = tk.s.length * cw, cx0 = x + w0 / 2;
     x += w0;
     if (i < toks.length - 1){
-      const ca = a * (1 - clamp01(k * 2.5));
+      const ca = a * (1 - clamp01(k * 5.5));
       const ct = o.commaTint ? o.commaTint(i) : 0;
-      if (ca > .01) D.box({ x:x + cw / 2, y, z:0, w:cw, h:PD_SH, d:.12, color:mixHex(0xFFFFFF, 0xFFE3DE, ct * .6),
-                            label:',', labelSize:38, labelColor:css(mix(PD_INK, [217, 83, 74], ct)), shadow:false, round:.6, alpha:ca });
+      if (ca > .01){
+        D.box({ x:x + cw / 2, y, z:0, w:cw, h:PD_SH, d:.12, color:mixHex(0xFFFFFF, 0xFFE3DE, ct * .6), shadow:false, round:.6, alpha:ca });
+        D.text({ x:x + cw / 2, y, z:.1, text:',', size:11, weight:700, mono:true, color:css(mix(PD_INK, [217, 83, 74], ct)), alpha:ca, layer:1.2 });
+      }
       x += cw;
     }
     const ta = a * (tk.a ?? 1), w = lerp(w0, tk.w, k); if (w < .02 || ta < .01) continue;
-    const T = tk.kind === 'head' ? { h:.46, d:.5, c:tk.color ?? PD_HEAD_C, lc:[255, 255, 255], ls:46 }
-            : tk.kind === 'idx' ? { h:.5, d:.4, c:IDX_C, lc:[79, 115, 221], ls:44 }
-            : tk.nan ? { h:.6, d:.5, c:PD_NAN_C, lc:[180, 87, 58], ls:40 } : { h:.6, d:.5, c:tk.color, lc:PD_INK, ls:40 };
+    const T = tk.kind === 'head' ? { h:.46, d:.5, c:tk.color ?? PD_HEAD_C, lc:[255, 255, 255] }
+            : tk.kind === 'idx' ? { h:.5, d:.4, c:IDX_C, lc:[79, 115, 221] }
+            : tk.nan ? { h:.6, d:.5, c:PD_NAN_C, lc:[180, 87, 58] } : { h:.6, d:.5, c:tk.color, lc:PD_INK };
     const lab = k > .5 ? (tk.fin ?? (tk.nan ? 'NaN' : tk.s)) : tk.s;
-    D.box({ x:lerp(cx0, tk.x, k), y:y + (tk.dy || 0), z:hop(k) * .35 + (tk.dz || 0), w, h:lerp(PD_SH, T.h, k), d:lerp(.12, T.d, k),
-            color:mixHex(mixHex(0xFFFFFF, T.c, k), PD_TINT, tk.tint || 0), label:lab, labelSize:lerp(38, T.ls, k),
-            labelColor:css(mix(PD_INK, T.lc, k)), shadow:false, round:.6, alpha:ta, glow:tk.glow || 0 });
+    const bx = lerp(cx0, tk.x, k), by = y + (tk.dy || 0), bz = hop(k) * .35 + (tk.dz || 0), bh = lerp(PD_SH, T.h, k), bd = lerp(.12, T.d, k);
+    if (k > .15){
+      pdBox(D, { x:bx, y:by, z:bz, w, h:bh, d:bd, color:mixHex(mixHex(0xFFFFFF, T.c, k), PD_TINT, tk.tint || 0),
+                 label:lab, labelColor:css(mix(PD_INK, T.lc, k)), shadow:false, round:.6, alpha:ta, glow:tk.glow || 0 });
+    } else {
+      D.box({ x:bx, y:by, z:bz, w, h:bh, d:bd, color:mixHex(mixHex(0xFFFFFF, T.c, k), PD_TINT, tk.tint || 0), shadow:false, round:.6, alpha:ta, glow:tk.glow || 0 });
+      if (lab) D.text({ x:bx, y:by, z:bz + bd / 2 + .04, text:lab, size:10.6, weight:700, mono:true, color:css(mix(PD_INK, T.lc, k)), alpha:ta, layer:1.2 });
+    }
   }
 }
 /* a sheet of paper behind the text lines */
 function pdPaper(D, a, name, o = {}){
   if (a < .01) return;
-  const xL = o.xL ?? -3.95, w = o.w ?? 7.1, x = xL - .35 + w / 2, y = (PD_HEAD_Y + pdRow(4)) / 2, h = PD_HEAD_Y - pdRow(4) + 1.15;
+  const xL = o.xL ?? -4.42, w = o.w ?? 8.0, x = xL - .35 + w / 2, y = (PD_HEAD_Y + pdRow(4)) / 2, h = PD_HEAD_Y - pdRow(4) + 1.15;
   D.box({ x, y, z:-.34, w, h, d:.1, color:PD_PAPER, alpha:a, round:.5, shadow:false });
   D.shadow({ x0:x - w / 2, x1:x + w / 2, z0:-.4, z1:-.28, gy:-.5, hgt:.2, alpha:a });
   D.text({ x:x + w / 2 - .9, y:y + h / 2 + .32, z:-.34, text:name, size:13, mono:true, color:C.axis, bg:TAG, alpha:a });
@@ -3101,14 +3142,14 @@ const PD6_CMD = ['df.shape', 'df.info()', 'df.describe()', 'value_counts()'];
 const PD6_ANS = ['(1000, 7)', 'age: 820 из 1000', 'age: max = 999', '900 / 100'];
 
 const PD2_SCENES = [
-{ title:'CSV — текст с запятыми', dur:18.5, poster:6.9,
+{ title:'Чтение CSV', dur:18.5, poster:6.9,
   beats:[
-    { t:.3, text:'CSV — обычный текстовый файл. Первая строка — названия столбцов, дальше по строке на каждый заказ, а значения разделены запятыми.', code:'order_id,customer,city,price,order_date' },
+    { t:.3, text:'CSV — текстовый файл: первая строка задаёт столбцы, дальше идут заказы через запятую.', code:'order_id,customer,city,price,order_date' },
     { t:5.2, text:'read_csv режет каждую строку по запятым. Каждый кусочек встаёт в свой столбец, а первая строка становится заголовками.', code:"df = pd.read_csv('orders.csv')" },
-    { t:10.0, text:'Где между запятыми пусто — у Марии не указан город, — pandas ставит NaN, пропуск. А номерки строк 0…4 он добавляет сам.', code:'104,Мария,,5600,…   →   city = NaN' },
-    { t:14.6, text:'Если в файле другой разделитель, например точка с запятой, его указывают в sep. Иначе вся строка ляжет в один столбец.', code:"pd.read_csv('orders.csv', sep=';')" }],
+    { t:10.0, text:'Пустое место между запятыми превращается в NaN, а индекс 0…4 pandas ставит сам.', code:'104,Мария,,5600,…   →   city = NaN' },
+    { t:14.6, text:'Другой разделитель, например «;», указывают в sep, иначе строка слипнется в один столбец.', code:"pd.read_csv('orders.csv', sep=';')" }],
   hud:t => t < 5.8 ? [['файл', 'orders.csv']] : [['df.shape', '(5, 5)']],
-  frame:t => pdFrame(t, 18.5),
+  frame:t => pdFrame(t, 18.5, { w:pd6Wide() ? 10.2 : 11.4 }),
   draw(t, D){
     const paper = seg(t, .1, .7) * (1 - seg(t, 6.0, 8.0)), cg = winK(t, 2.6, 5.6, .4, .4);
     pdPaper(D, paper, 'orders.csv');
@@ -3124,19 +3165,19 @@ const PD2_SCENES = [
     }
     pdShadow(D, t, seg(t, 6.5, 8.0));
     D.text({ x:-2.3, y:PD_HEAD_Y + .62, z:0, text:'↓ названия столбцов', size:12, color:C.axis, bg:TAG, alpha:winK(t, 1.4, 5.6, .4, .3) });
-    D.text({ x:2.6, y:pdRow(1), z:0, text:'← строка = один заказ', size:12, color:C.axis, bg:TAG, alpha:winK(t, 2.0, 5.6, .4, .3) });
-    D.text({ x:2.6, y:pdRow(3), z:0, text:'запятая = граница', size:12, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 2.8, 5.6, .4, .3) });
+    D.text({ x:3.1, y:pdRow(1), z:0, text:pd6Wide() ? '← строка = один заказ' : '← один заказ', size:12, color:C.axis, bg:TAG, alpha:winK(t, 2.0, 5.6, .4, .3) });
+    D.text({ x:3.1, y:pdRow(3), z:0, text:'запятая = граница', size:12, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 2.8, 5.6, .4, .3) });
     D.text({ x:PD2_XS[2], y:PD_HEAD_Y + .8, z:0, text:'city: пусто → NaN', size:13, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 10.4, 14.8, .4, .3) });
-    D.text({ x:PD2_IDX, y:PD_HEAD_Y, z:0, text:'index', size:13, mono:true, color:BLUE_INK, bg:TAG, alpha:seg(t, 12.6, 13.1) });
+    D.text({ x:PD2_IDX, y:PD_HEAD_Y + (pd6Wide() ? 0 : .48), z:0, text:'index', size:12.5, mono:true, color:BLUE_INK, bg:TAG, alpha:seg(t, 12.6, 13.1) });
     D.text({ x:.3, y:PD_HEAD_Y + .8, z:0, text:"sep=','  — разделитель", size:13, mono:true, color:C.ink, bg:PILL_HOT, alpha:seg(t, 15.0, 15.5) });
   } },
 
-{ title:'info() — опись таблицы', dur:18.5, poster:12.2,
+{ title:'Опись: info()', dur:18.5, poster:12.2,
   beats:[
-    { t:.3, text:'Первое, что делают после загрузки, — info(). Это опись таблицы: сколько в ней строк, какие столбцы и какого они типа.', code:'df.info()' },
+    { t:.3, text:'После загрузки вызывают info() — опись строк, столбцов и их типов.', code:'df.info()' },
     { t:4.6, text:'Каждый столбец сворачивается в строчку описи: имя, сколько в нём заполненных значений — non-null — и тип.', code:'order_id    5 non-null    int64' },
-    { t:9.4, text:'У city заполнено 4 из 5 — так info сразу показывает пропуски. А order_date — str: даты прочитались как обычный текст.', code:'city  4 non-null  str   ·   order_date  str' },
-    { t:14.0, text:'Чтобы даты стали датами, при чтении указывают parse_dates. Тип меняется на datetime64 — с такими датами уже можно считать.', code:"pd.read_csv('orders.csv', parse_dates=['order_date'])" }],
+    { t:9.4, text:'У city 4 из 5 non-null — виден пропуск. А order_date пока прочитался как текст str.', code:'city  4 non-null  str   ·   order_date  str' },
+    { t:14.0, text:'Параметр parse_dates сразу переводит даты в тип datetime64.', code:"pd.read_csv(f, parse_dates=['date'])" }],
   hud:t => t < 14.6 ? [['RangeIndex', '5 строк']] : [['order_date', 'datetime64']],
   frame:t => pdFrame(t, 18.5, { w:8.6 }),
   draw(t, D){
@@ -3153,15 +3194,15 @@ const PD2_SCENES = [
       for (let r = 0; r < 5; r++){
         const p = seg(t, .4 + (r + j) * .05, .8 + (r + j) * .05, backOut); if (p <= .003) continue;
         const nan = c.v[r] === null, col = nan ? mixHex(PD_NAN_C, PD_TINT, gc) : isD ? mixHex(PD_TYPE_C.str, PD_TYPE_C.date, kp) : PD_TYPE_C[c.type];
-        D.box({ x:lerp(PD2_XS[j], PD2_IMX(r), k), y:lerp(pdRow(r), y, k), z:hop(k) * .4, w:lerp(c.w, .36, k) * p, h:lerp(.6, .36, k) * p, d:lerp(.5, .36, k) * p,
-                color:col, label:nan ? 'NaN' : String(c.v[r]), labelSize:40, labelAlpha:1 - seg(k, .1, .5), labelColor:nan ? '#B4573A' : C.ink,
+        pdBox(D, { x:lerp(PD2_XS[j], PD2_IMX(r), k), y:lerp(pdRow(r), y, k), z:hop(k) * .4, w:lerp(c.w, .36, k) * p, h:lerp(.6, .36, k) * p, d:lerp(.5, .36, k) * p,
+                color:col, label:nan ? 'NaN' : String(c.v[r]), labelAlpha:1 - seg(k, .04, .22), labelColor:nan ? '#B4573A' : C.ink,
                 alpha:nan ? lerp(1, .6, k) + .4 * gc : 1, shadow:false, round:.7 });
       }
       D.text({ x:PD2_ICX, y, z:0, text:`${j === 2 ? 4 : 5} non-null`, size:12, mono:true, color:j === 2 ? '#B4573A' : C.ink, bg:j === 2 ? PILL_BAD : TAG, alpha:seg(t, 6.2 + j * .4, 6.7 + j * .4) });
       const tp = seg(t, 6.4 + j * .4, 6.9 + j * .4, backOut);
       if (tp > .003){
         const type = isD && kp >= .5 ? 'datetime64' : PD_DTYPE[c.type], tc = isD ? mixHex(PD_TYPE_C.str, PD_TYPE_C.date, kp) : PD_TYPE_C[c.type];
-        D.box({ x:PD2_ITX, y, z:0, w:PD2_ITW * tp, h:.46 * tp, d:.4 * tp, color:tc, label:type, labelSize:42, labelColor:C.ink,
+        pdBox(D, { x:PD2_ITX, y, z:0, w:PD2_ITW * tp, h:.46 * tp, d:.4 * tp, color:tc, label:type, labelColor:C.ink,
                 rx:isD ? Math.PI * 2 * kp : 0, glow:isD ? .35 * gd + .3 * hop(kp) : 0, shadow:false, round:.7 });
       }
     }
@@ -3170,12 +3211,12 @@ const PD2_SCENES = [
     D.text({ x:-.4, y:PD2_IY(4) - .74, z:0, text:kp < .5 ? 'dtypes: int64(2), str(3)' : 'dtypes: datetime64[us](1), int64(2), str(2)', size:13, mono:true, color:C.axis, bg:TAG, alpha:seg(t, 8.0, 8.5) });
   } },
 
-{ title:'describe() — сводка по числам', dur:20.5, poster:14.4,
+{ title:'Сводка: describe()', dur:20.5, poster:14.4,
   beats:[
     { t:.3, text:'describe() собирает сводку по числовым столбцам. Здесь их два — order_id и price. Начнём с цен.', code:'df.describe()' },
-    { t:3.8, text:'Цены раскладываются по порядку. Самая маленькая — min, середина — 50%, это медиана, самая большая — max. А 25% и 75% — границы четвертей.', code:'min 300 · 25% 450 · 50% 800 · 75% 1200 · max 5600' },
-    { t:9.8, text:'mean — среднее — 1670. Без дорогого заказа на 5600 оно было бы около 690: одно большое число тянет среднее вправо. Если mean намного больше 50%, проверь выбросы.', code:'mean 1670   ·   50% 800   ·   std 2224' },
-    { t:16.0, text:'Осторожно: describe считает всё, что выглядит как числа. Средний order_id — 103, но это бессмыслица: номер заказа — не величина.', code:'order_id   mean 103   # просто номера' }],
+    { t:3.8, text:'По порядку видны min, медиана 50%, max и границы четвертей — 25% и 75%.', code:'min 300 · 50% 800 · max 5600' },
+    { t:9.8, text:'Среднее mean = 1670: заказ на 5600 тянет его вверх. Когда mean сильно больше 50%, проверь выбросы.', code:'mean 1670   ·   50% 800   ·   std 2224' },
+    { t:16.0, text:'describe считает все числа подряд: средний order_id = 103 не имеет физического смысла.', code:'order_id   mean 103   # просто номера' }],
   hud:t => t < 3.8 ? [['числовых столбцов', '2']] : t < 9.8 ? [['count', '5']] : t < 16 ? [['mean', '1670'], ['std', '2224']] : [['order_id · mean', '103']],
   frame:t => pdFrame(t, 20.5),
   draw(t, D){
@@ -3225,11 +3266,11 @@ const PD2_SCENES = [
     D.text({ x:0, y:.16, z:0, text:'номер — не величина', size:13, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 18.0, 18.5) });
   } },
 
-{ title:'value_counts и nunique', dur:19.5, poster:11.2,
+{ title:'value_counts', dur:19.5, poster:11.2,
   beats:[
     { t:.3, text:'value_counts() считает, сколько раз встречается каждое значение. Возьмём столбец city.', code:"df['city'].value_counts()" },
     { t:4.4, text:'Одинаковые города складываются в стопки: Москва — 2, Казань — 2. Высота стопки — это и есть счётчик.', code:'Москва 2 · Казань 2' },
-    { t:9.6, text:'Пропуск по умолчанию не считается — его просто нет в ответе. Чтобы увидеть и его, пишут dropna=False.', code:"df['city'].value_counts(dropna=False)   # + NaN 1" },
+    { t:9.6, text:'Пропуск по умолчанию не считается — его просто нет в ответе. Чтобы увидеть и его, пишут dropna=False.', code:"s.value_counts(dropna=False) # +NaN" },
     { t:13.6, text:'А nunique() отвечает короче: сколько разных значений, то есть сколько стопок. У customer их 4 — Анна заказывала дважды.', code:"df['customer'].nunique()   # 4" }],
   hud:t => t < 13.6 ? [['value_counts', 'значение → сколько раз']] : [['nunique', '4']],
   frame:t => pdFrame(t, 19.5),
@@ -3268,14 +3309,14 @@ const PD2_SCENES = [
     }
   } },
 
-{ title:'to_csv — ловушка с index', dur:19.5, poster:12.9,
+{ title:'Сохранение в CSV', dur:19.5, poster:12.9,
   beats:[
     { t:.3, text:'Сохранить таблицу обратно в CSV — to_csv(). Но по умолчанию pandas записывает в файл ещё и номерки строк.', code:"df.to_csv('clean.csv')" },
     { t:5.4, text:'Видишь запятую в самом начале первой строки? Это столбец без имени — в нём лежат номерки 0, 1, 2…', code:',order_id,customer,…   ·   0,101,Анна,…' },
-    { t:9.2, text:'Прочитаем файл снова — и номерки становятся обычным столбцом Unnamed: 0. Это мусор: потом он незаметно попадёт в признаки модели.', code:"pd.read_csv('clean.csv')   # Unnamed: 0, order_id, …" },
+    { t:9.2, text:'При новом чтении индекс станет столбцом Unnamed: 0 — лишним мусором в признаках модели.', code:"pd.read_csv('clean.csv') # Unnamed: 0" },
     { t:14.6, text:'Лекарство — index=False. Номерки остаются только в pandas, а в файл уходят одни данные.', code:"df.to_csv('clean.csv', index=False)" }],
   hud:t => t < 9.6 ? [['файл', 'clean.csv']] : t < 15.0 ? [['df.shape', '(5, 6)']] : [['df.shape', '(5, 5)']],
-  frame:t => mixF(pdFrame(t, 19.5), pdFrame(t, 19.5, { w:10.6, h:8.2 }), seg(t, 9.6, 11.0) * (1 - seg(t, 15.0, 16.4))),
+  frame:t => mixF(pdFrame(t, 19.5), pdFrame(t, 19.5, { w:10.8, h:8.8 }), seg(t, 9.6, 11.0) * (1 - seg(t, 15.0, 16.4))),
   draw(t, D){
     const six = t >= 9.6, kd = seg(t, 15.0, 16.4), paper = seg(t, 2.0, 3.0) * (1 - seg(t, 9.8, 11.4)), hl = winK(t, 5.6, 9.6, .4, .4);
     pdPaper(D, paper, 'clean.csv');
@@ -3299,13 +3340,13 @@ const PD2_SCENES = [
     D.text({ x:.3, y:PD_HEAD_Y + .84, z:0, text:'index=False — файл чистый', size:13, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 16.2, 16.7) });
   } },
 
-{ title:'Первый взгляд перед моделью', dur:22, poster:18.8,
+{ title:'Осмотр перед ML', dur:22, poster:18.8,
   beats:[
-    { t:.3, text:'Перед любой моделью данные сначала осматривают — четыре вопроса. Первый: сколько данных? shape — 1000 строк и 7 столбцов.', code:'df.shape   # (1000, 7)' },
-    { t:4.6, text:'Второй: где пропуски? В info у столбца age 820 non-null из 1000 — значит, 180 пропусков. Многие модели с NaN просто не обучатся.', code:'df.info()   # age   820 non-null' },
-    { t:9.4, text:'Третий: нет ли странных чисел? Если в describe max в десятки раз больше 75%, это выброс или ошибка — например, возраст 999 лет.', code:'df.describe()   # age: 75% = 45, max = 999' },
-    { t:14.0, text:'Четвёртый: сбалансирован ли ответ? value_counts по y: 900 против 100. Модель, которая всегда говорит «нет», угадает в 90% случаев — и будет бесполезна.', code:"df['y'].value_counts(normalize=True)   # 0.9 / 0.1" },
-    { t:19.4, text:'Четыре команды — и ты уже знаешь свои данные. Дальше их выбирают, чистят и только потом отдают модели.' }],
+    { t:.3, text:'Перед моделью — 4 вопроса. Первый: shape показывает 1000 строк и 7 столбцов.', code:'df.shape   # (1000, 7)' },
+    { t:4.6, text:'Второй — пропуски: у age 820 из 1000, а с NaN модель не обучится.', code:'df.info()   # age   820 non-null' },
+    { t:9.4, text:'Третий — выбросы: max = 999 при 75% = 45 явно указывает на ошибку.', code:'df.describe()  # 75%=45, max=999' },
+    { t:14.0, text:'Четвёртый — баланс: 900 к 100. Всегда отвечая «нет», модель угадает 90%.', code:"y.value_counts(normalize=True)" },
+    { t:19.4, text:'Четыре команды дают портрет данных — дальше чистка и обучение.' }],
   hud:t => [['вопрос', `${t < 4.6 ? 1 : t < 9.4 ? 2 : t < 14 ? 3 : 4} из 4`]],
   frame:t => pd6Wide() ? pdFrame(t, 22, { y:2.05, w:9.6, h:5.2 }) : pdFrame(t, 22, { y:1.55, w:6.0, h:9.0 }),
   draw(t, D){
@@ -3329,7 +3370,7 @@ const PD2_SCENES = [
         for (let r = 0; r < 5; r++){
           const q = seg(t, b + r * .08, b + .4 + r * .08, backOut); if (q <= .003) continue;
           const nan = r === 1 || r === 3;
-          D.box({ x:cx, y:cy + (.46 - r * .25) * S, z:zf, w:1.1 * S * q, h:.21 * S * q, d:.2 * q, color:nan ? PD_NAN_C : PD_TYPE_C.int, label:nan ? 'NaN' : '', labelSize:44,
+          pdBox(D, { x:cx, y:cy + (.46 - r * .25) * S, z:zf, w:1.1 * S * q, h:.21 * S * q, d:.2 * q, color:nan ? PD_NAN_C : PD_TYPE_C.int, label:nan ? 'NaN' : '', textSize:10.8,
                   labelColor:'#B4573A', glow:nan ? .45 * winK(t, b + .8, END[i], .3, .3) : 0, shadow:false, round:.7 });
         }
       } else if (i === 2){
@@ -3345,7 +3386,7 @@ const PD2_SCENES = [
       } else {
         const g = seg(t, b + .2, b + 1.2);
         if (g > .003){
-          D.box({ x:cx - .42, y:cy - .58 * S + .6 * S * g, z:zf, w:.55, h:1.2 * S * g, d:.3, color:C.blue, label:g > .6 ? '900' : '', labelSize:30, labelColor:'#27304A', shadow:false, round:.7 });
+          pdBox(D, { x:cx - .42, y:cy - .58 * S + .6 * S * g, z:zf, w:.55, h:1.2 * S * g, d:.3, color:C.blue, label:g > .6 ? '900' : '', textSize:11, labelColor:'#27304A', shadow:false, round:.7 });
           D.box({ x:cx + .42, y:cy - .58 * S + .065 * S * g, z:zf, w:.55, h:.13 * S * g, d:.3, color:C.red, shadow:false, round:.7 });
           D.text({ x:cx + .42, y:cy - .58 * S + .4, z:zf, text:'100', size:11, mono:true, color:'#B4573A', alpha:seg(t, b + 1.0, b + 1.4) });
         }
@@ -3356,7 +3397,7 @@ const PD2_SCENES = [
 
 const PD2_META = [
   { intro:'Как текстовый файл превращается в таблицу.',
-    key:'CSV — это текст: строка = запись, запятая = граница столбца. read_csv режет строки по запятым, первую делает заголовками, а пустое место — NaN.',
+    key:'read_csv режет строки по запятым, первую строку делает заголовками, а пустые поля — NaN.',
     keySay:'Главное. Си-эс-ви — это просто текст. Рид си-эс-ви режет строки по запятым, первую строку делает заголовками, а пустые места превращает в пропуски.',
     says:['Си-эс-ви — это обычный текстовый файл. Первая строка — названия столбцов, дальше по строке на каждый заказ, а значения разделены запятыми.',
           'Функция рид си-эс-ви режет каждую строку по запятым. Каждый кусочек встаёт в свой столбец, а первая строка становится заголовками.',
@@ -3370,17 +3411,17 @@ const PD2_META = [
           'Каждый столбец сворачивается в строчку описи: имя, сколько в нём заполненных значений — нон-нал — и тип.',
           'У столбца сити заполнено четыре из пяти — так инфо сразу показывает пропуски. А дата заказа — стр: даты прочитались как обычный текст.',
           'Чтобы даты стали датами, при чтении указывают парс дэйтс. Тип меняется на дэйттайм шестьдесят четыре — с такими датами уже можно считать.'],
-    terms:[['df.info()', 'опись: строки, non-null, типы'], ['non-null', 'сколько заполненных значений'], ['RangeIndex: 5 entries', 'в таблице 5 строк'], ["parse_dates=['order_date']", 'прочитать столбец как даты'], ['datetime64', 'тип «дата и время»']] },
+    terms:[['df.info()', 'опись таблицы'], ['non-null', 'заполненные ячейки'], ['parse_dates', 'прочитать как даты'], ['datetime64', 'тип даты и времени']] },
   { intro:'Что значат min, 25%, 50%, 75%, max и mean.',
-    key:'describe() — сводка по числам: count, mean, std, min, 25%, 50% (медиана), 75%, max. Если mean намного больше 50% — ищи выброс. Номера и коды так считать бессмысленно.',
+    key:'describe() показывает min, 25%, медиану 50%, 75%, max и mean. Если mean сильно выше 50% — ищи выброс.',
     keySay:'Главное. Дискрайб даёт сводку по числовым столбцам: среднее, разброс, минимум, медиану, четверти и максимум. Если среднее намного больше медианы — ищи выброс. А номера и коды так считать бессмысленно.',
     says:['Дискрайб собирает сводку по числовым столбцам. Здесь их два — номер заказа и цена. Начнём с цен.',
           'Цены раскладываются по порядку. Самая маленькая — минимум, середина — пятьдесят процентов, это медиана, самая большая — максимум. А двадцать пять и семьдесят пять процентов — границы четвертей.',
           'Среднее значение — тысяча шестьсот семьдесят. Без дорогого заказа на пять тысяч шестьсот оно было бы около шестисот девяноста: одно большое число тянет среднее вправо. Если среднее намного больше медианы — проверь выбросы.',
           'Осторожно: дискрайб считает всё, что выглядит как числа. Средний номер заказа — сто три, но это бессмыслица: номер — это не величина.'],
-    terms:[['df.describe()', 'сводка по числовым столбцам'], ['mean', 'среднее'], ['std', 'разброс вокруг среднего'], ['50%', 'медиана — середина по порядку'], ['25% · 75%', 'границы четвертей'], ['min · max', 'самое маленькое и самое большое']] },
+    terms:[['df.describe()', 'сводка по числам'], ['mean · std', 'среднее и разброс'], ['50%', 'медиана'], ['25% · 75%', 'границы четвертей']] },
   { intro:'Как посчитать, сколько раз встречается каждое значение.',
-    key:'value_counts() — сколько раз встречается каждое значение; NaN считает только с dropna=False. nunique() — сколько всего разных значений.',
+    key:'value_counts() считает частоты значений (с dropna=False — включая NaN), nunique() — число уникальных.',
     keySay:'Главное. Вэлью каунтс считает, сколько раз встречается каждое значение, а пропуски — только если указать дропна равно фолс. Эн-юник говорит, сколько всего разных значений.',
     says:['Вэлью каунтс считает, сколько раз встречается каждое значение. Возьмём столбец с городами.',
           'Одинаковые города складываются в стопки: Москва — два, Казань — два. Высота стопки — это и есть счётчик.',
@@ -3394,16 +3435,16 @@ const PD2_META = [
           'Видишь запятую в самом начале первой строки? Это столбец без имени — в нём лежат номерки: ноль, один, два и дальше.',
           'Прочитаем файл снова — и номерки становятся обычным столбцом «Аннэймд ноль». Это мусор: потом он незаметно попадёт в признаки модели.',
           'Лекарство — индекс равно фолс. Номерки остаются только в пандас, а в файл уходят одни данные.'],
-    terms:[["df.to_csv('file.csv')", 'сохранить в CSV'], ['index=False', 'не писать номерки строк в файл'], ['Unnamed: 0', 'след записанного index'], ['index_col=0', 'или вернуть его в index при чтении']] },
+    terms:[['to_csv()', 'сохранить в CSV'], ['index=False', 'не писать index в файл'], ['Unnamed: 0', 'лишний столбец из index']] },
   { intro:'Четыре вопроса к данным перед любой моделью.',
-    key:'Первый взгляд: shape — сколько данных, info — где пропуски, describe — нет ли странных чисел, value_counts(y) — сбалансированы ли классы.',
+    key:'Осмотр перед ML: shape — размер, info — пропуски, describe — выбросы, value_counts — баланс классов.',
     keySay:'Главное. Перед моделью задают четыре вопроса: шейп — сколько данных, инфо — где пропуски, дискрайб — нет ли странных чисел, и вэлью каунтс по ответу — сбалансированы ли классы.',
     says:['Перед любой моделью данные сначала осматривают — задают им четыре вопроса. Первый: сколько данных? Шейп отвечает: тысяча строк и семь столбцов.',
           'Второй: где пропуски? В описи у столбца с возрастом заполнено восемьсот двадцать из тысячи — значит, сто восемьдесят пропусков. Многие модели с пропусками просто не обучатся.',
           'Третий: нет ли странных чисел? Если в дискрайб максимум в десятки раз больше семидесяти пяти процентов — это выброс или ошибка. Например, возраст девятьсот девяносто девять лет.',
           'Четвёртый: сбалансирован ли ответ? Вэлью каунтс по игреку: девятьсот против ста. Модель, которая всегда говорит «нет», угадает в девяноста процентах случаев — и при этом будет бесполезна.',
           'Четыре команды — и ты уже знаешь свои данные. Дальше их выбирают, чистят и только потом отдают модели.'],
-    terms:[['df.shape', 'сколько строк и столбцов'], ['df.info()', 'где пропуски'], ['df.describe()', 'странные числа и выбросы'], ['y.value_counts(normalize=True)', 'доли классов'], ['дисбаланс классов', 'одного ответа намного больше']] }
+    terms:[['shape · info()', 'размер, типы и пропуски'], ['describe()', 'выбросы в числах'], ['value_counts()', 'баланс классов']] }
 ];
 
 const PD2_CHEAT = `<span class="kw">import</span> pandas <span class="kw">as</span> pd
@@ -3428,7 +3469,7 @@ PD_LESSONS.push({ short:'Загрузка и первый взгляд', title:'
   intro:{ eyebrow:'Урок 2 · Pandas', title:'read_csv, info, describe — знакомство с данными',
           text:'Как CSV-файл превращается в таблицу и как за минуту понять, что в ней лежит: типы, пропуски, выбросы, частоты. И как сохранить таблицу без лишнего столбца.',
           meta:'6 сцен · около 5 минут в спокойном темпе' },
-  end:{ title:'Урок 2 Pandas готов', text:'Прежде чем что-то считать, данные нужно осмотреть. read_csv превращает файл в таблицу, а info, describe и value_counts за минуту показывают пропуски, странные числа и перекос классов. А сохраняя результат, не забывай index=False — иначе в файле появится лишний столбец.', rule:'Запомни: сначала посмотри на данные — потом обучай модель.' },
+  end:{ title:'Загрузка и осмотр', text:'Прежде чем что-то считать, данные нужно осмотреть. read_csv превращает файл в таблицу, а info, describe и value_counts за минуту показывают пропуски, странные числа и перекос классов. А сохраняя результат, не забывай index=False — иначе в файле появится лишний столбец.', rule:'Запомни: сначала посмотри на данные — потом обучай модель.' },
   legend:[['#CDBDF3', 'текст · str'], ['#F4A766', 'целые · int64'], ['#E6E9EF', 'NaN · пропуск'], ['#8ED1C6', 'даты · datetime64'], ['#C9D6F7', 'index']],
   cheat:PD2_CHEAT, scenes:PD2_SCENES });
 
@@ -3448,7 +3489,7 @@ function pdPosCol(D, j, a, o = {}){
   D.text({ x:PD_XS[j], y:PD_HEAD_Y + .5, z:o.z || 0, text:String(j), size:12, mono:true,
            color:PD_POS_INK, bg:o.hot ? PD_POS_HOT : PD_POS_BG, alpha:a });
 }
-const pdTop = (text, a, kind = 'loc', x = .2) => ({ x, y:PD_HEAD_Y + .86, z:0, text, size:13, mono:true, alpha:a,
+const pdTop = (text, a, kind = 'loc', x = .2) => ({ x, y:PD_HEAD_Y + (pd6Wide() ? .98 : 1.14), z:0, text, size:13, mono:true, alpha:a,
   color:kind === 'iloc' ? '#5A4300' : kind === 'bad' ? '#FFFFFF' : kind === 'ok' ? GREEN_INK : '#FFFFFF',
   bg:kind === 'iloc' ? PD_POS_HOT : kind === 'bad' ? '#C0504A' : kind === 'ok' ? PILL_OK : BLUE_INK });
 
@@ -3456,7 +3497,7 @@ const PD3_SCENES = [
 { title:'Имя и номер', dur:17, poster:10.8,
   beats:[
     { t:.3, text:'У каждой строки два адреса. Имя — это index, здесь номера заказов 101…105. И номер по порядку — 0, 1, 2…, как в обычном списке.', code:'df.index   # 101, 102, 103, 104, 105' },
-    { t:5.4, text:'У столбцов то же самое: имя, например price, и номер по порядку — у price это 3.', code:"df.columns   # 'customer', 'city', … 'quantity'" },
+    { t:5.4, text:'У столбцов то же самое: имя, например price, и номер по порядку — у price это 3.', code:"df.columns  # 'customer', 'city', …" },
     { t:8.8, text:'loc ищет по именам: строка 103, столбец price. На пересечении — 300.', code:"df.loc[103, 'price']   # 300" },
     { t:12.8, text:'iloc ищет по номерам: строка 2, столбец 3. Это та же ячейка — третья строка и четвёртый столбец, если считать с нуля.', code:'df.iloc[2, 3]   # 300' }],
   hud:t => t < 8.8 ? [['index', '101 … 105']] : t < 12.8 ? [['loc', 'по именам']] : [['iloc', 'по номерам']],
@@ -3476,11 +3517,11 @@ const PD3_SCENES = [
     D.text(pdTop('iloc[2, 3] → та же ячейка', seg(t, 13.8, 14.3), 'iloc'));
   } },
 
-{ title:'Строка, столбец, кусок', dur:17, poster:12.8,
+{ title:'Строка и столбец', dur:17, poster:12.8,
   beats:[
     { t:.3, text:'Одно имя в loc — и получаем целую строку. Это Series: её номерками становятся названия столбцов, а типы внутри смешаны — dtype object.', code:'df.loc[103]   # Series, name = 103' },
     { t:5.8, text:'Двоеточие значит «все». df.loc[:, \'price\'] — все строки и один столбец price.', code:"df.loc[:, 'price']" },
-    { t:10.2, text:'А списки вырезают кусок: строки 101 и 104, столбцы customer и price. Получается маленькая таблица 2 на 2.', code:"df.loc[[101, 104], ['customer', 'price']]" }],
+    { t:10.2, text:'А списки вырезают кусок: строки 101 и 104, столбцы customer и price. Получается маленькая таблица 2 на 2.', code:"df.loc[[101, 104], cols]" }],
   hud:t => t < 5.8 ? [['df.loc[103]', 'Series (5,)']] : t < 10.2 ? [["df.loc[:, 'price']", 'Series (5,)']] : [['кусок', 'DataFrame (2, 2)']],
   frame:t => pdFrame(t, 17),
   draw(t, D){
@@ -3494,10 +3535,10 @@ const PD3_SCENES = [
     for (let j = 0; j < 5; j++){
       const c = PD_COLS[j], p = seg(t, .4 + (2 + j) * .05, .8 + (2 + j) * .05, backOut); if (p <= .003) continue;
       const a = (j === 3 ? 1 : 1 - .6 * kc) * (1 - .85 * k3);
-      pdCell(D, lerp(PD_XS[j], .9, k1), lerp(pdRow(2), pdRow(j), k1), .9 * k1 + hop(k1) * .3 + (j === 3 ? kc : 0), lerp(c.w, 1.45, k1) * p, String(c.v[2]), PD_TYPE_C[c.type],
+      pdCell(D, lerp(PD_XS[j], .9, k1), lerp(pdRow(2), pdRow(j) + .26, k1), .9 * k1 + hop(k1) * .3 + (j === 3 ? kc : 0), lerp(c.w, 1.45, k1) * p, String(c.v[2]), PD_TYPE_C[c.type],
              { h:.6 * p, d:.5 * p, alpha:a, glow:.25 * k1 + (j === 3 ? .25 * kc : 0) });
       const ka = seg(k1, .55, 1);
-      if (ka > .01) pdIdx(D, -.75, pdRow(j), .9, c.name, { w:1.6, alpha:ka, labelSize:40 });
+      if (ka > .01) pdIdx(D, -.75, pdRow(j) + .26, .9, c.name, { w:1.6, alpha:ka, labelSize:40 });
     }
     D.text({ x:.1, y:PD_HEAD_Y + .62, z:.9, text:'Series · name = 103 · dtype object', size:13, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(k1, .6, 1) });
     D.text(pdTop("все строки × столбец price", kc, 'loc', PD_XS[3] - .9));
@@ -3517,7 +3558,7 @@ const PD3_SCENES = [
   beats:[
     { t:.3, text:'Срез в loc идёт от имени до имени, и правый край входит. 102:104 — это три заказа: 102, 103 и 104.', code:'df.loc[102:104]' },
     { t:5.6, text:'В iloc срез как в обычном Python: 1:4 — это позиции 1, 2 и 3, а позиция 4 уже не входит. Строки получились те же самые.', code:'df.iloc[1:4]' },
-    { t:10.6, text:'Со столбцами так же: срез от city до price берёт и price. У имён нет «предыдущего», поэтому в loc край всегда включают.', code:"df.loc[:, 'city':'price']   # city, category, price" }],
+    { t:10.6, text:'Со столбцами так же: срез от city до price берёт и price. У имён нет «предыдущего», поэтому в loc край всегда включают.', code:"df.loc[:, 'city':'price']" }],
   hud:t => t < 5.6 ? [['loc[102:104]', '3 строки']] : t < 10.6 ? [['iloc[1:4]', '3 строки']] : [['столбцов', '3']],
   frame:t => pdFrame(t, 16.5),
   draw(t, D){
@@ -3544,10 +3585,10 @@ const PD3_SCENES = [
 { title:'Записать через loc', dur:16.5, poster:7.6,
   beats:[
     { t:.3, text:'loc умеет не только читать, но и записывать. Поправим цену заказа 104: было 5600, станет 5000.', code:"df.loc[104, 'price'] = 5000" },
-    { t:4.8, text:'Если такого имени строки ещё нет, loc создаст новую строку. Заказ 106 встаёт в конец таблицы.', code:"df.loc[106] = ['Пётр', 'Сочи', 'игры', 950, 1]" },
-    { t:9.8, text:'А вот loc[0] здесь — ошибка KeyError: имени 0 в index нет. Первая строка по порядку — это iloc[0].', code:'df.loc[0]   # KeyError: 0     df.iloc[0]   # Анна' }],
+    { t:4.8, text:'Если такого имени строки ещё нет, loc создаст новую строку. Заказ 106 встаёт в конец таблицы.', code:"df.loc[106] = ['Пётр', 'Сочи', ...]" },
+    { t:9.8, text:'А вот loc[0] здесь — ошибка KeyError: имени 0 в index нет. Первая строка по порядку — это iloc[0].', code:'df.loc[0] # Err · df.iloc[0]' }],
   hud:t => t < 4.8 ? [["df.loc[104, 'price']", t < 1.9 ? '5600' : '5000']] : [['df.shape', t < 5.8 ? '(5, 5)' : '(6, 5)']],
-  frame:t => pdFrame(t, 16.5, { y:1.62, h:7.9 }),
+  frame:t => pdFrame(t, 16.5, { y:2.08, h:9.2 }),
   draw(t, D){
     const kf = seg(t, 1.4, 2.4), kn = seg(t, 5.4, 6.8), kg = seg(t, 10.3, 12.0, linear), gone = seg(t, 12.2, 12.6);
     const gy = lerp(PD_HEAD_Y, pdRow(5), kg), scan = y => t > 10.3 && t < 12.1 ? .45 * clamp01(1 - Math.abs(gy - y) / .45) : 0, io = seg(t, 13.2, 13.7);
@@ -3577,7 +3618,7 @@ const PD3_SCENES = [
     D.text(pdTop('iloc[0] → первая строка, Анна', seg(t, 13.4, 13.9), 'iloc'));
   } },
 
-{ title:'Имена едут вместе со строками', dur:16.5, poster:9.4,
+{ title:'Куда едет index', dur:16.5, poster:9.4,
   beats:[
     { t:.3, text:'Отсортируем заказы по цене — про сортировку подробно в следующем уроке. Строки переставились, и их имена уехали вместе с ними.', code:"s = df.sort_values('price')" },
     { t:5.6, text:'Теперь s.loc[101] — по-прежнему заказ Анны, где бы он ни стоял. А s.iloc[0] — тот, кто сейчас первый: заказ Олега, 103.', code:'s.loc[101]  → Анна     s.iloc[0]  → Олег' },
@@ -3601,11 +3642,11 @@ const PD3_SCENES = [
 
 { title:'Зачем это в ML', dur:15.5, poster:8.6,
   beats:[
-    { t:.3, text:'Перед обучением данные делят: на одной части модель учится, на другой — проверяется. Проще всего — по позиции: первые строки в train, остальные в test.', code:'train = df.iloc[:4];   test = df.iloc[4:]' },
-    { t:5.8, text:'Признаки выбирают по именам столбцов. Так код не сломается, даже если столбцы когда-нибудь поменяют местами.', code:"X_train = train.loc[:, ['price', 'quantity']]" },
+    { t:.3, text:'Перед обучением данные делят по позиции: первые строки идут в train, остальные — в test.', code:'train = df.iloc[:4];   test = df.iloc[4:]' },
+    { t:5.8, text:'Признаки выбирают по именам столбцов. Так код не сломается, даже если столбцы когда-нибудь поменяют местами.', code:"X_tr = train.loc[:, ['price', 'qty']]" },
     { t:10.6, text:'Правило простое: loc — когда знаешь имена, iloc — когда важен порядок. Перепутать их — частая причина тихих ошибок.' }],
   hud:t => t < 5.8 ? [['train', '(4, 5)'], ['test', '(1, 5)']] : [['X_train', '(4, 2)']],
-  frame:t => pdFrame(t, 15.5, { y:1.65, h:7.8 }),
+  frame:t => pdFrame(t, 15.5, { y:2.10, h:9.1 }),
   draw(t, D){
     const ks = seg(t, 1.4, 2.6), kx = seg(t, 6.4, 7.4), fin = seg(t, 11.0, 11.5), TD = -.45;
     pdTable(D, t, { idx:PD3_IDX, rowOff:r => [0, r === 4 ? TD * ks : 0, 0],
@@ -3633,7 +3674,7 @@ const PD3_META = [
           'У столбцов то же самое: имя, например прайс, и номер по порядку — у прайс это три.',
           'Лок ищет по именам: строка сто три, столбец прайс. На пересечении — триста.',
           'Ай-лок ищет по номерам: строка два, столбец три. Это та же самая ячейка — третья строка и четвёртый столбец, если считать с нуля.'],
-    terms:[['df.loc[строка, столбец]', 'по именам'], ['df.iloc[строка, столбец]', 'по номерам, с нуля'], ['index', 'имена строк'], ['df.columns', 'имена столбцов'], ["df.set_index('order_id')", 'сделать столбец именами строк']] },
+    terms:[['df.loc[r, c]', 'доступ по именам'], ['df.iloc[r, c]', 'доступ по номерам'], ['index · columns', 'имена строк и столбцов'], ['set_index()', 'столбец → index']] },
   { intro:'Как достать строку, столбец или кусок таблицы.',
     key:"loc[103] — строка, это Series. loc[:, 'price'] — столбец: «:» значит «все». Списки имён вырезают кусок — снова DataFrame.",
     keySay:'Главное. Одно имя в лок даёт строку — это сириес. Двоеточие значит «все», так берут целый столбец. А списки имён вырезают кусок таблицы.',
@@ -3656,7 +3697,7 @@ const PD3_META = [
           'А вот лок ноль здесь — ошибка кей эррор: имени ноль в индексе нет. Первая строка по порядку — это ай-лок ноль.'],
     terms:[["df.loc[104, 'price'] = 5000", 'записать значение'], ['df.loc[106] = [...]', 'новая строка'], ['KeyError', 'такого имени нет'], ['df.iloc[0]', 'первая строка по порядку']] },
   { intro:'Что происходит с index, когда строки меняют порядок.',
-    key:'После сортировки или фильтра имена едут вместе со строками: loc находит ту же запись, iloc — ту, что сейчас на этом месте. reset_index(drop=True) раздаёт новые имена 0 … n-1.',
+    key:'Имена едут вместе со строками: loc находит ту же запись, iloc — текущую позицию. reset_index(drop=True) нумерует заново.',
     keySay:'Главное. Имена строк едут вместе со строками. Лок находит ту же запись, где бы она ни стояла, а ай-лок — ту, что сейчас на этом месте. Ресет индекс раздаёт новые имена по порядку.',
     says:['Отсортируем заказы по цене — про сортировку подробно в следующем уроке. Строки переставились, и их имена уехали вместе с ними.',
           'Теперь лок сто один — по-прежнему заказ Анны, где бы он ни стоял. А ай-лок ноль — тот, кто сейчас первый: заказ Олега, сто три.',
@@ -3695,7 +3736,7 @@ PD_LESSONS.push({ short:'loc и iloc', title:'loc и iloc',
   intro:{ eyebrow:'Урок 3 · Pandas', title:'loc и iloc — адрес по имени и по номеру',
           text:'Как достать ячейку, строку, столбец или кусок таблицы, почему срезы в loc и iloc заканчиваются по-разному, как записать значение и не перепутать имя строки с её номером.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 3 Pandas готов', text:'У каждой строки есть имя — index — и номер по порядку. loc ищет по именам, iloc — по номерам. Пока таблицу не трогали, они совпадают, но после сортировки или фильтра loc и iloc находят уже разные строки. Поэтому и срезы разные: в loc правый край входит, в iloc — нет.', rule:'Запомни: loc — когда знаешь имена, iloc — когда важен порядок.' },
+  end:{ title:'Доступ: loc и iloc', text:'У каждой строки есть имя — index — и номер по порядку. loc ищет по именам, iloc — по номерам. Пока таблицу не трогали, они совпадают, но после сортировки или фильтра loc и iloc находят уже разные строки. Поэтому и срезы разные: в loc правый край входит, в iloc — нет.', rule:'Запомни: loc — когда знаешь имена, iloc — когда важен порядок.' },
   legend:[['#C9D6F7', 'index · имена строк'], ['#FFE9B8', 'номера по порядку'], ['#CDBDF3', 'текст · str'], ['#F4A766', 'целые · int64']],
   cheat:PD3_CHEAT, scenes:PD3_SCENES });
 
@@ -3705,23 +3746,23 @@ PD_LESSONS.push({ short:'loc и iloc', title:'loc и iloc',
 const PD_TRUE = 0x8DD3A8, PD_FALSE = 0xD5DAE3, PD_MASK_HEAD = 0x25804D;
 function pdMaskCell(D, x, y, z, v, o = {}){
   const p = o.p ?? 1; if (p <= .003) return;
-  D.box({ x, y, z, w:(o.w ?? 1.3) * p, h:.6 * p, d:.5 * p, color:v ? PD_TRUE : PD_FALSE, label:v ? 'True' : 'False',
-          labelColor:v ? '#1F6B40' : '#6B7385', labelSize:40, alpha:o.alpha ?? 1, glow:o.glow || 0, rx:o.rx || 0, shadow:false, round:.7 });
+  pdBox(D, { x, y, z, w:(o.w ?? 1.3) * p, h:.6 * p, d:.5 * p, color:v ? PD_TRUE : PD_FALSE, label:v ? 'True' : 'False',
+          labelColor:v ? '#1F6B40' : '#6B7385', alpha:o.alpha ?? 1, glow:o.glow || 0, rx:o.rx || 0, shadow:false, round:.7 });
 }
-const pdTxt = (text, a, x, y, kind = 'plain', z = 0) => ({ x, y, z, text, size:13, mono:true, alpha:a,
+const pdTxt = (text, a, x, y, kind = 'plain', z = 0) => ({ x, y:(y >= PD_HEAD_Y + .8) ? y + (pd6Wide() ? .13 : .28) : y, z, text, size:13, mono:true, alpha:a,
   color:kind === 'ok' ? GREEN_INK : kind === 'bad' ? '#FFFFFF' : kind === 'loc' ? '#FFFFFF' : C.ink,
   bg:kind === 'ok' ? PILL_OK : kind === 'bad' ? '#C0504A' : kind === 'loc' ? BLUE_INK : TAG });
 const PD4_GT = [false, true, false, true, false];
 const PD4_A1 = [false, true, false, false, true], PD4_B1 = [false, true, false, true, false], PD4_R1 = [false, true, false, false, false];
 const PD4_A2 = [true, false, false, false, true], PD4_B2 = [false, false, false, true, false], PD4_R2 = [true, false, false, true, true];
 const PD4_ISIN = [true, false, true, true, false], PD4_BETW = [true, true, false, false, true], PD4_NOT = [false, true, false, false, true];
-const PD4_XS3 = pdColX([0, 1, 3], PD_X0), PD4_MA = 1.95, PD4_MB = 3.2, PD4_MR = 4.55, PD4_MX = 4.75;
+const PD4_XS3 = pdColX([0, 1, 3], PD_X0), PD4_MA = 1.95, PD4_MB = 3.2, PD4_MR = 4.55, PD4_MX = 4.88;
 const PD4_P1 = [1, 3, 0, 4, 2], PD4_P2 = [3, 1, 4, 0, 2], PD4_P3 = [3, 1, 2, 4, 0];
 const PD4_S1 = [0, 1, null, 2, 3], PD4_S2 = [3, 1, null, 0, 2];
-const pd4Frame = (t, dur) => pdFrame(t, dur, { x:.6, w:10.8 });
+const pd4Frame = (t, dur) => pdFrame(t, dur, { x:.65, w:pd6Wide() ? 11.0 : 11.6 });
 
 const PD4_SCENES = [
-{ title:'Маска — столбец True и False', dur:16.5, poster:6.4,
+{ title:'Булева маска', dur:16.5, poster:6.4,
   beats:[
     { t:.3, text:'Сравним столбец с числом: price > 1000. Получается маска — столбец из True и False, по одному значению на каждую строку.', code:"df['price'] > 1000" },
     { t:5.6, text:'Маску кладут в квадратные скобки — и в таблице остаются только строки, где True.', code:"df[df['price'] > 1000]" },
@@ -3746,12 +3787,12 @@ const PD4_SCENES = [
     D.text(pdTxt('index: 1, 3 — номерки сохранились', seg(t, 11.0, 11.5), .6, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Несколько условий: & и |', dur:19, poster:8.2,
+{ title:'Условия: & и |', dur:19, poster:8.2,
   beats:[
-    { t:.3, text:'Условия соединяют знаками: & — «и», | — «или». Каждое условие берут в свои скобки.', code:"(df['city'] == 'Казань') & (df['price'] > 1000)" },
+    { t:.3, text:'Условия соединяют знаками: & — «и», | — «или». Каждое условие берут в свои скобки.', code:"(city == 'Казань') & (price > 1000)" },
     { t:5.0, text:'& оставляет строку, только если True в обеих масках. Подходит один заказ — Иван из Казани за 1200.', code:'A & B   # True, только если обе True' },
-    { t:9.8, text:'| — «или»: хватит одного True. Анна или заказ дороже 5000 — это уже три строки.', code:"(df['customer'] == 'Анна') | (df['price'] > 5000)" },
-    { t:14.4, text:'Без скобок Python сначала выполнит & и выдаст TypeError. А and и or с таблицами не работают вовсе — только & и |.', code:"df['city'] == 'Казань' & df['price'] > 1000   # TypeError" }],
+    { t:9.8, text:'| — «или»: хватит одного True. Анна или заказ дороже 5000 — это уже три строки.', code:"(cust == 'Анна') | (price > 5000)" },
+    { t:14.4, text:'Без скобок Python сначала выполнит & и выдаст TypeError. А and и or с таблицами не работают вовсе — только & и |.', code:"city == 'Казань' & price > 1000 # Err" }],
   hud:t => t < 9.8 ? [['A & B', t < 7.0 ? '…' : '1 строка']] : [['A | B', t < 12.6 ? '…' : '3 строки']],
   frame:t => pd4Frame(t, 19),
   draw(t, D){
@@ -3803,10 +3844,10 @@ const PD4_SCENES = [
     }
     D.text(pdTxt("['Москва', 'Сочи']", winK(t, 1.0, 5.6, .3, .3), PD_XS[1], PD_HEAD_Y + .86));
     D.text(pdTxt('450 ≤ price ≤ 1200 — края входят', winK(t, 6.4, 10.8, .3, .3), PD_XS[3] - .4, PD_HEAD_Y + .86));
-    D.text(pdTxt('~ : True ⇄ False', winK(t, 11.4, 16.5, .3, .1), PD4_MX - .3, PD_HEAD_Y + .86, 'ok'));
+    D.text(pdTxt('~ : True ⇄ False', winK(t, 11.4, 16.5, .3, .1), .65, PD_HEAD_Y + .86, 'ok'));
   } },
 
-{ title:'sort_values — порядок строк', dur:16.5, poster:12.8,
+{ title:'Сортировка строк', dur:16.5, poster:12.8,
   beats:[
     { t:.3, text:'sort_values(\'price\') ставит строки по возрастанию цены. Номерки едут вместе со строками.', code:"df.sort_values('price')" },
     { t:5.6, text:'ascending=False — наоборот: сначала самые дорогие.', code:"df.sort_values('price', ascending=False)" },
@@ -3831,11 +3872,11 @@ const PD4_SCENES = [
     });
   } },
 
-{ title:'Цепочка: фильтр → сортировка → топ', dur:17.5, poster:11.4,
+{ title:'Фильтр → топ строк', dur:17.5, poster:11.4,
   beats:[
     { t:.3, text:'Операции можно выстраивать цепочкой, шаг за шагом. Шаг первый — фильтр: только заказы дороже 400.', code:"df[df['price'] > 400]" },
-    { t:5.4, text:'Шаг второй — сортировка по убыванию цены. Сортируется уже отфильтрованная таблица.', code:"df[df['price'] > 400].sort_values('price', ascending=False)" },
-    { t:10.0, text:'Шаг третий — head(2): берём две первые строки. Это два самых дорогих заказа.', code:"df[df['price'] > 400].sort_values('price', ascending=False).head(2)" },
+    { t:5.4, text:'Шаг второй — сортировка по убыванию цены. Сортируется уже отфильтрованная таблица.', code:"df[m].sort_values('price')" },
+    { t:10.0, text:'Шаг третий — head(2): берём две первые строки. Это два самых дорогих заказа.', code:"df[m].sort_values('price').tail(2)" },
     { t:13.8, text:'То же самое короче — nlargest: два самых больших по цене. А nsmallest берёт самые маленькие.', code:"df.nlargest(2, 'price')   # Мария, Иван" }],
   hud:t => [['df.shape', t < 2.0 ? '(5, 5)' : t < 11.0 ? '(4, 5)' : '(2, 5)']],
   frame:t => pdFrame(t, 17.5),
@@ -3952,7 +3993,7 @@ PD_LESSONS.push({ short:'Фильтры и сортировка', title:'Фил�
   intro:{ eyebrow:'Урок 4 · Pandas', title:'Фильтры и сортировка — нужные строки в нужном порядке',
           text:'Как маска из True и False выбирает строки, как соединять условия через & и |, что умеют isin, between и ~, как сортировать по одному и двум столбцам и собирать всё в цепочку.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 4 Pandas готов', text:'Фильтр — это маска: сравнение даёт True или False для каждой строки, и в таблице остаются строки с True. Условия соединяют через & и |, каждое в своих скобках. Сортировка меняет порядок строк, а имена едут вместе с ними — поэтому после фильтра в index бывают дырки.', rule:'Запомни: df[(условие 1) & (условие 2)] — без скобок будет ошибка.' },
+  end:{ title:'Фильтры и сортировка', text:'Фильтр — это маска: сравнение даёт True или False для каждой строки, и в таблице остаются строки с True. Условия соединяют через & и |, каждое в своих скобках. Сортировка меняет порядок строк, а имена едут вместе с ними — поэтому после фильтра в index бывают дырки.', rule:'Запомни: df[(условие 1) & (условие 2)] — без скобок будет ошибка.' },
   legend:[['#8DD3A8', 'True'], ['#D5DAE3', 'False'], ['#25804D', 'маска'], ['#C9D6F7', 'index'], ['#F4A766', 'числа · int64']],
   cheat:PD4_CHEAT, scenes:PD4_SCENES });
 
@@ -3978,16 +4019,16 @@ const pd5Frame = (t, dur) => pdFrame(t, dur, { x:.35, w:10 });
 const pdFlip = (k, base, alt, extra = {}) => Object.assign(k >= .5 ? alt : base, { rx:Math.PI * 2 * k }, extra);
 function pd5Pills(D, list, a, kindOf){
   list.forEach((v, j) => { const bad = kindOf ? kindOf(v, j) : v > 0;
-    D.text({ x:PD5_XS[j], y:PD_HEAD_Y + .52, z:0, text:String(v), size:12, mono:true, color:bad ? '#B4573A' : GREEN_INK, bg:bad ? PILL_BAD : PILL_OK, alpha:a }); });
+    D.text({ x:PD5_XS[j], y:PD_HEAD_Y + .47, z:0, text:String(v), size:12, mono:true, color:bad ? '#B4573A' : GREEN_INK, bg:bad ? PILL_BAD : PILL_OK, alpha:a }); });
 }
 
 const PD5_SCENES = [
-{ title:'Найти пропуски: isna', dur:19, poster:7.6,
+{ title:'Поиск пропусков', dur:19, poster:7.6,
   beats:[
     { t:.3, text:'В этой таблице есть пропуски — NaN. Глазами их легко не заметить, особенно когда строк тысячи.', code:'df   # 5 строк, 3 пропуска' },
     { t:4.8, text:'isna() проверяет каждую ячейку и ставит True там, где пусто. Получается маска того же размера, что и таблица.', code:'df.isna()' },
     { t:9.6, text:'sum() складывает True по столбцам — это число пропусков в каждом. А mean() дал бы долю: 0.2, то есть пятая часть.', code:'df.isna().sum()   # 0, 1, 1, 1' },
-    { t:14.0, text:'Заметь: из-за NaN целые цены стали дробными — 450.0. NaN — это float, и числовой столбец подстраивается под него.', code:'df.dtypes   # price float64, quantity float64' }],
+    { t:14.0, text:'Заметь: из-за NaN целые цены стали дробными — 450.0. NaN — это float, и числовой столбец подстраивается под него.', code:'df.dtypes  # price, qty: float64' }],
   hud:t => t < 9.6 ? [['пропусков', '3']] : t < 14 ? [['isna().sum()', '0, 1, 1, 1']] : [['price', 'float64']],
   frame:t => pdFrame(t, 19),
   draw(t, D){
@@ -4001,19 +4042,19 @@ const PD5_SCENES = [
       headGlow:j => j >= 2 ? .35 * gf : 0, cellGlow:(r, j) => j >= 2 && PD5_COLS[j].v[r] !== null ? .25 * gf : 0 }));
     pdShadow(D, t);
     pd5Pills(D, PD5_NA, cnt);
-    ['str', 'str', 'float64', 'float64'].forEach((s, j) => D.text({ x:PD5_XS[j], y:PD_HEAD_Y + .52, z:0, text:s, size:12, mono:true, color:j >= 2 ? '#3F5FC4' : '#6B4FB8', bg:TAG, alpha:gf }));
+    ['str', 'str', 'float64', 'float64'].forEach((s, j) => D.text({ x:PD5_XS[j], y:PD_HEAD_Y + .47, z:0, text:s, size:12, mono:true, color:j >= 2 ? '#3F5FC4' : '#6B4FB8', bg:TAG, alpha:gf }));
     D.text(pdTxt('NaN — пропуск', winK(t, 1.4, 4.8, .3, .3), .2, PD_HEAD_Y + .86, 'bad'));
     D.text(pdTxt('True — там, где пусто', winK(t, 6.0, 9.8, .3, .3), .2, PD_HEAD_Y + .86, 'ok'));
     D.text(pdTxt('пропусков по столбцам', winK(t, 10.4, 14.2, .3, .3), .2, PD_HEAD_Y + .86));
     D.text(pdTxt('NaN — это float → 450 стало 450.0', gf, .2, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Выбросить или заполнить', dur:19, poster:12.4,
+{ title:'Удалить и заполнить', dur:19, poster:12.4,
   beats:[
     { t:.3, text:'Самое простое — dropna(): выбросить все строки, где есть хоть один NaN. Но тогда от пяти строк останется две.', code:'df.dropna()   # 2 строки из 5' },
     { t:5.2, text:'Можно выбросить только строки, где пусто в важном столбце: subset=[\'price\']. Уходит одна строка.', code:"df.dropna(subset=['price'])" },
-    { t:9.6, text:'Часто пропуски не выбрасывают, а заполняют: fillna. Город — словом «неизвестно», цену — медианой, 825.', code:"df.fillna({'city': 'неизвестно', 'price': df['price'].median()})" },
-    { t:14.4, text:'Почему медиана, а не среднее? Среднее цен — 1925: его тянет вверх заказ на 5600. Медиана, 825, выбросов не боится.', code:"df['price'].mean()   # 1925      df['price'].median()   # 825" }],
+    { t:9.6, text:'Часто пропуски не выбрасывают, а заполняют: fillna. Город — словом «неизвестно», цену — медианой, 825.', code:"df.fillna({'city': 'нет', 'price': m})" },
+    { t:14.4, text:'Почему медиана, а не среднее? Среднее цен — 1925: его тянет вверх заказ на 5600. Медиана, 825, выбросов не боится.', code:"s.mean() # 1925   s.median() # 825" }],
   hud:t => t < 5.2 ? [['df.shape', t < 2.0 ? '(5, 4)' : '(2, 4)']] : t < 9.6 ? [['df.shape', t < 7.0 ? '(5, 4)' : '(4, 4)']] : [['пропусков', t < 11.8 ? '3' : '1']],
   frame:t => pdFrame(t, 19),
   draw(t, D){
@@ -4035,14 +4076,14 @@ const PD5_SCENES = [
 { title:'Дубликаты', dur:17, poster:10.8,
   beats:[
     { t:.3, text:'Строки 0 и 4 совпадают целиком — это дубликат. Например, один и тот же заказ записали дважды.', code:'# строка 4 = строка 0' },
-    { t:4.6, text:'duplicated() даёт маску: True у повтора. Первая встреча считается оригиналом, поэтому у строки 0 — False.', code:'df.duplicated()   # False, False, False, False, True' },
+    { t:4.6, text:'duplicated() даёт маску: True у повтора. Первая встреча считается оригиналом, поэтому у строки 0 — False.', code:'df.duplicated()  # [..., True]' },
     { t:9.2, text:'Параметр keep=False помечает все копии сразу — удобно, чтобы посмотреть на них глазами.', code:'df[df.duplicated(keep=False)]' },
     { t:13.0, text:'А drop_duplicates() убирает повторы и оставляет первую встречу. Было пять строк — стало четыре.', code:'df = df.drop_duplicates()' }],
   hud:t => t < 13.6 ? [['дубликатов', '1']] : [['df.shape', t < 14.6 ? '(5, 4)' : '(4, 4)']],
   frame:t => pd5Frame(t, 17),
   draw(t, D){
     const g = winK(t, .8, 4.6, .3, .4), ka = seg(t, 9.6, 10.4), kb = seg(t, 13.4, 14.0), kd = seg(t, 14.4, 15.4);
-    pdTable(D, t, Object.assign({}, PD5_T, { rowOff:r => r === 4 ? [0, -.9 * kd, 0] : [0, 0, 0], rowAlpha:r => r === 4 ? 1 - kd : 1,
+    pdTable(D, t, Object.assign({}, PD5_T, { rowOff:r => r === 4 ? [0, -.45 * kd, 0] : [0, 0, 0], rowAlpha:r => r === 4 ? 1 - clamp01(kd * 1.65) : 1,
       cellGlow:(r, j) => r === 0 || r === 4 ? .3 * g + .25 * winK(t, 10.2, 13.2, .3, .3) * (r === 0 ? 1 : 0) : 0, idxGlow:r => r === 0 || r === 4 ? .4 * g : 0 }));
     pdShadow(D, t);
     const la = g, lx = PD5_IDX - .5;
@@ -4053,7 +4094,7 @@ const PD5_SCENES = [
     for (let r = 0; r < 5; r++){
       const fa = seg(t, 9.6 + r * .08, 10.3 + r * .08), fb = seg(t, 13.4 + r * .08, 14.0 + r * .08);
       const v = fa >= .5 && fb < .5 ? PD5_DUPALL[r] : PD5_DUP[r];
-      pdMaskCell(D, PD5_MX, pdRow(r) + (r === 4 ? -.9 * kd : 0), 0, v, { w:1.2, p:seg(t, 5.2 + r * .2, 5.6 + r * .2, backOut), rx:Math.PI * 2 * (fa + fb), alpha:r === 4 ? 1 - kd : 1 });
+      pdMaskCell(D, PD5_MX, pdRow(r) + (r === 4 ? -.45 * kd : 0), 0, v, { w:1.2, p:seg(t, 5.2 + r * .2, 5.6 + r * .2, backOut), rx:Math.PI * 2 * (fa + fb), alpha:r === 4 ? 1 - clamp01(kd * 1.65) : 1 });
     }
     D.text(pdTxt('строка 4 = строка 0', winK(t, 1.2, 4.8, .3, .3), .2, PD_HEAD_Y + .86, 'bad'));
     D.text(pdTxt('первая встреча — оригинал', winK(t, 6.4, 9.4, .3, .3), .2, PD_HEAD_Y + .86));
@@ -4064,9 +4105,9 @@ const PD5_SCENES = [
 { title:'Неправильные типы', dur:18.5, poster:11.8,
   beats:[
     { t:.3, text:'Бывает, что числа прочитались как текст — например, в одной ячейке написано «нет». Тогда весь столбец price — str.', code:"df['price'].dtype   # str" },
-    { t:4.8, text:'С текстом не посчитаешь: \'450\' + \'1200\' — это склейка, \'4501200\'. А astype(int) споткнётся о «нет» и выдаст ValueError.', code:"df['price'].astype(int)   # ValueError: 'нет'" },
-    { t:10.0, text:'pd.to_numeric с errors=\'coerce\' превращает в числа всё, что может, а остальное — в NaN. Столбец становится float64.', code:"df['price'] = pd.to_numeric(df['price'], errors='coerce')" },
-    { t:14.4, text:'С датами так же: pd.to_datetime превращает текст в datetime64. Подробно о датах — в уроке 7.', code:"df['order_date'] = pd.to_datetime(df['order_date'])" }],
+    { t:4.8, text:'С текстом не посчитаешь: \'450\' + \'1200\' — это склейка, \'4501200\'. А astype(int) споткнётся о «нет» и выдаст ValueError.', code:"df['price'].astype(int) # ValueError" },
+    { t:10.0, text:'pd.to_numeric с errors=\'coerce\' превращает в числа всё, что может, а остальное — в NaN. Столбец становится float64.', code:"pd.to_numeric(s, errors='coerce')" },
+    { t:14.4, text:'С датами так же: pd.to_datetime превращает текст в datetime64. Подробно о датах — в уроке 7.', code:"pd.to_datetime(df['order_date'])" }],
   hud:t => [['price', t < 10.8 ? 'str' : 'float64'], ['order_date', t < 15.2 ? 'str' : 'datetime64']],
   frame:t => pdFrame(t, 18.5, { x:.3 }),
   draw(t, D){
@@ -4089,18 +4130,18 @@ const PD5_SCENES = [
       if (mp > .003) pdCell(D, CX, 2.6, .4, 1.7 * mp, '4501200', PD_TYPE_C.str, { h:.6 * mp, d:.5 * mp, alpha:ca, glow:.2 });
       D.text({ x:CX, y:3.3, z:.4, text:"'450' + '1200'", size:12, mono:true, color:C.ink, bg:TAG, alpha:seg(t, 6.6, 7.1) * ca });
     }
-    D.text({ x:PD5_TXS[1], y:PD_HEAD_Y + .52, z:0, text:t < 10.8 ? 'str' : 'float64', size:12, mono:true, color:t < 10.8 ? '#B4573A' : '#3F5FC4', bg:t < 10.8 ? PILL_BAD : TAG, alpha:seg(t, 1.0, 1.5) });
-    D.text({ x:PD5_TXS[2], y:PD_HEAD_Y + .52, z:0, text:t < 15.2 ? 'str' : 'datetime64', size:12, mono:true, color:t < 15.2 ? '#6B4FB8' : '#1E7F72', bg:TAG, alpha:seg(t, 1.2, 1.7) });
+    D.text({ x:PD5_TXS[1], y:PD_HEAD_Y + .47, z:0, text:t < 10.8 ? 'str' : 'float64', size:12, mono:true, color:t < 10.8 ? '#B4573A' : '#3F5FC4', bg:t < 10.8 ? PILL_BAD : TAG, alpha:seg(t, 1.0, 1.5) });
+    D.text({ x:PD5_TXS[2], y:PD_HEAD_Y + .47, z:0, text:t < 15.2 ? 'str' : 'datetime64', size:12, mono:true, color:t < 15.2 ? '#6B4FB8' : '#1E7F72', bg:TAG, alpha:seg(t, 1.2, 1.7) });
     D.text(pdTxt('astype(int) → ValueError', winK(t, 7.8, 10.2, .2, .3), .2, PD_HEAD_Y + .86, 'bad'));
     D.text(pdTxt("errors='coerce': «нет» → NaN", winK(t, 11.0, 14.4, .3, .3), .2, PD_HEAD_Y + .86, 'ok'));
   } },
 
 { title:'Ловушки NaN', dur:20.5, poster:13.0,
   beats:[
-    { t:.3, text:'Ловушка первая: NaN не равен даже самому себе. Поэтому == np.nan всегда даёт False — пропуски ищут только через isna().', code:"df['city'] == np.nan   # все False!   →   df['city'].isna()" },
+    { t:.3, text:'Ловушка первая: NaN не равен даже самому себе. Поэтому == np.nan всегда даёт False — пропуски ищут только через isna().', code:"s == np.nan # False!  →  s.isna()" },
     { t:5.6, text:'Ловушка вторая: mean() и sum() молча пропускают NaN. Среднее цен считается по четырём числам, а не по пяти.', code:"df['price'].count()   # 4 из 5" },
-    { t:10.4, text:'Ловушка третья — две скобки подряд. df[маска][\'price\'] = 1000 меняет временную копию, а таблица остаётся прежней. pandas 3 предупредит: ChainedAssignmentError.', code:"df[df['price'] > 1000]['price'] = 1000   # не работает" },
-    { t:15.6, text:'Правильно — одним loc: строки по маске, столбец по имени. Тогда меняется сама таблица.', code:"df.loc[df['price'] > 1000, 'price'] = 1000" }],
+    { t:10.4, text:'Две скобки подряд df[маска][\'price\'] = 1000 меняют копию, а не таблицу — это ChainedAssignmentError.', code:"df[m]['price'] = 1000  # копия!" },
+    { t:15.6, text:'Правильно — одним loc: строки по маске, столбец по имени. Тогда меняется сама таблица.', code:"df.loc[m, 'price'] = 1000" }],
   hud:t => t < 5.6 ? [['== np.nan', '0 True']] : t < 10.4 ? [['count', '4'], ['len', '5']] : [["df['price']", t < 16.8 ? 'без изменений' : 'изменён']],
   frame:t => pd5Frame(t, 20.5),
   draw(t, D){
@@ -4109,7 +4150,7 @@ const PD5_SCENES = [
     const big = r => r === 1 || r === 3;
     pdTable(D, t, Object.assign({}, PD5_T, {
       cell:(r, j) => j === 2 && big(r) ? pdFlip(fo, { color:mixHex(PD_TYPE_C.float, PD_TINT, same) }, { label:'1000.0' }) : null,
-      rowAlpha:r => (r === 2 ? 1 - .5 * gp : 1) * (1 - .6 * gc), idxAlpha:1 - .6 * gc, cellGlow:(r, j) => j === 2 && r !== 2 ? .3 * gp + (big(r) ? .35 * winK(t, 16.6, 20.5, .3, .1) : 0) : 0,
+      rowAlpha:r => (r === 2 ? 1 - .5 * gp : 1) * (1 - .78 * gc), idxAlpha:1 - .78 * gc, cellGlow:(r, j) => j === 2 && r !== 2 ? .3 * gp + (big(r) ? .35 * winK(t, 16.6, 20.5, .3, .1) : 0) : 0,
       idxGlow:r => big(r) ? .3 * winK(t, 11.0, 15.4, .3, .3) : 0 }));
     pdShadow(D, t);
     const hp = seg(t, 1.0, 1.4, backOut);
@@ -4137,9 +4178,9 @@ const PD5_SCENES = [
 
 { title:'Зачем это в ML', dur:18, poster:10.2,
   beats:[
-    { t:.3, text:'Модели не умеют работать с NaN: model.fit на такой таблице просто упадёт с ошибкой «Input contains NaN».', code:'model.fit(X, y)   # ValueError: Input X contains NaN' },
-    { t:5.4, text:'Поэтому перед обучением — уборка: убрать дубликаты, проверить типы, заполнить пропуски. И проверить: isna().sum() везде ноль.', code:'df = df.drop_duplicates()   df = df.fillna({...})   df.isna().sum()' },
-    { t:10.8, text:'Теперь fit проходит. Одна тонкость: чем заполнять, считают только по train — например, медиану. Потом ей же заполняют test, иначе данные теста «утекают» в обучение.', code:"med = train['price'].median();   test['price'] = test['price'].fillna(med)" }],
+    { t:.3, text:'Модели не умеют работать с NaN: model.fit на такой таблице просто упадёт с ошибкой «Input contains NaN».', code:'model.fit(X, y)  # ValueError: NaN' },
+    { t:5.4, text:'Поэтому перед обучением — уборка: убрать дубликаты, проверить типы, заполнить пропуски. И проверить: isna().sum() везде ноль.', code:'df = df.drop_duplicates().fillna(d)' },
+    { t:10.8, text:'Теперь fit работает. Медиану для заполнения считают только по train и ею же заполняют test — без утечки.', code:"med = tr['price'].median()" }],
   hud:t => t < 5.4 ? [['NaN', '3'], ['дубликатов', '1']] : t < 10.8 ? [['NaN', t < 9.2 ? '3' : '0'], ['df.shape', t < 6.6 ? '(5, 4)' : '(4, 4)']] : [['model.fit', '✓']],
   frame:t => pdFrame(t, 18, { x:.6, w:10.6 }),
   draw(t, D){
@@ -4151,13 +4192,13 @@ const PD5_SCENES = [
                    : r === 3 && j === 3 ? pdFlip(f3, {}, { label:'2.0', color:PD_TYPE_C.float, nan:false }) : null,
       cellGlow:(r, j) => (r === 1 && j === 1) || (r === 2 && j === 2) || (r === 3 && j === 3) ? .35 * winK(t, 8.6, 12.0, .3, .4) + .3 * winK(t, 1.2, 4.6, .3, .3) : 0 }));
     pdShadow(D, t);
-    if (mb > .003) D.box({ x:4.5 + sh, y:2.0, z:0, w:1.05 * mb, h:1.2 * mb, d:1.0 * mb, color:mixHex(mixHex(GLASS, 0xEE827A, err), 0x86CFA2, ok), alpha:.7, label:'model', labelColor:'#27304A', labelSize:34, round:.4, shadow:false, glow:.3 * hop(seg(t, 10.4, 11.4)) });
+    if (mb > .003) pdBox(D, { x:4.5 + sh, y:2.0, z:0, w:1.05 * mb, h:1.2 * mb, d:1.0 * mb, color:mixHex(mixHex(GLASS, 0xEE827A, err), 0x86CFA2, ok), alpha:.7, label:'model', labelColor:'#27304A', textSize:12, round:.4, shadow:false, glow:.3 * hop(seg(t, 10.4, 11.4)) });
     D.arrow({ a:[3.42, 2.0, .3], b:[3.92, 2.0, .3], color:ok > .5 ? GREEN_INK : err > .3 ? '#C0504A' : C.axis, alpha:seg(t, 1.2, 1.6) });
     pd5Pills(D, [0, 0, 0, 0], seg(t, 9.6, 10.1));
     const X = [-2.3, .5, 3.3], L = ['1 · дубликаты', '2 · типы', '3 · пропуски'], st = [[5.6, 7.0], [7.0, 8.0], [8.0, 9.6]];
     for (let i = 0; i < 3; i++){
       const on = t >= st[i][0] && t < st[i][1], done = t >= st[i][1];
-      D.text({ x:X[i], y:PD_HEAD_Y + .86, z:0, text:(done ? '✓ ' : '') + L[i], size:13, mono:true, color:on ? '#FFFFFF' : done ? GREEN_INK : C.muted, bg:on ? BLUE_INK : done ? PILL_OK : TAG, alpha:winK(t, 5.6, 10.8, .3, .3) });
+      D.text({ x:X[i], y:PD_HEAD_Y + (pd6Wide() ? .99 : 1.14), z:0, text:(done ? '✓ ' : '') + L[i], size:13, mono:true, color:on ? '#FFFFFF' : done ? GREEN_INK : C.muted, bg:on ? BLUE_INK : done ? PILL_OK : TAG, alpha:winK(t, 5.6, 10.8, .3, .3) });
     }
     D.text(pdTxt('ValueError: Input X contains NaN', err, .5, PD_HEAD_Y + .86, 'bad'));
     D.text(pdTxt('median — по train, им же заполняем test', seg(t, 12.4, 12.9), .5, PD_HEAD_Y + .86, 'loc'));
@@ -4239,7 +4280,7 @@ PD_LESSONS.push({ short:'Очистка данных', title:'Очистка д�
   intro:{ eyebrow:'Урок 5 · Pandas', title:'Очистка данных — пропуски, дубликаты и типы',
           text:'Как найти пропуски и решить, выбросить их или заполнить, как убрать дубликаты, починить числа, прочитанные как текст, и не попасть в тихие ловушки NaN.',
           meta:'6 сцен · около 5 минут в спокойном темпе' },
-  end:{ title:'Урок 5 Pandas готов', text:'Реальные данные почти всегда грязные: пропуски, повторы, числа, записанные текстом. Сначала находим проблему, потом решаем — выбросить или заполнить. Пропуски в числах обычно заполняют медианой, и считают её только по train, чтобы test не подсказывал модели ответы.', rule:'Запомни: с NaN модель не обучится — чистка всегда идёт до обучения.' },
+  end:{ title:'Очистка таблицы', text:'Реальные данные почти всегда грязные: пропуски, повторы, числа, записанные текстом. Сначала находим проблему, потом решаем — выбросить или заполнить. Пропуски в числах обычно заполняют медианой, и считают её только по train, чтобы test не подсказывал модели ответы.', rule:'Запомни: с NaN модель не обучится — чистка всегда идёт до обучения.' },
   legend:[['#E6E9EF', 'NaN · пропуск'], ['#86A8F0', 'дробные · float64'], ['#CDBDF3', 'текст · str'], ['#8DD3A8', 'True'], ['#D5DAE3', 'False']],
   cheat:PD5_CHEAT, scenes:PD5_SCENES });
 
@@ -4258,9 +4299,9 @@ const PD6_ONE = [[0, 1, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]];
 const PD6_NEW_C = 0x2F7D5B;
 
 const PD6_SCENES = [
-{ title:'Новый столбец из старых', dur:15, poster:7.4,
+{ title:'Новый столбец', dur:15, poster:7.4,
   beats:[
-    { t:.3, text:'Новый столбец создают присваиванием: в скобках — новое имя, справа — выражение из старых столбцов.', code:"df['total'] = df['price'] * df['quantity']" },
+    { t:.3, text:'Новый столбец создают присваиванием: в скобках — новое имя, справа — выражение из старых столбцов.', code:"df['total'] = df.price * df.qty" },
     { t:4.6, text:'Умножение идёт сразу по всем строкам — как с массивами NumPy, без всяких циклов.', code:'# 450 × 2,  1200 × 1,  300 × 3 …' },
     { t:9.4, text:'Можно и с числом: скидка 10% — умножить на 0.9. Имя total уже есть, поэтому столбец просто перезапишется.', code:"df['total'] = df['total'] * 0.9" }],
   hud:t => [['total', t < 10.2 ? 'int64' : 'float64'], ['df.shape', t < 1.4 ? '(5, 5)' : '(5, 6)']],
@@ -4285,10 +4326,10 @@ const PD6_SCENES = [
     D.text(pdTxt('имя есть → столбец перезаписан', seg(t, 10.4, 10.9), -.15, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'assign — признаки цепочкой', dur:15, poster:8.0,
+{ title:'Цепочка assign', dur:15, poster:8.0,
   beats:[
-    { t:.3, text:'assign делает то же самое, но возвращает новую таблицу — исходная не меняется. Удобно, когда признаков несколько.', code:"df.assign(total=df['price'] * df['quantity'])" },
-    { t:5.0, text:'Внутри assign можно сослаться на только что созданный столбец — через lambda. big — заказ дороже тысячи.', code:"df.assign(total=df['price'] * df['quantity'], big=lambda d: d['total'] > 1000)" },
+    { t:.3, text:'assign делает то же самое, но возвращает новую таблицу — исходная не меняется. Удобно, когда признаков несколько.', code:"df.assign(total=df.price * df.qty)" },
+    { t:5.0, text:'Внутри assign можно сослаться на только что созданный столбец — через lambda. big — заказ дороже тысячи.', code:"df.assign(big=lambda d: d.total>1000)" },
     { t:10.0, text:'Чтобы сохранить результат, его присваивают обратно: df = df.assign(...). Тогда новые столбцы становятся частью таблицы.', code:'df = df.assign(total=..., big=...)' }],
   hud:t => [['df.shape', t < 10.6 ? '(5, 4) — без изменений' : '(5, 6)']],
   frame:t => pdFrame(t, 15, { x:.4, w:10 }),
@@ -4305,15 +4346,15 @@ const PD6_SCENES = [
       pdHead(D, PD6_BIG_X, PD_HEAD_Y, gz, 1.1, 'big', { alpha:ga * g2, color:PD_MASK_HEAD, glow:gl });
       for (let r = 0; r < 5; r++) pdMaskCell(D, PD6_BIG_X, pdRow(r), gz, PD6_BIG[r], { w:1.1, alpha:ga * seg(t, 6.0 + r * .15, 6.4 + r * .15), glow:gl + .3 * hop(seg(t, 6.0 + r * .15, 6.8 + r * .15)) });
     }
-    D.text(pdTxt('новая таблица — df не изменился', winK(t, 1.8, 10.4, .3, .3), .4, PD_HEAD_Y + .86));
-    D.text(pdTxt('lambda d: d[\'total\'] > 1000', winK(t, 6.2, 10.0, .3, .3), PD6_BIG_X - .3, PD_HEAD_Y + .5, 'ok'));
+    D.text(pdTxt('новая таблица — df не изменился', winK(t, 1.8, 5.9, .3, .3), .4, PD_HEAD_Y + .86));
+    D.text(pdTxt("big = lambda d: d['total'] > 1000", winK(t, 6.1, 10.2, .3, .3), .4, PD_HEAD_Y + .86, 'ok'));
     D.text(pdTxt('df = df.assign(…) — сохранено', seg(t, 11.0, 11.5), .4, PD_HEAD_Y + .86, 'ok'));
   } },
 
-{ title:'map и replace — по словарю', dur:16, poster:4.8,
+{ title:'Словарь: map', dur:16, poster:4.8,
   beats:[
-    { t:.3, text:'map заменяет каждое значение по словарю: книги → 0, игры → 1, техника → 2.', code:"df['code'] = df['category'].map({'книги': 0, 'игры': 1, 'техника': 2})" },
-    { t:6.0, text:'Чего нет в словаре — станет NaN. Забыли «технику» — и у Марии пропуск, а весь столбец стал дробным.', code:"df['category'].map({'книги': 0, 'игры': 1})   # техника → NaN" },
+    { t:.3, text:'map заменяет каждое значение по словарю: книги → 0, игры → 1, техника → 2.', code:"df['category'].map({'книги': 0, ...})" },
+    { t:6.0, text:'Чего нет в словаре — станет NaN. Забыли «технику» — и у Марии пропуск, а весь столбец стал дробным.', code:"s.map({'книги': 0})  # остальное NaN" },
     { t:11.0, text:'replace мягче: меняет только то, что нашёл в словаре, а остальное оставляет как было.', code:"df['city'].replace({'Москва': 'Мск'})" }],
   hud:t => t < 6.0 ? [['code', 'int64']] : t < 11 ? [['code', 'float64 · 1 NaN']] : [['replace', '2 замены']],
   frame:t => pdFrame(t, 16, { x:.27, w:10 }),
@@ -4349,13 +4390,13 @@ const PD6_SCENES = [
     D.text(pdTxt('Казань и Сочи — без изменений', seg(t, 13.2, 13.7), .27, PD_HEAD_Y + .86, 'ok'));
   } },
 
-{ title:'pd.cut — числа в корзины', dur:16.5, poster:9.0,
+{ title:'Корзины: pd.cut', dur:16.5, poster:9.0,
   beats:[
-    { t:.3, text:'pd.cut режет числовую ось на интервалы — корзины — и даёт каждой имя: дёшево, средне, дорого.', code:"pd.cut(df['price'], bins=[0, 500, 1500, 10000], labels=['дёшево', 'средне', 'дорого'])" },
-    { t:5.4, text:'Каждая цена падает в свою корзину, и в новом столбце появляется её имя. Тип у такого столбца — category.', code:"df['level'] = pd.cut(df['price'], bins=..., labels=...)" },
-    { t:10.6, text:'Правый край корзины входит: 500 попало бы в «дёшево». А qcut режет по квантилям — так, чтобы в группах было примерно поровну строк.', code:"pd.qcut(df['price'], 2, labels=['ниже', 'выше'])" }],
+    { t:.3, text:'pd.cut режет числовую ось на интервалы — корзины — и даёт каждой имя: дёшево, средне, дорого.', code:"pd.cut(df['price'], [0, 500, 1500])" },
+    { t:5.4, text:'Каждая цена падает в свою корзину, и в новом столбце появляется её имя. Тип у такого столбца — category.', code:"df['level'] = pd.cut(s, bins, labels)" },
+    { t:10.6, text:'Правый край корзины входит: 500 попало бы в «дёшево». А qcut режет по квантилям — так, чтобы в группах было примерно поровну строк.', code:"pd.qcut(df['price'], q=2)" }],
   hud:t => t < 11.8 ? [['level', 'category']] : [['qcut', '3 + 2 строки']],
-  frame:t => pdFrame(t, 16.5, { x:-.1, w:10.2 }),
+  frame:t => pdFrame(t, 16.5, { x:0, w:pd6Wide() ? 10.4 : 11.4 }),
   draw(t, D){
     const za = seg(t, 1.0, 1.8), kq = seg(t, 12.0, 13.0), edge = winK(t, 10.8, 12.0, .3, .3);
     pdTable(D, t, { cols:[0, 3], xs:PD6_XS2, idxX:-4.61, cellGlow:(r, j) => j === 3 ? .35 * hop(seg(t, 5.8 + r * .4, 6.6 + r * .4)) : 0 });
@@ -4364,7 +4405,7 @@ const PD6_SCENES = [
     if (za > .01){
       for (const [a, b, name] of zones){
         const x0 = pd6nx(a), x1 = pd6nx(b);
-        D.box({ x:(x0 + x1) / 2, y:ZY, z:0, w:(x1 - x0 - .04) * za, h:.75, d:.4, color:PD6_LC[name], label:name, labelSize:30, labelColor:C.ink, shadow:false, round:.6, alpha:za, rx:Math.PI * 2 * kq });
+        pdBox(D, { x:(x0 + x1) / 2, y:ZY, z:0, w:(x1 - x0 - .04) * za, h:.75, d:.4, color:PD6_LC[name], label:name, textMono:false, textSize:11.5, labelColor:C.ink, shadow:false, round:.6, alpha:za, rx:Math.PI * 2 * kq });
       }
       for (const v of kq < .5 ? [0, 500, 1500, 6000] : [0, 800, 6000]) D.text({ x:pd6nx(v), y:ZY - .66, z:0, text:String(v), size:11, mono:true, color:v === 500 && edge > .3 ? '#FFFFFF' : C.muted, bg:v === 500 && edge > .3 ? BLUE_INK : undefined, alpha:za });
     }
@@ -4377,17 +4418,17 @@ const PD6_SCENES = [
       const lab = f < .5 ? PD6_LVL[r] : PD6_Q[r];
       pdCell(D, PD6_LVL_X, pdRow(r), 0, 1.4 * p, lab, PD6_LC[lab], { h:.6 * p, d:.5 * p, rx:Math.PI * 2 * f, glow:.25 * hop(seg(t, 6.6 + r * .4, 7.4 + r * .4)) });
     }
-    D.text(pdTxt('(0, 500]  ·  (500, 1500]  ·  (1500, 10000]', winK(t, 1.8, 5.4, .3, .3), 2.6, ZY + 1.3));
-    D.text(pdTxt('500 → «дёшево»: правый край входит', edge, 2.6, ZY + 1.3, 'loc'));
-    D.text(pdTxt('qcut: поровну строк в группах', seg(t, 12.6, 13.1), 2.6, ZY + 1.3, 'ok'));
+    D.text(pdTxt('(0, 500] · (500, 1500] · (1500, 10000]', winK(t, 1.8, 5.4, .3, .3), 0, PD_HEAD_Y + .86));
+    D.text(pdTxt('500 → «дёшево»: правый край входит', edge, 0, PD_HEAD_Y + .86, 'loc'));
+    D.text(pdTxt('qcut: поровну строк в группах', seg(t, 12.6, 13.1), 0, PD_HEAD_Y + .86, 'ok'));
   } },
 
 { title:'apply или векторно', dur:18, poster:11.4,
   beats:[
     { t:.3, text:'apply применяет функцию к каждому значению по очереди. Гибко — внутри может быть любая логика, — но это обычный цикл Python.', code:"df['price'].apply(lambda x: x * 2)" },
     { t:5.4, text:'Векторная операция делает то же самое сразу для всего столбца. Результат одинаковый.', code:"df['price'] * 2" },
-    { t:9.0, text:'На миллионе строк разница огромная: apply — около 0,4 секунды, умножение — около 0,002. Примерно в двести раз быстрее.', code:'# 1 000 000 строк:  apply ≈ 0.43 с,   * 2 ≈ 0.002 с' },
-    { t:13.6, text:'Правило: сначала ищи готовую операцию — арифметику, сравнения, map, cut, np.where. apply — когда ничего не подошло.', code:"np.where(df['price'] > 1000, 'дорого', 'обычно')" }],
+    { t:9.0, text:'На миллионе строк разница огромная: apply — около 0,4 секунды, умножение — около 0,002. Примерно в двести раз быстрее.', code:'# apply ≈ 0.43 с  vs  * 2 ≈ 0.002 с' },
+    { t:13.6, text:'Правило: сначала ищи готовую операцию — арифметику, сравнения, map, cut, np.where. apply — когда ничего не подошло.', code:"np.where(s > 1000, 'дорого', 'норм')" }],
   hud:t => t < 9.0 ? [['результат', 'одинаковый']] : [['быстрее', '≈ 200×']],
   frame:t => pdFrame(t, 18),
   draw(t, D){
@@ -4405,7 +4446,7 @@ const PD6_SCENES = [
     }
     if (cur >= 0 && cur < 5){ const r = Math.floor(cur); D.text({ x:LA - 1.15, y:pdRow(r), z:0, text:'→', size:18, weight:700, color:'#C0504A', alpha:winK(t, 1.2, 4.8, .1, .2) }); }
     D.shadow({ x0:-3.6, x1:1.0, z0:-.3, z1:.3, gy:-.5, hgt:.25, alpha:seg(t, .3, 1.0) });
-    const kb = seg(t, 9.4, 11.0), BX = 2.6, BX2 = 3.9, BASE = .0, HMAX = 3.4;
+    const kb = seg(t, 9.4, 11.0), BX = 2.6, BX2 = 3.9, BASE = .48, HMAX = 2.62;
     if (kb > .003){
       D.box({ x:BX, y:BASE + HMAX * kb / 2, z:0, w:.8, h:HMAX * kb, d:.6, color:0xEE827A, round:.6, shadow:false });
       D.box({ x:BX2, y:BASE + .04, z:0, w:.8, h:.08, d:.6, color:0x86CFA2, round:.6, shadow:false });
@@ -4413,7 +4454,7 @@ const PD6_SCENES = [
       D.text({ x:BX2, y:BASE + .45, z:0, text:'0.002 с', size:13, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 10.6, 11.0) });
       D.text({ x:BX, y:BASE - .4, z:0, text:'apply', size:12, mono:true, color:C.muted, alpha:kb });
       D.text({ x:BX2, y:BASE - .4, z:0, text:'* 2', size:12, mono:true, color:C.muted, alpha:kb });
-      D.text({ x:(BX + BX2) / 2, y:PD_HEAD_Y + .3, z:0, text:'1 000 000 строк', size:12, color:C.axis, bg:TAG, alpha:kb });
+      D.text({ x:(BX + BX2) / 2, y:PD_HEAD_Y + .45, z:0, text:'1 000 000 строк', size:12, color:C.axis, bg:TAG, alpha:kb });
     }
     D.text(pdTxt('по одной ячейке', winK(t, 1.2, 5.4, .3, .3), LA, PD_HEAD_Y + .86, 'bad'));
     D.text(pdTxt('весь столбец сразу', winK(t, 5.8, 9.0, .3, .3), LB, PD_HEAD_Y + .86, 'ok'));
@@ -4422,10 +4463,10 @@ const PD6_SCENES = [
 
 { title:'Зачем это в ML', dur:19, poster:12.6,
   beats:[
-    { t:.3, text:'Модель видит только числа. Текст вроде «книги» она не понимает — категории нужно закодировать.', code:"df['category']   # 'книги', 'игры', 'техника'" },
-    { t:4.8, text:'Коды 0, 1, 2 через map — быстро, но модель решит, что «техника» больше «книг», хотя порядка тут нет.', code:"df['category'].map({'книги': 0, 'игры': 1, 'техника': 2})" },
-    { t:9.6, text:'Честнее — get_dummies: по столбцу на каждую категорию и единица там, где совпало. Это называют one-hot.', code:"pd.get_dummies(df['category'], dtype=int)" },
-    { t:14.6, text:'Признаки — это всё, что ты даёшь модели. Хороший признак — total, корзина цены, one-hot категории — часто важнее, чем выбор самой модели.' }],
+    { t:.3, text:'Модель видит только числа. Текст вроде «книги» она не понимает — категории нужно закодировать.', code:"df['category']  # 'книги', 'игры'" },
+    { t:4.8, text:'Коды 0, 1, 2 через map — быстро, но модель решит, что «техника» больше «книг», хотя порядка тут нет.', code:"s.map({'книги': 0, 'игры': 1, ...})" },
+    { t:9.6, text:'Честнее — get_dummies: по столбцу на каждую категорию и единица там, где совпало. Это называют one-hot.', code:"pd.get_dummies(s, dtype=int)" },
+    { t:14.6, text:'Хорошие признаки — сумма, корзина цены, one-hot категории — часто важнее выбора самой модели.' }],
   hud:t => t < 9.6 ? [['category', 'str']] : [['новых столбцов', '3']],
   frame:t => pdFrame(t, 19, { x:-.4, w:9.6 }),
   draw(t, D){
@@ -4522,7 +4563,7 @@ PD_LESSONS.push({ short:'Новые признаки', title:'Новые при�
   intro:{ eyebrow:'Урок 6 · Pandas', title:'Новые признаки — что модель увидит',
           text:'Как собрать новый столбец из старых, добавить признаки цепочкой через assign, заменить значения по словарю, разложить числа по корзинам, почему apply медленный и как превратить категории в числа для модели.',
           meta:'6 сцен · около 5 минут в спокойном темпе' },
-  end:{ title:'Урок 6 Pandas готов', text:'Модель видит только те столбцы, которые ты ей дал, поэтому хороший признак часто важнее выбора модели. Новые признаки собирают из старых столбцов векторными операциями — сразу для всех строк, — а apply оставляют на крайний случай. Категории превращают в числа через one-hot, чтобы модель не придумала порядок, которого нет.', rule:'Запомни: считай векторно, а текстовые категории кодируй через get_dummies.' },
+  end:{ title:'Новые признаки', text:'Хороший признак часто важнее выбора модели. Новые столбцы считают векторно сразу для всех строк, оставляя apply на крайний случай, а категории кодируют через one-hot без ложного порядка.', rule:'Запомни: считай векторно, а текстовые категории кодируй через get_dummies.' },
   legend:[['#2F7D5B', 'новый столбец'], ['#F4A766', 'целые · int64'], ['#86A8F0', 'дробные · float64'], ['#8DD3A8', 'True · 1'], ['#D5DAE3', 'False · 0']],
   cheat:PD6_CHEAT, scenes:PD6_SCENES });
 
@@ -4561,7 +4602,7 @@ function pd7Cal(D, t, o = {}){
   PD7_ORD.forEach(([d, k], r) => {
     const q = seg(t, (o.b0 ?? 1.2) + r * .3, (o.b0 ?? 1.2) + .6 + r * .3); if (q <= .003) return;
     const dz = o.blockOff ? o.blockOff(r) : [0, 0, 0];
-    D.box({ x:pd7X(d) + dz[0], y:1.255 + PD7_CY + k * .6 + (1 - q) * 2.5 + dz[1], z:dz[2], w:.82, h:.55, d:.6, color:o.blockColor ? o.blockColor(r) : PD_TYPE_C.str, label:PD7_TITLE[r], labelSize:30,
+    pdBox(D, { x:pd7X(d) + dz[0], y:1.255 + PD7_CY + k * .6 + (1 - q) * 2.5 + dz[1], z:dz[2], w:.82, h:.55, d:.6, color:o.blockColor ? o.blockColor(r) : PD_TYPE_C.str, label:PD7_TITLE[r], textMono:false, textSize:11,
             alpha:ta * q * (1 - .55 * dim(d)), glow:o.blockGlow ? o.blockGlow(r) : 0, shadow:false, round:.6 });
   });
 }
@@ -4569,10 +4610,10 @@ function pd7Cal(D, t, o = {}){
 const PD7_SCENES = [
 { title:'.str — чистим текст', dur:18.5, poster:10.6,
   beats:[
-    { t:.3, text:'Текст в данных часто грязный: лишние пробелы, разный регистр. Для pandas «анна» с пробелами и «Анна» — разные значения.', code:"df['customer'].nunique()   # 5, а людей четверо" },
-    { t:5.2, text:'.str открывает строковые методы сразу для всего столбца. strip() срезает пробелы по краям.', code:"df['customer'] = df['customer'].str.strip()" },
-    { t:9.6, text:'А title() делает первую букву заглавной, остальные — строчными. Теперь обе Анны одинаковые, и уникальных имён четыре.', code:"df['customer'] = df['customer'].str.title()   # nunique → 4" },
-    { t:14.4, text:'Методы можно сцеплять: .str.strip().str.lower() — частое начало чистки любого текстового столбца. Главное — одинаково для всех строк.', code:"df['customer'].str.strip().str.lower()" }],
+    { t:.3, text:'Текст в данных часто грязный: лишние пробелы, разный регистр. Для pandas «анна» с пробелами и «Анна» — разные значения.', code:"df['customer'].nunique()  # 5 != 4" },
+    { t:5.2, text:'.str открывает строковые методы сразу для всего столбца. strip() срезает пробелы по краям.', code:"s = df['customer'].str.strip()" },
+    { t:9.6, text:'А title() делает первую букву заглавной, остальные — строчными. Теперь обе Анны одинаковые, и уникальных имён четыре.', code:"s = s.str.title()  # nunique → 4" },
+    { t:14.4, text:'Методы сцепляют в цепочку: .str.strip().str.lower() приводит все строки к единому виду.', code:"df['customer'].str.strip().str.lower()" }],
   hud:t => [['nunique', t < 10.6 ? '5' : '4']],
   frame:t => pdFrame(t, 18.5),
   draw(t, D){
@@ -4597,8 +4638,8 @@ const PD7_SCENES = [
 { title:'contains и split', dur:15, poster:8.2,
   beats:[
     { t:.3, text:'str.contains ищет кусочек текста в каждой строке и даёт маску — например, все адреса на gmail.', code:"df['email'].str.contains('gmail')" },
-    { t:5.0, text:'split режет строку по символу @: слева — имя, справа — домен. .str[1] берёт вторую часть — получаем новый столбец.', code:"df['domain'] = df['email'].str.split('@').str[1]" },
-    { t:10.0, text:'С новым столбцом можно сразу работать: value_counts показывает, какие почты популярнее. Признак для модели готов.', code:"df['domain'].value_counts()   # mail.ru 2, gmail.com 2, yandex.ru 1" }],
+    { t:5.0, text:'split режет строку по символу @: слева — имя, справа — домен. .str[1] берёт вторую часть — получаем новый столбец.', code:"df['email'].str.split('@').str[1]" },
+    { t:10.0, text:'С новым столбцом можно сразу работать: value_counts показывает, какие почты популярнее. Признак для модели готов.', code:"df['domain'].value_counts()" }],
   hud:t => t < 5.0 ? [['gmail', '2 строки']] : [['domain', t < 10 ? 'str' : '3 разных']],
   frame:t => pdFrame(t, 15, { x:-.6, w:10.4 }),
   draw(t, D){
@@ -4613,8 +4654,8 @@ const PD7_SCENES = [
     for (let r = 0; r < 5; r++){
       const k = seg(t, 5.8 + r * .35, 7.0 + r * .35), y = pdRow(r), [nm] = PD7_EM[r].split('@');
       if (k > 0 && k < 1){
-        pdCell(D, PD7_X2[1] - .6, y + .5 * k, .6 * k, 1.2, nm, PD_TYPE_C.str, { alpha:(1 - k) * .8 });
-        pdCell(D, lerp(PD7_X2[1] + .55, PD7_DX2, k), y + hop(k) * .5, .7 * hop(k), 1.4, PD7_DOM[r], PD_TYPE_C.str, { alpha:.95 });
+        pdCell(D, PD7_X2[1] - .6, y + .65 * k, .6 * k, 1.2, '', PD_TYPE_C.str, { alpha:(1 - k) * .75 });
+        pdCell(D, lerp(PD7_X2[1] + .55, PD7_DX2, k), y + hop(k) * .5, .7 * hop(k), 1.4, PD7_DOM[r], PD_TYPE_C.str, { alpha:.95, labelAlpha:seg(k, .55, .85) });
       }
       if (k >= 1) pdCell(D, PD7_DX2, y, 0, 1.6, PD7_DOM[r], PD_TYPE_C.str, { glow:gg * (PD7_DOM[r] === 'yandex.ru' ? .1 : .35) });
     }
@@ -4623,11 +4664,11 @@ const PD7_SCENES = [
     D.text(pdTxt('mail.ru 2 · gmail.com 2 · yandex.ru 1', seg(t, 10.4, 10.9), -.6, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Настоящая дата и её части', dur:15, poster:8.4,
+{ title:'Тип даты и .dt', dur:15, poster:8.4,
   beats:[
-    { t:.3, text:'Дата из CSV — просто текст. pd.to_datetime превращает её в настоящую дату — тип datetime64.', code:"df['order_date'] = pd.to_datetime(df['order_date'])" },
+    { t:.3, text:'Дата из CSV — просто текст. pd.to_datetime превращает её в настоящую дату — тип datetime64.', code:"pd.to_datetime(df['order_date'])" },
     { t:5.0, text:'У настоящей даты есть части. .dt достаёт их сразу для всего столбца: год, месяц и день.', code:"df['month'] = df['order_date'].dt.month" },
-    { t:10.0, text:'Части даты — обычные целые числа: их можно сравнивать, группировать по ним и подавать в модель.', code:"df['order_date'].dt.month == 3   # все заказы — март" }],
+    { t:10.0, text:'Части даты — обычные целые числа: их можно сравнивать, группировать по ним и подавать в модель.', code:"df['order_date'].dt.month == 3" }],
   hud:t => [['order_date', t < 1.7 ? 'str' : 'datetime64']],
   frame:t => pdFrame(t, 15, { x:-.6, w:9.6 }),
   draw(t, D){
@@ -4650,13 +4691,13 @@ const PD7_SCENES = [
     D.text(pdTxt('month == 3 → все True', gn, -.6, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Календарь: дни недели', dur:15, poster:8.0,
+{ title:'Дни недели', dur:15, poster:8.0,
   beats:[
-    { t:.3, text:'Разложим заказы по календарю. dayofweek даёт номер дня недели: 0 — понедельник, 6 — воскресенье.', code:"df['order_date'].dt.dayofweek   # 0, 0, 3, 5, 6" },
-    { t:5.4, text:'Отсюда признак «выходной»: dayofweek >= 5. Суббота и воскресенье — True.', code:"df['weekend'] = df['order_date'].dt.dayofweek >= 5" },
+    { t:.3, text:'Разложим заказы по календарю. dayofweek даёт номер дня недели: 0 — понедельник, 6 — воскресенье.', code:"df['order_date'].dt.dayofweek" },
+    { t:5.4, text:'Отсюда признак «выходной»: dayofweek >= 5. Суббота и воскресенье — True.', code:"s.dt.dayofweek >= 5  # выходной" },
     { t:10.0, text:'Даты сравниваются как числа. Заказы начиная с 5 марта — обычная маска.', code:"df[df['order_date'] >= '2026-03-05']" }],
   hud:t => t < 5.4 ? [['dayofweek', '0, 0, 3, 5, 6']] : t < 10 ? [['weekend', '2 заказа']] : [['с 5 марта', '3 заказа']],
-  frame:t => pdFrame(t, 15, { y:1.95, h:5.6 }),
+  frame:t => pdFrame(t, 15, { y:2.28, h:6.5 }),
   draw(t, D){
     const wk = seg(t, 5.8, 6.6), cut = seg(t, 10.4, 11.0);
     pd7Cal(D, t, { dow:seg(t, 2.6, 3.2), weekend:wk, dim:d => d < 5 ? cut : 0, blockGlow:r => (PD7_DAY[r] >= 7 ? .35 * winK(t, 6.4, 10.0, .3, .3) : 0) + (PD7_DAY[r] >= 5 ? .3 * winK(t, 11.0, 15, .3, .1) : 0) });
@@ -4670,8 +4711,8 @@ const PD7_SCENES = [
 
 { title:'Промежутки времени', dur:14.5, poster:8.6,
   beats:[
-    { t:.3, text:'Даты можно вычитать: доставка минус заказ — получается Timedelta, промежуток времени, например «2 days».', code:"df['delivery'] - df['order_date']   # 2 days, 4 days, …" },
-    { t:5.4, text:'.dt.days превращает промежуток в обычное число — готовый признак «сколько дней ехала посылка».', code:"df['days'] = (df['delivery'] - df['order_date']).dt.days" },
+    { t:.3, text:'Даты можно вычитать: доставка минус заказ — получается Timedelta, промежуток времени, например «2 days».', code:"df['delivery'] - df['order_date']" },
+    { t:5.4, text:'.dt.days превращает промежуток в обычное число — готовый признак «сколько дней ехала посылка».', code:"(df.delivery - df.order_date).dt.days" },
     { t:9.8, text:'К дате можно и прибавить срок: + pd.Timedelta(days=7) — дата ровно через неделю.', code:"df['order_date'] + pd.Timedelta(days=7)" }],
   hud:t => t < 5.8 ? [['разница', 'timedelta64']] : [['days', 'int64']],
   frame:t => pdFrame(t, 14.5, { x:-.1, w:10 }),
@@ -4685,8 +4726,8 @@ const PD7_SCENES = [
     for (let r = 0; r < 5; r++){
       const k = seg(t, 1.2 + r * .3, 2.4 + r * .3), y = pdRow(r);
       if (k > 0 && k < 1){
-        pdCell(D, lerp(PD7_X5[2], PD7_DAYS_X, k), y + hop(k) * .5, hop(k) * .7, 1.0, PD7_DEL[r].slice(5), PD_TYPE_C.date, { alpha:1 - seg(k, .7, 1) });
-        pdCell(D, lerp(PD7_X5[1], PD7_DAYS_X, k), y + hop(k) * .3, hop(k) * .4, 1.0, PD7_DATES[r].slice(5), PD_TYPE_C.date, { alpha:1 - seg(k, .7, 1) });
+        pdCell(D, lerp(PD7_X5[2], PD7_DAYS_X, k), y + hop(k) * .5, hop(k) * .7, 1.0, '', PD_TYPE_C.date, { alpha:1 - seg(k, .7, 1) });
+        pdCell(D, lerp(PD7_X5[1], PD7_DAYS_X, k), y + hop(k) * .3, hop(k) * .4, 1.0, '', PD_TYPE_C.date, { alpha:1 - seg(k, .7, 1) });
       }
       const p = seg(t, 2.2 + r * .3, 2.7 + r * .3, backOut);
       if (p > .003) pdCell(D, PD7_DAYS_X, y, 0, 1.0 * p, kf(r) < .5 ? `${PD7_DD[r]} days` : String(PD7_DD[r]), kf(r) < .5 ? PD7_TD_C : PD_TYPE_C.int,
@@ -4703,11 +4744,11 @@ const PD7_SCENES = [
 
 { title:'Зачем это в ML', dur:15.5, poster:9.6,
   beats:[
-    { t:.3, text:'Сама дата модели почти ничего не говорит. Ей нужны признаки из даты: месяц, день недели, выходной, сколько дней прошло.', code:"df['month'], df['dayofweek'], df['weekend'], df['days']" },
-    { t:5.4, text:'Если данные идут во времени, train и test делят по дате: учимся на прошлом, проверяем на будущем.', code:"train = df[df['order_date'] < '2026-03-07'];   test = df[df['order_date'] >= '2026-03-07']" },
-    { t:10.4, text:'Перемешивать такие данные нельзя: модель подсмотрит будущее и на проверке покажется умнее, чем есть на самом деле.', code:'# train_test_split(shuffle=True) — не для временных данных' }],
+    { t:.3, text:'Сама дата модели почти ничего не говорит. Ей нужны признаки из даты: месяц, день недели, выходной, сколько дней прошло.', code:"s.dt.month, s.dt.dayofweek, days" },
+    { t:5.4, text:'Если данные идут во времени, train и test делят по дате: учимся на прошлом, проверяем на будущем.', code:"train = df[df.date < '2026-03-07']" },
+    { t:10.4, text:'Перемешивать такие данные нельзя: модель подсмотрит будущее и на проверке покажется умнее, чем есть на самом деле.', code:'# shuffle=False для рядов во времени' }],
   hud:t => t < 5.4 ? [['признаков из даты', '4']] : [['train', '3 заказа'], ['test', '2 заказа']],
-  frame:t => pdFrame(t, 15.5, { y:1.95, h:5.6 }),
+  frame:t => pdFrame(t, 15.5, { y:2.28, h:6.5 }),
   draw(t, D){
     const ks = seg(t, 5.8, 6.8), leak = winK(t, 10.8, 15.5, .4, .1), sh = t > 12.4 && t < 13.4 ? Math.sin(t * 42) * .06 : 0;
     pd7Cal(D, t, { blockColor:r => PD7_DAY[r] >= 7 ? mixHex(PD_TYPE_C.str, 0xF4A766, ks * .6) : mixHex(PD_TYPE_C.str, 0x86A8F0, ks * .5),
@@ -4727,7 +4768,7 @@ const PD7_SCENES = [
 
 const PD7_META = [
   { intro:'Как привести текст к одному виду.',
-    key:'.str — строковые методы для всего столбца: strip() убирает пробелы по краям, title() / lower() выравнивают регистр. Без этого «Анна» и « анна » — разные значения.',
+    key:'.str применяет методы ко всему столбцу: strip() убирает пробелы, title() и lower() выравнивают регистр.',
     keySay:'Главное. Точка стр открывает строковые методы сразу для всего столбца. Стрип убирает пробелы по краям, тайтл и лоуэр выравнивают регистр. Без этого одно и то же имя считается разными значениями.',
     says:['Текст в данных часто грязный: лишние пробелы, разный регистр. Для пандас «анна» с пробелами и «Анна» — разные значения.',
           'Точка стр открывает строковые методы сразу для всего столбца. Стрип срезает пробелы по краям.',
@@ -4794,7 +4835,7 @@ PD_LESSONS.push({ short:'Строки и даты', title:'Строки и да�
   intro:{ eyebrow:'Урок 7 · Pandas', title:'Строки и даты — чистый текст и время как признак',
           text:'Как привести текст к одному виду, искать в нём и резать на части, превратить строку в дату, достать день недели, посчитать промежутки и правильно делить данные во времени.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 7 Pandas готов', text:'Текст сначала приводят к одному виду — без лишних пробелов и с одинаковым регистром, иначе одно и то же значение считается разными. Из дат достают понятные модели числа: месяц, день недели, сколько дней прошло. А данные во времени делят по дате: учимся на прошлом, проверяем на будущем.', rule:'Запомни: сама дата модели не нужна — нужны признаки, извлечённые из неё.' },
+  end:{ title:'Строки и даты', text:'Текст сначала приводят к одному виду — без лишних пробелов и с одинаковым регистром, иначе одно и то же значение считается разными. Из дат достают понятные модели числа: месяц, день недели, сколько дней прошло. А данные во времени делят по дате: учимся на прошлом, проверяем на будущем.', rule:'Запомни: сама дата модели не нужна — нужны признаки, извлечённые из неё.' },
   legend:[['#CDBDF3', 'текст · str'], ['#8ED1C6', 'даты · datetime64'], ['#F5D77A', 'промежуток · Timedelta'], ['#2F7D5B', 'новый столбец'], ['#F4A766', 'целые · int64']],
   cheat:PD7_CHEAT, scenes:PD7_SCENES });
 
@@ -4813,7 +4854,7 @@ const PD8_C5 = PD_COLS.map((c, j) => j === 1 ? Object.assign({}, c, { v:['Мос
 const PD8_XS5 = pdColX([0, 1, 3], -4.0);
 
 const PD8_SCENES = [
-{ title:'split → apply → combine', dur:15, poster:7.2,
+{ title:'Три шага groupby', dur:15, poster:7.2,
   beats:[
     { t:.3, text:'groupby работает в три шага. Шаг первый — split: строки раскладываются по группам, по значению city.', code:"df.groupby('city')" },
     { t:5.2, text:'Шаг второй — apply: внутри каждой группы считаем функцию. Здесь — сумму цен.', code:"df.groupby('city')['price'].sum()" },
@@ -4856,13 +4897,13 @@ const PD8_SCENES = [
     D.text(pdTxt('3 · combine — index = city', seg(t, 10.4, 10.9), 0, PD_HEAD_Y + .86, 'ok'));
   } },
 
-{ title:'agg — несколько итогов сразу', dur:16, poster:10.4,
+{ title:'Сводка через agg', dur:16, poster:10.4,
   beats:[
-    { t:.3, text:'agg считает сразу несколько функций по каждой группе: сумму, среднее и количество.', code:"df.groupby('city')['price'].agg(['sum', 'mean', 'count'])" },
-    { t:6.4, text:'Можно дать столбцам свои имена и считать разные столбцы: total — сумма цен, orders — число заказов, avg_qty — среднее количество.', code:"df.groupby('city').agg(total=('price', 'sum'), orders=('price', 'count'), avg_qty=('quantity', 'mean'))" },
-    { t:11.6, text:'Результат — обычный DataFrame: строки — группы, столбцы — итоги. Его можно, например, отсортировать.', code:"res.sort_values('total', ascending=False)" }],
+    { t:.3, text:'agg считает сразу несколько функций по каждой группе: сумму, среднее и количество.', code:"g['price'].agg(['sum', 'mean'])" },
+    { t:6.4, text:'Можно дать столбцам свои имена и считать разные столбцы: total — сумма цен, orders — число заказов, avg_qty — среднее количество.', code:"g.agg(total=('price', 'sum'), ...)" },
+    { t:11.6, text:'Результат — обычный DataFrame: строки — группы, столбцы — итоги. Его можно, например, отсортировать.', code:"res.sort_values('total')" }],
   hud:t => [['res.shape', '(3, 3)']],
-  frame:t => pdFrame(t, 16, { x:-.2, w:10.2 }),
+  frame:t => pdFrame(t, 16, { x:-.2, w:pd6Wide() ? 10.2 : 11.0 }),
   draw(t, D){
     const tint = seg(t, .8, 1.4), kn = seg(t, 6.8, 7.8), ks = seg(t, 12.0, 13.4);
     const T0 = [1.4, 3.0, 4.6], act = (c, g) => winK(t, T0[c] + g * .45, T0[c] + g * .45 + .7, .15, .25);
@@ -4891,11 +4932,11 @@ const PD8_SCENES = [
     D.text(pdTxt('по total ↓: Сочи, Казань, Москва', seg(t, 12.6, 13.1), .3, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Ключ в index: reset_index', dur:14, poster:7.6,
+{ title:'Ключ и reset_index', dur:14, poster:7.6,
   beats:[
-    { t:.3, text:'После groupby названия групп живут в index. Это удобно для поиска: res.loc[\'Сочи\'] — 5600.', code:"res = df.groupby('city')['price'].sum();   res.loc['Сочи']   # 5600" },
-    { t:5.0, text:'Но для графиков, merge и сохранения в CSV часто нужен обычный столбец. reset_index() переносит index в столбец, а номерками становятся 0, 1, 2.', code:'res = res.reset_index()   # столбцы: city, price' },
-    { t:10.0, text:'То же самое сразу: as_index=False прямо в groupby.', code:"df.groupby('city', as_index=False)['price'].sum()" }],
+    { t:.3, text:'После groupby названия групп живут в index. Это удобно для поиска: res.loc[\'Сочи\'] — 5600.', code:"res.loc['Сочи']  # 5600" },
+    { t:5.0, text:'Для графиков, merge и CSV нужен обычный столбец: reset_index() переносит ключ из index в столбец.', code:'res = res.reset_index()' },
+    { t:10.0, text:'То же самое сразу: as_index=False прямо в groupby.', code:"df.groupby('city', as_index=False)" }],
   hud:t => t < 5.6 ? [['res', 'Series, index = city']] : [['res', 'DataFrame (3, 2)']],
   frame:t => pdFrame(t, 14),
   draw(t, D){
@@ -4920,32 +4961,33 @@ const PD8_SCENES = [
     D.text(pdTxt('as_index=False — сразу так', ga, 0, PD_HEAD_Y + .86, 'ok'));
   } },
 
-{ title:'transform — итог каждой строке', dur:15, poster:8.6,
+{ title:'Метод transform', dur:15, poster:8.6,
   beats:[
-    { t:.3, text:'agg сжимает группу в одно число. А transform считает то же самое, но возвращает результат каждой строке группы.', code:"df.groupby('city')['price'].transform('mean')" },
-    { t:5.0, text:'Среднее Казани — 1000 — достаётся обеим казанским строкам, Москвы — 375 — обеим московским. Длина та же, что у таблицы, — это готовый столбец.', code:"df['city_mean'] = df.groupby('city')['price'].transform('mean')" },
-    { t:9.8, text:'Теперь легко сравнить заказ со своей группой: price / city_mean. 1.2 значит — на 20% дороже, чем обычно в этом городе.', code:"df['share'] = df['price'] / df['city_mean']" }],
+    { t:.3, text:'agg сжимает группу в одно число. А transform считает то же самое, но возвращает результат каждой строке группы.', code:"g['price'].transform('mean')" },
+    { t:5.0, text:'Среднее Казани 1000 получают обе её строки, Москвы 375 — обе московские. Длина равна длине таблицы.', code:"df['cm'] = g['price'].transform('mean')" },
+    { t:9.8, text:'Теперь легко сравнить заказ со своей группой: price / city_mean. 1.2 значит — на 20% дороже, чем обычно в этом городе.', code:"df['share'] = df.price / df.city_mean" }],
   hud:t => t < 5.0 ? [['agg', '3 числа'], ['transform', '5 чисел']] : [['df.shape', t < 6 ? '(5, 5)' : t < 10.4 ? '(5, 6)' : '(5, 7)']],
-  frame:t => pdFrame(t, 15, { x:.1, w:9.8 }),
+  frame:t => pdFrame(t, 15, { x:.1, w:pd6Wide() ? 10.2 : 11.2 }),
   draw(t, D){
     const tint = seg(t, .8, 1.4), CMX = 1.06, SHX = 2.38, CHX = 4.05;
     pdTable(D, t, { cols:[0, 1, 3], xs:PD8_XS4, idxX:-4.41, cell:(r, j) => j === 1 ? pd8City(r, tint) : null,
       cellGlow:(r, j) => j === 3 ? .3 * winK(t, 10.2, 13.0, .3, .3) : 0 });
     pdShadow(D, t);
+    const GRY = [3.22, 2.02, .82];
     for (let g = 0; g < 3; g++){
       const p = seg(t, 1.4 + g * .3, 1.8 + g * .3, backOut);
       if (p > .003){
-        pdIdx(D, CHX - .1, PD8_RY[g] + .32, 0, PD8_GN[g], { w:1.4 * p, h:.42 * p, d:.35 * p, color:PD8_GC[g], labelColor:PD8_GI[g], labelSize:36 });
-        pdCell(D, CHX - .1, PD8_RY[g] - .2, 0, 1.2 * p, PD8_MEAN[g], PD_TYPE_C.float, { h:.5 * p, d:.4 * p, glow:.3 * winK(t, 5.4 + g * .5, 6.8 + g * .5, .2, .3) });
+        pdIdx(D, CHX - .1, GRY[g] + .24, 0, PD8_GN[g], { w:1.4 * p, h:.40 * p, d:.35 * p, color:PD8_GC[g], labelColor:PD8_GI[g], labelSize:36 });
+        pdCell(D, CHX - .1, GRY[g] - .22, 0, 1.2 * p, PD8_MEAN[g], PD_TYPE_C.float, { h:.46 * p, d:.4 * p, glow:.3 * winK(t, 5.4 + g * .5, 6.8 + g * .5, .2, .3) });
       }
     }
-    D.text({ x:CHX - .1, y:PD8_RY[0] + .85, z:0, text:'среднее группы', size:12, color:C.muted, alpha:seg(t, 1.4, 1.9) });
+    D.text({ x:CHX - .1, y:PD_HEAD_Y + .52, z:0, text:'по группам', size:12, color:C.muted, alpha:seg(t, 1.4, 1.9) });
     const h1 = seg(t, 5.2, 5.6, backOut), h2 = seg(t, 10.2, 10.6, backOut);
     if (h1 > .003) pdHead(D, CMX, PD_HEAD_Y, 0, 1.3 * h1, 'city_mean', { h:.46 * h1, color:PD6_NEW_C });
     if (h2 > .003) pdHead(D, SHX, PD_HEAD_Y, 0, 1.1 * h2, 'share', { h:.46 * h2, color:PD6_NEW_C });
     for (let r = 0; r < 5; r++){
       const g = PD8_G(r), k = seg(t, 5.4 + g * .5 + PD8_LV[r] * .2, 6.6 + g * .5 + PD8_LV[r] * .2), y = pdRow(r);
-      if (k > 0 && k < 1) pdCell(D, lerp(CHX - .1, CMX, k), lerp(PD8_RY[g] - .2, y, k) + hop(k) * .5, hop(k) * .6, 1.2, PD8_MEAN[g], PD_TYPE_C.float, { h:.5, d:.4, alpha:.95 });
+      if (k > 0 && k < 1) pdCell(D, lerp(CHX - .1, CMX, k), lerp(GRY[g] - .22, y, k) + hop(k) * .5, hop(k) * .6, 1.2, '', PD_TYPE_C.float, { h:.5, d:.4, alpha:.9 });
       if (k >= 1) pdCell(D, CMX, y, 0, 1.3, PD8_MEAN[g], mixHex(PD_TYPE_C.float, PD8_GC[g], .35), { glow:.25 * winK(t, 10.2, 13.0, .3, .3) });
       const sp = seg(t, 10.6 + r * .12, 11.1 + r * .12, backOut);
       if (sp > .003) pdCell(D, SHX, y, 0, 1.1 * sp, PD8_SH[r], PD_TYPE_C.float, { h:.6 * sp, d:.5 * sp, glow:(r === 1 ? .4 : .2) * winK(t, 11.2, 15, .3, .1) });
@@ -4955,13 +4997,13 @@ const PD8_SCENES = [
     D.text(pdTxt('1200 / 1000 = 1.2 → дороже обычного', seg(t, 11.4, 11.9), .1, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Ловушка: NaN в ключе', dur:15.5, poster:7.4,
+{ title:'Пропуск в ключе', dur:15.5, poster:7.4,
   beats:[
     { t:.3, text:'Допустим, у Марии не указан город — NaN. Сгруппируем по городу и сложим цены.', code:"df.groupby('city')['price'].sum()" },
-    { t:5.4, text:'Её заказа на 5600 в результате нет: groupby молча выбрасывает строки, где ключ — NaN. По группам — 2750, а всего продано на 8350.', code:"res.sum()   # 2750,    df['price'].sum()   # 8350" },
-    { t:10.4, text:'Лекарство — dropna=False: пропуск становится отдельной группой. Или заполни ключ заранее — fillna(\'неизвестно\').', code:"df.groupby('city', dropna=False)['price'].sum()" }],
+    { t:5.4, text:'Её заказа на 5600 в результате нет: groupby молча выбрасывает строки, где ключ — NaN. По группам — 2750, а всего продано на 8350.', code:"res.sum() # 2750 != 8350" },
+    { t:10.4, text:'Лекарство — dropna=False: пропуск становится отдельной группой. Или заполни ключ заранее — fillna(\'неизвестно\').', code:"df.groupby('city', dropna=False)" }],
   hud:t => t < 11.0 ? [['групп', '2'], ['сумма', '2750']] : [['групп', '3'], ['сумма', '8350']],
-  frame:t => pdFrame(t, 15.5, { x:-.1, w:10 }),
+  frame:t => pdFrame(t, 15.5, { x:-.1, w:pd6Wide() ? 10.2 : 11.0 }),
   draw(t, D){
     const out = seg(t, 2.8, 3.6) * (1 - seg(t, 11.0, 11.8)), back = winK(t, 11.0, 15.5, .4, .1), IXR = 2.0, VXR = 3.45;
     pdTable(D, t, { defs:PD8_C5, cols:[0, 1, 3], xs:PD8_XS5, idxX:-4.51,
@@ -4985,9 +5027,9 @@ const PD8_SCENES = [
 
 { title:'Зачем это в ML', dur:15, poster:8.8,
   beats:[
-    { t:.3, text:'Групповые признаки — частый приём в ML: сколько заказов у этого клиента, средний чек его города.', code:"df['n_orders'] = df.groupby('customer')['price'].transform('count')" },
-    { t:5.4, text:'Такие признаки дают модели контекст: заказ на 1200 — это много или мало для Казани? Одно число без группы этого не скажет.', code:"df['city_mean'] = df.groupby('city')['price'].transform('mean')" },
-    { t:10.4, text:'И та же осторожность, что с медианой: групповые средние считают по train и переносят на test. Иначе ответы из теста просочатся в признаки.', code:"means = train.groupby('city')['price'].mean();   test['city_mean'] = test['city'].map(means)" }],
+    { t:.3, text:'Групповые признаки — частый приём в ML: сколько заказов у этого клиента, средний чек его города.', code:"g['price'].transform('count')" },
+    { t:5.4, text:'Такие признаки дают модели контекст: заказ на 1200 — это много или мало для Казани? Одно число без группы этого не скажет.', code:"g['price'].transform('mean')" },
+    { t:10.4, text:'Групповые средние считают только по train и переносят на test, чтобы избежать утечки данных.', code:"test['cm'] = test['city'].map(means)" }],
   hud:t => [['новых признаков', t < 5.8 ? '1' : '2']],
   frame:t => pdFrame(t, 15, { x:-.5, w:9.6 }),
   draw(t, D){
@@ -5076,7 +5118,7 @@ PD_LESSONS.push({ short:'groupby', title:'groupby',
   intro:{ eyebrow:'Урок 8 · Pandas', title:'groupby — итоги по группам',
           text:'Как groupby раскладывает строки по группам и собирает итоги, как считать несколько итогов сразу, вернуть ключи в столбец, раздать итог группы каждой строке через transform и не потерять строки с пустым ключом.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 8 Pandas готов', text:'groupby работает в три шага: раскладывает строки по группам, считает функцию в каждой и собирает итоги вместе. agg сжимает группу в одну строку, а transform раздаёт итог группы каждой её строке — так получаются признаки вроде «средний чек города». Строки с пустым ключом groupby молча выбрасывает, поэтому проверяй общую сумму.', rule:'Запомни: agg — одна строка на группу, transform — значение для каждой строки.' },
+  end:{ title:'Группировка groupby', text:'groupby раскладывает строки по группам, считает функцию и собирает итоги. agg даёт одну строку на группу, а transform возвращает итог каждой строке таблицы. Пустые ключи NaN без dropna=False отбрасываются.', rule:'Запомни: agg — одна строка на группу, transform — значение для каждой строки.' },
   legend:[['#BFD3F7', 'Казань'], ['#F8D9B0', 'Москва'], ['#BFE6CD', 'Сочи'], ['#2F7D5B', 'итог · новый столбец'], ['#F4A766', 'целые · int64']],
   cheat:PD8_CHEAT, scenes:PD8_SCENES });
 
@@ -5085,38 +5127,38 @@ PD_LESSONS.push({ short:'groupby', title:'groupby',
    ========================================================================= */
 PD_TYPE_C.key = 0xF7D98B;
 const PD9_O = [
-  { name:'order_id', type:'int', w:1.0, v:[101, 102, 103, 104, 105] },
-  { name:'customer_id', type:'key', w:1.25, v:['c1', 'c2', 'c3', 'c4', 'c1'] },
+  { name:'order_id', type:'int', w:1.18, v:[101, 102, 103, 104, 105] },
+  { name:'customer_id', type:'key', w:1.52, v:['c1', 'c2', 'c3', 'c4', 'c1'] },
   { name:'price', type:'int', w:1.0, v:[450, 1200, 300, 5600, 800] }];
 const PD9_C = [
-  { name:'customer_id', type:'key', w:1.25, v:['c1', 'c2', 'c3', 'c5'] },
-  { name:'name', type:'str', w:1.2, v:['Анна', 'Иван', 'Олег', 'Пётр'] },
-  { name:'city', type:'str', w:1.3, v:['Москва', 'Казань', 'Москва', 'Сочи'] }];
-const PD9_OX = pdColX([0, 1, 2], -4.5, PD9_O), PD9_CX = pdColX([0, 1, 2], .9, PD9_C);
+  { name:'customer_id', type:'key', w:1.52, v:['c1', 'c2', 'c3', 'c5'] },
+  { name:'name', type:'str', w:1.15, v:['Анна', 'Иван', 'Олег', 'Пётр'] },
+  { name:'city', type:'str', w:1.25, v:['Москва', 'Казань', 'Москва', 'Сочи'] }];
+const PD9_OX = pdColX([0, 1, 2], -4.75, PD9_O), PD9_CX = pdColX([0, 1, 2], .85, PD9_C);
 const PD9_MATCH = [0, 1, 2, -1, 0];                       // order row → customer row
-const PD9_NX = -.43, PD9_CIX = .96;                        // name / city attached to orders
+const PD9_NX = -.18, PD9_CIX = 1.18;                      // name / city attached to orders
 const PD9_INN = [0, 1, 2, null, 3];
 const PD9_MAR = [['Анна', 450], ['Иван', 1200], ['Олег', 300]], PD9_APR = [['Мария', 5600], ['Анна', 800]];
 const PD9_R = [
   { id:101, c:'c1', p:450, n:'Анна', ci:'Москва' }, { id:102, c:'c2', p:1200, n:'Иван', ci:'Казань' }, { id:103, c:'c3', p:300, n:'Олег', ci:'Москва' },
   { id:104, c:'c4', p:5600, n:null, ci:null }, { id:105, c:'c1', p:800, n:'Анна', ci:'Москва' }, { id:null, c:'c5', p:null, n:'Пётр', ci:'Сочи' }];
 const PD9_SLOT = { inner:[0, 1, 2, null, 3, null], left:[0, 1, 2, 3, 4, null], outer:[0, 2, 3, 4, 1, 5] };
-const PD9_MW = [1.0, 1.25, 1.0, 1.2, 1.3], PD9_MXS = (() => { const xs = []; let x = -3.85; for (const w of PD9_MW){ xs.push(x + w / 2); x += w + PD_GAP; } return xs; })();
+const PD9_MW = [1.18, 1.52, .98, 1.15, 1.25], PD9_MXS = (() => { const xs = []; let x = -4.15; for (const w of PD9_MW){ xs.push(x + w / 2); x += w + PD_GAP; } return xs; })();
 const pd9Row = s => (4 - s) * .74 + .25;
 const PD9_C2 = [
-  { name:'customer_id', type:'key', w:1.25, v:['c1', 'c1', 'c2', 'c3', 'c5'] },
-  { name:'name', type:'str', w:1.2, v:['Анна', 'Анна', 'Иван', 'Олег', 'Пётр'] },
-  { name:'city', type:'str', w:1.3, v:['Москва', 'Казань', 'Казань', 'Москва', 'Сочи'] }];
-const PD9_S5W = [1.0, 1.25, 1.0, 1.15, 1.05, 1.15], PD9_S5X = (() => { const xs = []; let x = -3.6; for (const w of PD9_S5W){ xs.push(x + w / 2); x += w + PD_GAP; } return xs; })();
+  { name:'customer_id', type:'key', w:1.52, v:['c1', 'c1', 'c2', 'c3', 'c5'] },
+  { name:'name', type:'str', w:1.15, v:['Анна', 'Анна', 'Иван', 'Олег', 'Пётр'] },
+  { name:'city', type:'str', w:1.25, v:['Москва', 'Казань', 'Казань', 'Москва', 'Сочи'] }];
+const PD9_S5W = [1.15, 1.48, .95, 1.32, 1.0, 1.28], PD9_S5X = (() => { const xs = []; let x = -4.05; for (const w of PD9_S5W){ xs.push(x + w / 2); x += w + PD_GAP; } return xs; })();
 const PD9_S5 = [[101, 'c1', 450, 'Москва', 'Анна', 'Москва'], [102, 'c2', 1200, 'Казань', 'Иван', 'Казань'], [103, 'c3', 300, 'Сочи', 'Олег', 'Москва'], [105, 'c1', 800, 'Казань', 'Анна', 'Москва']];
 const pd9Hdr = (D, x, y, z, w, label, o = {}) => pdHead(D, x, y, z, w, label, o);
 
 const PD9_SCENES = [
-{ title:'concat — одна под другой', dur:14, poster:8.0,
+{ title:'Склейка: concat', dur:14, poster:8.0,
   beats:[
     { t:.3, text:'Данные часто приходят частями: заказы за март и за апрель — две таблицы с одинаковыми столбцами.', code:'march   # 3 строки      april   # 2 строки' },
     { t:4.6, text:'pd.concat складывает их одну под другой. Столбцы совпадают по именам.', code:'pd.concat([march, april])' },
-    { t:9.0, text:'Но номерки строк сохранились: 0, 1, 2, 0, 1 — повторы. ignore_index=True раздаёт новые — от 0 до 4.', code:'pd.concat([march, april], ignore_index=True)' }],
+    { t:9.0, text:'Но номерки строк сохранились: 0, 1, 2, 0, 1 — повторы. ignore_index=True раздаёт новые — от 0 до 4.', code:'pd.concat([m, a], ignore_index=True)' }],
   hud:t => [['shape', t < 5.0 ? '(3, 2) + (2, 2)' : '(5, 2)']],
   frame:t => pdFrame(t, 14),
   draw(t, D){
@@ -5141,20 +5183,20 @@ const PD9_SCENES = [
       pdCell(D, CXs[0] + dx, y, z, 1.45 * q, n, PD_TYPE_C.str, { h:.6 * q, d:.5 * q }); pdCell(D, CXs[1] + dx, y, z, 1.05 * q, String(p), PD_TYPE_C.int, { h:.6 * q, d:.5 * q });
     });
     D.shadow({ x0:-2.6, x1:1.2, z0:-.3, z1:.3, gy:-.5, hgt:.25, alpha:seg(t, .3, 1.0) });
-    D.text(pdTxt('столбцы совпадают по именам', winK(t, 6.4, 9.0, .3, .3), 3.0, pdRow(1), 'ok'));
+    D.text(pdTxt('столбцы совпадают по именам', winK(t, 6.4, 9.0, .3, .3), -.3, PD_HEAD_Y + .86, 'ok'));
     D.text(pdTxt('index 0, 1 — повторы!', dup, 2.6, (pdRow(3) + pdRow(4)) / 2, 'bad'));
     D.text(pdTxt('новые: 0 … 4', seg(t, 10.2, 10.7), 2.4, (pdRow(3) + pdRow(4)) / 2, 'loc'));
   } },
 
-{ title:'merge — соединить по ключу', dur:15.5, poster:9.0,
+{ title:'Соединение: merge', dur:15.5, poster:9.0,
   beats:[
-    { t:.3, text:'merge соединяет таблицы по ключу — общему столбцу. У заказов есть customer_id, у клиентов — тоже.', code:"orders.merge(customers, on='customer_id')" },
+    { t:.3, text:'merge соединяет таблицы по ключу — общему столбцу. У заказов есть customer_id, у клиентов — тоже.', code:"orders.merge(cust, on='id')" },
     { t:5.0, text:'Для каждого заказа pandas ищет клиента с тем же ключом и приклеивает его столбцы — name и city.', code:'# c1 → Анна, Москва;  c2 → Иван, Казань …' },
     { t:10.4, text:'По умолчанию how=\'inner\': остаются только пары. Клиента c4 в таблице нет — заказ 104 выпал. А Пётр, c5, без заказов — тоже.', code:'# inner: 4 строки из 5' }],
   hud:t => [['результат', t < 10.8 ? '…' : '(4, 5)']],
   frame:t => pdFrame(t, 15.5, { x:.1, w:10.2 }),
   draw(t, D){
-    const kg = winK(t, 1.0, 5.0, .3, .3), lines = winK(t, 5.4, 9.6, .4, .5), kc = r => seg(t, 6.6 + r * .35, 7.8 + r * .35), rf = seg(t, 8.6, 9.4);
+    const kg = winK(t, 1.0, 5.0, .3, .3), lines = winK(t, 5.4, 6.6, .4, .4), kc = r => seg(t, 6.6 + r * .35, 7.8 + r * .35), rf = seg(t, 6.2, 7.1);
     const out = seg(t, 10.8, 11.6), close = seg(t, 11.8, 12.8);
     const slotY = r => r === 3 ? pdRow(3) : lerp(pdRow(r), pd9Row(PD9_INN[r]), close);
     pdTable(D, t, { defs:PD9_O, xs:PD9_OX, idxAlpha:0, rowOff:r => [0, slotY(r) - pdRow(r), 0], rowAlpha:r => r === 3 ? 1 - out : 1,
@@ -5165,7 +5207,7 @@ const PD9_SCENES = [
     for (let r = 0; r < 5; r++){
       const m = PD9_MATCH[r];
       if (m >= 0) D.line({ a:[PD9_OX[1] + .62, pdRow(r), .3], b:[PD9_CX[0] - .62, pdRow(m), .3], color:'#C99A1E', width:.035, dash:true, alpha:lines * (1 - rf) });
-      else D.text({ x:PD9_OX[1] + 1.6, y:pdRow(r), z:.3, text:'c4 — нет пары', size:12, color:'#B4573A', bg:PILL_BAD, alpha:lines * (1 - rf) });
+      else D.text({ x:.5, y:pdRow(r), z:.3, text:'c4 — нет пары', size:12, color:'#B4573A', bg:PILL_BAD, alpha:winK(t, 5.6, 10.6, .3, .3) });
       if (m < 0) continue;
       const k = kc(r); if (k <= 0) continue;
       const a = r === 3 ? 1 - out : 1, y = lerp(pdRow(m), slotY(r), k);
@@ -5180,13 +5222,13 @@ const PD9_SCENES = [
     D.text(pdTxt('inner — только пары', seg(t, 11.0, 11.5), -.2, PD_HEAD_Y + .9, 'loc'));
   } },
 
-{ title:'how: inner, left, outer', dur:16, poster:8.4,
+{ title:'Режимы inner и left', dur:16, poster:8.4,
   beats:[
-    { t:.3, text:'how=\'inner\' — только ключи, которые есть в обеих таблицах: c1, c2 и c3. Четыре строки.', code:"orders.merge(customers, on='customer_id', how='inner')" },
-    { t:5.4, text:'how=\'left\' — все строки левой таблицы. Заказ 104 остаётся, а вместо имени и города у него NaN.', code:"orders.merge(customers, on='customer_id', how='left')" },
-    { t:10.4, text:'how=\'outer\' — все ключи из обеих. Добавился Пётр без заказа: его order_id и price — NaN, поэтому эти столбцы стали дробными.', code:"orders.merge(customers, on='customer_id', how='outer')" }],
+    { t:.3, text:'how=\'inner\' — только ключи, которые есть в обеих таблицах: c1, c2 и c3. Четыре строки.', code:"orders.merge(cust, how='inner')" },
+    { t:5.4, text:'how=\'left\' — все строки левой таблицы. Заказ 104 остаётся, а вместо имени и города у него NaN.', code:"orders.merge(cust, how='left')" },
+    { t:10.4, text:'how=\'outer\' — все ключи из обеих. Добавился Пётр без заказа: его order_id и price — NaN, поэтому эти столбцы стали дробными.', code:"orders.merge(cust, how='outer')" }],
   hud:t => [['how', t < 5.4 ? 'inner · 4 строки' : t < 10.4 ? 'left · 5 строк' : 'outer · 6 строк']],
-  frame:t => pdFrame(t, 16, { x:.5, y:1.65, w:10.6, h:7.9 }),
+  frame:t => pdFrame(t, 16, { x:.5, y:2.08, w:10.8, h:9.2 }),
   draw(t, D){
     const kl = seg(t, 5.8, 7.0), ko = seg(t, 10.8, 12.2), fo = seg(t, 12.4, 13.2);
     const sl = r => { const a = PD9_SLOT.inner[r], b = PD9_SLOT.left[r], c = PD9_SLOT.outer[r];
@@ -5209,17 +5251,17 @@ const PD9_SCENES = [
     const SX = 4.15, act = [[0, 1, 0], [1, 1, 0], [1, 1, 1]], m = t < 5.8 ? 0 : t < 10.8 ? 1 : 2;
     [['c4 — только слева', 3.25], ['c1 c2 c3 — в обеих', 2.45], ['c5 — только справа', 1.65]].forEach(([txt, y], i) => {
       const on = act[m][[0, 1, 2][i]];
-      D.box({ x:SX, y, z:0, w:2.5, h:.62, d:.4, color:on ? PD_TYPE_C.key : PD_FALSE, label:txt, labelSize:34, labelColor:on ? '#5A4300' : '#8A93A6', alpha:seg(t, .8 + i * .15, 1.2 + i * .15) * (on ? 1 : .6), shadow:false, round:.6, glow:on ? .2 : 0 });
+      pdBox(D, { x:SX, y, z:0, w:2.5, h:.62, d:.4, color:on ? PD_TYPE_C.key : PD_FALSE, label:txt, textMono:false, textSize:11, labelColor:on ? '#5A4300' : '#8A93A6', alpha:seg(t, .8 + i * .15, 1.2 + i * .15) * (on ? 1 : .6), shadow:false, round:.6, glow:on ? .2 : 0 });
     });
     D.text({ x:SX, y:3.95, z:0, text:'ключи', size:12, color:C.muted, alpha:seg(t, .8, 1.2) });
     D.text(pdTxt('NaN → int стал float', seg(t, 12.8, 13.3), PD9_MXS[1], PD_HEAD_Y + .86, 'bad'));
   } },
 
-{ title:'Ловушка: повтор ключа', dur:15, poster:8.2,
+{ title:'Повтор ключа', dur:15, poster:8.2,
   beats:[
-    { t:.3, text:'Ловушка: в таблице клиентов c1 записан дважды — например, Анна сменила город, а старую запись не удалили.', code:"customers['customer_id'].duplicated().sum()   # 1" },
-    { t:5.0, text:'merge соединяет каждую пару: оба заказа Анны склеятся с обеими её записями. Было 5 заказов — стало 6 строк, и выручка задвоится.', code:"orders.merge(customers, on='customer_id').shape   # (6, 5)" },
-    { t:10.4, text:'Защита — validate: \'many_to_one\' значит «справа ключ уникален». Если это не так, pandas сразу остановится с MergeError.', code:"orders.merge(customers, on='customer_id', validate='many_to_one')" }],
+    { t:.3, text:'Ловушка: в таблице клиентов c1 записан дважды — например, Анна сменила город, а старую запись не удалили.', code:"cust['customer_id'].duplicated().sum()" },
+    { t:5.0, text:'merge соединяет каждую пару: оба заказа Анны склеятся с обеими её записями. Было 5 заказов — стало 6 строк, и выручка задвоится.', code:"orders.merge(cust, on='id').shape" },
+    { t:10.4, text:'Защита — validate: \'many_to_one\' значит «справа ключ уникален». Если это не так, pandas сразу остановится с MergeError.', code:"orders.merge(c, validate='many_to_1')" }],
   hud:t => [['строк', t < 6.4 ? '5' : '6 (было 5)']],
   frame:t => pdFrame(t, 15, { x:.1, w:10.2 }),
   draw(t, D){
@@ -5239,11 +5281,11 @@ const PD9_SCENES = [
     D.text(pdTxt("validate='many_to_one' → MergeError", err, .1, PD_HEAD_Y + .86, 'bad'));
   } },
 
-{ title:'Имена ключей и суффиксы', dur:14.5, poster:8.0,
+{ title:'Ключи и суффиксы', dur:14.5, poster:8.0,
   beats:[
-    { t:.3, text:'Если ключ называется в таблицах по-разному, его указывают отдельно: left_on — имя слева, right_on — справа.', code:"orders.merge(customers, left_on='customer_id', right_on='id')" },
-    { t:5.2, text:'А если в обеих таблицах есть столбец с одинаковым именем, например city, pandas добавит суффиксы: city_x и city_y. Понять, где чей, трудно.', code:"orders.merge(customers, on='customer_id')   # city_x, city_y" },
-    { t:10.0, text:'Понятнее дать свои суффиксы: _order — город доставки, _home — город клиента.', code:"orders.merge(customers, on='customer_id', suffixes=('_order', '_home'))" }],
+    { t:.3, text:'Если ключ называется в таблицах по-разному, его указывают отдельно: left_on — имя слева, right_on — справа.', code:"orders.merge(c, left_on='cid', ...)" },
+    { t:5.2, text:'А если в обеих таблицах есть столбец с одинаковым именем, например city, pandas добавит суффиксы: city_x и city_y. Понять, где чей, трудно.', code:"orders.merge(cust)  # city_x, city_y" },
+    { t:10.0, text:'Понятнее дать свои суффиксы: _order — город доставки, _home — город клиента.', code:"orders.merge(c, suffixes=('_o','_h'))" }],
   hud:t => t < 5.2 ? [['ключ', 'customer_id ↔ id']] : [['столбцов', '6']],
   frame:t => pdFrame(t, 14.5, { x:.2 }),
   draw(t, D){
@@ -5251,9 +5293,9 @@ const PD9_SCENES = [
     if (ka > .01){
       pdHead(D, -2.2, 2.4, 0, 1.6, 'customer_id', { alpha:ka, color:0x8A6A10 });
       pdHead(D, 2.4, 2.4, 0, 1.0, 'id', { alpha:ka, color:0x8A6A10 });
-      D.text({ x:-2.2, y:3.05, z:0, text:'orders', size:12, color:C.axis, alpha:ka }); D.text({ x:2.4, y:3.05, z:0, text:'customers', size:12, color:C.axis, alpha:ka });
+      D.text({ x:-2.2, y:3.1, z:0, text:'orders', size:12, color:C.axis, alpha:ka }); D.text({ x:2.4, y:3.1, z:0, text:'customers', size:12, color:C.axis, alpha:ka });
       D.line({ a:[-1.3, 2.4, .2], b:[1.8, 2.4, .2], color:'#C99A1E', width:.04, dash:true, alpha:ka });
-      D.text({ x:.25, y:2.85, z:.2, text:'left_on ↔ right_on', size:13, mono:true, color:'#5A4300', bg:PD_POS_BG, alpha:ka });
+      D.text({ x:.25, y:1.72, z:.2, text:'left_on ↔ right_on', size:13, mono:true, color:'#5A4300', bg:PD_POS_BG, alpha:ka });
     }
     if (tb > .003){
       const H1 = ['order_id', 'customer_id', 'price', 'city_x', 'name', 'city_y'], H2 = ['order_id', 'customer_id', 'price', 'city_order', 'name', 'city_home'];
@@ -5272,9 +5314,9 @@ const PD9_SCENES = [
 
 { title:'Зачем это в ML', dur:15.5, poster:12.6,
   beats:[
-    { t:.3, text:'В жизни данные лежат в разных таблицах: заказы, клиенты, товары. Модели нужна одна таблица — merge собирает её по ключам.', code:"df = orders.merge(customers, on='customer_id', how='left')" },
+    { t:.3, text:'В жизни данные лежат в разных таблицах: заказы, клиенты, товары. Модели нужна одна таблица — merge собирает её по ключам.', code:"df = orders.merge(cust, how='left')" },
     { t:5.4, text:'После merge всегда проверяй число строк. При how=\'left\' и уникальном ключе справа оно не должно измениться.', code:'assert len(df) == len(orders)   # 5 == 5' },
-    { t:10.0, text:'indicator=True добавляет столбец _merge: сразу видно, у кого не нашлась пара, — left_only.', code:"orders.merge(customers, on='customer_id', how='left', indicator=True)" }],
+    { t:10.0, text:'indicator=True добавляет столбец _merge: сразу видно, у кого не нашлась пара, — left_only.', code:"orders.merge(c, indicator=True)" }],
   hud:t => t < 5.4 ? [['таблиц', '3 → 1']] : [['len(df)', '5'], ['len(orders)', '5']],
   frame:t => pdFrame(t, 15.5, { x:.5, w:10.6 }),
   draw(t, D){
@@ -5282,7 +5324,7 @@ const PD9_SCENES = [
     const CARDS = [['orders', -3.2, 3.0, 0xF4A766], ['customers', 0, 3.0, 0xCDBDF3], ['products', 3.2, 3.0, 0x8ED1C6]];
     CARDS.forEach(([nm, x, y, col], i) => {
       const p = seg(t, .4 + i * .2, .8 + i * .2, backOut) * (1 - tp); if (p <= .003) return;
-      D.box({ x:lerp(x, -.4, kc), y:lerp(y, 2.0, kc), z:hop(kc) * .5, w:2.2 * p * (1 - .4 * kc), h:1.4 * p * (1 - .4 * kc), d:.3, color:col, label:nm, labelSize:30, alpha:1, shadow:false, round:.5 });
+      pdBox(D, { x:lerp(x, -.4, kc), y:lerp(y, 2.0, kc), z:hop(kc) * .5, w:2.2 * p * (1 - .4 * kc), h:1.4 * p * (1 - .4 * kc), d:.3, color:col, label:nm, textSize:12.5, alpha:1, labelAlpha:1 - seg(kc, .18, .48), shadow:false, round:.5 });
     });
     const H = ['order_id', 'customer_id', 'price', 'name', 'city'];
     if (tp > .003){
@@ -5367,7 +5409,7 @@ PD_LESSONS.push({ short:'merge и concat', title:'merge и concat',
   intro:{ eyebrow:'Урок 9 · Pandas', title:'merge и concat — собрать таблицы вместе',
           text:'Как склеить таблицы одна под другой, соединить их по ключу, чем отличаются inner, left и outer, почему строки иногда размножаются и как собрать одну таблицу признаков без сюрпризов.',
           meta:'6 сцен · около 4 минут в спокойном темпе' },
-  end:{ title:'Урок 9 Pandas готов', text:'concat кладёт таблицы одну под другой, merge соединяет их по ключу — общему столбцу. От how зависит, какие строки останутся: только пары, все слева или все сразу. Если ключ справа повторяется, строки тихо размножатся — и выручка, например, задвоится.', rule:'Запомни: после merge сравни число строк — до и после.' },
+  end:{ title:'Соединение таблиц', text:'concat кладёт таблицы одну под другой, merge соединяет их по ключу — общему столбцу. От how зависит, какие строки останутся: только пары, все слева или все сразу. Если ключ справа повторяется, строки тихо размножатся — и выручка, например, задвоится.', rule:'Запомни: после merge сравни число строк — до и после.' },
   legend:[['#F7D98B', 'ключ'], ['#E6E9EF', 'NaN · нет пары'], ['#CDBDF3', 'текст · str'], ['#F4A766', 'целые · int64'], ['#86A8F0', 'дробные · float64']],
   cheat:PD9_CHEAT, scenes:PD9_SCENES });
 
@@ -5401,10 +5443,10 @@ const pd10Grid = (D, t, o) => {
 };
 
 const PD10_SCENES = [
-{ title:'pivot_table — города × месяцы', dur:16, poster:9.2,
+{ title:'Сводная pivot_table', dur:16, poster:9.2,
   beats:[
     { t:.3, text:'Длинная таблица: каждая строка — один заказ. Хочется увидеть картину целиком: города по строкам, месяцы по столбцам.', code:'df   # city, month, price — 6 строк' },
-    { t:4.8, text:'pivot_table раскладывает цены по клеткам и складывает: в клетке «Москва × март» — 450 и 300, итого 750.', code:"df.pivot_table(index='city', columns='month', values='price', aggfunc='sum')" },
+    { t:4.8, text:'pivot_table раскладывает цены по клеткам и складывает: в клетке «Москва × март» — 450 и 300, итого 750.', code:"df.pivot_table('price','city','month')" },
     { t:10.4, text:'У Сочи в марте заказов не было — там NaN. fill_value=0 ставит в пустые клетки ноль.', code:"df.pivot_table(..., fill_value=0)" }],
   hud:t => [['сводная', '(3, 2)']],
   frame:t => pdFrame(t, 16, { x:0, w:9.6 }),
@@ -5423,17 +5465,17 @@ const PD10_SCENES = [
     PD10_L.forEach(([c, mo, p], r) => {
       const k = fk(r); if (k <= 0 || k >= 1) return;
       const g = PD10_CI[c], m = PD10_MI[mo];
-      pdCell(D, lerp(PD10_LX[2], PD10_GX[m], k), lerp(pd10LY(r), PD10_GY[g], k) + hop(k) * .6, hop(k) * .8, 1.05, String(p), PD_TYPE_C.int, { glow:.3 });
+      pdCell(D, lerp(PD10_LX[2], PD10_GX[m], k), lerp(pd10LY(r), PD10_GY[g], k) + hop(k) * .6, hop(k) * .8, 1.05, '', PD_TYPE_C.int, { glow:.3 });
     });
     D.text(pdTxt('450 + 300 = 750', winK(t, 6.4, 10.4, .3, .3), PD10_GX[0], 3.0 + 1.55, 'ok'));
     D.text(pdTxt('NaN → 0', seg(t, 11.4, 11.9), PD10_GX[0], 3.0 + 1.55, 'loc'));
   } },
 
-{ title:'margins — итоги по краям', dur:15, poster:8.4,
+{ title:'Итоги по краям', dur:15, poster:8.4,
   beats:[
-    { t:.3, text:'margins=True добавляет итоги: столбец All — сумма по каждому городу, строка All — по каждому месяцу.', code:"df.pivot_table(index='city', columns='month', values='price', aggfunc='sum', fill_value=0, margins=True)" },
+    { t:.3, text:'margins=True добавляет итоги: столбец All — сумма по каждому городу, строка All — по каждому месяцу.', code:"df.pivot_table(..., margins=True)" },
     { t:5.6, text:'В углу — общий итог: 9000. Это вся выручка, и он сходится с обеих сторон: 1950 + 7050 и 2000 + 1400 + 5600.', code:"df['price'].sum()   # 9000" },
-    { t:10.0, text:'aggfunc можно менять. \'count\' покажет, сколько заказов в каждой клетке: в Москве в марте — два.', code:"df.pivot_table(..., aggfunc='count', fill_value=0, margins=True)" }],
+    { t:10.0, text:'aggfunc можно менять. \'count\' покажет, сколько заказов в каждой клетке: в Москве в марте — два.', code:"df.pivot_table(..., aggfunc='count')" }],
   hud:t => [['aggfunc', t < 10.4 ? 'sum' : 'count']],
   frame:t => pdFrame(t, 15, { x:.3 }),
   draw(t, D){
@@ -5457,10 +5499,10 @@ const PD10_SCENES = [
     D.text(pdTxt("aggfunc='count' — сколько заказов", seg(t, 11.0, 11.5), .3, PD_HEAD_Y + .86));
   } },
 
-{ title:'groupby + unstack = сводная', dur:15, poster:8.6,
+{ title:'groupby и unstack', dur:15, poster:8.6,
   beats:[
-    { t:.3, text:'groupby по двум столбцам даёт длинный результат: у каждой суммы двойной номерок — город и месяц.', code:"df.groupby(['city', 'month'])['price'].sum()" },
-    { t:5.0, text:'unstack разворачивает второй уровень номерков в столбцы. Получается та же сводная таблица.', code:"df.groupby(['city', 'month'])['price'].sum().unstack()" },
+    { t:.3, text:'groupby по двум столбцам даёт длинный результат: у каждой суммы двойной номерок — город и месяц.', code:"df.groupby(['city','month']).sum()" },
+    { t:5.0, text:'unstack разворачивает второй уровень номерков в столбцы. Получается та же сводная таблица.', code:"g['price'].sum().unstack()" },
     { t:10.0, text:'Так что pivot_table — это groupby плюс unstack в одной команде. А stack делает обратное: столбцы снова становятся номерками.', code:'pivot.stack()   # обратно в длинную' }],
   hud:t => t < 5.4 ? [['уровней index', '2']] : [['сводная', '(3, 2)']],
   frame:t => pdFrame(t, 15, { x:0, w:9.6 }),
@@ -5482,11 +5524,11 @@ const PD10_SCENES = [
     D.text(pdTxt('pivot_table = groupby + unstack', gg, 0, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'melt — из широкой в длинную', dur:15, poster:8.8,
+{ title:'Разворот: melt', dur:15, poster:8.8,
   beats:[
     { t:.3, text:'Бывает наоборот: данные пришли широкими — каждый месяц в своём столбце. Для groupby, графиков и моделей удобнее длинный формат.', code:'wide   # city, 3, 4' },
-    { t:5.0, text:'melt превращает столбцы-месяцы в строки: id_vars — что оставить как есть, var_name и value_name — имена новых столбцов.', code:"wide.melt(id_vars='city', var_name='month', value_name='price')" },
-    { t:10.4, text:'Широкий формат удобен человеку, длинный — pandas. pivot_table и melt — две стороны одной медали: туда и обратно.', code:'# pivot_table: длинная → широкая     melt: широкая → длинная' }],
+    { t:5.0, text:'melt превращает столбцы-месяцы в строки: id_vars — что оставить как есть, var_name и value_name — имена новых столбцов.', code:"wide.melt(id_vars='city')" },
+    { t:10.4, text:'Широкий формат удобен человеку, длинный — pandas. pivot_table и melt — две стороны одной медали: туда и обратно.', code:'# pivot: в широкую · melt: в длинную' }],
   hud:t => [['wide', '(3, 3)'], ['long', t < 5.6 ? '…' : '(6, 3)']],
   frame:t => pdFrame(t, 15, { x:0, w:9.6 }),
   draw(t, D){
@@ -5504,21 +5546,22 @@ const PD10_SCENES = [
     PD10_MELT.forEach(([g, m], i) => {
       const k = km(i); if (k <= 0) return;
       const y = lerp(pdRow(g), MY(i), k) + hop(k) * .5, z = hop(k) * .7;
-      pdCell(D, lerp(PD10_WX[0], PD10_MLX[0], k), y, z, 1.45, W[g][0], mixHex(PD_TYPE_C.str, PD8_GC[g], .6), { alpha:seg(k, 0, .2) });
-      pdCell(D, lerp(PD10_WX[m + 1], PD10_MLX[1], k), lerp(PD_HEAD_Y, MY(i), k) + hop(k) * .4, z, .9, String(m + 3), PD_TYPE_C.int, { alpha:seg(k, 0, .2) });
-      pdCell(D, lerp(PD10_WX[m + 1], PD10_MLX[2], k), y, z, 1.05, String(W[g][m + 1]), PD_TYPE_C.int, { alpha:seg(k, 0, .2), glow:.25 * fin });
+      const la = seg(k, .72, .98);
+      pdCell(D, lerp(PD10_WX[0], PD10_MLX[0], k), y, z, 1.45, W[g][0], mixHex(PD_TYPE_C.str, PD8_GC[g], .6), { alpha:seg(k, 0, .2), labelAlpha:la });
+      pdCell(D, lerp(PD10_WX[m + 1], PD10_MLX[1], k), lerp(PD_HEAD_Y, MY(i), k) + hop(k) * .4, z, .9, String(m + 3), PD_TYPE_C.int, { alpha:seg(k, 0, .2), labelAlpha:la });
+      pdCell(D, lerp(PD10_WX[m + 1], PD10_MLX[2], k), y, z, 1.05, String(W[g][m + 1]), PD_TYPE_C.int, { alpha:seg(k, 0, .2), labelAlpha:la, glow:.25 * fin });
     });
-    D.text(pdTxt('месяцы — в названиях столбцов', gm, -2.3, .85, 'bad'));
-    D.text(pdTxt('id_vars · var_name · value_name', winK(t, 6.0, 10.4, .3, .3), -2.3, .85, 'ok'));
-    D.text(pdTxt('pivot_table ⇄ melt', fin, -2.3, .85, 'loc'));
+    D.text(pdTxt('месяцы — в названиях столбцов', gm, 0, PD_HEAD_Y + .86, 'bad'));
+    D.text(pdTxt('id_vars · var_name · value_name', winK(t, 6.0, 10.4, .3, .3), 0, PD_HEAD_Y + .86, 'ok'));
+    D.text(pdTxt('pivot_table ⇄ melt', fin, 0, PD_HEAD_Y + .86, 'loc'));
   } },
 
-{ title:'Весь путь одной цепочкой', dur:20, poster:15.0,
+{ title:'Цепочка обработки', dur:20, poster:15.0,
   beats:[
     { t:.3, text:'Соберём весь модуль в один конвейер. Шаг первый — read_csv: файл превращается в таблицу. Сразу видно: пропуски и повтор.', code:"df = pd.read_csv('orders.csv')" },
-    { t:5.2, text:'Шаг второй — чистка: убираем дубликат и заполняем пропуски — город словом, числа медианой.', code:"df = df.drop_duplicates().fillna({'city': 'неизвестно', 'price': …, 'quantity': …})" },
-    { t:10.0, text:'Шаг третий — признак: total = price × quantity.', code:"df = df.assign(total=df['price'] * df['quantity'])" },
-    { t:14.2, text:'Шаг четвёртый — итоги по городу, и шаг пятый — сохраняем отчёт без лишнего столбца. Весь путь — пять строк кода.', code:"df.groupby('city')['total'].sum().reset_index().to_csv('report.csv', index=False)" }],
+    { t:5.2, text:'Шаг второй — чистка: убираем дубликат и заполняем пропуски — город словом, числа медианой.', code:"df = df.drop_duplicates().fillna(d)" },
+    { t:10.0, text:'Шаг третий — признак: total = price × quantity.', code:"df = df.assign(total=df.price*df.qty)" },
+    { t:14.2, text:'Шаг четвёртый — итоги по городу, и шаг пятый — сохраняем отчёт без лишнего столбца. Весь путь — пять строк кода.', code:"res.to_csv('report.csv', index=False)" }],
   hud:t => [['df.shape', t < 6.0 ? '(5, 4)' : t < 10.6 ? '(4, 4)' : t < 15.0 ? '(4, 5)' : '(3, 2)']],
   frame:t => pdFrame(t, 20, { x:.3 }),
   draw(t, D){
@@ -5527,7 +5570,7 @@ const PD10_SCENES = [
     const FILL = [[1, 1, 'неизвестно', PD_TYPE_C.str], [2, 2, '1200.0', PD_TYPE_C.float], [3, 3, '2.0', PD_TYPE_C.float]];
     const TOT = ['900.0', '1200.0', '3600.0', '11200.0'];
     if (card > .003){
-      D.box({ x:0, y:2.2, z:0, w:2.6 * card, h:2.0 * card, d:.15, color:0xFBFCFE, label:'orders.csv', labelSize:34, round:.5, shadow:false });
+      pdBox(D, { x:0, y:2.2, z:0, w:2.6 * card, h:2.0 * card, d:.15, color:0xFBFCFE, label:'orders.csv', textSize:13, round:.5, shadow:false });
     }
     const ta = tab * (1 - seg(t, 15.0, 15.8));
     if (ta > .01){
@@ -5548,7 +5591,7 @@ const PD10_SCENES = [
         pdCell(D, .8, 2.56 - i * .66, 0, 1.3 * kg, v, PD_TYPE_C.float, { alpha:1 - fy, glow:.3 * hop(kg) });
       });
       if (fy > .003){
-        D.box({ x:0, y:2.2, z:0, w:2.6 * fy, h:2.0 * fy, d:.15, color:0xFBFCFE, label:'report.csv', labelSize:34, round:.5, shadow:false, glow:.2 * hop(seg(t, 18.4, 19.4)) });
+        pdBox(D, { x:0, y:2.2, z:0, w:2.6 * fy, h:2.0 * fy, d:.15, color:0xFBFCFE, label:'report.csv', textSize:13, round:.5, shadow:false, glow:.2 * hop(seg(t, 18.4, 19.4)) });
         D.text({ x:0, y:3.55, z:0, text:'index=False ✓', size:13, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 18.4, 18.9) });
       }
     }
@@ -5563,7 +5606,7 @@ const PD10_SCENES = [
 
 { title:'Зачем это в ML', dur:15.5, poster:9.4,
   beats:[
-    { t:.3, text:'Модели нужна таблица «одна строка — один объект». Если объект — клиент, а заказов у него много, pivot_table собирает их в одну строку.', code:"df.pivot_table(index='customer', columns='category', values='price', aggfunc='sum', fill_value=0)" },
+    { t:.3, text:'Модели нужна одна строка на объект: pivot_table собирает все заказы каждого клиента в одну строку.', code:"df.pivot_table('price', 'cust', 'cat')" },
     { t:5.8, text:'Каждый столбец — готовый признак: сколько клиент потратил на игры, на книги, на технику. У Анны — 800 на игры и 450 на книги.', code:'# Анна: игры 800, книги 450, техника 0' },
     { t:10.6, text:'Это последний урок модуля. Ты прошёл путь от Series и read_csv до таблицы признаков, которую можно отдавать модели.' }],
   hud:t => [['объектов', '4 клиента'], ['признаков', '3']],
@@ -6375,7 +6418,7 @@ const N0_META = [
 const P0_T = [['Анна', 'Москва', 450, '2026-03-02'], ['Иван', 'Казань', 1200, '2026-03-02'], ['Олег', 'Москва', 300, '2026-03-05'], ['Мария', 'Сочи', 5600, '2026-03-07']];
 const P0_TX = [-.15, 1.1, 2.18, 3.48], P0_TW = [1.15, 1.2, .85, 1.6], P0_TT = ['str', 'str', 'int', 'date'], P0_TN = ['customer', 'city', 'price', 'date'];
 const P0_SCENES = [
-{ title:'Данные приходят таблицами', dur:15, poster:12.6,
+{ title:'Данные в таблицах', dur:15, poster:12.6,
   beats:[
     { t:.3, text:'Реальные данные почти всегда приходят таблицами: файлы CSV и Excel, выгрузки из баз данных.' },
     { t:5.0, text:'У столбцов такой таблицы есть имена, и типы у них разные: текст, числа, даты. Массив NumPy так не умеет — у него один тип на всех.', code:'df.dtypes   # str, str, int64, datetime64' },
@@ -6385,7 +6428,7 @@ const P0_SCENES = [
   draw(t, D){
     [['orders.csv', 3.5], ['report.xlsx', 2.45], ['база SQL', 1.4]].forEach(([nm, y], i) => {
       const p = seg(t, .4 + i * .2, .9 + i * .2, backOut); if (p <= .003) return;
-      D.box({ x:-3.4, y, z:0, w:1.75 * p, h:.75 * p, d:.12, color:0xFBFCFE, label:nm, labelSize:30, shadow:false, round:.4 });
+      pdBox(D, { x:-3.4, y, z:0, w:1.75 * p, h:.75 * p, d:.12, color:0xFBFCFE, label:nm, textMono:!/[А-Яа-я]/.test(nm), textSize:11.5, shadow:false, round:.4 });
       D.arrow({ a:[-2.4, y, .1], b:[-1.0, lerp(y, 2.45, .5), .1], color:'#9AA3B5', alpha:seg(t, 1.6, 2.2) });
     });
     const ty = winK(t, 5.4, 15, .3, .1), df = seg(t, 10.4, 11.0);
@@ -6400,9 +6443,9 @@ const P0_SCENES = [
 
 { title:'Что умеет Pandas', dur:16, poster:13.4,
   beats:[
-    { t:.3, text:'Pandas закрывает почти весь путь работы с таблицей. Загрузить файл одной строкой — и сразу посмотреть, что внутри.', code:"df = pd.read_csv('orders.csv');   df.info()" },
-    { t:5.0, text:'Выбрать нужные строки и столбцы, найти пропуски и аккуратно их заполнить.', code:"df[df['price'] > 400];   df['price'].fillna(df['price'].median())" },
-    { t:10.0, text:'Сделать новые столбцы, посчитать итоги по группам, соединить с другой таблицей — всё это тоже Pandas.', code:"df['big'] = df['price'] > 1000;   df.groupby('city')['price'].sum()" }],
+    { t:.3, text:'Pandas закрывает почти весь путь работы с таблицей. Загрузить файл одной строкой — и сразу посмотреть, что внутри.', code:"df = pd.read_csv('orders.csv')" },
+    { t:5.0, text:'Выбрать нужные строки и столбцы, найти пропуски и аккуратно их заполнить.', code:"df['price'].fillna(med)" },
+    { t:10.0, text:'Сделать новые столбцы, посчитать итоги по группам, соединить с другой таблицей — всё это тоже Pandas.', code:"df.groupby('city')['price'].sum()" }],
   hud:t => [['шаг', t < 5 ? 'загрузить и посмотреть' : t < 10 ? 'выбрать и почистить' : 'признаки и итоги']],
   frame:t => introCam(t, 16),
   draw(t, D){
@@ -6435,16 +6478,16 @@ const P0_SCENES = [
   beats:[
     { t:.3, text:'Путь любой модели начинается с таблицы. Сначала её чистят: пропуски, дубликаты, неправильные типы.' },
     { t:5.2, text:'Потом делают признаки — новые столбцы, понятные модели, — и делят таблицу на признаки X и ответ y.', code:"X = df[features];   y = df['target']" },
-    { t:10.4, text:'Только после этого данные идут в модель. На практике подготовка данных отнимает больше времени, чем само обучение, — и почти вся она проходит в Pandas.', code:'model.fit(X, y)' }],
+    { t:10.4, text:'Только потом данные идут в модель. Подготовка занимает больше времени, чем обучение, и почти вся идёт в Pandas.', code:'model.fit(X, y)' }],
   hud:t => [['станция', t < 5.2 ? 'чистка' : t < 10.4 ? 'признаки и X, y' : 'модель']],
-  frame:t => introCam(t, 16, { w:10.6 }),
+  frame:t => introCam(t, 16, { w:pd6Wide() ? 10.6 : 11.4 }),
   draw(t, D){
     const ST = [['сырые данные', 0xE6E9EF], ['чистка', 0xCDBDF3], ['признаки', 0xCDBDF3], ['X и y', 0xCDBDF3], ['модель', 0x86CFA2]], SX = i => -4.0 + i * 2.0;
     const pos = clamp((t < 5.2 ? lerp(0, 1, seg(t, 1.4, 3.4)) : t < 10.4 ? lerp(1, 3, seg(t, 5.6, 8.6)) : lerp(3, 4, seg(t, 10.8, 12.0))), 0, 4);
     ST.forEach(([nm, col], i) => {
       const p = seg(t, .3 + i * .12, .8 + i * .12, backOut); if (p <= .003) return;
       const on = pos >= i - .05;
-      D.box({ x:SX(i), y:1.65, z:0, w:1.75 * p, h:.95 * p, d:.5, color:on ? col : 0xE6E9EF, label:nm, labelSize:28, labelColor:on ? '#27304A' : '#9AA3B5', shadow:false, round:.5, glow:.25 * clamp01(1 - Math.abs(pos - i) * 2) });
+      pdBox(D, { x:SX(i), y:1.65, z:0, w:1.75 * p, h:.95 * p, d:.5, color:on ? col : 0xE6E9EF, label:nm, textMono:false, textSize:pd6Wide() ? 11.5 : 10.8, labelColor:on ? '#27304A' : '#9AA3B5', shadow:false, round:.5, glow:.25 * clamp01(1 - Math.abs(pos - i) * 2) });
       if (i < 4) D.arrow({ a:[SX(i) + .92, 1.65, .3], b:[SX(i + 1) - .92, 1.65, .3], color:'#9AA3B5', alpha:p });
     });
     const tx = lerp(SX(Math.floor(pos)), SX(Math.min(4, Math.floor(pos) + 1)), pos - Math.floor(pos));
@@ -6455,17 +6498,17 @@ const P0_SCENES = [
     }
     const bk = seg(t, 11.0, 11.6);
     if (bk > .01){
-      D.line({ a:[SX(0) - .85, .85, .2], b:[SX(3) + .85, .85, .2], color:BLUE_INK, width:.05, alpha:bk });
-      D.text({ x:(SX(0) + SX(3)) / 2, y:.5, z:.2, text:'Pandas — большая часть работы', size:13, color:'#FFFFFF', bg:BLUE_INK, alpha:bk });
-      D.text({ x:SX(4), y:.5, z:.2, text:'scikit-learn', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:bk });
+      D.line({ a:[SX(0) - .85, 1.0, .2], b:[SX(3) + .85, 1.0, .2], color:BLUE_INK, width:.05, alpha:bk });
+      D.text({ x:(SX(0) + SX(3)) / 2, y:.68, z:.2, text:'Pandas — большая часть работы', size:12.5, color:'#FFFFFF', bg:BLUE_INK, alpha:bk });
+      D.text({ x:pd6Wide() ? SX(4) : SX(4) - .2, y:.68, z:.2, text:'scikit-learn', size:12, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:bk });
     }
   } },
 
-{ title:'Pandas и NumPy вместе', dur:15, poster:12.4,
+{ title:'Pandas и NumPy', dur:15, poster:12.4,
   beats:[
-    { t:.3, text:'Pandas построен на NumPy: внутри каждого столбца — тот же массив, только с именем и номерками строк.', code:"df['price'].to_numpy()   # array([450, 1200, 300, 5600])" },
+    { t:.3, text:'Pandas построен на NumPy: внутри каждого столбца — тот же массив, только с именем и номерками строк.', code:"df['price'].to_numpy() # array([...])" },
     { t:5.0, text:'Поэтому всё, что ты узнал про массивы, работает и здесь: векторные операции, маски, итоги — сразу для всего столбца.', code:"df['price'] * 2" },
-    { t:9.6, text:'А когда таблица готова, её числовые столбцы превращают в матрицу — и отдают модели.', code:"X = df[['price', 'qty']].to_numpy()   # (4, 2)" }],
+    { t:9.6, text:'А когда таблица готова, её числовые столбцы превращают в матрицу — и отдают модели.', code:"X = df[['price', 'qty']].to_numpy()" }],
   hud:t => t < 9.8 ? [['столбец', 'Series = массив + имена']] : [['X', '(4, 2)']],
   frame:t => introCam(t, 15),
   draw(t, D){
@@ -6484,7 +6527,7 @@ const P0_SCENES = [
     }
     D.text({ x:(XS[1] + XS[2]) / 2, y:.5, z:.5, text:'внутри — массивы NumPy', size:12, color:BLUE_INK, bg:TAG, alpha:lift });
     D.text({ x:2.27, y:4.0, z:0, text:'X — матрица (4, 2)', size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 11.2, 11.6) });
-    if (mb > .003){ D.box({ x:4.0, y:2.15, z:0, w:1.1 * mb, h:1.1 * mb, d:.9 * mb, color:GLASS, alpha:.7, label:'model', labelColor:'#27304A', labelSize:30, round:.4, shadow:false });
+    if (mb > .003){ pdBox(D, { x:4.0, y:2.15, z:0, w:1.1 * mb, h:1.1 * mb, d:.9 * mb, color:GLASS, alpha:.7, label:'model', labelColor:'#27304A', textSize:12, round:.4, shadow:false });
       D.arrow({ a:[2.85, 2.15, .3], b:[3.35, 2.15, .3], color:C.axis, alpha:mb }); }
   } },
 
@@ -6497,7 +6540,7 @@ const P0_SCENES = [
   frame:t => introCam(t, 15, { w:10.6 }),
   draw(t, D){
     const G = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]], T0 = [1.0, 5.4, 10.0];
-    introMap(D, t, ['DataFrame', 'загрузка', 'loc и iloc', 'фильтры', 'очистка', 'признаки', 'строки, даты', 'groupby', 'merge', 'сводные'],
+    mlIntroMap(D, t, ['DataFrame', 'загрузка', 'loc и iloc', 'фильтры', 'очистка', 'признаки', 'строки, даты', 'groupby', 'merge', 'сводные'],
       i => { const g = G.findIndex(a => a.includes(i)); return seg(t, T0[g] + G[g].indexOf(i) * .25, T0[g] + .6 + G[g].indexOf(i) * .25); }, { color:0xCDBDF3 });
   } }
 ];
@@ -6704,7 +6747,7 @@ PD_LESSONS.unshift({ short:'Введение', title:'Что такое Pandas �
   intro:{ eyebrow:'Введение · Pandas', title:'Pandas — таблицы, из которых растут модели',
           text:'Откуда берутся данные и что такое DataFrame, что умеет Pandas, где он стоит на пути к модели и как связан с NumPy. И карта модуля.',
           meta:'5 сцен · около 3 минут' },
-  end:{ title:'Введение', text:'Реальные данные приходят таблицами, где у столбцов есть имена и разные типы, — для них и нужен Pandas с его DataFrame. С ним таблицу загружают, чистят, превращают в признаки и делят на X и y: это бо́льшая часть работы до модели. А внутри каждого столбца — всё тот же массив NumPy.',
+  end:{ title:'Введение', text:'Реальные данные приходят таблицами с именами столбцов и разными типами — для них создан DataFrame в Pandas. Таблицу загружают, чистят, собирают признаки и делят на X и y, а внутри каждого столбца лежит массив NumPy.',
         rule:'Запомни: Pandas готовит данные, модель их только получает.' },
   legend:[['#CDBDF3', 'текст · str'], ['#F4A766', 'целые · int64'], ['#8ED1C6', 'даты'], ['#E6E9EF', 'NaN · пропуск']],
   cheat:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
