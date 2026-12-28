@@ -19404,8 +19404,573 @@ assert float(sim_prize) > 0.95 and float(sim_prize) > float(sim_meeting), 'Ве�
       okMsg:"Вектор незнакомой словоформы собран из буквенных триграмм и оказался рядом с корнем prize!" }
   ] });
 
+const NLP4_SCENES = [
+{ title:'Вход, выход — цепочки', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В #dl6 RNN читала отзыв целиком и выдавала один класс: много токенов на входе, одна метка на выходе.', code:'many -> one: logits = fc(h_T)' },
+    { t:6.0, text:'Seq2Seq переводит цепочку в цепочку: 3 слова «я люблю кофе» дают 4 токена, считая служебный <EOS>.', code:'len(src) = 3, len(tgt) = 4', hold:3.8 },
+    { t:12.0, text:'Так решают перевод, суммаризацию и исправление SMS: длину ответа заранее не знают, её выбирает модель.', code:'translate | summarize | fix_sms' }],
+  hud:t => t < 6.0 ? [['#dl6', 'много → 1 класс']] : t < 12.0 ? [['Seq2Seq', '3 → 4 токена', 'i']] : [['задачи', 'длина выхода любая', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Одна схема — много задач' : k1 > .5 ? 'Seq2Seq: цепочка → цепочка' : 'Классификация (#dl6): много → один', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      // фаза 0: 4 токена отзыва сходятся в одну метку класса
+      const xs = [-2.4, -.8, .8, 2.4].map(v => v * s);
+      ['фильм', 'просто', 'супер', '!'].forEach((w, i) => {
+        const kp = p0 * seg(t, .4 + i * .2, .9 + i * .2);
+        dl8Tag(D, xs[i], 3.02, 1.30 * s, w, kp, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+        D.arrow({ a:[xs[i], 2.76, .06], b:[xs[i] * .18, 2.20, .06], color:'#86A8F0', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.96, 2.3 * s, 'класс: позитив', p0 * seg(t, 1.4, 2.0), { size:11.5, fill:0xFBD9B5, h:.48 });
+      mtChip(D, 0, 1.30, wd ? 'много токенов → 1 метка (many-to-one)' : 'много токенов → 1 метка', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      // фаза 1: 3 входных слова → блок Seq2Seq → 4 выходных токена
+      const xi = [-1.7, 0, 1.7].map(v => v * s), xo = [-2.55, -.85, .85, 2.55].map(v => v * s);
+      ['я', 'люблю', 'кофе'].forEach((w, i) => dl8Tag(D, xi[i], 3.06, 1.40 * s, w, p1 * seg(t, 6.2 + i * .2, 6.7 + i * .2), { mono:true, size:11, fill:0xBFD3F7, h:.44 }));
+      D.box({ x:0, y:2.40, z:-.04, w:5.9 * s, h:.46, d:.08, round:.3, shadow:false, color:mixHex(0xFFFFFF, 0xE9ECF2, .9), alpha:p1 });
+      D.text({ x:0, y:2.40, z:.12, text:'Seq2Seq', size:12, mono:true, weight:700, color:C.ink, alpha:p1 });
+      ['i', 'love', 'coffee', '<EOS>'].forEach((w, i) => dl8Tag(D, xo[i], 1.74, 1.40 * s, w, p1 * seg(t, 6.9 + i * .3, 7.4 + i * .3), { mono:true, size:11, fill:i === 3 ? 0xE9ECF2 : 0xFBD9B5, h:.44 }));
+      mtChip(D, 0, 1.22, wd ? 'вход 3 слова · выход 4 токена: длины разные' : 'вход 3 · выход 4: длины разные', p1 * seg(t, 8.3, 8.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      // фаза 2: три задачи одной схемы
+      const ex = wd ? ['я люблю кофе → i love coffee', '500 слов → 3 фразы', 'спс, щас буду → спасибо, сейчас буду']
+                    : ['люблю кофе → love coffee', '500 слов → 3 фразы', 'спс → спасибо'];
+      [['перевод', 0xBFD3F7], ['суммаризация', 0xFBD9B5], ['исправление SMS', 0xCFEBD8]].forEach(([nm, fill], i) => {
+        const y = 3.02 - i * .62, kr = p2 * seg(t, 12.3 + i * .35, 12.9 + i * .35);
+        dl8Tag(D, (wd ? -2.75 : -2.05) * s, y, (wd ? 2.05 : 1.95) * s, nm, kr, { size:11, fill, h:.44 });
+        dl8Tag(D, (wd ? .85 : 1.12) * s, y, (wd ? 4.75 : 3.95) * s, ex[i], kr, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      });
+      mtChip(D, 0, 1.30, wd ? 'длину ответа выбирает модель: стоп на <EOS>' : 'длину выбирает модель: стоп на <EOS>', p2 * seg(t, 13.5, 14.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } },
+
+{ title:'Encoder и Decoder', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Encoder (RNN, LSTM или GRU из #dl6) читает «я люблю кофе» по одному токену и сжимает всё в состояние h.', code:"h = encoder(['я', 'люблю', 'кофе'])" },
+    { t:6.0, text:'Decoder стартует с <BOS> и вектора h: на каждом шаге выдаёт следующий токен и подаёт его себе же на вход.', code:'y_t = decoder(y_{t-1}, s_{t-1})', hold:3.8 },
+    { t:12.0, text:'Генерация идёт, пока decoder не выдаст <EOS>: ответ «i love coffee <EOS>» на один токен длиннее входа.', code:"while tok != '<EOS>': tok = step()" }],
+  hud:t => t < 6.0 ? [['encoder', 'вход → h']] : t < 12.0 ? [['decoder', '<BOS> + h', 'i']] : [['стоп', '<EOS>', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p12 = k1;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Стоп на <EOS>: длина ответа своя' : k1 > .5 ? 'Decoder: токен за токеном от <BOS>' : 'Encoder сжимает вход в вектор h', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      // фаза 0: три ячейки RNN читают вход и передают состояние вправо
+      const xs = [-2.5, -1.2, .1].map(v => v * s);
+      ['я', 'люблю', 'кофе'].forEach((w, i) => {
+        const kc = p0 * seg(t, .5 + i * .45, 1.0 + i * .45);
+        dl8Tag(D, xs[i], 1.72, 1.12 * s, w, kc, { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+        D.arrow({ a:[xs[i], 1.95, .06], b:[xs[i], 2.20, .06], color:'#86A8F0', alpha:kc });
+        dl8Tag(D, xs[i], 2.48, .9 * s, 'h' + (i + 1), kc, { mono:true, size:11.5, fill:0xBFD3F7, h:.52 });
+        if (i) D.arrow({ a:[xs[i - 1] + .47 * s, 2.48, .06], b:[xs[i] - .47 * s, 2.48, .06], color:'#86A8F0', alpha:kc });
+      });
+      const kh = p0 * seg(t, 2.0, 2.6);
+      D.arrow({ a:[xs[2] + .47 * s, 2.48, .06], b:[(wd ? 1.25 : 1.25) * s, 2.48, .06], color:'#F08A2C', alpha:kh });
+      dl8Tag(D, (wd ? 2.25 : 2.05) * s, 2.48, (wd ? 1.9 : 1.5) * s, wd ? 'h = [.3, −1.2, .8]' : 'вектор h', kh, { mono:true, size:11, fill:0xFBD9B5, h:.52 });
+      mtChip(D, 0, 3.12, 'encoder = RNN / LSTM / GRU (#dl6)', p0 * seg(t, .8, 1.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, 0, 1.22, wd ? 'весь смысл входа — в одном векторе контекста h' : 'весь вход — в одном векторе h', p0 * seg(t, 2.6, 3.2), { mono:false, size:11, color:C.ink, bg:PILL_HOT });
+    }
+    if (p12 > .01){
+      // фазы 1–2: свёрнутый encoder → h → 4 шага decoder
+      const xd = [-.95, .2, 1.35, 2.5].map(v => v * s), ex = -2.85 * s, hx = -1.95 * s;
+      dl8Tag(D, ex, 2.48, 1.0 * s, 'enc', p12, { mono:true, size:11, fill:0xBFD3F7, h:.52 });
+      D.arrow({ a:[ex + .5 * s, 2.48, .06], b:[hx - .3 * s, 2.48, .06], color:'#F08A2C', alpha:p12 });
+      dl8Tag(D, hx, 2.48, .58 * s, 'h', p12, { mono:true, size:11.5, fill:0xFBD9B5, h:.52 });
+      D.arrow({ a:[hx + .3 * s, 2.48, .06], b:[xd[0] - .45 * s, 2.48, .06], color:'#F08A2C', alpha:p12 });
+      const ins = ['<BOS>', 'i', 'love', 'coffee'], outs = ['i', 'love', 'coffee', '<EOS>'];
+      xd.forEach((x, i) => {
+        const kc = p12 * seg(t, 6.4 + i * .7, 6.9 + i * .7);
+        dl8Tag(D, x, 2.48, .88 * s, 'dec', kc, { mono:true, size:11, fill:0xFBD9B5, h:.52 });
+        dl8Tag(D, x, 1.72, 1.08 * s, ins[i], kc, { mono:true, size:11, fill:i ? 0xFDEBD7 : 0xE9ECF2, h:.42 });
+        D.arrow({ a:[x, 1.95, .06], b:[x, 2.20, .06], color:'#F4A766', alpha:kc });
+        D.arrow({ a:[x, 2.76, .06], b:[x, 2.96, .06], color:'#F4A766', alpha:kc });
+        const eos = i === 3, ko = kc * (eos ? seg(t, 12.2, 12.8) : 1);
+        dl8Tag(D, x, 3.18, 1.08 * s, outs[i], ko, { mono:true, size:11, fill:eos ? (k2 > .3 ? 0xCFEBD8 : 0xE9ECF2) : 0xFDEBD7, h:.42 });
+        if (i) D.arrow({ a:[xd[i - 1] + .46 * s, 2.48, .06], b:[x - .46 * s, 2.48, .06], color:'#F4A766', alpha:kc });
+        if (i < 3) D.arrow({ a:[x + .42 * s, 3.02, .06], b:[xd[i + 1] - .42 * s, 1.90, .06], color:'#B9C2D3', alpha:kc * .9 * (1 - k2 * .6) });
+      });
+      mtChip(D, 0, 1.22, k2 > .5 ? (wd ? 'встретил <EOS> → стоп: 4 токена на 3 слова ✓' : '<EOS> → стоп: 4 токена ✓') : (wd ? 'выход шага t → вход шага t + 1' : 'выход t → вход t + 1'), p12 * seg(t, 7.8, 8.4), { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+    }
+  } },
+
+{ title:'Teacher forcing', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'На обучении decoder получает на вход правильный предыдущий токен из ответа, а не свой прогноз: это teacher forcing.', code:"inp = ['<BOS>', 'i', 'love']  # эталон" },
+    { t:6.0, text:'На inference эталона нет: decoder ест свои токены, и одна ошибка «like» тянет следующую (exposure bias).', code:"inp = ['<BOS>', 'i', 'like']  # свои", hold:3.8 },
+    { t:12.0, text:'Компромисс: подавать эталон с вероятностью ratio, снижая её по эпохам, и фиксировать это значение в конфиге запуска.', code:'teacher_forcing_ratio: 0.5' }],
+  hud:t => t < 6.0 ? [['обучение', 'вход = эталон']] : t < 12.0 ? [['inference', 'вход = свой', 'i']] : [['ratio', '0.9 → 0.1', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p01 = a0 * (1 - k2), p2 = k2, inf = k1;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Доля эталона по эпохам (иллюстрация)' : k1 > .5 ? 'Inference: decoder ест свои токены' : 'Обучение: на вход — эталон', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p01 > .01){
+      // фазы 0–1: 3 шага decoder; вход снизу (эталон или свой), прогноз сверху
+      const xd = [-1.25, .25, 1.75].map(v => v * s), lx = -2.75 * s;
+      D.text({ x:lx, y:3.12, z:.1, text:'прогноз', size:11, weight:700, color:M_MUTED, alpha:p01 });
+      D.text({ x:lx, y:1.74, z:.1, text:inf > .5 ? 'вход: свой' : 'вход: эталон', size:11, weight:700, color:inf > .5 ? '#B4573A' : GREEN_INK, alpha:p01 });
+      const insT = ['<BOS>', 'i', 'love'], insI = ['<BOS>', 'i', 'like'], outT = ['i', 'like', 'coffee'], outI = ['i', 'like', 'tea'];
+      xd.forEach((x, i) => {
+        const kc = p01 * seg(t, .5 + i * .5, 1.0 + i * .5);
+        const tok = inf > .5 ? insI[i] : insT[i], bad = inf > .5 && i === 2;
+        dl8Tag(D, x, 1.74, 1.18 * s, tok, kc, { mono:true, size:11, fill:bad ? 0xF6C9C4 : (inf > .5 ? 0xFDEBD7 : 0xCFEBD8), h:.42 });
+        D.arrow({ a:[x, 1.97, .06], b:[x, 2.20, .06], color:'#F4A766', alpha:kc });
+        dl8Tag(D, x, 2.44, .9 * s, 'dec', kc, { mono:true, size:11, fill:0xFBD9B5, h:.46 });
+        D.arrow({ a:[x, 2.69, .06], b:[x, 2.90, .06], color:'#F4A766', alpha:kc });
+        const o = inf > .5 ? outI[i] : outT[i], wrong = o === 'like' || o === 'tea';
+        dl8Tag(D, x, 3.12, 1.18 * s, o, kc, { mono:true, size:11, fill:wrong ? 0xF6C9C4 : 0xFDEBD7, h:.42 });
+        if (i) D.arrow({ a:[xd[i - 1] + .47 * s, 2.44, .06], b:[x - .47 * s, 2.44, .06], color:'#F4A766', alpha:kc });
+        // на inference выход шага подаётся на вход следующего
+        if (i < 2) D.arrow({ a:[x + .45 * s, 2.96, .06], b:[xd[i + 1] - .45 * s, 1.90, .06], color:'#D9534A', alpha:kc * inf * .9 });
+      });
+      mtChip(D, 0, 1.22, inf > .5 ? (wd ? 'ошибка «like» тянет «tea»: exposure bias ✗' : 'like → tea: exposure bias ✗') : (wd ? 'промах «like» не портит вход: дальше идёт «love» ✓' : 'вход всегда эталон: «love» ✓'),
+        p01 * seg(t, inf > .5 ? 7.6 : 2.0, inf > .5 ? 8.2 : 2.6), { mono:false, size:11, color:inf > .5 ? '#B4573A' : GREEN_INK, bg:inf > .5 ? PILL_BAD : PILL_OK });
+    }
+    if (p2 > .01){
+      // фаза 2: константа 0.5 и линейное снижение 0.9 → 0.1 по 20 эпохам
+      const L = mAx(wd ? -3.65 : -3.30, 1.44, wd ? 3.0 : 2.45, 1.84, [1, 20], [0, 1]);
+      mFrame(D, L, { a:p2, sp:p2, spines:{ l:1, b:1 }, ticks:0, grid:.35 });
+      const kc = seg(t, 12.4, 13.6);
+      mtCurve(D, L, () => .5, 1, 20, '#8A93A6', kc, { a:p2, w:.035, dash:[6, 5] });
+      mtCurve(D, L, e => .9 - .8 * (e - 1) / 19, 1, 20, '#F08A2C', kc, { a:p2, w:.05 });
+      D.text({ x:L.X(10.5), y:L.y0 - .2, z:.1, text:'эпоха 1 → 20', size:11, color:M_MUTED, alpha:p2 });
+      const RX = wd ? 2.0 : 1.72, cw = wd ? 3.1 : 2.75;
+      D.text({ x:RX, y:3.18, z:.1, text:'config.yaml', size:11.5, mono:true, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, RX, 2.70, cw, wd ? 'ratio: 0.5 (константа)' : 'ratio: 0.5', p2 * seg(t, 12.6, 13.2), { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      dl8Tag(D, RX, 2.16, cw, wd ? 'schedule: 0.9 → 0.1' : '0.9 → 0.1', p2 * seg(t, 13.0, 13.6), { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      mtChip(D, RX, 1.60, wd ? 'фиксируем в конфиге запуска ✓' : 'в конфиге запуска ✓', p2 * seg(t, 13.6, 14.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Greedy и Beam search', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Greedy на каждом шаге берёт argmax: первый токен «me» с p = 0.6 выглядит лучше, чем «i» с p = 0.4.', code:'tok = vocab[np.argmax(p)]  # жадно' },
+    { t:6.0, text:'Но после «me» лучший шаг даёт лишь 0.3, а после «i» — 0.9: 0.6 · 0.3 = 0.18 против 0.36, и greedy проиграл.', code:'log 0.18 = −1.71 < log 0.36 = −1.02', hold:3.8 },
+    { t:12.0, text:'Beam search держит k лучших цепочек по сумме log p (beam = 2) и останавливается на <EOS> или по max_len.', code:'beam=2, max_len=20  # стоп: <EOS>' }],
+  hud:t => t < 6.0 ? [['greedy', 'argmax: me']] : t < 12.0 ? [['итог', '0.18 < 0.36', 'i']] : [['beam = 2', 'i love ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Beam search (beam = 2): держим обе ветки' : k1 > .5 ? 'Произведение вероятностей по цепочке' : 'Greedy: на каждом шаге argmax', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    // дерево: <BOS> → {me 0.6, i 0.4} → love (0.3 / 0.9) → итог
+    const x0 = -2.85 * s, x1 = -.75 * s, x2 = 1.15 * s, x3 = 2.75 * s, yU = 3.02, yD = 1.84, y0 = 2.43;
+    const kU = a0 * seg(t, .5, 1.1), kD = a0 * seg(t, .8, 1.4), kL2 = k1 * seg(t, 6.2, 6.9), kS = k1 * seg(t, 7.2, 7.8);
+    const beamOn = k2, greedyBad = k1 * (1 - k2 * .5);
+    dl8Tag(D, x0, y0, 1.12 * s, '<BOS>', a0, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+    // ребро вверх (me) — выбор greedy, ребро вниз (i)
+    D.arrow({ a:[x0 + .56 * s, y0 + .1, .06], b:[x1 - .5 * s, yU - .08, .06], color:k2 > .5 ? '#86A8F0' : '#F08A2C', alpha:kU });
+    D.arrow({ a:[x0 + .56 * s, y0 - .1, .06], b:[x1 - .5 * s, yD + .08, .06], color:k2 > .5 ? '#3A9E4F' : '#B9C2D3', alpha:kD });
+    D.text({ x:(x0 + x1) / 2, y:yU - .06, z:.12, text:'0.6', size:11, mono:true, weight:700, color:C.ink, alpha:kU });
+    D.text({ x:(x0 + x1) / 2, y:yD + .06, z:.12, text:'0.4', size:11, mono:true, weight:700, color:C.ink, alpha:kD });
+    dl8Tag(D, x1, yU, .98 * s, 'me', kU, { mono:true, size:11, fill:k2 > .5 ? 0xBFD3F7 : 0xFBD9B5, h:.44 });
+    dl8Tag(D, x1, yD, .98 * s, 'i', kD, { mono:true, size:11, fill:k2 > .5 ? 0xCFEBD8 : 0xE9ECF2, h:.44 });
+    mtChip(D, x1, y0, 'argmax → me', a0 * seg(t, 1.6, 2.2) * (1 - k1), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    if (kL2 > .01){
+      D.arrow({ a:[x1 + .5 * s, yU, .06], b:[x2 - .5 * s, yU, .06], color:k2 > .5 ? '#86A8F0' : '#F08A2C', alpha:kL2 });
+      D.arrow({ a:[x1 + .5 * s, yD, .06], b:[x2 - .5 * s, yD, .06], color:k2 > .5 ? '#3A9E4F' : '#B9C2D3', alpha:kL2 });
+      D.text({ x:(x1 + x2) / 2, y:yU + .2, z:.12, text:'0.3', size:11, mono:true, weight:700, color:C.ink, alpha:kL2 });
+      D.text({ x:(x1 + x2) / 2, y:yD + .2, z:.12, text:'0.9', size:11, mono:true, weight:700, color:C.ink, alpha:kL2 });
+      dl8Tag(D, x2, yU, 1.02 * s, 'love', kL2, { mono:true, size:11, fill:k2 > .5 ? 0xBFD3F7 : 0xFBD9B5, h:.44 });
+      dl8Tag(D, x2, yD, 1.02 * s, 'love', kL2, { mono:true, size:11, fill:k2 > .5 ? 0xCFEBD8 : 0xE9ECF2, h:.44 });
+      dl8Tag(D, x3, yU, 1.1 * s, '0.18', kS, { mono:true, size:11, fill:0xF6C9C4, h:.44 });
+      dl8Tag(D, x3, yD, 1.1 * s, '0.36', kS, { mono:true, size:11, fill:0xCFEBD8, h:.44 });
+      mtChip(D, x2 + .2 * s, y0, wd ? 'greedy: 0.18 < 0.36 ✗' : '0.18 < 0.36 ✗', kS * greedyBad * (1 - k2), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (beamOn > .01){
+      mtChip(D, x2 + .2 * s, y0, wd ? 'beam = 2 → лучшая: i love (0.36) ✓' : 'beam → i love ✓', beamOn, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, 0, 1.26, wd ? 'сумма log p · стоп: <EOS> или max_len (иначе цикл)' : 'стоп: <EOS> или max_len', beamOn * seg(t, 13.0, 13.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } },
+
+{ title:'Горлышко контекста', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'В базовом Seq2Seq всё предложение должно уместиться в один вектор h фиксированного размера, сколько бы ни было слов.', code:'h.shape == (256,)  # и для 5, и для 50' },
+    { t:6.0, text:'Чем длиннее вход, тем больше деталей теряется в h: качество ответа падает с длиной (кривая иллюстративная).', code:'quality(len=50) << quality(len=10)', hold:3.8 },
+    { t:12.0, text:'Attention даёт decoder прямой доступ ко всем h_1..h_T с весами на каждом шаге: мост к #dl7 и следующей теме.', code:'context = softmax(H @ s) @ H' }],
+  hud:t => t < 6.0 ? [['h', '1 вектор на всё']] : t < 12.0 ? [['длина', 'качество ↓', 'i']] : [['attention', 'все h_1..h_T', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Attention: веса по всем состояниям encoder' : k1 > .5 ? 'Качество против длины входа (иллюстрация)' : 'Длинная фраза → один вектор h', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      // фаза 0: 6 токенов воронкой сходятся в один h
+      const xs = [-2.75, -1.65, -.55, .55, 1.65, 2.75].map(v => v * s);
+      ['вчера', 'я', 'купил', 'очень', 'вкусный', 'кофе'].forEach((w, i) => {
+        const kp = p0 * seg(t, .4 + i * .15, .9 + i * .15);
+        dl8Tag(D, xs[i], 3.08, 1.02 * s, w, kp, { mono:true, size:11, fill:0xBFD3F7, h:.42 });
+        D.line({ a:[xs[i], 2.86, .05], b:[xs[i] * .12, 2.14, .05], color:'#86A8F0', width:.025, alpha:kp * .9 });
+      });
+      dl8Tag(D, 0, 1.92, .8 * s, 'h', p0 * seg(t, 1.6, 2.2), { mono:true, size:12, fill:0xFBD9B5, h:.44 });
+      mtChip(D, 0, 1.30, wd ? 'размер h один и для 5, и для 50 слов ✗' : 'один h на любую длину ✗', p0 * seg(t, 2.2, 2.8), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      // фаза 1: падение качества с длиной (без attention) и пологая кривая (с attention)
+      const L = mAx(wd ? -3.65 : -3.30, 1.44, wd ? 3.0 : 2.45, 1.84, [5, 60], [0, 1]);
+      mFrame(D, L, { a:p1, sp:p1, spines:{ l:1, b:1 }, ticks:0, grid:.35 });
+      const kc = seg(t, 6.4, 7.8);
+      mtCurve(D, L, n => .82 / (1 + Math.exp((n - 30) / 7)) + .08, 5, 60, '#D9534A', kc, { a:p1, w:.05 });
+      mtCurve(D, L, n => .84 - .0025 * (n - 5), 5, 60, '#3A9E4F', seg(t, 8.0, 9.2), { a:p1, w:.04, dash:[6, 5] });
+      D.text({ x:L.cx, y:L.y0 - .2, z:.1, text:'длина входа 5 → 60', size:11, color:M_MUTED, alpha:p1 });
+      const RX = wd ? 2.0 : 1.72;
+      mtChip(D, RX, 3.00, 'без attention ↓', p1 * seg(t, 7.0, 7.6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+      mtChip(D, RX, 2.40, wd ? 'с attention: полого' : 'с attention ≈', p1 * seg(t, 8.6, 9.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, RX, 1.80, 'цифры условные', p1 * seg(t, 9.2, 9.8), { mono:false, size:11, color:C.ink, bg:PILL_HOT });
+    }
+    if (p2 > .01){
+      // фаза 2: decoder-состояние s смотрит на все h_i с весами
+      const xs = [-2.4, -.8, .8, 2.4].map(v => v * s), w = [.07, .05, .83, .05], sx = .8 * s;
+      dl8Tag(D, sx, 3.12, (wd ? 1.5 : 1.9) * s, wd ? 's (→ coffee)' : 's → coffee', p2, { mono:true, size:11, fill:0xFBD9B5, h:.44 });
+      ['я', 'люблю', 'кофе', '.'].forEach((tok, i) => {
+        const kw = p2 * seg(t, 12.4 + i * .3, 12.9 + i * .3);
+        D.line({ a:[xs[i], 2.02, .05], b:[sx, 2.88, .05], color:i === 2 ? '#3A9E4F' : '#B9C2D3', width:.015 + w[i] * .07, alpha:kw });
+        dl8Tag(D, xs[i], 1.80, 1.3 * s, wd ? 'h' + (i + 1) + ' ' + tok : tok, kw, { mono:true, size:11, fill:i === 2 ? 0xCFEBD8 : 0xBFD3F7, h:.42 });
+        mtChip(D, (xs[i] + sx) / 2 + (i < 2 ? -.18 : i === 3 ? .22 : 0), 2.45, w[i].toFixed(2), kw, { size:11, color:i === 2 ? GREEN_INK : C.ink, bg:TAG });
+      });
+      mtChip(D, 0, 1.24, wd ? 'Σ весов = 1 · мост к #dl7 и следующей теме NLP' : 'Σ весов = 1 · мост к #dl7', p2 * seg(t, 13.8, 14.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } }
+];
+
+const NLP4_META = [
+  { intro:'Чем задача «цепочка в цепочку» отличается от классификации и где она нужна.',
+    key:'Классификация из #dl6 сводит много токенов к одной метке, а Seq2Seq превращает входную последовательность в выходную другой длины: перевод, суммаризация, исправление текста.',
+    keySay:'Главное. Классификатор сводит весь текст к одной метке, а сек-ту-сек выдаёт новую цепочку токенов, и её длину модель выбирает сама.',
+    says:['В уроке про рекуррентные сети модель читала отзыв токен за токеном и выдавала одну метку класса, например позитив.',
+          'Сек-ту-сек превращает последовательность в последовательность. Фраза я люблю кофе из трёх слов становится четырьмя токенами: ай, лав, кофи и служебный эос, конец ответа.',
+          'Так работают перевод, суммаризация статьи и исправление небрежной эс-эм-эс. Длину ответа модель решает сама, когда ставит эос.'],
+    terms:[['Seq2Seq', 'последовательность → последовательность'], ['many-to-one', 'много токенов → 1 класс'], ['<EOS>', 'служебный токен конца ответа']] },
+  { intro:'Как энкодер сжимает фразу в вектор, а декодер разворачивает его в ответ.',
+    key:'Encoder (RNN/LSTM/GRU) читает вход и сжимает его в состояние h; decoder стартует с <BOS> и h, по шагам выдаёт токен и подаёт его себе на вход до <EOS>.',
+    keySay:'Главное. Энкодер сжимает вход в вектор контекста, а декодер от токена бос шаг за шагом выдаёт ответ, подавая себе свой прошлый токен, пока не встретит эос.',
+    says:['Первая половина модели называется энкодер. Это знакомая рекуррентная сеть: эр-эн-эн, эл-эс-ти-эм или джи-ар-ю. Она читает я, люблю, кофе по одному слову и в конце сжимает всё прочитанное в одно состояние, вектор контекста аш.',
+          'Вторая половина, декодер, получает этот вектор и служебный токен бос, начало ответа. На каждом шаге он выдаёт самый вероятный следующий токен и тут же подаёт его себе на вход: сначала ай, затем лав, затем кофи.',
+          'Когда декодер выдаёт токен эос, генерация останавливается. Ответ ай лав кофи эос получился на один токен длиннее входа, и это нормально: длину решает сам декодер, а не размер входа.'],
+    terms:[['encoder', 'RNN/LSTM/GRU: вход → h'], ['вектор контекста h', 'сжатое состояние всего входа'], ['decoder', 'от <BOS> до <EOS> по шагу']] },
+  { intro:'Зачем на обучении декодеру подсказывают правильный токен и чем это опасно.',
+    key:'Teacher forcing подаёт decoder на обучении эталонный предыдущий токен: учится быстрее и стабильнее. На inference эталона нет, и ошибки накапливаются (exposure bias); ratio фиксируют в конфиге.',
+    keySay:'Главное. Тичер форсинг ускоряет обучение эталонными токенами, но на инференсе декодер видит только свои ответы, поэтому долю эталона снижают и записывают в конфиг.',
+    says:['На обучении правильный перевод известен заранее. Поэтому декодеру на вход подают не его собственный прогноз, а верный предыдущий токен из ответа. Это называется тичер форсинг: даже если модель ошиблась и сказала лайк, дальше она получает правильное лав.',
+          'На инференсе эталона уже нет, и декодер ест свои же токены. Одна ошибка лайк меняет вход следующего шага, и за ней тянется вторая, ти вместо кофи. Это расхождение обучения и инференса называют экспоужер байас.',
+          'Компромисс простой: подавать эталон только с некоторой вероятностью, например ноль пять, или снижать её по эпохам от ноль девяти до ноль одного. Это значение фиксируют в конфиге запуска, чтобы эксперимент можно было повторить.'],
+    terms:[['teacher forcing', 'на вход — эталонный токен'], ['exposure bias', 'train видит эталон, inference — свои ошибки'], ['teacher_forcing_ratio', 'доля эталона: 0.5 или по эпохам']] },
+  { intro:'Почему жадный выбор токена может проиграть и как помогает бим сёрч.',
+    key:'Greedy берёт argmax на каждом шаге и может пропустить цепочку с большей итоговой вероятностью (0.6 · 0.3 < 0.4 · 0.9). Beam search хранит k лучших цепочек по сумме log p и останавливается на <EOS> или max_len.',
+    keySay:'Главное. Греди выбирает лучший токен только локально, а бим сёрч держит несколько лучших цепочек по сумме логарифмов вероятностей и останавливается на эос или по максимальной длине.',
+    says:['Самый простой способ генерации называется греди, то есть жадный. На каждом шаге берём токен с максимальной вероятностью. Первым шагом слово ми с вероятностью ноль шесть выглядит лучше, чем ай с вероятностью ноль четыре.',
+          'Но вероятность цепочки равна произведению шагов. После ми лучший шаг даёт лишь ноль три, а после ай уже ноль девять. Итог ноль восемнадцать против ноль тридцати шести: локально лучший выбор привёл к худшей цепочке.',
+          'Бим сёрч держит сразу несколько лучших цепочек, например бим два, и сравнивает их по сумме логарифмов вероятностей. Генерацию обрывают на токене эос или по максимальной длине, иначе модель может зациклиться.'],
+    terms:[['greedy', 'argmax на каждом шаге'], ['beam search', 'k лучших цепочек по Σ log p'], ['max_len', 'страховка от зацикливания']] },
+  { intro:'Где базовый Seq2Seq упирается в один вектор и почему дальше нужен аттеншн.',
+    key:'В базовом Seq2Seq весь вход сжат в один вектор h, и на длинных фразах качество падает. Attention даёт decoder на каждом шаге взвешенный доступ ко всем состояниям encoder h_1..h_T.',
+    keySay:'Главное. Один вектор аш становится узким горлышком на длинных фразах, а аттеншн на каждом шаге смотрит на все состояния энкодера с весами.',
+    says:['У базового сек-ту-сек есть слабое место. Вся фраза, сколько бы в ней ни было слов, должна уместиться в один вектор аш фиксированного размера. Для пяти слов места хватает, а для пятидесяти детали начинают теряться.',
+          'Поэтому качество ответа падает с длиной входа. Кривая на графике условная, но тенденция типичная: короткие фразы переводятся хорошо, а к концу длинного предложения модель забывает его начало.',
+          'Решение называется аттеншн. На каждом шаге декодер сравнивает своё состояние со всеми состояниями энкодера, получает веса и берёт взвешенную сумму. Когда он пишет кофи, почти весь вес достаётся слову кофе. Подробно это разобрано в уроке про аттеншн и будет в следующей теме.'],
+    terms:[['bottleneck', 'весь вход в одном h'], ['attention', 'веса по всем h_1..h_T'], ['context', 'Σ weights · h на каждом шаге']] }
+];
+
+const NLP4_CHEAT = `<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="c"># Greedy: argmax на каждом шаге, стоп на &lt;EOS&gt; или по max_len</span>
+<span class="kw">def</span> <span class="fn">greedy_decode</span>(max_len=<span class="num">10</span>):
+    tokens = [<span class="c">'&lt;BOS&gt;'</span>]
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(max_len):
+        tok = vocab[<span class="fn">int</span>(np.<span class="fn">argmax</span>(<span class="fn">next_probs</span>(tokens)))]
+        tokens.<span class="fn">append</span>(tok)
+        <span class="kw">if</span> tok == <span class="c">'&lt;EOS&gt;'</span>:
+            <span class="kw">break</span>
+    <span class="kw">return</span> tokens[<span class="num">1</span>:]
+
+<span class="c"># Beam search: k лучших цепочек по сумме log p</span>
+cand.<span class="fn">sort</span>(key=<span class="kw">lambda</span> c: c[<span class="num">1</span>], reverse=<span class="kw">True</span>); beams = cand[:beam]
+
+<span class="c"># Attention: веса по всем состояниям encoder</span>
+scores = H @ s
+weights = np.<span class="fn">exp</span>(scores - scores.<span class="fn">max</span>()); weights /= weights.<span class="fn">sum</span>()
+context = weights @ H`;
+
+applyMeta(NLP4_SCENES, NLP4_META);
+NLP_LESSONS.push({ short:'Seq2Seq', title:'Последовательные модели и Seq2Seq',
+  intro:{ eyebrow:'Тема 04 · NLP', title:'Из цепочки в цепочку',
+          text:'Encoder сжимает фразу в вектор h, decoder шаг за шагом выдаёт ответ от BOS до EOS. Teacher forcing на обучении, greedy и beam search на генерации и узкое горлышко одного вектора, которое снимает attention.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Перевод шаг за шагом', text:'Encoder сжимает вход в вектор h, а decoder от BOS до EOS выдаёт ответ токен за токеном. Teacher forcing ускоряет обучение, beam search чинит жадные ошибки, а длинным фразам одного h мало: нужен attention.',
+        rule:'Seq2Seq: encoder → h → decoder до EOS; длинному входу нужен attention.' },
+  legend:[['#86A8F0', 'encoder · вход'], ['#F4A766', 'decoder · выход'], ['#3A9E4F', 'эталон · лучший beam'], ['#D9534A', 'ошибка · горлышко']],
+  cheat:NLP4_CHEAT,
+  scenes:NLP4_SCENES,
+  practice:[
+    { title:'Greedy decoding с остановкой по EOS',
+      desc:"Словарь <code>vocab</code> и заглушка decoder <code>next_probs(prefix)</code> уже даны: она возвращает <code>np.array</code> вероятностей следующего токена по последнему токену префикса (таблица <code>table</code>). Напиши <code>greedy_decode(max_len=10)</code>: начни с <code>['&lt;BOS&gt;']</code>, на каждом шаге вызывай <code>next_probs(tokens)</code>, бери токен с <code>np.argmax</code>, добавляй его и останавливайся на <code>'&lt;EOS&gt;'</code> или когда сгенерировано <code>max_len</code> токенов. Верни список без <code>'&lt;BOS&gt;'</code> (с <code>'&lt;EOS&gt;'</code>, если он появился) и сохрани результат вызова в <code>greedy_out</code>.",
+      vars:['vocab', 'table', 'next_probs(prefix)', 'greedy_decode(max_len)', 'greedy_out'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+vocab = ['<BOS>', '<EOS>', 'i', 'love', 'coffee', 'tea']
+
+# Заглушка decoder: последний токен -> вероятности следующего (порядок как в vocab)
+table = {
+    '<BOS>': np.array([0.00, 0.05, 0.70, 0.10, 0.10, 0.05]),
+    'i': np.array([0.00, 0.05, 0.05, 0.80, 0.05, 0.05]),
+    'love': np.array([0.00, 0.05, 0.05, 0.05, 0.60, 0.25]),
+    'coffee': np.array([0.00, 0.85, 0.05, 0.05, 0.03, 0.02]),
+    'tea': np.array([0.00, 0.80, 0.05, 0.05, 0.05, 0.05]),
+    '<EOS>': np.array([0.00, 1.00, 0.00, 0.00, 0.00, 0.00]),  # после конца только конец
+}
+
+
+def next_probs(prefix):
+    return table[prefix[-1]]
+
+
+def greedy_decode(max_len=10):
+    # 1) tokens = ['<BOS>']
+    # 2) не больше max_len раз: p = next_probs(tokens), tok = vocab[argmax(p)], добавь tok
+    # 3) стоп, если tok == '<EOS>'; верни tokens без '<BOS>'
+    pass
+
+
+greedy_out = greedy_decode()
+print('greedy_out:', greedy_out)`,
+      hint:"Цикл <code>for _ in range(max_len):</code>, внутри <code>tok = vocab[int(np.argmax(next_probs(tokens)))]</code>, затем <code>tokens.append(tok)</code> и <code>if tok == '&lt;EOS&gt;': break</code>. В конце <code>return tokens[1:]</code>.",
+      solution:`import numpy as np
+
+vocab = ['<BOS>', '<EOS>', 'i', 'love', 'coffee', 'tea']
+
+# Заглушка decoder: последний токен -> вероятности следующего (порядок как в vocab)
+table = {
+    '<BOS>': np.array([0.00, 0.05, 0.70, 0.10, 0.10, 0.05]),
+    'i': np.array([0.00, 0.05, 0.05, 0.80, 0.05, 0.05]),
+    'love': np.array([0.00, 0.05, 0.05, 0.05, 0.60, 0.25]),
+    'coffee': np.array([0.00, 0.85, 0.05, 0.05, 0.03, 0.02]),
+    'tea': np.array([0.00, 0.80, 0.05, 0.05, 0.05, 0.05]),
+    '<EOS>': np.array([0.00, 1.00, 0.00, 0.00, 0.00, 0.00]),  # после конца только конец
+}
+
+
+def next_probs(prefix):
+    return table[prefix[-1]]
+
+
+def greedy_decode(max_len=10):
+    tokens = ['<BOS>']
+    for _ in range(max_len):
+        tok = vocab[int(np.argmax(next_probs(tokens)))]  # жадный выбор
+        tokens.append(tok)
+        if tok == '<EOS>':  # конец ответа
+            break
+    return tokens[1:]
+
+
+greedy_out = greedy_decode()
+print('greedy_out:', greedy_out)`,
+      check:`import numpy as _np
+assert callable(globals().get('greedy_decode')), 'Объяви функцию greedy_decode(max_len=10).'
+assert isinstance(globals().get('greedy_out'), list), 'Сохрани результат greedy_decode() в greedy_out: это должен быть список токенов.'
+assert '<BOS>' not in greedy_out, "Убери стартовый '<BOS>' из ответа: верни tokens[1:]."
+assert '<EOS>' not in greedy_out[:-1], "Остановись на первом '<EOS>': после него токенов быть не должно (break сразу после добавления '<EOS>')."
+assert greedy_out == ['i', 'love', 'coffee', '<EOS>'], f"Для таблицы table ожидалось ['i', 'love', 'coffee', '<EOS>'] (argmax на каждом шаге и стоп на '<EOS>'), получено {greedy_out}."
+_orig_np = next_probs
+_loop = _np.array([0.0, 0.01, 0.01, 0.95, 0.02, 0.01])
+try:
+    globals()['next_probs'] = lambda prefix: _loop
+    _cut = greedy_decode(max_len=4)
+finally:
+    globals()['next_probs'] = _orig_np
+assert isinstance(_cut, list) and len(_cut) == 4, f"Если '<EOS>' никогда не выигрывает, генерация должна оборваться на max_len=4 токенах (берёшь вероятности через next_probs(tokens)?). Получено: {_cut}"
+assert _cut == ['love'] * 4, f"При таблице без '<EOS>' ожидалось ['love', 'love', 'love', 'love'], получено {_cut}."`,
+      okMsg:"Greedy decoding работает: argmax на каждом шаге, остановка по '<EOS>' и страховка max_len!" },
+    { title:'Beam search побеждает greedy',
+      desc:"В таблице <code>table</code> жадный выбор первым шагом берёт <code>'me'</code> (0.56), а лучшая по сумме log-вероятностей цепочка начинается с <code>'i'</code>. 1) Напиши <code>seq_logp(tokens)</code>: сумма <code>np.log</code> вероятностей токенов цепочки, начиная с префикса <code>['&lt;BOS&gt;']</code>, и сохрани <code>greedy_logp = seq_logp(greedy_seq)</code>. 2) Реализуй <code>beam_search(beam=2, max_len=5)</code>: храни кандидатов <code>(tokens, logp)</code>, расширяй каждого всеми токенами <code>vocab</code>, оставляй топ-<code>beam</code> по <code>logp</code>, а цепочки, закончившиеся на <code>'&lt;EOS&gt;'</code>, откладывай в завершённые. Верни <code>(лучшая завершённая цепочка без '&lt;BOS&gt;', её logp)</code> и сохрани в <code>beam_out, beam_logp</code>.",
+      vars:['vocab', 'table', 'next_probs(prefix)', 'greedy_seq', 'seq_logp(tokens)', 'greedy_logp', 'beam_search(beam, max_len)', 'beam_out', 'beam_logp'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+vocab = ['<BOS>', '<EOS>', 'i', 'me', 'love', 'coffee']
+
+# Вероятности следующего токена по последнему (порядок как в vocab)
+table = {
+    '<BOS>': np.array([0.01, 0.01, 0.38, 0.56, 0.02, 0.02]),
+    'me': np.array([0.01, 0.15, 0.10, 0.09, 0.35, 0.30]),
+    'i': np.array([0.01, 0.02, 0.02, 0.02, 0.90, 0.03]),
+    'love': np.array([0.01, 0.04, 0.02, 0.02, 0.01, 0.90]),
+    'coffee': np.array([0.01, 0.95, 0.01, 0.01, 0.01, 0.01]),
+}
+
+
+def next_probs(prefix):
+    return table[prefix[-1]]
+
+
+greedy_seq = ['me', 'love', 'coffee', '<EOS>']  # жадный ответ (argmax на каждом шаге)
+
+
+def seq_logp(tokens):
+    # Сумма np.log(p) по шагам: prefix = ['<BOS>'], для каждого tok берём next_probs(prefix)[vocab.index(tok)]
+    pass
+
+
+def beam_search(beam=2, max_len=5):
+    # beams = [(['<BOS>'], 0.0)], finished = []
+    # max_len раз: расширь каждого кандидата всеми токенами, отсортируй по logp, оставь топ-beam,
+    # цепочки с '<EOS>' в конце перенеси в finished; верни лучшую из finished: (tokens[1:], logp)
+    return [], 0.0
+
+
+greedy_logp = seq_logp(greedy_seq)
+beam_out, beam_logp = beam_search()
+print('greedy:', greedy_seq, greedy_logp)
+print('beam:', beam_out, beam_logp)`,
+      hint:"Кандидаты: <code>cand.append((tokens + [tok], logp + float(np.log(p[j]))))</code> для всех <code>j, tok in enumerate(vocab)</code>. Затем <code>cand.sort(key=lambda c: c[1], reverse=True)</code> и разбор <code>cand[:beam]</code>: если <code>tokens[-1] == '&lt;EOS&gt;'</code>, то в <code>finished</code>, иначе в новые <code>beams</code>. Ответ: <code>max(finished, key=lambda c: c[1])</code>.",
+      solution:`import numpy as np
+
+vocab = ['<BOS>', '<EOS>', 'i', 'me', 'love', 'coffee']
+
+# Вероятности следующего токена по последнему (порядок как в vocab)
+table = {
+    '<BOS>': np.array([0.01, 0.01, 0.38, 0.56, 0.02, 0.02]),
+    'me': np.array([0.01, 0.15, 0.10, 0.09, 0.35, 0.30]),
+    'i': np.array([0.01, 0.02, 0.02, 0.02, 0.90, 0.03]),
+    'love': np.array([0.01, 0.04, 0.02, 0.02, 0.01, 0.90]),
+    'coffee': np.array([0.01, 0.95, 0.01, 0.01, 0.01, 0.01]),
+}
+
+
+def next_probs(prefix):
+    return table[prefix[-1]]
+
+
+greedy_seq = ['me', 'love', 'coffee', '<EOS>']  # жадный ответ (argmax на каждом шаге)
+
+
+def seq_logp(tokens):
+    prefix = ['<BOS>']
+    total = 0.0
+    for tok in tokens:
+        total += float(np.log(next_probs(prefix)[vocab.index(tok)]))
+        prefix.append(tok)
+    return total
+
+
+def beam_search(beam=2, max_len=5):
+    beams = [(['<BOS>'], 0.0)]
+    finished = []
+    for _ in range(max_len):
+        cand = []
+        for tokens, logp in beams:
+            p = next_probs(tokens)
+            for j, tok in enumerate(vocab):
+                cand.append((tokens + [tok], logp + float(np.log(p[j]))))
+        cand.sort(key=lambda c: c[1], reverse=True)  # лучшие по сумме log p
+        beams = []
+        for tokens, logp in cand[:beam]:
+            if tokens[-1] == '<EOS>':
+                finished.append((tokens, logp))  # готовая цепочка
+            else:
+                beams.append((tokens, logp))
+        if not beams:
+            break
+    if not finished:  # страховка: max_len исчерпан без '<EOS>'
+        finished = beams
+    best_tokens, best_logp = max(finished, key=lambda c: c[1])
+    return best_tokens[1:], best_logp
+
+
+greedy_logp = seq_logp(greedy_seq)
+beam_out, beam_logp = beam_search()
+print('greedy:', greedy_seq, round(greedy_logp, 3))
+print('beam:', beam_out, round(beam_logp, 3))`,
+      check:`import numpy as _np
+assert callable(globals().get('seq_logp')), 'Объяви функцию seq_logp(tokens).'
+_ref_g = float(_np.log(0.56) + _np.log(0.35) + _np.log(0.90) + _np.log(0.95))
+_ref_b = float(_np.log(0.38) + _np.log(0.90) + _np.log(0.90) + _np.log(0.95))
+assert isinstance(globals().get('greedy_logp'), (float, int, _np.floating)), 'Сохрани seq_logp(greedy_seq) в greedy_logp (число).'
+assert _np.isclose(float(greedy_logp), _ref_g), f'greedy_logp должна быть суммой log p по шагам: ожидалось {_ref_g:.4f}, получено {greedy_logp}. Не забудь начать с префикса [\"<BOS>\"].'
+assert callable(globals().get('beam_search')), 'Объяви функцию beam_search(beam=2, max_len=5).'
+assert isinstance(globals().get('beam_out'), list), 'beam_search должна вернуть пару (tokens, logp), а tokens сохрани в beam_out как список.'
+assert '<BOS>' not in beam_out, "Убери '<BOS>' из ответа beam_search: верни tokens[1:]."
+assert beam_out == ['i', 'love', 'coffee', '<EOS>'], f"При beam=2 ожидалась цепочка ['i', 'love', 'coffee', '<EOS>'], получено {beam_out}. Сортируешь кандидатов по logp по убыванию?"
+assert _np.isclose(float(beam_logp), _ref_b), f'beam_logp должна быть суммой log p лучшей цепочки: ожидалось {_ref_b:.4f}, получено {beam_logp}.'
+assert float(beam_logp) > float(greedy_logp) and beam_out != greedy_seq, 'Beam search должен найти цепочку с большей суммой log p, чем greedy.'
+_b1, _l1 = beam_search(beam=1, max_len=5)
+assert _b1 == greedy_seq, f'При beam=1 beam search должен совпасть с greedy {greedy_seq}, получено {_b1}.'`,
+      okMsg:'Beam search нашёл цепочку i love coffee с большей суммой log p, чем жадный выбор!' },
+    { title:'Attention вместо одного вектора',
+      desc:"<code>H</code> — состояния encoder формы <code>(4, 3)</code> для токенов <code>я, люблю, кофе, .</code>, а <code>s</code> — состояние decoder формы <code>(3,)</code> в момент, когда он пишет <code>coffee</code>. 1) Напиши устойчивый <code>softmax(x)</code> со сдвигом на максимум: <code>np.exp(x - x.max())</code> и деление на сумму. 2) Посчитай <code>scores = H @ s</code>, <code>weights = softmax(scores)</code> и вектор контекста <code>context = weights @ H</code>. 3) Для сравнения положи в <code>last_only</code> последнее состояние <code>H[-1]</code>: это всё, что видел бы базовый Seq2Seq.",
+      vars:['tokens', 'H', 's', 'softmax(x)', 'scores', 'weights', 'context', 'last_only'],
+      pkgs:['numpy'],
+      starter:`import numpy as np
+
+tokens = ['я', 'люблю', 'кофе', '.']
+H = np.array([
+    [0.1, 0.2, 0.0],
+    [0.0, 0.1, 0.3],
+    [0.9, 0.8, 0.1],
+    [0.2, 0.0, 0.4],
+])  # состояния encoder h_1..h_4
+s = np.array([2.0, 1.5, -0.5])  # состояние decoder на шаге 'coffee'
+
+
+def softmax(x):
+    # Сдвинь x на максимум, возьми np.exp и нормируй на сумму
+    pass
+
+
+scores = ...
+weights = ...
+context = ...
+last_only = ...
+print('weights:', weights)`,
+      hint:"<code>e = np.exp(x - np.max(x))</code>, <code>return e / e.sum()</code>. Дальше <code>scores = H @ s</code>, <code>weights = softmax(scores)</code>, <code>context = weights @ H</code>, <code>last_only = H[-1]</code>. Самый большой вес должен достаться слову «кофе».",
+      solution:`import numpy as np
+
+tokens = ['я', 'люблю', 'кофе', '.']
+H = np.array([
+    [0.1, 0.2, 0.0],
+    [0.0, 0.1, 0.3],
+    [0.9, 0.8, 0.1],
+    [0.2, 0.0, 0.4],
+])  # состояния encoder h_1..h_4
+s = np.array([2.0, 1.5, -0.5])  # состояние decoder на шаге 'coffee'
+
+
+def softmax(x):
+    e = np.exp(x - np.max(x))  # сдвиг на max: без переполнения exp
+    return e / e.sum()
+
+
+scores = H @ s
+weights = softmax(scores)
+context = weights @ H  # взвешенная сумма всех h_i
+last_only = H[-1]  # базовый Seq2Seq видит только последнее состояние
+print('weights:', np.round(weights, 3), '->', tokens[int(np.argmax(weights))])
+print('context:', np.round(context, 3), 'last_only:', last_only)`,
+      check:`import numpy as _np
+assert callable(globals().get('softmax')), 'Объяви функцию softmax(x).'
+_big = softmax(_np.array([1000.0, 1001.0]))
+assert _big is not None and _np.all(_np.isfinite(_big)), 'softmax переполняется на больших числах: вычти максимум перед np.exp (x - np.max(x)).'
+assert _np.allclose(_big, [0.26894142, 0.73105858]), f'softmax([1000, 1001]) должен быть [0.269, 0.731], получено {_big}.'
+_sc = H @ s
+assert isinstance(globals().get('scores'), _np.ndarray) and _np.allclose(scores, _sc), f'scores = H @ s: ожидалось {_np.round(_sc, 3)}, получено {scores}.'
+assert isinstance(globals().get('weights'), _np.ndarray) and weights.shape == (4,), 'weights = softmax(scores) должен быть массивом формы (4,).'
+assert _np.isclose(float(weights.sum()), 1.0), f'Веса attention должны суммироваться в 1, сейчас сумма {float(weights.sum()):.4f}.'
+assert int(_np.argmax(weights)) == 2, f'Максимальный вес должен быть у позиции 2 (кофе), сейчас у {int(_np.argmax(weights))}.'
+assert isinstance(globals().get('context'), _np.ndarray) and context.shape == (3,), f'context = weights @ H должен иметь форму (3,), получено {_np.shape(context)}. Порядок множителей: веса слева.'
+_w = _np.exp(_sc - _sc.max()); _w = _w / _w.sum()
+assert _np.allclose(context, _w @ H), f'Неверный context: ожидалось {_np.round(_w @ H, 3)}, получено {_np.round(context, 3)}.'
+assert isinstance(globals().get('last_only'), _np.ndarray) and _np.allclose(last_only, H[-1]), 'last_only должен быть последним состоянием encoder H[-1].'
+assert not _np.allclose(context, last_only), 'context должен отличаться от last_only: attention смотрит на все состояния.'`,
+      okMsg:'Attention собрал контекст из всех состояний encoder, и главный вес достался слову «кофе»!' }
+  ] });
+
 const NLP_UPCOMING = [
-  [4, 'Последовательные модели и Seq2Seq'],
   [5, 'Токенизация и Transformer'],
   [6, 'Классификация с Transformers'],
   [7, 'Token Classification и NER'],
