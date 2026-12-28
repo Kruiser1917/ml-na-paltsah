@@ -615,6 +615,23 @@ const CH = [[240,118,109],[95,195,139],[110,156,242]], CH_BASE = [233,236,242];
 /* =========================================================================
    SCENES — everything is a pure function of time t (so pause/scrub work)
    ========================================================================= */
+const npWide = () => W / H > 1.15;
+function npBox(D, o){
+  const { label, labelSize, labelColor, labelAlpha, textSize, textMono, textWeight, textZ, ...bo } = o;
+  D.box(bo);
+  if (label != null && label !== ''){
+    const popA = clamp01(((o.h ?? .9) - .10) / .16);
+    const rotA = Math.max(0, Math.cos(o.rx || 0) * Math.cos(o.ry || 0));
+    const a = (o.alpha ?? 1) * (labelAlpha ?? 1) * popA * rotA;
+    if (a >= .02){
+      const d = o.d ?? .9;
+      D.text({ x:o.x ?? 0, y:o.y ?? 0, z:(o.z ?? 0) + d / 2 + (textZ ?? .05), text:String(label),
+               size:textSize ?? 11.5, weight:textWeight ?? 700, mono:textMono ?? true,
+               color:labelColor ?? C.ink, alpha:a, layer:(o.layer ?? 1) + .2 });
+    }
+  }
+}
+
 const L1_SCENES = [
 { title:'Список → массив', dur:12.5, poster:3.6,
   beats:[
@@ -622,7 +639,7 @@ const L1_SCENES = [
     { t:4.6, text:'А NumPy делает иначе: превращает всё в одинаковые ячейки и ставит их в ряд на одну полку. Это и есть массив.', code:'a = np.array(items)' },
     { t:8.9, text:'Ячейки лежат в памяти вплотную, одна за другой. Поэтому NumPy обрабатывает их пачкой — в разы быстрее списка.', say:'Ячейки лежат в памяти подряд. Поэтому NumPy считает так быстро.', code:'type(a)   # numpy.ndarray' }],
   hud:t => t < 5 ? [['list', 'разные типы']] : t < 7.2 ? [] : [['dtype', 'float64', 'f'], ['shape', '(5,)']],
-  frame:t => ({ x:0, y:.35, z:0, w:8.8, h:4.4, yaw:lerp(-.22, .18, t / 12.5), pitch:.36 }),
+  frame:t => ({ x:0, y:.22, z:0, w:npWide() ? 8.8 : 9.2, h:5.3, yaw:lerp(-.22, .18, t / 12.5), pitch:.36 }),
   draw(t, D){
     const n = 5, sp = 1.15;
     const START = [[-3.3,.15,.5],[-1.6,.45,-.4],[-.1,0,.6],[1.4,-.12,-.2],[3.0,.2,.35]];
@@ -665,7 +682,7 @@ const L1_SCENES = [
     { t:5.4, text:'Вся полка перекрашивается во float64: NumPy выбирает тип, в который поместится каждое число.', say:'И вся полка становится float64. Тип у массива один на всех.', code:'array([1. , 2. , 3. , 3.5])' },
     { t:9.4, text:'Числа при этом не потерялись: 1 стало 1. — это та же единица, просто в дробной записи.', say:'Числа не потерялись. Единица стала единицей с точкой — просто дробная запись.', code:"a.dtype   # dtype('float64')" }],
   hud:t => [['dtype', t >= 6.4 ? 'float64' : 'int64', t >= 6.4 ? 'f' : 'i'], ['shape', t >= 4.4 ? '(4,)' : '(3,)']],
-  frame:t => ({ x:0, y:.3, z:0, w:6.8, h:3.6, yaw:lerp(.22, -.16, t / 12.5), pitch:.34 }),
+  frame:t => ({ x:0, y:.12, z:0, w:7.4, h:5.5, yaw:lerp(.22, -.16, t / 12.5), pitch:.34 }),
   draw(t, D){
     const n = 4, sp = 1.15, V = ['1', '2', '3'];
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -693,7 +710,7 @@ const L1_SCENES = [
     { t:11.4, text:'Поэтому нейросети обычно считают во float32: памяти вдвое меньше, а точности для обучения хватает.' }],
   hud:t => { const cnt = 4 + (t >= 6.5 ? 1 : 0) + (t >= 6.7 ? 1 : 0), per = t >= 8.8 ? 4 : 8, tot = cnt * per;
     return [['dtype', t >= 8.8 ? 'float32' : 'float64', 'f'], ['ячейка', per + ' ' + bw(per)], ['всего', tot + ' ' + bw(tot)]]; },
-  frame:t => ({ x:0, y:.45, z:.45, w:8.6, h:5.0, yaw:lerp(.16, -.12, t / 14.5), pitch:.42 }),
+  frame:t => ({ x:0, y:.35, z:.45, w:npWide() ? 8.6 : 9.4, h:5.4, yaw:lerp(.16, -.12, t / 14.5), pitch:.42 }),
   draw(t, D){
     const n = 6, sp = 1.15, L = -n * sp / 2, s = 1 - .5 * seg(t, 8, 9.6);
     const xAt = (i, k) => L + (i + .5) * sp * k;
@@ -734,7 +751,7 @@ const L1_SCENES = [
         if (jump <= 0){ x = sx0; z = sz0; y = FLOOR + sz / 2; g = undefined; }
         else if (jump < 1){ x = lerp(sx0, x, jump); z = lerp(sz0, 0, jump); y = lerp(FLOOR + sz / 2, y, jump) + hop(jump) * 1.0; g = jump > .85 ? SHELF : undefined; }
       }
-      D.box({ x, y, z, w:sz, h:sz, d:sz, color:C.blue, label:t >= 8.8 ? '4 Б' : '8 Б', ground:g });
+      npBox(D, { x, y, z, w:sz, h:sz, d:sz, color:C.blue, label:t >= 8.8 ? '4 Б' : '8 Б', textSize:10.8, ground:g });
     }
   } },
 
@@ -746,7 +763,7 @@ const L1_SCENES = [
     { t:12.4, text:'Проще всего запомнить так: ndim — это сколько чисел нужно, чтобы назвать адрес одной ячейки.', say:'ndim — это сколько чисел нужно, чтобы найти одну ячейку.', code:'a[1, 2, 0]   # строка, столбец, слой' }],
   hud:t => t < 5 ? [['shape', '(8,)'], ['ndim', '1'], ['size', '8']] : t < 9 ? [['shape', '(2, 4)'], ['ndim', '2'], ['size', '8']] : [['shape', '(2, 4, 3)'], ['ndim', '3'], ['size', '24']],
   frame:t => {
-    const A = { x:0, y:.2, z:0, w:10.6, h:3.8, yaw:0, pitch:.3 }, B = { x:0, y:.75, z:0, w:7.8, h:4.9, yaw:-.12, pitch:.32 }, Q = { x:.2, y:.75, z:-1.2, w:8.0, h:5.7, yaw:.62, pitch:.42 };
+    const A = { x:0, y:.08, z:0, w:10.8, h:5.4, yaw:0, pitch:.3 }, B = { x:0, y:.58, z:0, w:8.2, h:6.5, yaw:-.12, pitch:.32 }, Q = { x:.3, y:.48, z:-1.2, w:npWide() ? 8.8 : 9.8, h:7.3, yaw:.58, pitch:.40 };
     return mixF(mixF(A, B, seg(t, 3.8, 5.8)), Q, seg(t, 8.4, 11));
   },
   draw(t, D){
@@ -772,7 +789,7 @@ const L1_SCENES = [
     }
     const a0g = seg(t, .8, 1.6), a0 = a0g * (1 - seg(t, 3.85, 4.4));
     D.arrow({ a:[-4.4, -.98, .75], b:[-4.4 + 8.8 * a0g, -.98, .75], color:C.axis, alpha:a0 });
-    D.text({ x:-3.6, y:-1.4, z:.75, text:'axis 0', size:12, mono:true, color:C.axis, bg:TAG, alpha:a0 });
+    D.text({ x:-3.6, y:-1.25, z:.75, text:'axis 0', size:12, mono:true, color:C.axis, bg:TAG, alpha:a0 });
     const a1 = seg(t, 5.6, 6.4) * (1 - seg(t, 8.4, 9.0));
     D.arrow({ a:[-2.8, RY + .6, .6], b:[-2.8, RY + .6 - 2.5 * a1, .6], color:C.axis, alpha:a1 });
     D.text({ x:-2.8, y:-1.05, z:.6, text:'axis 0 · строки', size:12, color:C.axis, bg:TAG, alpha:a1 });
@@ -780,8 +797,8 @@ const L1_SCENES = [
     D.text({ x:0, y:RY + 1.28, z:.6, text:'axis 1 · столбцы', size:12, color:C.axis, bg:TAG, alpha:a1 });
     const a2 = seg(t, 9.6, 10.4);
     D.arrow({ a:[2.75, -.25, .7], b:[2.75, -.25, .7 - 3.7 * a2], color:C.axis, alpha:a2 });
-    D.text({ x:3.0, y:-.25, z:-3.45, text:'axis 2 · слои', size:12, color:C.axis, bg:TAG, alpha:a2 });
-    D.text({ x:.575, y:-1.0, z:.7, text:'a[1, 2, 0]', size:13, mono:true, color:'#B4573A', bg:TAG, alpha:seg(t, 12.6, 13.2) });
+    D.text({ x:2.55, y:-.25, z:-3.45, text:'axis 2 · слои', size:12, color:C.axis, bg:TAG, alpha:a2 });
+    D.text({ x:.575, y:-.82, z:.7, text:'a[1, 2, 0]', size:13, mono:true, color:'#B4573A', bg:TAG, alpha:seg(t, 12.6, 13.2) });
   } },
 
 { title:'Как создать', dur:17, poster:2.0,
@@ -791,7 +808,7 @@ const L1_SCENES = [
     { t:7.8, text:'np.arange(0, 10, 2) шагает от 0 с шагом 2. Конец не входит, поэтому 10 на полку не попадёт.', say:'np arange — от старта с шагом. Конец не входит: десять не попадёт.', code:'np.arange(0, 10, 2)   # int64' },
     { t:12.5, text:'А np.linspace(0, 1, 5) расставляет 5 точек поровну от 0 до 1 — и здесь конец как раз входит.', say:'np linspace — пять точек поровну от нуля до единицы. Тут конец входит.', code:'np.linspace(0, 1, 5)' }],
   hud:t => t < 8.6 ? [['dtype', 'float64', 'f'], ['shape', '(5,)']] : t < 13.3 ? [['dtype', 'int64', 'i'], ['shape', '(5,)']] : [['dtype', 'float64', 'f'], ['shape', '(5,)']],
-  frame:t => ({ x:.45, y:.25, z:0, w:8.6, h:3.9, yaw:lerp(.18, -.18, t / 17), pitch:.32 }),
+  frame:t => ({ x:.45, y:.15, z:0, w:npWide() ? 8.8 : 9.4, h:5.3, yaw:lerp(.18, -.18, t / 17), pitch:.32 }),
   draw(t, D){
     const n = 5, sp = 1.15, AR = ['0','2','4','6','8'], LN = ['0.','0.25','0.5','0.75','1.'];
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -802,7 +819,7 @@ const L1_SCENES = [
       const y = (1 - dIn) * 3.5 + hop(k1) * .45 + hop(k2) * .55 + hop(k3) * .55;
       const col = k3 > 0 ? mixHex(C.orange, C.blue, ease(k3)) : mixHex(C.blue, C.orange, ease(k2));
       const lab = k3 >= .5 ? LN[i] : k2 >= .5 ? AR[i] : k1 >= .5 ? '1.' : '0.';
-      D.box({ x:slotX(i, n, sp), y, z:0, ry:2 * Math.PI * (ease(k2) + ease(k3)), color:col, label:lab, ground:SHELF });
+      npBox(D, { x:slotX(i, n, sp), y, z:0, ry:2 * Math.PI * (ease(k2) + ease(k3)), color:col, label:lab, textSize:11, ground:SHELF });
       D.text({ x:slotX(i, n, sp), y:-.98, z:.7, text:String(i), size:13, mono:true, color:C.muted, alpha:seg(t, 1.2, 1.8) * (1 - seg(t, 13.2, 13.6)) });
     }
     const ga = seg(t, 10.4, 11) * (1 - seg(t, 11.6, 12.3));
@@ -824,8 +841,8 @@ const L1_SCENES = [
     { t:12.8, text:'А для обучения картинки подают пачками. Пачка добавляет ещё одно измерение спереди — сколько в ней картинок.', code:'batch.shape   # (4, 8, 8, 3)' }],
   hud:t => t < 5.4 ? [['shape', '(4, 5)'], ['ndim', '2']] : t < 12.9 ? [['shape', '(8, 8, 3)'], ['ndim', '3'], ['size', '192']] : [['shape', '(4, 8, 8, 3)'], ['ndim', '4'], ['size', '768']],
   frame:t => {
-    const A = { x:0, y:1.45, z:0, w:6.8, h:4.7, yaw:-.12, pitch:.18 }, B = { x:0, y:1.6, z:0, w:5.6, h:4.8, yaw:.05, pitch:.14 };
-    const S = { x:.2, y:1.6, z:-1.05, w:6.6, h:5.6, yaw:.78, pitch:.3 }, Q = { x:.3, y:1.6, z:-1.6, w:7.0, h:6.0, yaw:.72, pitch:.32 };
+    const A = { x:0, y:1.58, z:0, w:7.6, h:7.2, yaw:-.12, pitch:.18 }, B = { x:0, y:1.6, z:0, w:6.4, h:6.2, yaw:.05, pitch:.14 };
+    const S = { x:.2, y:1.6, z:-1.05, w:7.2, h:6.6, yaw:.78, pitch:.3 }, Q = { x:.3, y:1.6, z:-1.6, w:7.6, h:6.8, yaw:.72, pitch:.32 };
     return mixF(mixF(mixF(A, B, seg(t, 5.6, 6.6)), S, seg(t, 8.2, 9.9)), Q, seg(t, 12.8, 14.6));
   },
   draw(t, D){
@@ -838,9 +855,9 @@ const L1_SCENES = [
     if (tbA > 0) D.shadow({ x0:-1.8, x1:1.8, z0:-.3, z1:.3, gy:FLOOR, hgt:1.45 - 1.5 * .75 - .3 - FLOOR, alpha:tbA });
     const ag = seg(t, 1.3, 2.1), aa = ag * (1 - seg(t, 4.8, 5.3));
     D.arrow({ a:[-2.3, 2.75, .3], b:[-2.3, 2.75 - 2.8 * ag, .3], color:C.axis, alpha:aa });
-    D.text({ x:-2.3, y:-.35, z:.3, text:'объекты', size:12, color:C.axis, bg:TAG, alpha:aa });
-    D.arrow({ a:[-1.7, 3.1, .3], b:[-1.7 + 3.4 * ag, 3.1, .3], color:C.axis, alpha:aa });
-    D.text({ x:0, y:3.5, z:.3, text:'признаки', size:12, color:C.axis, bg:TAG, alpha:aa });
+    D.text({ x:-2.3, y:-.2, z:.3, text:'объекты', size:12, color:C.axis, bg:TAG, alpha:aa });
+    D.arrow({ a:[-1.7, 3.05, .3], b:[-1.7 + 3.4 * ag, 3.05, .3], color:C.axis, alpha:aa });
+    D.text({ x:0, y:3.4, z:.3, text:'признаки', size:12, color:C.axis, bg:TAG, alpha:aa });
 
     const apart = seg(t, 8.2, 9.8) * (1 - seg(t, 11.6, 12.6));
     for (let Ly = 0; Ly < 3; Ly++){
@@ -873,14 +890,14 @@ const winK = (t, a, b, inD = .45, outD = .35) => seg(t, a, a + inD) * (1 - seg(t
 const boolLabel = v => v ? 'True' : 'False';
 
 const L2_SCENES = [
-{ title:'Индекс — номер ячейки', dur:13, poster:1.6,
+{ title:'Индекс ячейки', dur:13, poster:1.6,
   beats:[
     { t:.3, text:'Вот полка из пяти чисел. У каждой ячейки есть номер — индекс. Счёт идёт с нуля.', code:'a = np.array([10, 20, 30, 40, 50])' },
     { t:2.6, text:'Поэтому a[0] — это самая первая ячейка, число 10.', code:'a[0]   # 10' },
     { t:5.4, text:'А a[2] — уже третья: 0, 1, 2 — и мы на числе 30.', code:'a[2]   # 30' },
     { t:8.4, text:'Считать можно и с конца: a[-1] — последняя ячейка, a[-2] — предпоследняя.', code:'a[-1]   # 50' }],
   hud:t => [['shape', '(5,)'], ['результат', t < 2.6 ? '—' : t < 5.4 ? '10' : t < 8.4 ? '30' : '50', 'i']],
-  frame:t => ({ x:0, y:.55, z:0, w:7.4, h:4.9, yaw:lerp(.16, -.14, t / 13), pitch:.3 }),
+  frame:t => ({ x:0, y:.52, z:0, w:npWide() ? 7.8 : 8.4, h:7.1, yaw:lerp(.16, -.14, t / 13), pitch:.3 }),
   draw(t, D){
     const n = 5, sp = 1.15, V = [10, 20, 30, 40, 50];
     const W = [[2.6, 5.4, 0], [5.4, 8.4, 2], [8.4, 99, 4]];
@@ -893,11 +910,11 @@ const L2_SCENES = [
     const cur = t < 2.6 ? -1 : t < 5.4 ? 0 : t < 8.4 ? 2 : -1;
     for (let i = 0; i < n; i++) D.text({ x:slotX(i, n, sp), y:-.98, z:.7, text:String(i), size:13, mono:true, color:i === cur ? BLUE_INK : C.muted, alpha:seg(t, .6, 1.2) });
     const na = seg(t, 8.4, 9.0);
-    for (let i = 0; i < n; i++) D.text({ x:slotX(i, n, sp), y:-1.36, z:.7, text:String(i - n), size:13, mono:true, color:i === 4 ? RED_INK : '#C9A08E', alpha:na });
+    for (let i = 0; i < n; i++) D.text({ x:slotX(i, n, sp), y:-1.32, z:.7, text:String(i - n), size:13, mono:true, color:i === 4 ? RED_INK : '#C9A08E', alpha:na });
     const pa = seg(t, 2.6, 3.0);
     const px = lerp(lerp(slotX(0, n, sp), slotX(2, n, sp), seg(t, 5.4, 6.0)), slotX(4, n, sp), seg(t, 8.4, 9.0));
-    D.arrow({ a:[px, 2.35, 0], b:[px, 1.35, 0], color:BLUE_INK, alpha:pa });
-    D.text({ x:px, y:2.68, z:0, text:t < 5.4 ? 'a[0]' : t < 8.4 ? 'a[2]' : 'a[-1]', size:14, mono:true, color:t < 8.4 ? BLUE_INK : RED_INK, bg:TAG, alpha:pa });
+    D.arrow({ a:[px, 2.05, 0], b:[px, 1.25, 0], color:BLUE_INK, alpha:pa });
+    D.text({ x:px, y:2.38, z:0, text:t < 5.4 ? 'a[0]' : t < 8.4 ? 'a[2]' : 'a[-1]', size:14, mono:true, color:t < 8.4 ? BLUE_INK : RED_INK, bg:TAG, alpha:pa });
   } },
 
 { title:'Срез — кусок полки', dur:17, poster:4.2,
@@ -909,7 +926,7 @@ const L2_SCENES = [
     { t:12.8, text:'И третье число — шаг: a[::2] идёт через одну и берёт каждую вторую.', code:'a[::2]   # [0 2 4 6]' }],
   hud:t => { const r = t < 2.4 ? null : t < 7.2 ? ['a[2:5]', '(3,)'] : t < 10 ? ['a[:3]', '(3,)'] : t < 12.8 ? ['a[5:]', '(3,)'] : ['a[::2]', '(4,)'];
     return r ? [['a.shape', '(8,)'], [r[0] + '.shape', r[1]]] : [['a.shape', '(8,)']]; },
-  frame:t => ({ x:0, y:.5, z:0, w:10.2, h:4.9, yaw:lerp(.12, -.12, t / 17), pitch:.3 }),
+  frame:t => ({ x:0, y:.28, z:0, w:npWide() ? 10.4 : 11.0, h:6.5, yaw:lerp(.12, -.12, t / 17), pitch:.3 }),
   draw(t, D){
     const n = 8, sp = 1.12;
     const W = [[2.4, 7.2, [2, 3, 4], [['start 2', 2, BLUE_INK], ['stop 5', 5, RED_INK]]],
@@ -927,7 +944,7 @@ const L2_SCENES = [
     for (let i = 0; i < n; i++) D.text({ x:slotX(i, n, sp), y:-.98, z:.7, text:String(i), size:13, mono:true, color:wc && wc[2].includes(i) ? BLUE_INK : C.muted, alpha:seg(t, .6, 1.2) });
     for (const w of W){
       const a = winK(t, w[0] + .1, w[1], .4, .3);
-      for (const [txt, pos, col] of w[3]) D.text({ x:(pos - (n - 1) / 2) * sp, y:-1.44, z:.7, text:txt, size:13, mono:true, color:col, bg:TAG, alpha:a });
+      for (const [txt, pos, col] of w[3]) D.text({ x:(pos - (n - 1) / 2) * sp, y:-1.38, z:.7, text:txt, size:13, mono:true, color:col, bg:TAG, alpha:a });
     }
   } },
 
@@ -939,7 +956,7 @@ const L2_SCENES = [
     { t:10.0, text:'А чтобы взять столбец, ставим двоеточие — оно значит «все строки»: M[:, 2].', code:'M[:, 2]   # [ 2  6 10]' },
     { t:13.6, text:'Срезы можно ставить сразу по обеим осям и вырезать прямоугольник: M[0:2, 1:3].', code:'M[0:2, 1:3]   # [[1 2] [5 6]]' }],
   hud:t => [['shape', '(3, 4)'], ['результат', t < 3.2 ? '—' : t < 6.6 ? '6' : t < 10 ? '[4 5 6 7]' : t < 13.6 ? '[2 6 10]' : '[[1 2] [5 6]]', 'i']],
-  frame:t => ({ x:0, y:1.3, z:.25, w:7.6, h:5.9, yaw:lerp(-.2, .2, t / 18), pitch:.24 }),
+  frame:t => ({ x:0, y:1.32, z:.25, w:8.4, h:8.6, yaw:lerp(-.2, .2, t / 18), pitch:.24 }),
   draw(t, D){
     const R = 3, Cn = 4, sp = 1.15, RY = 1.3, rowY = r => (R - 1 - r) * RY;
     const SEL = [[3.2, 6.6, (r, c) => r === 1 && c === 2], [6.6, 10.0, r => r === 1], [10.0, 13.6, (r, c) => c === 2], [13.6, 99, (r, c) => r < 2 && c >= 1 && c < 3]];
@@ -959,18 +976,18 @@ const L2_SCENES = [
       const on = cur && [0, 1, 2].some(r => cur[2](r, c));
       D.text({ x:(c - 1.5) * sp, y:rowY(0) + .95, z:.6, text:String(c), size:13, mono:true, color:on ? BLUE_INK : C.muted, alpha:ia });
     }
-    D.text({ x:-2.8, y:-1.05, z:.6, text:'строки', size:12, color:C.axis, bg:TAG, alpha:ia });
+    D.text({ x:-2.8, y:-.88, z:.6, text:'строки', size:12, color:C.axis, bg:TAG, alpha:ia });
     D.text({ x:3.05, y:rowY(0) + .95, z:.6, text:'столбцы', size:12, color:C.axis, bg:TAG, alpha:ia });
   } },
 
-{ title:'Маска — фильтр по условию', dur:17, poster:2.6,
+{ title:'Маска по условию', dur:17, poster:2.6,
   beats:[
     { t:.3, text:'До сих пор мы выбирали ячейки по номеру. Теперь — по условию: a > 5 проверяет все ячейки сразу.', code:'a > 5' },
     { t:3.6, text:'Ответ — это маска: полка такого же размера, только из True и False.', code:'mask = a > 5' },
     { t:8.0, text:'Подставим маску в квадратные скобки — и останутся только ячейки, где True.', code:'a[mask]   # [8 9 7]' },
     { t:12.6, text:'Получилась новая, короткая полка. А сам a при этом не изменился.', code:'a[a > 5].shape   # (3,)' }],
   hud:t => t < 3.6 ? [['a.shape', '(6,)'], ['dtype', 'int64', 'i']] : t < 8 ? [['mask.dtype', 'bool'], ['mask.shape', '(6,)']] : [['a[mask].shape', '(3,)'], ['a.shape', '(6,)']],
-  frame:t => ({ x:0, y:.75, z:.55, w:8.2, h:6.2, yaw:lerp(.2, -.1, t / 17), pitch:.4 }),
+  frame:t => ({ x:0, y:.75, z:.55, w:npWide() ? 8.8 : 10.2, h:6.8, yaw:lerp(.2, -.1, t / 17), pitch:.4 }),
   draw(t, D){
     const n = 6, sp = 1.15, V = [3, 8, 1, 9, 5, 7], M = V.map(v => v > 5), MZ = 1.6, TI = [1, 3, 5];
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -984,10 +1001,10 @@ const L2_SCENES = [
       const ta = seg(t, ts, ts + .25) * (1 - seg(t, 4.2, 4.6));
       D.text({ x, y:.95, z:0, text:boolLabel(M[i]), size:13, mono:true, color:M[i] ? GREEN_INK : '#7D869B', bg:M[i] ? PILL_T : PILL_F, alpha:ta });
       const mp = seg(t, 3.9 + i * .1, 4.3 + i * .1, backOut), ms = .66 * mp;
-      if (ms > .003) D.box({ x, y:-.48 + ms / 2, z:MZ, w:ms, h:ms, d:ms, color:M[i] ? TRUE_C : FALSE_C, label:boolLabel(M[i]), glow:M[i] ? .25 * filt : 0, ground:SHELF });
+      if (ms > .003) npBox(D, { x, y:-.48 + ms / 2, z:MZ, w:ms, h:ms, d:ms, color:M[i] ? TRUE_C : FALSE_C, label:boolLabel(M[i]), textSize:11, glow:M[i] ? .25 * filt : 0, ground:SHELF });
     }
-    D.text({ x:-4.35, y:-.2, z:MZ, text:'mask', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, 4.2, 4.7) });
-    D.text({ x:-4.35, y:0, z:0, text:'a', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, .6, 1.2) });
+    D.text({ x:-3.85, y:-.2, z:MZ, text:'mask', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, 4.2, 4.7) });
+    D.text({ x:-3.85, y:0, z:0, text:'a', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, .6, 1.2) });
     const rb = seg(t, 8.0, 8.6), RYb = 1.95;
     if (rb > 0) D.box({ x:0, y:RYb - .07, z:0, w:(3 * sp + .25) * rb, h:.14, d:1.1, color:C.board, layer:2 });
     for (let q = 0; q < 3; q++){
@@ -1006,7 +1023,7 @@ const L2_SCENES = [
     { t:11.0, text:'Маска умеет не только выбирать, но и менять: a[a < 5] = 0 превратит все числа меньше пяти в ноль.', code:'a[a < 5] = 0' },
     { t:14.6, text:'Заметь: на этот раз изменился сам массив a.', code:'a   # [0 8 0 9 5 7]' }],
   hud:t => t < 3.6 ? [['a', '[3 8 1 9 5 7]', 'i']] : t < 11 ? [['результат', '[3 5 7]', 'i']] : [['a', t >= 12.7 ? '[0 8 0 9 5 7]' : '[3 8 1 9 5 7]', 'i']],
-  frame:t => ({ x:-.2, y:.55, z:1.1, w:9.0, h:6.5, yaw:lerp(.18, -.1, t / 18), pitch:.42 }),
+  frame:t => ({ x:-.15, y:.48, z:1.1, w:npWide() ? 9.4 : 10.4, h:7.5, yaw:lerp(.18, -.1, t / 18), pitch:.42 }),
   draw(t, D){
     const n = 6, sp = 1.15, V = [3, 8, 1, 9, 5, 7];
     const M1 = V.map(v => v > 2), M2 = V.map(v => v < 8), M3 = M1.map((v, i) => v && M2[i]), M4 = V.map(v => v < 5);
@@ -1018,12 +1035,12 @@ const L2_SCENES = [
       const x = slotX(i, n, sp), pop = seg(t, .2 + i * .08, .55 + i * .08, backOut), s = .9 * pop;
       const hitT = 12.55 + (i === 2 ? .35 : 0), hit = M4[i] ? seg(t, hitT, hitT + .12, linear) : 0, after = M4[i] && t >= hitT + .12;
       const squash = M4[i] ? hop(seg(t, hitT, hitT + .35, linear)) * .25 : 0;
-      if (s > .003) D.box({ x, y:-.45 + s * (1 - squash) / 2, z:0, w:s * (1 + squash * .4), h:s * (1 - squash), d:s * (1 + squash * .4), color:C.orange,
-        label:after ? '0' : String(V[i]), glow:(M3[i] ? .25 * m3glow : 0) + (after ? .4 * (1 - seg(t, hitT + .2, hitT + 1.2)) : 0), ground:SHELF });
+      if (s > .003) npBox(D, { x, y:-.45 + s * (1 - squash) / 2, z:0, w:s * (1 + squash * .4), h:s * (1 - squash), d:s * (1 + squash * .4), color:C.orange,
+        label:after ? '0' : String(V[i]), textSize:11.5, glow:(M3[i] ? .25 * m3glow : 0) + (after ? .4 * (1 - seg(t, hitT + .2, hitT + 1.2)) : 0), ground:SHELF });
       const a1 = seg(t, .6 + i * .08, 1.0 + i * .08, backOut) * (1 - masksOut);
-      if (a1 > .003) D.box({ x, y:my, z:Z1, w:ms * a1, h:ms * a1, d:ms * a1, color:mixHex(M1[i] ? TRUE_C : FALSE_C, M3[i] ? TRUE_C : FALSE_C, and3), label:boolLabel(and3 > .5 ? M3[i] : M1[i]) });
+      if (a1 > .003) npBox(D, { x, y:my, z:Z1, w:ms * a1, h:ms * a1, d:ms * a1, color:mixHex(M1[i] ? TRUE_C : FALSE_C, M3[i] ? TRUE_C : FALSE_C, and3), label:boolLabel(and3 > .5 ? M3[i] : M1[i]), textSize:11, layer:1 });
       const a2 = seg(t, 1.8 + i * .08, 2.2 + i * .08, backOut) * (1 - seg(t, 4.3, 4.6));
-      if (a2 > .003) D.box({ x, y:my, z:lerp(Z2, Z1, merge), w:ms * a2, h:ms * a2, d:ms * a2, color:M2[i] ? TRUE_C : FALSE_C, label:boolLabel(M2[i]) });
+      if (a2 > .003) npBox(D, { x, y:my, z:lerp(Z2, Z1, merge), w:ms * a2, h:ms * a2, d:ms * a2, color:M2[i] ? TRUE_C : FALSE_C, label:boolLabel(M2[i]), textSize:11, layer:2 });
       const ta = seg(t, 11.4 + i * .1, 11.7 + i * .1) * (1 - seg(t, 14.2, 14.6));
       D.text({ x, y:.95, z:0, text:boolLabel(M4[i]), size:13, mono:true, color:M4[i] ? GREEN_INK : '#7D869B', bg:M4[i] ? PILL_T : PILL_F, alpha:ta });
       if (M4[i]){
@@ -1035,8 +1052,8 @@ const L2_SCENES = [
     D.text({ x:-3.85, y:my, z:Z1, text:and3 > .5 ? '&' : 'a > 2', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, .8, 1.3) * (1 - masksOut) });
     D.text({ x:-3.85, y:my, z:Z2, text:'a < 8', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, 2.0, 2.5) * (1 - seg(t, 3.9, 4.3)) });
     const pa = seg(t, 8.0, 8.5) * (1 - seg(t, 10.6, 11.0));
-    D.text({ x:0, y:2.9, z:0, text:'(a > 2) & (a < 8)   ✓', size:14, mono:true, color:GREEN_INK, bg:PILL_T, alpha:pa });
-    D.text({ x:0, y:2.3, z:0, text:'a > 2 & a < 8   ✗ ошибка', size:14, mono:true, color:RED_INK, bg:PILL_BAD, alpha:seg(t, 8.5, 9.0) * (1 - seg(t, 10.6, 11.0)) });
+    D.text({ x:0, y:2.32, z:0, text:'(a > 2) & (a < 8)   ✓', size:13.5, mono:true, color:GREEN_INK, bg:PILL_T, alpha:pa });
+    D.text({ x:0, y:1.76, z:0, text:'a > 2 & a < 8   ✗ ошибка', size:13.5, mono:true, color:RED_INK, bg:PILL_BAD, alpha:seg(t, 8.5, 9.0) * (1 - seg(t, 10.6, 11.0)) });
   } },
 
 { title:'Зачем это в ML', dur:18, poster:1.8,
@@ -1046,7 +1063,7 @@ const L2_SCENES = [
     { t:6.6, text:'Срез столбца даёт один признак сразу у всех объектов.', code:'X[:, 0]   # shape (10,)' },
     { t:11.4, text:'А маска по ответам отбирает объекты нужного класса: X[y == 1].', code:'X[y == 1]   # shape (5, 3)' }],
   hud:t => t < 2.2 ? [['X', '(10, 3)'], ['y', '(10,)']] : t < 6.6 ? [['X_train', '(8, 3)'], ['X_test', '(2, 3)']] : t < 11.4 ? [['X[:, 0]', '(10,)']] : [['X[y == 1]', '(5, 3)']],
-  frame:t => ({ x:-.2, y:1.7, z:.35, w:7.0, h:6.6, yaw:lerp(-.15, .38, t / 18), pitch:.22 }),
+  frame:t => ({ x:0, y:1.95, z:.35, w:npWide() ? 8.4 : 9.6, h:8.6, yaw:lerp(-.15, .38, t / 18), pitch:.22 }),
   draw(t, D){
     const Y = [1, 0, 1, 1, 0, 0, 1, 0, 1, 0], pp = .45, cs = .38, rowY = r => 3.9 - r * pp;
     const split = seg(t, 2.6, 3.4) * (1 - seg(t, 6.0, 6.6)), colK = winK(t, 7.0, 11.2, .5, .4), maskK = seg(t, 11.8, 12.6);
@@ -1060,15 +1077,15 @@ const L2_SCENES = [
         const ck = c === 0 ? colK : 0;
         D.box({ x:-1.0 + c * pp + dx, y:rowY(r), z:ck * 1.0 + lift, w:cs * pop, h:cs * pop, d:cs * pop, color:col, glow:.3 * ck + (lift > 0 ? .25 * maskK : 0), shadow:false, round:.7 });
       }
-      D.box({ x:.75 + dx, y:rowY(r), z:lift, w:cs * pop, h:cs * pop, d:cs * pop, color:Y[r] ? TRUE_C : FALSE_C, label:String(Y[r]), shadow:false, round:.7 });
+      npBox(D, { x:.75 + dx, y:rowY(r), z:lift, w:cs * pop, h:cs * pop, d:cs * pop, color:Y[r] ? TRUE_C : FALSE_C, label:String(Y[r]), textSize:11, shadow:false, round:.7 });
     }
     D.shadow({ x0:-1.4, x1:1.1, z0:-.3, z1:.3, gy:FLOOR, hgt:.15, alpha:seg(t, .4, 1.2) });
-    const ha = seg(t, .8, 1.4) * (1 - split);
+    const ha = seg(t, .8, 1.4) * (1 - split) * (1 - colK);
     D.text({ x:-.55, y:4.45, z:0, text:'X', size:13, mono:true, color:C.axis, bg:TAG, alpha:ha });
     D.text({ x:.75, y:4.45, z:0, text:'y', size:13, mono:true, color:C.axis, bg:TAG, alpha:ha });
     const sa = seg(t, 3.2, 3.8) * (1 - seg(t, 6.0, 6.4));
-    D.text({ x:-2.95, y:3.0, z:0, text:'train · X[:8]', size:12, mono:true, color:'#3F5FC4', bg:TAG, alpha:sa });
-    D.text({ x:2.7, y:.0, z:0, text:'test · X[8:]', size:12, mono:true, color:'#B4573A', bg:TAG, alpha:sa });
+    D.text({ x:-1.35, y:4.42, z:0, text:'train · X[:8]', size:12, mono:true, color:'#3F5FC4', bg:TAG, alpha:sa });
+    D.text({ x:1.35, y:-.62, z:0, text:'test · X[8:]', size:12, mono:true, color:'#B4573A', bg:TAG, alpha:sa });
     D.text({ x:-1.0, y:4.5, z:1.0, text:'X[:, 0]', size:13, mono:true, color:BLUE_INK, bg:TAG, alpha:colK });
     D.text({ x:-2.55, y:2.2, z:1.1, text:'X[y == 1]', size:13, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 12.4, 13.0) });
   } }
@@ -1203,7 +1220,7 @@ const L3_SCENES = [
     { t:8.6, text:'…и меняется исходный массив: a[1] теперь тоже 99. Это одни и те же ячейки.', code:'a   # [ 1 99  3  4  5  6]' },
     { t:12.2, text:'Зачем так сделано? Окно не тратит память и создаётся мгновенно — даже если в массиве миллионы чисел.', code:'np.shares_memory(a, v)   # True' }],
   hud:t => [['v', t >= 6.0 ? '[99 3 4]' : '[2 3 4]', 'i'], ['a', t >= 9.4 ? '[1 99 3 4 5 6]' : '[1 2 3 4 5 6]', 'i']],
-  frame:t => ({ x:0, y:.95, z:0, w:8.6, h:5.6, yaw:lerp(-.18, .18, t / 16.5), pitch:.3 }),
+  frame:t => ({ x:0, y:.95, z:0, w:npWide() ? 8.8 : 9.6, h:6.6, yaw:lerp(-.18, .18, t / 16.5), pitch:.3 }),
   draw(t, D){
     const n = 6, sp = 1.15, WY = 1.95, hit = 5.9, arrive = 9.4;
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -1237,7 +1254,7 @@ const L3_SCENES = [
     { t:7.8, text:'Теперь c[0] = 99 меняет только копию. Исходный a не тронут.', code:'c[0] = 99;  a   # [1 2 3 4 5 6]' },
     { t:11.6, text:'Цена копии — память и время: копия большого массива занимает ещё столько же байт.', code:'c.nbytes == a.nbytes   # True' }],
   hud:t => [['a', '[1 2 3 4 5 6]', 'i']].concat(t >= 3.6 ? [['c', t >= 8.5 ? '[99 2 3 4 5 6]' : '[1 2 3 4 5 6]', 'i']] : []),
-  frame:t => ({ x:0, y:.9, z:0, w:9.0, h:5.6, yaw:lerp(.22, -.12, t / 16), pitch:.3 }),
+  frame:t => ({ x:0, y:.85, z:0, w:npWide() ? 9.6 : 11.4, h:6.5, yaw:lerp(.22, -.12, t / 16), pitch:.3 }),
   draw(t, D){
     const n = 6, sp = 1.15, CY = 1.85, hit = 8.4;
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -1257,8 +1274,8 @@ const L3_SCENES = [
     D.text({ x:-4.0, y:CY, z:0, text:'c', size:16, mono:true, color:C.ink, bg:TAG, alpha:cb });
     D.text({ x:slotX(0, n, sp), y:-1.0, z:.7, text:'a[0] всё ещё 1', size:13, color:GREEN_INK, bg:PILL_OK, alpha:winK(t, 9.0, 11.4) });
     const ba = seg(t, 11.8, 12.4);
-    D.text({ x:4.15, y:0, z:0, text:'48 байт', size:12, mono:true, color:C.axis, bg:TAG, alpha:ba });
-    D.text({ x:4.15, y:CY, z:0, text:'ещё 48 байт', size:12, mono:true, color:'#B4573A', bg:TAG, alpha:ba });
+    D.text({ x:3.95, y:0, z:0, text:'48 байт', size:12, mono:true, color:C.axis, bg:TAG, alpha:ba });
+    D.text({ x:3.95, y:CY, z:0, text:'ещё 48 байт', size:12, mono:true, color:'#B4573A', bg:TAG, alpha:ba });
   } },
 
 { title:'Окно или копия?', dur:17, poster:7.2,
@@ -1268,7 +1285,7 @@ const L3_SCENES = [
     { t:8.0, text:'А маска и список индексов собирают новую полку из выбранных ячеек — это всегда копия.', code:'a[a > 2]   a[[0, 2]]   a.copy()' },
     { t:12.8, text:'Сомневаешься — проверь: np.shares_memory скажет, общая ли у массивов память.', code:'np.shares_memory(a, b)' }],
   hud:() => [],
-  frame:t => ({ x:0, y:1.75, z:0, w:8.6, h:5.7, yaw:lerp(-.1, .1, t / 17), pitch:.14 }),
+  frame:t => ({ x:0, y:1.72, z:0, w:npWide() ? 8.8 : 9.6, h:6.4, yaw:lerp(-.1, .1, t / 17), pitch:.14 }),
   draw(t, D){
     const zA = seg(t, .5, 1.3);
     D.box({ x:-2.3, y:1.45, z:0, w:3.6, h:2.6, d:.25, color:GLASS, alpha:.24 * zA, shadow:false, layer:0, round:.4 });
@@ -1279,10 +1296,10 @@ const L3_SCENES = [
     let li = 0, ri = 0;
     for (const [txt, side, t0] of OPS){
       const slot = side < 0 ? li++ : ri++, appear = seg(t, t0, t0 + .35), move = seg(t, t0 + .5, t0 + 1.2);
-      D.text({ x:lerp(0, 2.3 * side, move), y:lerp(3.85, 2.35 - slot * .62, move), z:.2, text:txt, size:15, mono:true, color:C.ink, bg:'rgba(255,255,255,.96)', alpha:appear });
+      D.text({ x:lerp(0, 2.3 * side, move), y:2.35 - slot * .62, z:.2, text:txt, size:14, mono:true, color:C.ink, bg:'rgba(255,255,255,.96)', alpha:appear });
     }
     const ca = seg(t, 13.0, 13.6);
-    D.text({ x:0, y:3.85, z:.2, text:'np.shares_memory(a, b)', size:15, mono:true, color:C.ink, bg:TAG, alpha:ca });
+    D.text({ x:0, y:3.65, z:.2, text:'np.shares_memory(a, b)', size:14, mono:true, color:C.ink, bg:TAG, alpha:ca });
     D.text({ x:-2.3, y:.5, z:.2, text:'→ True', size:14, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 13.6, 14.1) });
     D.text({ x:2.3, y:.5, z:.2, text:'→ False', size:14, mono:true, color:'#7D869B', bg:PILL_F, alpha:seg(t, 14.0, 14.5) });
   } },
@@ -1294,7 +1311,7 @@ const L3_SCENES = [
     { t:8.6, text:'…а вместе с ними и исходный X. Данные испорчены, и такую ошибку очень трудно заметить.', code:'X[0]   # тоже поделился на 10' },
     { t:12.6, text:'Правильно — сначала скопировать: X_train = X[:8].copy(). Тогда X останется целым.', code:'X_train = X[:8].copy()' }],
   hud:t => t < 5 ? [['X', '(10, 3)'], ['X_train', 'view']] : t < 12.6 ? [['X_train', '/= 10'], ['X', t >= 8.6 ? 'испорчен' : '(10, 3)']] : [['X_train', 'copy'], ['X', 'целый']],
-  frame:t => ({ x:lerp(-.4, .7, seg(t, 12.6, 13.6)), y:1.55, z:.2, w:7.8, h:7.0, yaw:lerp(-.12, .25, t / 18), pitch:.2 }),
+  frame:t => ({ x:lerp(-.4, .7, seg(t, 12.6, 13.6)), y:1.92, z:.2, w:npWide() ? 8.4 : 9.4, h:8.6, yaw:lerp(-.12, .25, t / 18), pitch:.2 }),
   draw(t, D){
     const pp = .45, cs = .38, rowY = r => 3.9 - r * pp, X0 = -1.0, X1 = 1.45;
     const PALE = rgb(0xE6ECFA), WARN = rgb(0xF2A7A1);
@@ -1321,9 +1338,9 @@ const L3_SCENES = [
     if (winA > .01) D.box({ x:X0 + pp, y:(rowY(0) + rowY(7)) / 2, z:0, w:3 * pp + .25, h:7 * pp + .62, d:.75, color:GLASS, alpha:.22 * winA, shadow:false, layer:6, round:.4 });
     D.text({ x:X0 - 1.15, y:rowY(3.5), z:0, text:'X_train', size:13, mono:true, color:BLUE_INK, bg:TAG, alpha:winA });
     const ok = t >= 15.6;
-    D.text({ x:X0 + pp, y:4.5, z:0, text:warn > .3 ? 'X — тоже изменился!' : ok ? 'X — целый ✓' : 'X', size:14, mono:!(warn > .3 || ok),
+    D.text({ x:X0 + pp, y:4.38, z:0, text:warn > .3 ? 'X — тоже изменился!' : ok ? 'X — целый ✓' : 'X', size:13.5, mono:!(warn > .3 || ok),
              color:warn > .3 ? RED_INK : ok ? GREEN_INK : C.ink, bg:warn > .3 ? PILL_BAD : ok ? PILL_OK : TAG, alpha:seg(t, .6, 1.2) });
-    D.text({ x:X1 + pp, y:4.5, z:0, text:'X_train (копия)', size:13, color:BLUE_INK, bg:TAG, alpha:seg(t, 13.6, 14.2) });
+    D.text({ x:X1 + pp, y:4.38, z:0, text:'X_train (копия)', size:13, color:BLUE_INK, bg:TAG, alpha:seg(t, 13.6, 14.2) });
   } }
 ];
 
@@ -1401,12 +1418,12 @@ const L4_SCENES = [
 { title:'reshape — новая форма', dur:16.5, poster:5.2,
   beats:[
     { t:.3, text:'Возьмём полку из 12 ячеек: a = np.arange(12). Её форма — (12,).', code:'a = np.arange(12)' },
-    { t:3.2, text:'reshape меняет только форму. a.reshape(3, 4) раскладывает ячейки по порядку: первые четыре — в первую строку, следующие — во вторую.', code:'a.reshape(3, 4)' },
+    { t:3.2, text:'reshape меняет только форму: a.reshape(3, 4) кладёт первые четыре ячейки в первую строку, следующие — во вторую.', code:'a.reshape(3, 4)' },
     { t:8.2, text:'Те же 12 ячеек можно сложить и иначе — (2, 6) или (4, 3). Главное, чтобы произведение размеров было 12.', code:'a.reshape(2, 6)   a.reshape(4, 3)' },
     { t:12.6, text:'А вот (5, 3) не выйдет: 5 × 3 = 15, а ячеек всего 12. NumPy выдаст ошибку.', code:'a.reshape(5, 3)   # ValueError' }],
   hud:t => [['shape', t < 3.6 ? '(12,)' : t < 8.6 ? '(3, 4)' : t < 10.6 ? '(2, 6)' : t < 12.8 ? '(4, 3)' : '(5, 3) ✗'], ['size', '12']],
   frame:t => {
-    const A = { x:0, y:1.6, z:0, w:13.8, h:4.4, yaw:0, pitch:.18 }, B = { x:0, y:1.6, z:0, w:8.6, h:6.2, yaw:-.1, pitch:.16 }, Q = { x:.6, y:2.2, z:0, w:9.0, h:8.2, yaw:.08, pitch:.16 };
+    const A = { x:0, y:1.6, z:0, w:14.2, h:5.2, yaw:0, pitch:.18 }, B = { x:0, y:1.6, z:0, w:8.8, h:6.6, yaw:-.1, pitch:.16 }, Q = { x:.6, y:2.2, z:0, w:npWide() ? 9.4 : 10.2, h:8.8, yaw:.08, pitch:.16 };
     return mixF(mixF(A, B, seg(t, 3.2, 4.4)), Q, seg(t, 12.6, 13.4));
   },
   draw(t, D){
@@ -1418,7 +1435,7 @@ const L4_SCENES = [
         const [nx, ny] = gridPos(i, R, Cn, PIT, yc); x = lerp(x, nx, k); y = lerp(y, ny, k) + hop(k) * .25;
       }
       const pop = seg(t, .2 + i * .05, .5 + i * .05, backOut), s = .9 * pop;
-      D.box({ x, y, z:0, w:s, h:s, d:s, color:C.orange, label:String(i), shadow:false });
+      npBox(D, { x, y, z:0, w:s, h:s, d:s, color:C.orange, label:String(i), textSize:11, shadow:false });
     }
     D.shadow({ x0:-3.2, x1:3.2, z0:-.4, z1:.4, gy:FLOOR - 1.2, hgt:.4, alpha:.7 });
     const ga = seg(t, 13.0, 13.6), pulse = .55 + .45 * Math.sin(t * 6);
@@ -1432,7 +1449,7 @@ const L4_SCENES = [
     { t:4.6, text:'А reshape(-1) вытягивает массив любой формы обратно в одну полку.', code:'M.reshape(-1)   # shape (12,)' },
     { t:8.6, text:'Ячейки при этом не копируются: reshape обычно даёт окно на те же данные — как срез из прошлого урока.', code:'np.shares_memory(a, M)   # True' }],
   hud:t => [['shape', t < 5.2 ? '(3, 4)' : '(12,)'], ['size', '12']],
-  frame:t => mixF({ x:0, y:1.75, z:0, w:8.6, h:7.0, yaw:-.1, pitch:.16 }, { x:0, y:1.6, z:0, w:13.8, h:4.6, yaw:.05, pitch:.18 }, seg(t, 4.8, 6.0)),
+  frame:t => mixF({ x:0, y:1.95, z:0, w:9.0, h:8.0, yaw:-.1, pitch:.16 }, { x:0, y:1.6, z:0, w:14.2, h:5.2, yaw:.05, pitch:.18 }, seg(t, 4.8, 6.0)),
   draw(t, D){
     const PIT = 1.1, YC = 1.6, wave = t > 8.8 ? t : -1;
     for (let i = 0; i < 12; i++){
@@ -1441,7 +1458,7 @@ const L4_SCENES = [
       x = lerp(x, nx, k); y = lerp(y, ny, k) + hop(k) * .3;
       const pop = seg(t, .2 + i * .04, .5 + i * .04, backOut), s = .9 * pop;
       const g = wave > 0 ? .35 * hop(seg(t, 8.8 + i * .1, 9.5 + i * .1, linear)) : 0;
-      D.box({ x, y, z:0, w:s, h:s, d:s, color:C.orange, label:String(i), glow:g, shadow:false });
+      npBox(D, { x, y, z:0, w:s, h:s, d:s, color:C.orange, label:String(i), textSize:11, glow:g, shadow:false });
     }
     D.shadow({ x0:-3.2, x1:3.2, z0:-.4, z1:.4, gy:FLOOR - 1.2, hgt:.4, alpha:.7 });
     const ca = 1 - seg(t, 4.4, 4.8);
@@ -1449,7 +1466,7 @@ const L4_SCENES = [
       const [x] = gridPos(c, 3, 4, PIT, YC);
       D.text({ x, y:YC + PIT + .85, z:0, text:String(c + 1), size:13, mono:true, color:BLUE_INK, alpha:seg(t, 1.2 + c * .3, 1.5 + c * .3) * ca });
     }
-    D.text({ x:0, y:YC + PIT + 1.6, z:0, text:t < 2.6 ? 'reshape(3, -1)  →  3 × ? = 12' : 'reshape(3, -1)  →  (3, 4)', size:14, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .6, 1.1) * ca });
+    D.text({ x:0, y:YC + PIT + 1.35, z:0, text:t < 2.6 ? 'reshape(3, -1)  →  3 × ? = 12' : 'reshape(3, -1)  →  (3, 4)', size:14, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .6, 1.1) * ca });
     D.text({ x:0, y:YC + 1.25, z:0, text:'те же ячейки — окно (view)', size:13, color:BLUE_INK, bg:TAG, alpha:seg(t, 9.0, 9.6) });
   } },
 
@@ -1460,7 +1477,7 @@ const L4_SCENES = [
     { t:8.4, text:'Было M[0, 2], стало M.T[2, 0]: индексы просто поменялись местами.', code:'M[0, 2] == M.T[2, 0]   # True' },
     { t:12.0, text:'И это тоже окно: .T ничего не копирует, а только меняет порядок, в котором мы читаем ячейки.', code:'np.shares_memory(M, M.T)   # True' }],
   hud:t => [['shape', t < 4.7 ? '(2, 3)' : '(3, 2)']],
-  frame:t => ({ x:.25, y:1.35, z:0, w:7.4, h:6.2, yaw:lerp(-.15, .2, t / 15.5), pitch:.22 }),
+  frame:t => ({ x:.25, y:1.5, z:0, w:8.2, h:7.6, yaw:lerp(-.15, .2, t / 15.5), pitch:.22 }),
   draw(t, D){
     const PIT = 1.15, X0 = -1.15, Y0 = 2.65, U = [Math.SQRT1_2, -Math.SQRT1_2, 0];
     const th = Math.PI * seg(t, 3.8, 5.6), cs = Math.cos(th), sn = Math.sin(th);
@@ -1480,7 +1497,7 @@ const L4_SCENES = [
     for (let c = 0; c < 3; c++) D.text({ x:X0 + c * PIT, y:Y0 + .9, z:0, text:String(c), size:13, mono:true, color:C.muted, alpha:seg(t, .7, 1.2) * before });
     for (let r = 0; r < 3; r++) D.text({ x:X0 - .95, y:Y0 - r * PIT, z:0, text:String(r), size:13, mono:true, color:C.muted, alpha:after });
     for (let c = 0; c < 2; c++) D.text({ x:X0 + c * PIT, y:Y0 + .9, z:0, text:String(c), size:13, mono:true, color:C.muted, alpha:after });
-    D.text({ x:X0 + 1.6, y:Y0 + 1.65, z:0, text:'M[0, 2]  →  M.T[2, 0]', size:14, mono:true, color:'#B4573A', bg:TAG, alpha:hl });
+    D.text({ x:.25, y:-.45, z:0, text:'M[0, 2]  →  M.T[2, 0]', size:14, mono:true, color:'#B4573A', bg:TAG, alpha:hl });
     D.text({ x:X0 + 2.9, y:Y0 - 1.2, z:0, text:'окно (view)', size:13, color:BLUE_INK, bg:TAG, alpha:mem });
   } },
 
@@ -1489,9 +1506,9 @@ const L4_SCENES = [
     { t:.3, text:'Склейка соединяет массивы. Вот два шкафа одной формы: A и B, оба 2 × 3.', code:'A.shape, B.shape   # (2, 3) (2, 3)' },
     { t:3.8, text:'np.concatenate с axis=0 ставит B под A. Растёт число строк — получается 4 × 3.', code:'np.concatenate([A, B], axis=0)   # (4, 3)' },
     { t:8.6, text:'А с axis=1 — приставляет справа. Растёт число столбцов — выходит 2 × 6.', code:'np.concatenate([A, B], axis=1)   # (2, 6)' },
-    { t:13.2, text:'Правило одно: по всем осям, кроме оси склейки, размеры должны совпадать. Иначе — ошибка.', code:'np.vstack — это axis=0,  np.hstack — axis=1' }],
+    { t:13.2, text:'Правило одно: по всем осям, кроме оси склейки, размеры должны совпадать. Иначе — ошибка.', code:'np.vstack → axis=0, np.hstack → axis=1' }],
   hud:t => [['результат', t < 4.6 ? '—' : t < 9.4 ? '(4, 3)' : t < 13.4 ? '(2, 6)' : '(2, 3) + (2, 2) ✗']],
-  frame:t => ({ x:0, y:1.7, z:0, w:9.8, h:7.2, yaw:lerp(.12, -.12, t / 17.5), pitch:.18 }),
+  frame:t => ({ x:0, y:1.65, z:0, w:npWide() ? 9.8 : 10.6, h:7.6, yaw:lerp(.12, -.12, t / 17.5), pitch:.18 }),
   draw(t, D){
     const P1 = 1.0, YT = 1.9;
     const kA = seg(t, 4.0, 5.2), kB = seg(t, 4.3, 5.6), k1 = seg(t, 8.8, 10.2), kE = seg(t, 13.4, 14.4);
@@ -1563,9 +1580,9 @@ const L4_SCENES = [
     { t:.3, text:'В ML это нужно постоянно. Картинку 4 × 4 для простой модели вытягивают в строку из 16 признаков.', code:'img.reshape(-1)   # (16,)' },
     { t:5.0, text:'А пачку картинок — в таблицу: одна строка — одна картинка, столбцы — пиксели.', code:'X = images.reshape(3, -1)   # (3, 16)' },
     { t:9.6, text:'Новый признак добавляют склейкой справа. Но сначала его превращают в столбец: f.reshape(-1, 1).', code:'f.reshape(-1, 1)   # (3,) → (3, 1)' },
-    { t:13.8, text:'Склеиваем по axis=1 — и таблица стала на один столбец шире.', code:'X = np.hstack([X, f.reshape(-1, 1)])   # (3, 17)' }],
+    { t:13.8, text:'Склеиваем по axis=1 — и таблица стала на один столбец шире.', code:'np.hstack([X, f.reshape(-1, 1)])' }],
   hud:t => t < 2.2 ? [['img', '(4, 4)']] : t < 5.0 ? [['img.reshape(-1)', '(16,)']] : t < 9.6 ? [['X', '(3, 16)']] : t < 14.6 ? [['X', '(3, 16)'], ['f', t < 11.6 ? '(3,)' : '(3, 1)']] : [['X', '(3, 17)']],
-  frame:t => mixF({ x:0, y:1.8, z:0, w:5.4, h:4.8, yaw:-.05, pitch:.15 }, { x:.1, y:1.6, z:0, w:8.8, h:5.2, yaw:.08, pitch:.18 }, seg(t, 2.0, 3.6)),
+  frame:t => mixF({ x:0, y:1.8, z:0, w:5.8, h:5.4, yaw:-.05, pitch:.15 }, { x:-.2, y:1.65, z:0, w:npWide() ? 10.4 : 11.8, h:6.0, yaw:.06, pitch:.18 }, seg(t, 2.0, 3.6)),
   draw(t, D){
     const P = .42, S = .38, YR = 2.6, rowX = c => (c - 7.5) * P;
     for (let row = 0; row < 3; row++){
@@ -1586,16 +1603,16 @@ const L4_SCENES = [
         }
       }
       const la = row === 0 ? seg(t, 3.6, 4.2) : seg(t, 6.4 + (row - 1) * .6, 6.9 + (row - 1) * .6);
-      D.text({ x:rowX(0) - 1.05, y:YR - row * P * 1.2, z:0, text:'картинка ' + (row + 1), size:11, color:C.axis, bg:TAG, alpha:la });
+      D.text({ x:rowX(0) - .95, y:YR - row * P * 1.2, z:0, text:'картинка ' + (row + 1), size:11, color:C.axis, bg:TAG, alpha:la });
     }
     const fa = seg(t, 9.9, 10.4), rot = seg(t, 10.6, 11.8), att = seg(t, 14.0, 14.8);
     for (let j = 0; j < 3; j++){
       const xh = (j - 1) * P * 1.2, yh = YR - 3 * P * 1.2 - .5;
       const xv = rowX(16) + .5, yv = YR - j * P * 1.2;
       const x = lerp(lerp(xh, xv, rot), rowX(16), att), y = lerp(yh, yv, rot) + hop(rot) * .3;
-      D.box({ x, y, z:0, w:S * fa, h:S * fa, d:S * fa, color:COL_B, label:'f', shadow:false, round:.7, glow:.3 * hop(att) });
+      npBox(D, { x, y, z:0, w:S * fa, h:S * fa, d:S * fa, color:COL_B, label:'f', textSize:11, shadow:false, round:.7, glow:.3 * hop(att) });
     }
-    D.text({ x:2.2, y:YR - 3 * P * 1.2 - .5, z:0, text:t < 11.6 ? 'f: (3,)' : 'f.reshape(-1, 1): (3, 1)', size:12, mono:true, color:GREEN_INK, bg:PILL_T, alpha:fa * (1 - seg(t, 13.8, 14.2)) });
+    D.text({ x:npWide() ? 2.0 : 1.25, y:YR - 3 * P * 1.2 - .5, z:0, text:t < 11.6 ? 'f: (3,)' : 'f.reshape(-1, 1): (3, 1)', size:12, mono:true, color:GREEN_INK, bg:PILL_T, alpha:fa * (1 - seg(t, 13.8, 14.2)) });
   } }
 ];
 
@@ -1675,7 +1692,7 @@ function l5Cabinet(D, t, labelOf, glowOf){
   for (let r = 0; r < 3; r++) D.box({ x:-.8, y:mRow(r) - .55, z:0, w:4 * L5P + .25, h:.14, d:1.25, color:C.board, layer:2 * (2 - r) });
   for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++){
     const q = r * 4 + c, pop = seg(t, .2 + q * .04, .55 + q * .04, backOut), s = .9 * pop; if (s <= .003) continue;
-    D.box({ x:mCol(c), y:mRow(r) - .45 + s / 2, z:0, w:s, h:s, d:s, color:C.orange, label:labelOf(r, c, q), glow:glowOf(r, c),
+    D.box({ x:mCol(c), y:mRow(r) - .45 + s / 2, z:0, w:s, h:s, d:s, color:C.orange, label:labelOf(r, c, q), labelSize:48, glow:glowOf(r, c),
             layer:2 * (2 - r) + 1, ground:mRow(r) - .48 });
   }
 }
@@ -1693,7 +1710,7 @@ const L5_SCENES = [
     { t:9.6, text:'Цикл никуда не делся — он спрятан внутри NumPy и работает на быстром языке C. Поэтому такие операции во много раз быстрее.' },
     { t:13.0, text:'Так же работают математические функции — ufunc. np.sqrt извлекает корень сразу из каждой ячейки.', code:'np.sqrt(a)   # [1. 2. 3. 4.]' }],
   hud:t => t < 5.6 ? [['a', '[1 4 9 16]', 'i']] : t < 13.4 ? [['a', '[1 4 9 16]', 'i'], ['a * 2', '[2 8 18 32]', 'i']] : [['a', '[1 4 9 16]', 'i'], ['np.sqrt(a)', '[1. 2. 3. 4.]', 'f']],
-  frame:t => ({ x:0, y:1.0, z:0, w:7.4, h:5.6, yaw:lerp(.18, -.14, t / 17.5), pitch:.3 }),
+  frame:t => ({ x:0, y:1.15, z:0, w:npWide() ? 7.8 : 8.4, h:6.6, yaw:lerp(.18, -.14, t / 17.5), pitch:.3 }),
   draw(t, D){
     const n = 4, sp = 1.15, RY = 1.95, V = [1, 4, 9, 16], R2 = [2, 8, 18, 32], SQ = ['1.', '2.', '3.', '4.'];
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -1726,7 +1743,7 @@ const L5_SCENES = [
     { t:8.0, text:'Так работают все действия: +, −, *, /. Всегда ячейка с ячейкой — это называется «поэлементно».', code:'a * b   # [ 10  40  90 160]' },
     { t:11.5, text:'Но если длины разные — например 4 и 3, — последней ячейке не хватит пары, и NumPy выдаст ошибку.', code:'a + np.array([1, 2, 3])   # ValueError' }],
   hud:t => t < 4.2 ? [['a', '[1 2 3 4]', 'i'], ['b', '[10 20 30 40]', 'i']] : t < 8.4 ? [['a + b', '[11 22 33 44]', 'i']] : t < 11.7 ? [['a * b', '[10 40 90 160]', 'i']] : [['a', '(4,)'], ['b', '(3,)']],
-  frame:t => ({ x:0, y:1.2, z:0, w:7.4, h:6.2, yaw:lerp(-.16, .16, t / 15.5), pitch:.24 }),
+  frame:t => ({ x:0, y:1.45, z:0, w:npWide() ? 7.8 : 8.4, h:7.6, yaw:lerp(-.16, .16, t / 15.5), pitch:.24 }),
   draw(t, D){
     const n = 4, sp = 1.15, YA = 0, YB = 2.7, YM = 1.35, A = [1, 2, 3, 4], B = [10, 20, 30, 40];
     const errK = seg(t, 11.7, 12.3), resOut = seg(t, 11.7, 12.2);
@@ -1755,7 +1772,7 @@ const L5_SCENES = [
     D.box({ x:slotX(3, n, sp), y:YB, z:0, color:CORAL, alpha:gp, label:'?', shadow:false, layer:5 });
     D.text({ x:-2.95, y:YA, z:0, text:'a', size:16, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .5, 1.0) });
     D.text({ x:-2.95, y:YB, z:0, text:'b', size:16, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .9, 1.4) });
-    D.text({ x:0, y:YB + 1.0, z:0, text:'поэлементно:  +  −  *  /', size:14, color:BLUE_INK, bg:TAG, alpha:winK(t, 8.4, 11.5, .4, .3) });
+    D.text({ x:0, y:YB + .88, z:0, text:'поэлементно:  +  −  *  /', size:14, color:BLUE_INK, bg:TAG, alpha:winK(t, 8.4, 11.5, .4, .3) });
     D.text({ x:0, y:YM, z:.3, text:'ValueError: формы (4,) и (3,)', size:14, color:RED_INK, bg:PILL_BAD, alpha:seg(t, 12.4, 12.9) });
   } },
 
@@ -1766,7 +1783,7 @@ const L5_SCENES = [
     { t:8.0, text:'Дальше всё как обычно — ячейка с ячейкой. Это и есть broadcasting, по-русски — «растягивание».', code:'a + 10   # [11 12 13 14]' },
     { t:11.2, text:'При этом копии на самом деле не создаются: NumPy только делает вид, поэтому лишняя память не тратится.' }],
   hud:t => t < 8.3 ? [['a', '(4,)'], ['10', 'одно число']] : [['a + 10', '[11 12 13 14]', 'i']],
-  frame:t => ({ x:0, y:1.0, z:0, w:7.6, h:5.8, yaw:lerp(.15, -.15, t / 14.5), pitch:.28 }),
+  frame:t => ({ x:0, y:1.15, z:0, w:npWide() ? 7.8 : 8.4, h:6.6, yaw:lerp(.15, -.15, t / 14.5), pitch:.28 }),
   draw(t, D){
     const n = 4, sp = 1.15, RY = 1.95, A = [1, 2, 3, 4];
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -1799,15 +1816,15 @@ const L5_SCENES = [
     { t:7.8, text:'…и складывается с ней ячейка с ячейкой. Результат — шкаф той же формы 3 × 4.', code:'M + r   # shape (3, 4)' },
     { t:12.0, text:'Правило: формы сравнивают с правого конца. 4 и 4 совпали, а недостающее измерение строка достраивает, растянувшись.', code:'(3, 4) + (4,)  →  (3, 4)' }],
   hud:t => t < 8.0 ? [['M', '(3, 4)'], ['r', '(4,)']] : [['M + r', '(3, 4)']],
-  frame:t => ({ x:.5, y:1.7, z:.3, w:9.8, h:7.0, yaw:lerp(-.15, .12, t / 17), pitch:.22 }),
+  frame:t => ({ x:.5, y:1.9, z:.3, w:npWide() ? 10.2 : 11.2, h:8.2, yaw:lerp(-.15, .12, t / 17), pitch:.22 }),
   draw(t, D){
     const R = [10, 20, 30, 40], mk = r => seg(t, 8.0 + r * .35, 8.7 + r * .35);
     l5Cabinet(D, t, (r, c, q) => String(mk(r) >= 1 ? q + R[c] : q), (r) => mk(r) >= 1 ? .4 * (1 - seg(t, 8.7 + r * .35, 9.8 + r * .35)) : 0);
     const ra = seg(t, 1.0, 1.6, backOut);
-    for (let c = 0; c < 4; c++) if (ra > .003) D.box({ x:mCol(c), y:L5TOP, z:0, w:.9 * ra, h:.9 * ra, d:.9 * ra, color:COL_B, label:String(R[c]), shadow:false, layer:8 });
+    for (let c = 0; c < 4; c++) if (ra > .003) D.box({ x:mCol(c), y:L5TOP, z:0, w:.9 * ra, h:.9 * ra, d:.9 * ra, color:COL_B, label:String(R[c]), labelSize:48, shadow:false, layer:8 });
     for (let r = 0; r < 3; r++){
       const k = seg(t, 4.2 + r * .45, 5.2 + r * .45), m = mk(r); if (k <= 0 || m >= 1) continue;
-      for (let c = 0; c < 4; c++) D.box({ x:mCol(c), y:lerp(L5TOP, mRow(r), k), z:lerp(0, 1.15, k) * (1 - m), w:.8, h:.8, d:.8, color:COL_B, alpha:.42 * (1 - m * .8), label:String(R[c]), shadow:false, layer:9 });
+      for (let c = 0; c < 4; c++) D.box({ x:mCol(c), y:lerp(L5TOP, mRow(r), k), z:lerp(0, 1.15, k) * (1 - m), w:.8, h:.8, d:.8, color:COL_B, alpha:.42 * (1 - m * .8), shadow:false, layer:9 });
     }
     D.text({ x:-3.3, y:L5TOP, z:0, text:'r', size:16, mono:true, color:C.ink, bg:TAG, alpha:ra });
     D.text({ x:-3.3, y:mRow(1), z:0, text:'M', size:16, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .5, 1.0) });
@@ -1822,7 +1839,7 @@ const L5_SCENES = [
     { t:9.0, text:'Нужно повернуть c в столбец формы (3, 1) — тем самым reshape(-1, 1) из прошлого урока.', code:'c.reshape(-1, 1)   # (3, 1)' },
     { t:12.8, text:'Теперь справа 4 и 1 — подходит: столбец растягивается вбок, и каждая строка получает своё число.', code:'M + c.reshape(-1, 1)   # (3, 4)' }],
   hud:t => t < 4.6 ? [['M', '(3, 4)'], ['c', '(3,)']] : t < 9.3 ? [['M + c', 'ValueError']] : t < 13.0 ? [['c.reshape(-1, 1)', '(3, 1)']] : [['M + c.reshape(-1, 1)', '(3, 4)']],
-  frame:t => ({ x:.1, y:1.7, z:.3, w:10.4, h:7.0, yaw:lerp(.12, -.12, t / 18.5), pitch:.22 }),
+  frame:t => ({ x:.15, y:2.1, z:.3, w:npWide() ? 10.6 : 11.6, h:9.2, yaw:lerp(.12, -.12, t / 18.5), pitch:.22 }),
   draw(t, D){
     const CV = [100, 200, 300], CX = mCol(0) - 1.35, mk = r => seg(t, 15.0 + r * .3, 15.7 + r * .3);
     l5Cabinet(D, t, (r, c, q) => String(mk(r) >= 1 ? q + CV[r] : q), (r) => mk(r) >= 1 ? .4 * (1 - seg(t, 15.7 + r * .3, 16.8 + r * .3)) : 0);
@@ -1840,7 +1857,7 @@ const L5_SCENES = [
       }
     }
     D.box({ x:mCol(0), y:L5TOP, z:0, color:CORAL, alpha:.45 * errA * (.55 + .45 * Math.sin(t * 6)), label:'?', shadow:false, layer:9 });
-    D.text({ x:-.8, y:L5TOP + 1.0, z:0, text:'ValueError: (3, 4) и (3,)', size:14, color:RED_INK, bg:PILL_BAD, alpha:errA });
+    D.text({ x:-.8, y:L5TOP + .72, z:0, text:'ValueError: (3, 4) и (3,)', size:14, color:RED_INK, bg:PILL_BAD, alpha:errA });
     D.text({ x:-3.6, y:L5TOP, z:0, text:'c', size:16, mono:true, color:C.ink, bg:TAG, alpha:ca * (1 - seg(t, 9.2, 9.6)) });
     D.text({ x:CX, y:mRow(0) + 1.0, z:0, text:'(3, 1)', size:14, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 10.6, 11.1) });
     l5Rule(D, t, 3.35, [['M:  3 × 4', 3.2, 6.4, 99], ['c:      3', 2.55, 6.6, 9.4], ['c:  3 × 1', 2.55, 13.0, 99],
@@ -1854,7 +1871,7 @@ const L5_SCENES = [
     { t:9.0, text:'Вычитаем X - mu. Строка растягивается на все 4 строки — и из каждого признака вычитается его среднее.', code:'X - mu   # (4, 3) - (3,) → (4, 3)' },
     { t:13.6, text:'Теперь каждый признак крутится вокруг нуля: минус — ниже среднего, плюс — выше. Одна строка кода, без циклов.', code:'X_centered = X - X.mean(axis=0)' }],
   hud:t => t < 5.0 ? [['X', '(4, 3)']] : t < 9.3 ? [['X', '(4, 3)'], ['mu', '(3,)']] : [['X - mu', '(4, 3)']],
-  frame:t => ({ x:.6, y:2.3, z:.2, w:8.6, h:8.4, yaw:lerp(-.12, .18, t / 18), pitch:.2 }),
+  frame:t => ({ x:npWide() ? .55 : 1.0, y:2.35, z:.2, w:npWide() ? 9.2 : 11.4, h:9.0, yaw:lerp(-.12, .18, t / 18), pitch:.2 }),
   draw(t, D){
     const X = [[170, 60, 20], [190, 80, 40], [160, 50, 30], [180, 70, 50]], MU = [175, 65, 35], HEAD = ['рост', 'вес', 'возраст'];
     const tCol = c => (c - 1) * .95 - .6, tRow = r => (3 - r) * .95, MUY = 4.0, S = .78;
@@ -1863,25 +1880,25 @@ const L5_SCENES = [
       const pop = seg(t, .2 + (r * 3 + c) * .05, .55 + (r * 3 + c) * .05, backOut), s = S * pop; if (s <= .003) continue;
       const m = mk(r), v = X[r][c] - MU[c], done = m >= 1;
       const col = done ? mixHex(DATA_C, v < 0 ? CORAL : C.blue, seg(t, 11.5 + r * .3, 12.3 + r * .3)) : rgb(DATA_C);
-      D.box({ x:tCol(c), y:tRow(r), z:0, w:s, h:s, d:s, color:col, label:done ? v + '.' : String(X[r][c]), glow:done ? .35 * (1 - seg(t, 11.5 + r * .3, 12.5 + r * .3)) : 0, shadow:false, round:.8 });
+      npBox(D, { x:tCol(c), y:tRow(r), z:0, w:s, h:s, d:s, color:col, label:done ? v + '.' : String(X[r][c]), textSize:11, glow:done ? .35 * (1 - seg(t, 11.5 + r * .3, 12.5 + r * .3)) : 0, shadow:false, round:.8 });
     }
     D.shadow({ x0:-2.1, x1:.9, z0:-.4, z1:.4, gy:FLOOR - .1, hgt:.3, alpha:seg(t, .4, 1.2) });
     for (let c = 0; c < 3; c++){
-      D.text({ x:tCol(c), y:MUY + .85, z:0, text:HEAD[c], size:13, color:C.axis, bg:TAG, alpha:seg(t, .8 + c * .15, 1.3 + c * .15) });
+      D.text({ x:tCol(c), y:MUY + .82, z:0, text:HEAD[c], size:npWide() ? 12.5 : 11, color:C.axis, bg:npWide() ? TAG : undefined, alpha:seg(t, .8 + c * .15, 1.3 + c * .15) });
       const p = seg(t, 5.0 + c * .25, 5.4 + c * .25, backOut);
-      if (p > .003) D.box({ x:tCol(c), y:MUY, z:0, w:S * p, h:S * p, d:S * p, color:COL_B, label:MU[c] + '.', shadow:false, round:.8 });
+      if (p > .003) npBox(D, { x:tCol(c), y:MUY, z:0, w:S * p, h:S * p, d:S * p, color:COL_B, label:MU[c] + '.', textSize:11, shadow:false, round:.8 });
       const aa = winK(t, 4.8 + c * .25, 9.0, .4, .3);
       D.arrow({ a:[tCol(c), 3.27, .3], b:[tCol(c), 3.6, .3], color:C.axis, alpha:aa });
       for (let r = 0; r < 4; r++){
         const k = seg(t, 9.3 + r * .3, 10.1 + r * .3), m = mk(r); if (k <= 0 || m >= 1) continue;
-        D.box({ x:tCol(c), y:lerp(MUY, tRow(r), k), z:lerp(0, .8, k) * (1 - m), w:S, h:S, d:S, color:COL_B, alpha:.5 * (1 - m * .8), label:MU[c] + '.', shadow:false, layer:9, round:.8 });
+        D.box({ x:tCol(c), y:lerp(MUY, tRow(r), k), z:lerp(0, .8, k) * (1 - m), w:S, h:S, d:S, color:COL_B, alpha:.45 * (1 - m * .8), shadow:false, layer:9, round:.8 });
       }
     }
     D.text({ x:tCol(0) - 1.05, y:MUY, z:0, text:'mu', size:14, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 5.0, 5.5) });
     D.text({ x:tCol(0) - 1.05, y:tRow(1.5), z:0, text:'X', size:16, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .5, 1.0) });
-    D.text({ x:2.75, y:2.3, z:0, text:'среднее каждого столбца = 0', size:13, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 13.8, 14.3) });
-    D.text({ x:2.75, y:1.55, z:0, text:'минус — ниже среднего', size:13, color:'#B4573A', bg:TAG, alpha:seg(t, 14.2, 14.7) });
-    D.text({ x:2.75, y:.85, z:0, text:'плюс — выше среднего', size:13, color:BLUE_INK, bg:TAG, alpha:seg(t, 14.5, 15.0) });
+    D.text({ x:npWide() ? 2.85 : 3.15, y:2.3, z:0, text:npWide() ? 'среднее каждого столбца = 0' : 'среднее столбца = 0', size:npWide() ? 13 : 11.5, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 13.8, 14.3) });
+    D.text({ x:npWide() ? 2.85 : 3.15, y:1.55, z:0, text:'минус — ниже среднего', size:npWide() ? 13 : 11.5, color:'#B4573A', bg:TAG, alpha:seg(t, 14.2, 14.7) });
+    D.text({ x:npWide() ? 2.85 : 3.15, y:.85, z:0, text:'плюс — выше среднего', size:npWide() ? 13 : 11.5, color:BLUE_INK, bg:TAG, alpha:seg(t, 14.5, 15.0) });
   } }
 ];
 
@@ -1959,7 +1976,7 @@ const L6X = [3, -2, 5, -1, 4];
 function idxTag(D, x, y, z, i, a, hot){
   D.text({ x, y, z, text:String(i), size:13, mono:true, color:hot ? '#FFFFFF' : BLUE_INK, bg:hot ? '#4F73DD' : 'rgba(227,233,251,.95)', alpha:a });
 }
-const l6Frame = (t, dur) => ({ x:0, y:.75, z:0, w:7.6, h:6.6, yaw:lerp(.16, -.14, t / dur), pitch:.3 });
+const l6Frame = (t, dur) => ({ x:0, y:.82, z:0, w:npWide() ? 7.8 : 8.6, h:7.5, yaw:lerp(.16, -.14, t / dur), pitch:.3 });
 function l6Shelf(D, y, k, layer){ if (k > .01) D.box({ x:0, y:y - .55, z:0, w:(5 * 1.15 + .25) * Math.min(1, k), h:.14, d:1.25, color:C.board, layer, alpha:Math.min(1, k) }); }
 
 const L6_SCENES = [
@@ -2029,7 +2046,7 @@ const L6_SCENES = [
     { t:6.8, text:'Так же устроены min и argmin: самое маленькое число — 1, и стоит оно на месте 4.', code:'a.min(), np.argmin(a)   # 1, 4' },
     { t:10.0, text:'Если одинаковых максимумов несколько, argmax вернёт номер первого.', code:'np.argmax([1, 5, 5])   # 1' }],
   hud:t => t < 3.6 ? [['a.max()', '9', 'i']] : t < 6.8 ? [['a.max()', '9', 'i'], ['np.argmax(a)', '2']] : [['a.min()', '1', 'i'], ['np.argmin(a)', '4']],
-  frame:t => ({ x:0, y:.75, z:0, w:7.6, h:6.4, yaw:lerp(-.14, .14, t / 13.5), pitch:.3 }),
+  frame:t => ({ x:0, y:.72, z:0, w:npWide() ? 7.8 : 8.6, h:7.3, yaw:lerp(-.14, .14, t / 13.5), pitch:.3 }),
   draw(t, D){
     const n = 5, ia = seg(t, .6, 1.1);
     l6Shelf(D, 0, 1, 0);
@@ -2113,7 +2130,7 @@ const L6_SCENES = [
     { t:8.8, text:'А два лучших варианта — через argsort по убыванию: номера 1 и 3, то есть собака и рыба.', code:'np.argsort(p)[::-1][:2]   # [1 3]' },
     { t:13.0, text:'А когда нужен ответ «да или нет», ставят порог: np.where(p > 0.5, 1, 0).', code:'np.where(p > 0.5, 1, 0)   # [0 1 0 0]' }],
   hud:t => t < 4.6 ? [['p.sum()', '1.0']] : t < 9.0 ? [['np.argmax(p)', '1']] : t < 13.2 ? [['топ-2', '[1 3]']] : [['по порогу', '[0 1 0 0]', 'i']],
-  frame:t => ({ x:0, y:1.1, z:0, w:8.2, h:6.2, yaw:lerp(-.12, .12, t / 17), pitch:.2 }),
+  frame:t => ({ x:0, y:1.12, z:0, w:npWide() ? 8.6 : 9.4, h:7.8, yaw:lerp(-.12, .12, t / 17), pitch:.2 }),
   draw(t, D){
     const P = [.1, .6, .05, .25], NAME = ['кот', 'собака', 'птица', 'рыба'], NEWPOS = [2, 0, 3, 1], sp = 1.6;
     const k = seg(t, 9.0, 10.2), top = seg(t, 10.2, 10.7), thr = seg(t, 13.2, 13.8);
@@ -2227,7 +2244,7 @@ function l7Cab(D, t, labelOf, glowOf){
 function l7Fly(D, from, to, k, label, color, layer, s0 = .9, s1 = .9, zHop = .9){
   if (k <= 0 || k >= 1) return;
   const s = lerp(s0, s1, k);
-  D.box({ x:lerp(from[0], to[0], k), y:lerp(from[1], to[1], k) + hop(k) * .35, z:hop(k) * zHop, w:s, h:s, d:s, color, label, layer, shadow:false });
+  D.box({ x:lerp(from[0], to[0], k), y:lerp(from[1], to[1], k) + hop(k) * .35, z:hop(k) * zHop, w:s, h:s, d:s, color, label:k < .35 ? label : '', layer, shadow:false });
 }
 
 const L7_SCENES = [
@@ -2237,7 +2254,7 @@ const L7_SCENES = [
     { t:4.6, text:'a.mean() — среднее: 20 / 4 = 5. А a.min() и a.max() — самое маленькое и самое большое число.', code:'a.mean(), a.min(), a.max()   # 5.0 2 8' },
     { t:9.6, text:'Есть и другие: a.std() — насколько числа разбросаны вокруг среднего. Принцип у всех один: много чисел → одно.', code:'a.std()   # 2.236…' }],
   hud:t => t < 1.0 ? [['a', '[2 4 6 8]', 'i']] : t < 5.0 ? [['a.sum()', '20', 'i']] : [['sum', '20', 'i'], ['mean', '5.0', 'f'], ['min', '2', 'i'], ['max', '8', 'i']],
-  frame:t => ({ x:0, y:.85, z:0, w:7.2, h:6.0, yaw:lerp(.15, -.13, t / 13.5), pitch:.3 }),
+  frame:t => ({ x:0, y:.95, z:0, w:npWide() ? 7.4 : 8.2, h:6.8, yaw:lerp(.15, -.13, t / 13.5), pitch:.3 }),
   draw(t, D){
     const n = 4, RY = 1.95, V = [2, 4, 6, 8], T = [1.0, 5.0, 6.4, 7.8], RES = ['20', '5.', '2', '8'], NAME = ['sum', 'mean', 'min', 'max'];
     D.box({ x:0, y:-.55, z:0, w:n * 1.15 + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -2264,7 +2281,7 @@ const L7_SCENES = [
     { t:.3, text:'В шкафу без указания оси функция сворачивает всё сразу: M.sum() — сумма всех 12 ячеек, 66.', code:'M.sum()   # 66' },
     { t:4.8, text:'Но чаще нужна сумма каждого столбца или каждой строки. Для этого есть параметр axis — номер оси.', code:'M.sum(axis=0)   M.sum(axis=1)' }],
   hud:t => t < 1.0 ? [['M', '(3, 4)']] : [['M', '(3, 4)'], ['M.sum()', '66', 'i']],
-  frame:t => ({ x:.4, y:2.4, z:.2, w:9.4, h:6.8, yaw:lerp(-.12, .12, t / 10.5), pitch:.22 }),
+  frame:t => ({ x:.4, y:2.45, z:.2, w:npWide() ? 9.6 : 10.6, h:7.8, yaw:lerp(-.12, .12, t / 10.5), pitch:.22 }),
   draw(t, D){
     const RX = 3.4, RYr = l7ry(1);
     l7Cab(D, t);
@@ -2288,7 +2305,7 @@ const L7_SCENES = [
     { t:5.6, text:'Ось 0 при этом пропадает: был шкаф (3, 4), осталась строка (4,) — по одному числу на каждый столбец.', code:'(3, 4)  →  (4,)' },
     { t:9.4, text:'Так и запоминай: axis — это та ось, которая схлопывается. Схлопнули строки — остались столбцы.' }],
   hud:t => t < 4.4 ? [['M', '(3, 4)']] : [['M.sum(axis=0)', '[12 15 18 21]', 'i'], ['shape', '(4,)']],
-  frame:t => ({ x:-.1, y:2.0, z:.2, w:9.0, h:7.6, yaw:lerp(-.14, .12, t / 13.5), pitch:.22 }),
+  frame:t => ({ x:.25, y:1.95, z:.2, w:npWide() ? 9.4 : 11.2, h:8.0, yaw:lerp(-.14, .12, t / 13.5), pitch:.22 }),
   draw(t, D){
     const SUM = [12, 15, 18, 21];
     l7Cab(D, t, null, (r, c) => winK(t, 1.6 + c * .55, 2.6 + c * .55, .2, .3) * .25);
@@ -2314,7 +2331,7 @@ const L7_SCENES = [
     { t:5.4, text:'Пропадает ось 1: из (3, 4) остаётся (3,) — по одному числу на строку.', code:'(3, 4)  →  (3,)' },
     { t:8.8, text:'Важно: результат — обычная полка (3,), а не столбец. Если нужен столбец (3, 1), добавляют keepdims=True.', code:'M.sum(axis=1, keepdims=True)   # (3, 1)' }],
   hud:t => t < 4.0 ? [['M', '(3, 4)']] : t < 11.8 ? [['M.sum(axis=1)', '[6 22 38]', 'i'], ['shape', '(3,)']] : [['keepdims=True', '(3, 1)']],
-  frame:t => ({ x:.6, y:2.1, z:.2, w:9.8, h:8.2, yaw:lerp(.12, -.12, t / 15.5), pitch:.22 }),
+  frame:t => ({ x:.6, y:2.15, z:.2, w:npWide() ? 10.2 : 11.6, h:9.0, yaw:lerp(.12, -.12, t / 15.5), pitch:.22 }),
   draw(t, D){
     const SUM = [6, 22, 38], RX = l7cx(3) + 1.75;
     l7Cab(D, t, null, (r) => winK(t, 1.6 + r * .55, 2.6 + r * .55, .2, .3) * .25);
@@ -2342,7 +2359,7 @@ const L7_SCENES = [
     { t:3.8, text:'imgs.mean(axis=0) схлопывает ось 0 — саму пачку: каждый пиксель усредняется по четырём картинкам.', code:'imgs.mean(axis=0)' },
     { t:8.2, text:'Получилась «средняя картинка» формы (8, 8, 3). Ось, которую указали, пропала, остальные остались.', code:'# (4, 8, 8, 3) → (8, 8, 3)' }],
   hud:t => t < 5.6 ? [['imgs', '(4, 8, 8, 3)']] : [['imgs.mean(axis=0)', '(8, 8, 3)']],
-  frame:t => ({ x:lerp(.4, 0, seg(t, 5.6, 7.6)), y:1.5, z:lerp(-1.4, 0, seg(t, 5.6, 7.6)), w:lerp(7.2, 5.6, seg(t, 5.6, 7.6)), h:lerp(5.8, 5.4, seg(t, 5.6, 7.6)), yaw:lerp(.72, .18, seg(t, 5.6, 7.6)), pitch:.22 }),
+  frame:t => ({ x:lerp(.4, 0, seg(t, 5.6, 7.6)), y:1.55, z:lerp(-1.4, 0, seg(t, 5.6, 7.6)), w:lerp(7.6, npWide() ? 6.4 : 7.4, seg(t, 5.6, 7.6)), h:lerp(6.6, 6.8, seg(t, 5.6, 7.6)), yaw:lerp(.72, .18, seg(t, 5.6, 7.6)), pitch:.22 }),
   draw(t, D){
     for (let q = 3; q >= 0; q--){
       const ap = seg(t, .3 + q * .2, .9 + q * .2), k = seg(t, 4.2 + q * .15, 5.6 + q * .15), fade = seg(t, 5.2, 6.0);
@@ -2354,7 +2371,7 @@ const L7_SCENES = [
     const ax = winK(t, 1.2, 5.0, .5, .4);
     D.arrow({ a:[1.95, -.25, .6], b:[1.95, -.25, .6 - 4.0 * ax], color:C.axis, alpha:ax });
     D.text({ x:2.25, y:-.25, z:-3.6, text:'axis 0 · пачка', size:12, color:C.axis, bg:TAG, alpha:ax });
-    D.text({ x:0, y:3.55, z:0, text:'(8, 8, 3) — средняя картинка', size:14, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 8.4, 8.9) });
+    D.text({ x:0, y:3.38, z:0, text:'(8, 8, 3) — средняя картинка', size:13.5, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 8.4, 8.9) });
   } },
 
 { title:'Зачем это в ML', dur:18, poster:15.6,
@@ -2364,7 +2381,7 @@ const L7_SCENES = [
     { t:8.8, text:'Сравниваем с правильными ответами y — получается маска: верно, верно, ошибка, верно.', code:'pred == y   # [ True  True False  True]' },
     { t:13.2, text:'Среднее маски — это доля верных ответов, accuracy: True считается как 1, False — как 0. Выходит 3 из 4 — 0.75.', code:'(pred == y).mean()   # 0.75' }],
   hud:t => t < 5.0 ? [['P', '(4, 3)'], ['P.sum(axis=1)', '[1. 1. 1. 1.]', 'f']] : t < 9.0 ? [['pred', '[0 1 2 2]']] : t < 14.6 ? [['pred == y', '[T T F T]']] : [['accuracy', '0.75', 'f']],
-  frame:t => ({ x:.6, y:1.85, z:.2, w:9.8, h:6.8, yaw:lerp(-.1, .12, t / 18), pitch:.2 }),
+  frame:t => ({ x:.6, y:2.0, z:.2, w:npWide() ? 10.2 : 11.4, h:7.6, yaw:lerp(-.1, .12, t / 18), pitch:.2 }),
   draw(t, D){
     const P = [[.7, .2, .1], [.1, .8, .1], [.3, .3, .4], [.2, .1, .7]], PRED = [0, 1, 2, 2], Y = [0, 1, 1, 2], OK = [1, 1, 0, 1];
     const tc = c => (c - 1) * 1.0 - 1.9, tr = r => (3 - r) * .95 + .35, XP = .55, XY = 1.55, XM = 2.7, XA = 4.35, YA = 1.775, S = .8;
@@ -2372,22 +2389,22 @@ const L7_SCENES = [
       for (let c = 0; c < 3; c++){
         const pop = seg(t, .2 + (r * 3 + c) * .05, .55 + (r * 3 + c) * .05, backOut), s = S * pop; if (s <= .003) continue;
         const hot = c === PRED[r] ? seg(t, 4.6 + r * .4, 5.0 + r * .4) : 0;
-        D.box({ x:tc(c), y:tr(r), z:0, w:s, h:s, d:s, color:mixHex(DATA_C, C.blue, hot), label:String(P[r][c]), glow:.3 * hot * (1 - seg(t, 8.8, 9.4)), shadow:false, round:.8 });
+        npBox(D, { x:tc(c), y:tr(r), z:0, w:s, h:s, d:s, color:mixHex(DATA_C, C.blue, hot), label:String(P[r][c]), textSize:11, glow:.3 * hot * (1 - seg(t, 8.8, 9.4)), shadow:false, round:.8 });
       }
       const kp = seg(t, 5.0 + r * .4, 5.8 + r * .4);
       l7Fly(D, [tc(PRED[r]), tr(r)], [XP, tr(r)], kp, String(PRED[r]), IDX_C, 9, S, S, .6);
-      if (kp >= 1) D.box({ x:XP, y:tr(r), z:0, w:S, h:S, d:S, color:IDX_C, label:String(PRED[r]), labelColor:BLUE_INK, shadow:false, round:.8 });
+      if (kp >= 1) npBox(D, { x:XP, y:tr(r), z:0, w:S, h:S, d:S, color:IDX_C, label:String(PRED[r]), labelColor:BLUE_INK, textSize:11, shadow:false, round:.8 });
       const py = seg(t, 9.0 + r * .12, 9.4 + r * .12, backOut);
-      if (py > .003) D.box({ x:XY, y:tr(r), z:0, w:S * py, h:S * py, d:S * py, color:COL_B, label:String(Y[r]), shadow:false, round:.8 });
+      if (py > .003) npBox(D, { x:XY, y:tr(r), z:0, w:S * py, h:S * py, d:S * py, color:COL_B, label:String(Y[r]), textSize:11, shadow:false, round:.8 });
       const pm = seg(t, 9.8 + r * .3, 10.3 + r * .3, backOut), km = seg(t, 13.5 + r * .15, 14.4 + r * .15);
-      if (pm > .003) D.box({ x:XM, y:tr(r), z:0, w:S * pm, h:S * pm, d:S * pm, color:OK[r] ? TRUE_C : CORAL, label:OK[r] ? 'True' : 'False', alpha:km > 0 ? .55 : 1, shadow:false, round:.8 });
+      if (pm > .003) npBox(D, { x:XM, y:tr(r), z:0, w:S * pm, h:S * pm, d:S * pm, color:OK[r] ? TRUE_C : CORAL, label:OK[r] ? 'True' : 'False', textSize:11, alpha:km > 0 ? .55 : 1, shadow:false, round:.8 });
       l7Fly(D, [XM, tr(r)], [XA, YA], km, OK[r] ? '1' : '0', OK[r] ? TRUE_C : CORAL, 9, S, .5, .5);
     }
     D.shadow({ x0:-3.4, x1:3.2, z0:-.4, z1:.4, gy:FLOOR - .1, hgt:.3, alpha:seg(t, .4, 1.2) });
     const ac = seg(t, 14.8, 15.2, backOut);
-    if (ac > .003) D.box({ x:XA, y:YA, z:0, w:1.0 * ac, h:1.0 * ac, d:1.0 * ac, color:C.blue, label:'0.75', glow:.4 * (1 - seg(t, 15.2, 16.4)), shadow:false, round:.8 });
+    if (ac > .003) npBox(D, { x:XA, y:YA, z:0, w:1.0 * ac, h:1.0 * ac, d:1.0 * ac, color:C.blue, label:'0.75', textSize:11.5, glow:.4 * (1 - seg(t, 15.2, 16.4)), shadow:false, round:.8 });
     const HY = tr(0) + .8;
-    for (let c = 0; c < 3; c++) D.text({ x:tc(c), y:HY, z:0, text:'класс ' + c, size:12, color:C.axis, bg:TAG, alpha:seg(t, .8, 1.3) });
+    for (let c = 0; c < 3; c++) D.text({ x:tc(c), y:HY, z:0, text:npWide() ? 'класс ' + c : 'кл. ' + c, size:11.5, color:C.axis, bg:npWide() ? TAG : undefined, alpha:seg(t, .8, 1.3) });
     D.text({ x:XP, y:HY, z:0, text:'pred', size:12, mono:true, color:BLUE_INK, bg:TAG, alpha:seg(t, 5.0, 5.5) });
     D.text({ x:XY, y:HY, z:0, text:'y', size:12, mono:true, color:GREEN_INK, bg:TAG, alpha:seg(t, 9.0, 9.5) });
     D.text({ x:XM, y:HY, z:0, text:'pred == y', size:12, mono:true, color:C.axis, bg:TAG, alpha:seg(t, 9.8, 10.3) });
@@ -2467,17 +2484,17 @@ const flick = (i, t, base) => 1 + ((Math.floor(t * 11) * 7 + i * 3 + base) % 6);
 const flickF = (i, t) => '0.' + String(((Math.floor(t * 12) * 37 + i * 53) % 90) + 10);
 function die(D, x, y, z, value, rollK, layer, ground, alpha){
   const sp = (1 - rollK);
-  D.box({ x, y, z, w:.82, h:.82, d:.82, rx:sp * 5.2, ry:sp * 3.7, color:0xF7F3EA, label:String(value), labelColor:'#27304A', layer, ground, alpha, shadow:true });
+  D.box({ x, y, z, w:.82, h:.82, d:.82, rx:sp * 5.2, ry:sp * 3.7, color:0xF7F3EA, label:String(value), labelSize:56, labelColor:'#27304A', layer, ground, alpha, shadow:true });
 }
 
 const L8_SCENES = [
 { title:'Генератор', dur:12.5, poster:7.6,
   beats:[
     { t:.3, text:'Случайные числа в NumPy берут из генератора. Создаём его один раз: rng = np.random.default_rng().', code:'rng = np.random.default_rng()' },
-    { t:3.8, text:'rng.random(5) выдаёт 5 дробных чисел от 0 до 1. Запустишь ещё раз — будут другие.', code:'rng.random(5)   # например [0.77 0.44 0.86 0.7  0.09]' },
+    { t:3.8, text:'rng.random(5) выдаёт 5 дробных чисел от 0 до 1. Запустишь ещё раз — будут другие.', code:'rng.random(5)  # [0.77 0.44 0.86 …]' },
     { t:8.0, text:'Это равномерное распределение: любое число от 0 до 1 выпадает одинаково часто. А сама 1 не выпадает никогда.', code:'# 0 ≤ x < 1' }],
   hud:t => t < 4.0 ? [['rng', 'Generator']] : [['shape', '(5,)'], ['dtype', 'float64', 'f']],
-  frame:t => ({ x:-.4, y:1.0, z:0, w:8.8, h:6.0, yaw:lerp(.14, -.12, t / 12.5), pitch:.28 }),
+  frame:t => ({ x:-.35, y:1.0, z:0, w:npWide() ? 9.0 : 9.8, h:6.4, yaw:lerp(.14, -.12, t / 12.5), pitch:.28 }),
   draw(t, D){
     const n = 5, R = ['0.77', '0.44', '0.86', '0.7', '0.09'], RV = [.77, .44, .86, .7, .09], MX = -3.6, MY = 1.6;
     const ma = seg(t, .5, 1.1, backOut);
@@ -2486,7 +2503,7 @@ const L8_SCENES = [
     for (let i = 0; i < n; i++){
       const k = seg(t, 4.0 + i * .25, 4.9 + i * .25); if (k <= 0) continue;
       const settled = t >= 5.6 + i * .3;
-      D.box({ x:lerp(MX, slotX(i, n), k), y:lerp(MY, 0, k) + hop(k) * .7, z:0, w:.9, h:.9, d:.9, color:C.blue, label:settled ? R[i] : flickF(i, t),
+      npBox(D, { x:lerp(MX, slotX(i, n), k), y:lerp(MY, 0, k) + hop(k) * .7, z:0, w:.9, h:.9, d:.9, color:C.blue, label:settled ? R[i] : flickF(i, t), textSize:11,
               glow:settled ? .35 * (1 - seg(t, 5.6 + i * .3, 6.4 + i * .3)) : .15, ground:k > .9 ? SHELF : undefined, layer:2 });
     }
     const la = seg(t, 8.2, 8.8), LY = 1.75, L0 = -2.6, L1 = 2.6;
@@ -2506,7 +2523,7 @@ const L8_SCENES = [
     { t:4.6, text:'Верхняя граница не входит — как в arange и в срезах. Поэтому 7 не выпадет никогда, а 6 — может.', code:'# числа от 1 до 6' },
     { t:8.4, text:'Параметр size задаёт форму результата: size=(3, 4) даст целый шкаф случайных чисел.', code:'rng.integers(0, 10, size=(3, 4))' }],
   hud:t => t < 8.6 ? [['shape', '(6,)'], ['dtype', 'int64', 'i']] : [['size=(3, 4)', 'шкаф 3 × 4']],
-  frame:t => ({ x:.4, y:1.2, z:0, w:9.2, h:6.2, yaw:lerp(-.14, .12, t / 12.5), pitch:.26 }),
+  frame:t => ({ x:.4, y:1.2, z:0, w:npWide() ? 9.4 : 10.8, h:6.5, yaw:lerp(-.14, .12, t / 12.5), pitch:.26 }),
   draw(t, D){
     const n = 6, sp = 1.15;
     D.box({ x:0, y:-.55, z:0, w:n * sp + .25, h:.14, d:1.25, color:C.board, layer:0 });
@@ -2517,13 +2534,13 @@ const L8_SCENES = [
       die(D, slotX(i, n, sp), lerp(4.6, -.04, f) + bounce, 0, land ? L8_D42[i] : flick(i, t, 0), land ? 1 : f * .6, 1, SHELF, 1);
     }
     const ga = seg(t, 4.8, 5.3) * (1 - seg(t, 7.8, 8.4)), fall = seg(t, 7.0, 7.8, easeIn);
-    D.box({ x:slotX(6.2, n, sp), y:-.04 - fall * 2, z:0, w:.82, h:.82, d:.82, color:CORAL, alpha:.45 * ga, label:'7', shadow:false });
-    D.text({ x:slotX(6.2, n, sp), y:1.0, z:0, text:'7 не входит', size:12, color:'#B4573A', bg:TAG, alpha:ga });
+    D.box({ x:slotX(5.95, n, sp), y:-.04 - fall * 2, z:0, w:.82, h:.82, d:.82, color:CORAL, alpha:.45 * ga, label:'7', shadow:false });
+    D.text({ x:slotX(5.95, n, sp), y:1.0, z:0, text:'7 не входит', size:12, color:'#B4573A', bg:TAG, alpha:ga });
     D.text({ x:0, y:1.05, z:0, text:'от 1 до 6', size:14, color:BLUE_INK, bg:TAG, alpha:winK(t, 5.2, 8.4, .4, .3) });
     const gA = seg(t, 8.6, 9.2);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++){
       const p = seg(t, 8.7 + (r * 4 + c) * .06, 9.1 + (r * 4 + c) * .06, backOut); if (p <= .003) continue;
-      D.box({ x:(c - 1.5) * .62, y:2.0 + (1 - r) * .62, z:0, w:.52 * p, h:.52 * p, d:.52 * p, color:C.orange, label:String(L8_GRID[r][c]), shadow:false, layer:4 });
+      npBox(D, { x:(c - 1.5) * .62, y:2.0 + (1 - r) * .62, z:0, w:.52 * p, h:.52 * p, d:.52 * p, color:C.orange, label:String(L8_GRID[r][c]), textSize:11, shadow:false, layer:4 });
     }
     D.text({ x:2.3, y:2.0, z:0, text:'size=(3, 4)', size:13, mono:true, color:C.ink, bg:TAG, alpha:gA });
   } },
@@ -2534,7 +2551,7 @@ const L8_SCENES = [
     { t:5.6, text:'Если разложить их по корзинам, получится колокол — нормальное распределение. Центр — среднее 0, ширина — разброс 1.', code:'z.mean(), z.std()   # ≈ 0, ≈ 1' },
     { t:10.2, text:'Примерно 95 чисел из 100 попадают между -2 и 2. Нормальным распределением в ML, например, задают начальные веса нейросети.', code:'(np.abs(z) < 2).mean()   # ≈ 0.95' }],
   hud:t => t < 5.8 ? [['z.shape', '(1000,)']] : t < 10.4 ? [['z.mean()', '≈ 0', 'f'], ['z.std()', '≈ 1', 'f']] : [['|z| < 2', '≈ 95%', 'f']],
-  frame:t => ({ x:0, y:1.35, z:0, w:9.6, h:6.2, yaw:lerp(-.1, .1, t / 15), pitch:.16 }),
+  frame:t => ({ x:0, y:1.58, z:0, w:npWide() ? 9.6 : 10.2, h:7.8, yaw:lerp(-.1, .1, t / 15), pitch:.16 }),
   draw(t, D){
     const cx = i => -3.75 + i * .5, H = i => L8_HIST[i] / 227 * 3.2, grow = seg(t, 1.0, 5.4), inner = seg(t, 10.4, 11.0);
     D.box({ x:0, y:-.06, z:0, w:8.4, h:.08, d:1.0, color:C.board, layer:0, shadow:false });
@@ -2560,18 +2577,18 @@ const L8_SCENES = [
     }
     D.line({ a:[-2, 0, .4], b:[-2, 3.5, .4], color:'#B4573A', dash:true, alpha:inner });
     D.line({ a:[2, 0, .4], b:[2, 3.5, .4], color:'#B4573A', dash:true, alpha:inner });
-    D.text({ x:0, y:3.85, z:.4, text:'≈ 95% чисел между −2 и 2', size:14, color:'#B4573A', bg:TAG, alpha:inner });
+    D.text({ x:0, y:3.68, z:.4, text:'≈ 95% чисел между −2 и 2', size:13.5, color:'#B4573A', bg:TAG, alpha:inner });
     D.text({ x:2.7, y:2.7, z:.3, text:'колокол', size:13, color:'#3F5FC4', bg:TAG, alpha:ca * (1 - inner) });
   } },
 
 { title:'seed — повторяемость', dur:16, poster:10.4,
   beats:[
-    { t:.3, text:'Без seed генератор каждый раз стартует с нового места. Запустим один и тот же код дважды — числа разные.', code:'np.random.default_rng().integers(1, 7, size=6)' },
+    { t:.3, text:'Без seed генератор каждый раз стартует с нового места. Запустим один и тот же код дважды — числа разные.', code:'rng = np.random.default_rng()  # без seed' },
     { t:5.6, text:'А если передать seed — например 42, — генератор каждый раз стартует из одной и той же точки.', code:'rng = np.random.default_rng(42)' },
-    { t:8.8, text:'И оба запуска дают одно и то же: [1 5 4 3 3 6]. Запустишь завтра — получишь те же числа.', code:'rng.integers(1, 7, size=6)   # [1 5 4 3 3 6]' },
+    { t:8.8, text:'И оба запуска дают одно и то же: [1 5 4 3 3 6]. Запустишь завтра — получишь те же числа.', code:'rng.integers(1, 7, size=6) # [1 5 4 …]' },
     { t:12.6, text:'Поэтому в ML seed фиксируют почти всегда: чтобы эксперимент можно было повторить и честно сравнить результаты.' }],
   hud:t => t < 9.6 ? [['запуск 1', t < 2.8 ? '…' : '[3 4 5 6 1 1]', 'i'], ['запуск 2', t < 3.4 ? '…' : '[6 2 1 2 3 5]', 'i']] : [['запуск 1', '[1 5 4 3 3 6]', 'i'], ['запуск 2', '[1 5 4 3 3 6]', 'i']],
-  frame:t => ({ x:.3, y:1.25, z:0, w:9.6, h:6.4, yaw:lerp(.12, -.12, t / 16), pitch:.26 }),
+  frame:t => ({ x:0, y:1.15, z:0, w:npWide() ? 10.4 : 12.2, h:7.2, yaw:lerp(.12, -.12, t / 16), pitch:.26 }),
   draw(t, D){
     const n = 6, sp = 1.15, YR = [2.3, 0];
     for (let row = 0; row < 2; row++){
@@ -2586,12 +2603,12 @@ const L8_SCENES = [
         const jump = reroll && t < s2 ? .18 * Math.abs(Math.sin(t * 9 + i)) : 0;
         die(D, slotX(i, n, sp), Y - .04 + jump, 0, v, roll, row ? 1 : 3, Y - .48, a);
       }
-      D.text({ x:-4.35, y:Y, z:0, text:'запуск ' + (row + 1), size:12, color:C.axis, bg:TAG, alpha:seg(t, .5, 1.0) });
-      D.text({ x:-4.35, y:Y - .62, z:0, text:'seed=42', size:12, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 5.8, 6.3) });
+      D.text({ x:-4.1, y:Y, z:0, text:'запуск ' + (row + 1), size:12, color:C.axis, bg:TAG, alpha:seg(t, .5, 1.0) });
+      D.text({ x:-4.1, y:Y - .62, z:0, text:'seed=42', size:12, mono:true, color:GREEN_INK, bg:PILL_T, alpha:seg(t, 5.8, 6.3) });
     }
     const ne = winK(t, 3.6, 6.0, .4, .3), eq = seg(t, 9.8, 10.3);
-    D.text({ x:4.25, y:1.15, z:0, text:'≠', size:22, color:RED_INK, bg:PILL_BAD, alpha:ne });
-    D.text({ x:4.25, y:1.15, z:0, text:'=', size:22, color:GREEN_INK, bg:PILL_OK, alpha:eq });
+    D.text({ x:4.05, y:1.15, z:0, text:'≠', size:22, color:RED_INK, bg:PILL_BAD, alpha:ne });
+    D.text({ x:4.05, y:1.15, z:0, text:'=', size:22, color:GREEN_INK, bg:PILL_OK, alpha:eq });
     for (let i = 0; i < n; i++) D.line({ a:[slotX(i, n, sp), .5, .5], b:[slotX(i, n, sp), 1.8, .5], color:'#25804D', dash:true, alpha:.7 * seg(t, 9.8 + i * .08, 10.2 + i * .08), width:.025 });
   } },
 
@@ -2602,7 +2619,7 @@ const L8_SCENES = [
     { t:8.2, text:'Применяем одни и те же номера и к X, и к y — строки перемешиваются, но каждая остаётся со своим ответом.', code:'X, y = X[idx], y[idx]' },
     { t:12.0, text:'Если перемешать X и y по отдельности, ответы перепутаются с данными — это частая ошибка.', code:'# одни и те же idx для X и для y' }],
   hud:t => t < 9.4 ? [['y', '[0 0 0 1 1 1]', 'i']] : [['y[idx]', '[1 0 1 1 0 0]', 'i']],
-  frame:t => ({ x:.5, y:1.85, z:.2, w:8.0, h:6.6, yaw:lerp(-.12, .14, t / 15), pitch:.18 }),
+  frame:t => ({ x:.35, y:1.78, z:.2, w:npWide() ? 8.6 : 9.6, h:8.4, yaw:lerp(-.12, .14, t / 15), pitch:.18 }),
   draw(t, D){
     const Y = [0, 0, 0, 1, 1, 1], IDX = [3, 2, 5, 4, 1, 0], NEW = [5, 4, 1, 0, 3, 2], tr = r => (5 - r) * .64 + .25, S = .52;
     const ROWC = [0x86A8F0, 0x9DB6F5, 0xB4C7F8, 0xF4A766, 0xF6BA85, 0xF8CBA3];
@@ -2610,34 +2627,34 @@ const L8_SCENES = [
       const k = seg(t, 8.4 + r * .12, 9.6 + r * .12), y = lerp(tr(r), tr(NEW[r]), k), dx = -hop(k) * .9, z = hop(k) * .6;
       const pop = seg(t, .2 + r * .1, .55 + r * .1, backOut); if (pop <= .003) continue;
       for (let c = 0; c < 3; c++) D.box({ x:-1.25 + c * .58 + dx, y, z, w:S * pop, h:S * pop, d:S * pop, color:ROWC[r], shadow:false, round:.7 });
-      D.box({ x:.75 + dx, y, z, w:S * pop, h:S * pop, d:S * pop, color:Y[r] ? TRUE_C : FALSE_C, label:String(Y[r]), shadow:false, round:.7 });
+      npBox(D, { x:.75 + dx, y, z, w:S * pop, h:S * pop, d:S * pop, color:Y[r] ? TRUE_C : FALSE_C, label:String(Y[r]), textSize:11, shadow:false, round:.7 });
       idxTag(D, -2.15 + dx, y, z, r, seg(t, .7, 1.2), false);
     }
     D.shadow({ x0:-1.6, x1:1.1, z0:-.3, z1:.3, gy:FLOOR, hgt:.2, alpha:seg(t, .4, 1.2) });
     for (let k2 = 0; k2 < 6; k2++){
       const a = seg(t, 4.5 + k2 * .15, 4.9 + k2 * .15, backOut); if (a <= .003) continue;
-      D.box({ x:2.15, y:tr(k2), z:0, w:S * a, h:S * a, d:S * a, color:IDX_C, label:String(IDX[k2]), labelColor:BLUE_INK, shadow:false, round:.7, alpha:1 - seg(t, 11.6, 12.0) * .5 });
+      npBox(D, { x:2.15, y:tr(k2), z:0, w:S * a, h:S * a, d:S * a, color:IDX_C, label:String(IDX[k2]), labelColor:BLUE_INK, textSize:11, shadow:false, round:.7, alpha:1 - seg(t, 11.6, 12.0) * .5 });
     }
     D.text({ x:-.67, y:tr(0) + .65, z:0, text:'X', size:14, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .6, 1.1) });
     D.text({ x:.75, y:tr(0) + .65, z:0, text:'y', size:14, mono:true, color:C.ink, bg:TAG, alpha:seg(t, .6, 1.1) });
     D.text({ x:2.15, y:tr(0) + .65, z:0, text:'idx', size:14, mono:true, color:BLUE_INK, bg:TAG, alpha:seg(t, 4.4, 4.9) });
-    D.text({ x:-.3, y:-.55, z:.4, text:'кошки сверху, собаки снизу', size:12, color:C.axis, bg:TAG, alpha:winK(t, 1.4, 8.2, .4, .3) });
-    D.text({ x:.2, y:-.55, z:.4, text:'X и y по отдельности — ответы перепутаются', size:12, color:RED_INK, bg:PILL_BAD, alpha:seg(t, 12.2, 12.7) });
+    D.text({ x:-.3, y:-.42, z:.4, text:'кошки сверху, собаки снизу', size:12, color:C.axis, bg:TAG, alpha:winK(t, 1.4, 8.2, .4, .3) });
+    D.text({ x:.2, y:-.42, z:.4, text:'X и y по отдельности — ответы перепутаются', size:12, color:RED_INK, bg:PILL_BAD, alpha:seg(t, 12.2, 12.7) });
   } },
 
 { title:'Зачем это в ML', dur:16, poster:13.6,
   beats:[
     { t:.3, text:'Соберём всё вместе — честное разделение на обучение и проверку. Сначала фиксируем seed.', code:'rng = np.random.default_rng(42)' },
-    { t:3.6, text:'Перемешиваем номера строк: rng.permutation(10).', code:'idx = rng.permutation(10)   # [5 6 0 7 3 2 4 9 1 8]' },
+    { t:3.6, text:'Перемешиваем номера строк: rng.permutation(10).', code:'idx = rng.permutation(10)  # [5 6 0 7 …]' },
     { t:7.6, text:'Первые 8 номеров — на обучение, последние 2 — на проверку. Это обычные срезы из второго урока.', code:'train, test = idx[:8], idx[8:]' },
     { t:11.6, text:'С seed=42 разбиение одно и то же при каждом запуске — поэтому результаты модели можно честно сравнивать.', code:'X_train, X_test = X[train], X[test]' }],
   hud:t => t < 4.0 ? [['X', '(10, 3)'], ['seed', '42']] : t < 8.0 ? [['idx', '[5 6 0 7 3 2 4 9 1 8]']] : [['train', '(8,)'], ['test', '[1 8]']],
-  frame:t => ({ x:.1, y:1.95, z:.3, w:7.8, h:6.8, yaw:lerp(-.12, .2, t / 16), pitch:.2 }),
+  frame:t => ({ x:.1, y:2.0, z:.3, w:npWide() ? 8.8 : 9.8, h:8.3, yaw:lerp(-.12, .2, t / 16), pitch:.2 }),
   draw(t, D){
-    const NEW = [2, 8, 5, 4, 6, 0, 1, 3, 9, 7], pp = .44, cs = .38, rowY = p => 3.95 - p * .42;
+    const wd = npWide(), NEW = [2, 8, 5, 4, 6, 0, 1, 3, 9, 7], pp = .45, cs = .38, rowY = p => 4.05 - p * .46;
     const sh = seg(t, 4.0, 5.4), split = seg(t, 8.0, 8.9);
     const sa = seg(t, .5, 1.0);
-    D.text({ x:2.4, y:3.9, z:0, text:'seed=42', size:13, mono:true, color:GREEN_INK, bg:PILL_T, alpha:sa });
+    D.text({ x:2.35, y:3.95, z:0, text:'seed=42', size:12.5, mono:true, color:GREEN_INK, bg:PILL_T, alpha:sa });
     for (let r = 0; r < 10; r++){
       const pop = seg(t, .2 + r * .07, .55 + r * .07, backOut); if (pop <= .003) continue;
       const k = seg(t, 4.0 + r * .1, 5.2 + r * .1), pos = lerp(r, NEW[r], k), np2 = NEW[r], train = np2 < 8;
@@ -2647,12 +2664,14 @@ const L8_SCENES = [
         if (k >= 1) col = mix(col, rgb(train ? 0x6F8FE8 : C.orange), .55 * split);
         D.box({ x:-.5 + c * pp + dx, y:rowY(pos), z:hop(k) * .5, w:cs * pop, h:cs * pop, d:cs * pop, color:col, shadow:false, round:.7 });
       }
-      idxTag(D, -1.25 + dx, rowY(pos), hop(k) * .5, r, seg(t, .7, 1.2), !train && split > .5);
+      const hot = !train && split > .5;
+      D.text({ x:-1.22 + dx, y:rowY(pos), z:hop(k) * .5, text:String(r), size:wd ? 12 : 11, mono:true, weight:700,
+               color:hot ? '#FFFFFF' : BLUE_INK, bg:hot ? '#4F73DD' : (wd ? 'rgba(227,233,251,.95)' : undefined), alpha:seg(t, .7, 1.2) });
     }
     D.shadow({ x0:-1.6, x1:1.2, z0:-.3, z1:.3, gy:FLOOR + .1, hgt:.15, alpha:seg(t, .4, 1.2) });
-    D.text({ x:-3.35, y:rowY(3.5), z:0, text:'train · 8 строк', size:12, color:'#3F5FC4', bg:TAG, alpha:seg(t, 8.8, 9.3) });
-    D.text({ x:2.75, y:rowY(8.5) + .9, z:0, text:'test · строки 1 и 8', size:12, color:'#B4573A', bg:TAG, alpha:seg(t, 9.0, 9.5) });
-    D.text({ x:2.3, y:2.6, z:0, text:'каждый запуск — то же разбиение', size:12, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 11.8, 12.3) });
+    D.text({ x:wd ? -3.35 : -1.45, y:wd ? rowY(3.5) : 4.55, z:0, text:'train · 8 строк', size:12, color:'#3F5FC4', bg:TAG, alpha:seg(t, 8.8, 9.3) });
+    D.text({ x:wd ? 2.65 : 1.45, y:wd ? rowY(8.5) + .9 : 1.15, z:0, text:'test · строки 1 и 8', size:12, color:'#B4573A', bg:TAG, alpha:seg(t, 9.0, 9.5) });
+    D.text({ x:wd ? 2.25 : 0, y:wd ? 2.6 : -.52, z:0, text:'каждый запуск — то же разбиение', size:12, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 11.8, 12.3) });
   } }
 ];
 
@@ -6091,14 +6110,14 @@ const LESSONS = [
     intro:{ eyebrow:'Урок 1 · NumPy', title:'Массив — полка из одинаковых ячеек',
             text:'Чем массив лучше списка, что такое dtype, shape, ndim и size, как создать массив и где всё это встречается в ML.',
             meta:'6 сцен · около 3 минут в спокойном темпе' },
-    end:{ title:'Урок 1 готов', text:'Массив — это полка из одинаковых ячеек: у всех один тип, поэтому NumPy хранит их плотно и считает быстро. shape — паспорт массива: сколько в нём строк и столбцов. В ML так выглядят все данные: таблица признаков — это массив формы (объекты, признаки).', rule:'Запомни: один тип на весь массив, а shape говорит, как он устроен.' },
+    end:{ title:'Урок 1 готов', text:'Массив — это полка из одинаковых ячеек одного типа: NumPy хранит их в памяти подряд и считает быстро. А shape — паспорт массива: в ML таблица признаков всегда имеет форму (объекты, признаки).', rule:'Запомни: один тип на весь массив, а shape говорит, как он устроен.' },
     legend:[['#F4A766', 'целые числа · int'], ['#86A8F0', 'дробные · float']],
     cheat:L1_CHEAT, scenes:L1_SCENES },
   { short:'Индексы, срезы, маски', title:'Индексы, срезы и маски',
     intro:{ eyebrow:'Урок 2 · NumPy', title:'Индексы, срезы и маски',
             text:'Как достать из массива одну ячейку, кусок, строку или столбец — и как выбрать ячейки по условию.',
             meta:'6 сцен · около 3–4 минут в спокойном темпе' },
-    end:{ title:'Урок 2 готов', text:'До данных можно добраться тремя путями: по номеру ячейки, срезом — куском подряд — или маской, когда выбираешь по условию. Счёт идёт с нуля, а правый край среза не входит. Маска — главный инструмент: так из данных берут нужные строки без всяких циклов.', rule:'Запомни: индекс — одна ячейка, срез — кусок подряд, маска — всё, что подходит под условие.' },
+    end:{ title:'Урок 2 готов', text:'К данным ведут три пути: индекс берёт одну ячейку, срез — кусок подряд, а маска выбирает по условию. Счёт идёт с нуля, правый край среза не входит, а маски отбирают нужные строки без циклов.', rule:'Запомни: индекс — ячейка, срез — кусок подряд, маска — отбор по условию.' },
     legend:[['#F4A766', 'числа · int'], ['#8DD3A8', 'True'], ['#CDD3DD', 'False']],
     cheat:L2_CHEAT, scenes:L2_SCENES },
   { short:'copy и view', title:'copy и view — окно или копия',
@@ -6112,35 +6131,35 @@ const LESSONS = [
     intro:{ eyebrow:'Урок 4 · NumPy', title:'reshape, .T и склейка',
             text:'Как менять форму массива, поворачивать его и соединять массивы — и где это нужно при подготовке данных.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Урок 4 готов', text:'Одни и те же числа можно разложить по-разному: reshape меняет раскладку по строкам и столбцам, .T поворачивает таблицу, а concatenate склеивает массивы вдоль нужной оси. Модели ждут вход строго определённой формы — эти приёмы помогают её получить, не трогая сами данные.', rule:'Запомни: при reshape число ячеек не меняется — меняется только раскладка.' },
+    end:{ title:'Урок 4 готов', text:'Одни и те же числа можно разложить по-разному: reshape меняет форму, .T поворачивает таблицу, а concatenate склеивает массивы вдоль оси. Так готовят вход нужной формы, не меняя сами числа.', rule:'Запомни: при reshape число ячеек не меняется — меняется только раскладка.' },
     legend:[['#F4A766', 'ячейки · массив A'], ['#86CFA2', 'массив B']],
     cheat:L4_CHEAT, scenes:L4_SCENES },
   { short:'Broadcasting', title:'Векторные операции и broadcasting',
     intro:{ eyebrow:'Урок 5 · NumPy', title:'Векторные операции и broadcasting',
             text:'Как NumPy считает сразу всеми ячейками без циклов и как растягивает массивы разной формы, чтобы их можно было сложить.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Урок 5 готов', text:'NumPy считает сразу весь массив: одна операция — и изменилась каждая ячейка, без циклов. Если формы разные, меньший массив мысленно растягивается до большего — это и есть broadcasting. Так одной строкой из данных вычитают среднее каждого признака.', rule:'Запомни: формы совместимы, если по каждой оси, считая с конца, размеры равны или один из них — 1.' },
+    end:{ title:'Урок 5 готов', text:'NumPy считает весь массив разом без циклов. Если формы разные, меньший массив мысленно растягивается до большего — это broadcasting. Так одной строкой из таблицы вычитают среднее признаков.', rule:'Запомни: считая с конца, размеры по каждой оси равны или один из них — 1.' },
     legend:[['#F4A766', 'массив · int'], ['#86CFA2', 'второй операнд'], ['#C9EBD5', 'растянутая копия']],
     cheat:L5_CHEAT, scenes:L5_SCENES },
   { short:'Сортировка и поиск', title:'Сортировка, поиск и фильтрация',
     intro:{ eyebrow:'Урок 6 · NumPy', title:'Сортировка, поиск и фильтрация',
             text:'Как выстроить числа по порядку, найти, где лежит максимум, получить номера ячеек по условию и выбрать значения через np.where.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Урок 6 готов', text:'Иногда нужны сами значения по порядку — это sort и max, а иногда их номера — argsort и argmax. np.where отвечает на вопрос «где выполняется условие» или выбирает одно из двух значений. Классификатор делает ровно это: argmax выбирает класс с самой большой вероятностью.', rule:'Запомни: без arg — значения, с arg — номера ячеек.' },
+    end:{ title:'Урок 6 готов', text:'sort и max дают сами значения, а argsort и argmax — их номера. np.where находит позиции по условию или выбирает одно из двух значений, а в классификаторе argmax выбирает самый вероятный класс.', rule:'Запомни: без arg — значения, с arg — номера ячеек.' },
     legend:[['#F4A766', 'значения'], ['#C9D6F7', 'номера ячеек'], ['#8DD3A8', 'True · 1']],
     cheat:L6_CHEAT, scenes:L6_SCENES },
   { short:'Агрегаты и оси', title:'Агрегаты и вычисления по осям',
     intro:{ eyebrow:'Урок 7 · NumPy', title:'Агрегаты и оси',
             text:'Как sum, mean, min и max сворачивают массив, что меняет параметр axis и как этим считают точность модели.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Урок 7 готов', text:'Агрегаты сворачивают много чисел в одно: сумму, среднее, минимум. axis говорит, вдоль какой оси сворачивать: axis=0 — вниз по строкам, получаем итог для каждого столбца; axis=1 — вдоль строки, итог для каждого объекта. А точность модели — это просто среднее от маски «угадал или нет».', rule:'Запомни: указанная ось пропадает из формы результата.' },
+    end:{ title:'Урок 7 готов', text:'Агрегаты сворачивают массив в сумму, среднее или минимум. axis=0 схлопывает строки и даёт итог по столбцам, axis=1 — вдоль строк по объектам. А точность модели — среднее маски совпадений.', rule:'Запомни: указанная ось пропадает из формы результата.' },
     legend:[['#F4A766', 'ячейки'], ['#86A8F0', 'дробный результат'], ['#8DD3A8', 'True · верно']],
     cheat:L7_CHEAT, scenes:L7_SCENES },
   { short:'Случайные данные', title:'Случайные данные и воспроизводимость',
     intro:{ eyebrow:'Урок 8 · NumPy', title:'Случайные данные и seed',
             text:'Как получать случайные числа, что такое нормальное распределение, зачем нужен seed и как честно перемешать и разделить данные.',
             meta:'6 сцен · около 4 минут в спокойном темпе' },
-    end:{ title:'Модуль NumPy пройден', text:'Случайность в ML нужна постоянно: начальные веса модели, перемешивание, деление на train и test. Генератор с seed делает её воспроизводимой — запустишь снова и получишь те же числа. А честное деление начинается с перемешивания. Это был последний урок модуля NumPy.', rule:'Запомни: один и тот же seed — один и тот же результат при каждом запуске.' },
+    end:{ title:'Модуль NumPy пройден', text:'Случайность в ML нужна для начальных весов, перемешивания и деления на train и test. Генератор с seed делает её повторяемой, а честное разбиение всегда начинается с перемешивания индексов.', rule:'Запомни: один и тот же seed — один и тот же результат при каждом запуске.' },
     legend:[['#86A8F0', 'дробные числа'], ['#F7F3EA', 'кубики · целые'], ['#C9D6F7', 'номера строк']],
     cheat:L8_CHEAT, scenes:L8_SCENES }
 ];
@@ -6171,6 +6190,31 @@ function introStack(D, t, base, blocks, o = {}){
 }
 
 /* ---------- NumPy intro ---------- */
+const npIntroCam = (t, dur, extra = {}) => Object.assign({ x:0, y:2.18, z:0, w:npWide() ? 9.8 : 10.4, h:7.4, yaw:lerp(-.08, .08, t / dur), pitch:.1 }, extra);
+function npCell(D, x, y, z, w, label, color, o = {}){ npBox(D, Object.assign({ x, y, z, w, h:.6, d:.5, color, label, textSize:11, textMono:!/[А-Яа-я]/.test(label), shadow:false, round:.7 }, o)); }
+function npHead(D, x, y, z, w, label, o = {}){ npBox(D, Object.assign({ x, y, z, w, h:.46, d:.5, color:PD_HEAD_C, label, labelColor:'#FFFFFF', textSize:11, shadow:false, round:.7 }, o)); }
+function npIntroStack(D, t, base, blocks, o = {}){
+  const wd = npWide(), bp = seg(t, o.b0 ?? .4, (o.b0 ?? .4) + .6, backOut);
+  if (bp > .003) npBox(D, { x:0, y:.95, z:0, w:7.8 * bp, h:.95, d:1.0, color:base[1], label:base[0], textSize:wd ? 12.5 : 11.5, textMono:false, labelColor:'#27304A', round:.5, glow:o.baseGlow || 0 });
+  blocks.forEach(([nm, x, col, t0], i) => {
+    const k = seg(t, t0, t0 + .7, backOut); if (k <= .003) return;
+    npBox(D, { x, y:2.05 + (1 - k) * 2.6, z:0, w:1.78, h:.95, d:.9, color:col, label:nm, textSize:wd ? 12 : 10.8, textMono:false, labelColor:'#27304A', round:.5, alpha:clamp01(k * 3), shadow:false, glow:o.blockGlow ? o.blockGlow(i) : 0 });
+  });
+  D.shadow({ x0:-3.9, x1:3.9, z0:-.5, z1:.5, gy:.4, hgt:.1, alpha:bp });
+}
+function npIntroMap(D, t, names, lit, o = {}){
+  const wd = npWide(), n = names.length, cols = n <= 8 ? 4 : 5, rows = Math.ceil(n / cols), SX = 2.0, SY = 1.55;
+  names.forEach((nm, i) => {
+    const r = Math.floor(i / cols), c = i % cols, inRow = r < rows - 1 ? cols : n - cols * (rows - 1);
+    const x = (c - (inRow - 1) / 2) * SX, y = 3.25 - r * SY;
+    const p = seg(t, .3 + i * .08, .7 + i * .08, backOut); if (p <= .003) return;
+    const pp = clamp01(p), L = clamp01(lit(i)), zc = .35 * hop(L);
+    D.box({ x, y, z:zc, w:1.86 * pp, h:1.05 * pp, d:.28, color:mixHex(0xE1E5EC, o.color ?? 0xC9D6F7, L), shadow:false, round:.5, glow:.12 * L });
+    D.text({ x, y, z:zc + .18, text:nm, size:wd ? 12 : 10.8, weight:700, color:L > .5 ? '#27304A' : '#858FA3', alpha:pp });
+    D.text({ x, y:y + .74, z:zc + .18, text:String(i + 1), size:11.5, mono:true, color:'#FFFFFF', bg:L > .5 ? BLUE_INK : '#B3BAC8', alpha:pp });
+  });
+}
+
 const N0_DIG = [[0,1,1,1,1,0],[0,0,0,0,1,0],[0,0,1,1,1,0],[0,0,0,0,1,0],[0,0,0,0,1,0],[0,1,1,1,1,0]];
 const N0_X = [[1, 2, 0], [0, 1, 3], [2, 0, 1], [1, 1, 1]], N0_W = [2, 1, 3], N0_W2 = ['1.5', '1', '3'], N0_P = [4, 10, 7, 6], N0_P2 = ['3.5', '10', '6', '5.5'];
 const N0_SCENES = [
@@ -6180,41 +6224,41 @@ const N0_SCENES = [
     { t:4.6, text:'Картинка — это сетка яркостей пикселей. Текст — номера слов в словаре. Таблица — столбцы чисел, а текст в ней заменяют кодами.' },
     { t:10.0, text:'Значит, первым делом всё превращают в массивы чисел. NumPy — главная библиотека Python для таких массивов.', code:'import numpy as np' }],
   hud:t => t < 10.4 ? [['модель видит', 'числа']] : [['массивов', '3']],
-  frame:t => introCam(t, 15),
+  frame:t => npIntroCam(t, 15),
   draw(t, D){
-    const fl = (d) => seg(t, 5.0 + d, 5.8 + d), sh = seg(t, 10.4, 11.0), bp = seg(t, .2, .6, backOut);
-    if (bp > .003) D.box({ x:-2.9, y:2.4, z:-.12, w:2.72 * bp, h:2.72 * bp, d:.1, color:0x3A4360, round:.4, shadow:false });
+    const wd = npWide(), fl = (d) => seg(t, 5.0 + d, 5.8 + d), sh = seg(t, 10.4, 11.0), bp = seg(t, .2, .6, backOut);
+    if (bp > .003) D.box({ x:-2.95, y:2.4, z:-.12, w:2.96 * bp, h:2.96 * bp, d:.1, color:0x3A4360, round:.4, shadow:false });
     N0_DIG.forEach((row, r) => row.forEach((v, c) => {
       const p = seg(t, .3 + (r + c) * .03, .7 + (r + c) * .03, backOut); if (p <= .003) return;
       const k = fl((r + c) * .04);
-      D.box({ x:-3.95 + c * .42, y:3.45 - r * .42, z:0, w:.38 * p, h:.38 * p, d:.12, color:v ? 0xF4F5F8 : 0x3A4360, label:k >= .5 ? (v ? '255' : '0') : '',
-              labelSize:34, labelColor:v ? '#27304A' : '#FFFFFF', rx:Math.PI * 2 * k, shadow:false, round:.4 });
+      npBox(D, { x:-4.1 + c * .46, y:3.55 - r * .46, z:0, w:.41 * p, h:.41 * p, d:.12, color:v ? 0xF4F5F8 : 0x3A4360, label:k >= .5 ? (v ? '255' : '0') : '',
+                 textSize:wd ? 10.5 : 10, labelColor:v ? '#27304A' : '#FFFFFF', rx:Math.PI * 2 * k, shadow:false, round:.4 });
     }));
     [['кот', '17'], ['сидит', '342']].forEach(([w, id], i) => {
       const p = seg(t, .8 + i * .15, 1.2 + i * .15, backOut), k = fl(.6 + i * .15); if (p <= .003) return;
-      pdCell(D, -.2, 2.95 - i * .8, 0, 1.3 * p, k >= .5 ? id : w, k >= .5 ? PD_TYPE_C.int : PD_TYPE_C.str, { h:.6 * p, d:.5 * p, rx:Math.PI * 2 * k });
+      npCell(D, -.05, 2.95 - i * .8, 0, 1.3 * p, k >= .5 ? id : w, k >= .5 ? PD_TYPE_C.int : PD_TYPE_C.str, { h:.6 * p, d:.5 * p, rx:Math.PI * 2 * k });
     });
     const TB = [[450, 'Москва'], [1200, 'Казань'], [300, 'Москва']], TC = { 'Москва':0, 'Казань':1 };
-    pdHead(D, 2.35, 3.6, 0, 1.0 * seg(t, 1.2, 1.6), 'price', {}); pdHead(D, 3.55, 3.6, 0, 1.25 * seg(t, 1.3, 1.7), 'city', {});
+    npHead(D, 2.4, 3.6, 0, 1.0 * seg(t, 1.2, 1.6), 'price', {}); npHead(D, 3.65, 3.6, 0, 1.3 * seg(t, 1.3, 1.7), 'city', {});
     TB.forEach(([p0, c0], r) => {
       const p = seg(t, 1.3 + r * .1, 1.7 + r * .1, backOut), k = fl(1.0 + r * .15); if (p <= .003) return;
-      pdCell(D, 2.35, 2.95 - r * .68, 0, 1.0 * p, String(p0), PD_TYPE_C.int, { h:.6 * p, d:.5 * p });
-      pdCell(D, 3.55, 2.95 - r * .68, 0, 1.25 * p, k >= .5 ? String(TC[c0]) : c0, k >= .5 ? PD_TYPE_C.int : PD_TYPE_C.str, { h:.6 * p, d:.5 * p, rx:Math.PI * 2 * k });
+      npCell(D, 2.4, 2.95 - r * .68, 0, 1.0 * p, String(p0), PD_TYPE_C.int, { h:.6 * p, d:.5 * p });
+      npCell(D, 3.65, 2.95 - r * .68, 0, 1.3 * p, k >= .5 ? String(TC[c0]) : c0, k >= .5 ? PD_TYPE_C.int : PD_TYPE_C.str, { h:.6 * p, d:.5 * p, rx:Math.PI * 2 * k });
     });
-    D.text({ x:-2.9, y:.75, z:0, text:'картинка', size:12, color:C.axis, alpha:seg(t, .8, 1.2) * (1 - sh) });
-    D.text({ x:-.2, y:.75, z:0, text:'текст', size:12, color:C.axis, alpha:seg(t, 1.0, 1.4) * (1 - sh) });
-    D.text({ x:2.95, y:.75, z:0, text:'таблица', size:12, color:C.axis, alpha:seg(t, 1.2, 1.6) * (1 - sh) });
-    [[-2.9, '(6, 6)'], [-.2, '(2,)'], [2.95, '(3, 2)']].forEach(([x, s]) => D.text({ x, y:.75, z:0, text:(pd6Wide() ? 'np.array · ' : '') + s, size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:sh }));
-    D.shadow({ x0:-4.3, x1:4.3, z0:-.3, z1:.3, gy:.9, hgt:.2, alpha:seg(t, .3, 1.0) });
+    D.text({ x:-2.95, y:.68, z:0, text:'картинка', size:12, color:C.axis, alpha:seg(t, .8, 1.2) * (1 - sh) });
+    D.text({ x:-.05, y:.68, z:0, text:'текст', size:12, color:C.axis, alpha:seg(t, 1.0, 1.4) * (1 - sh) });
+    D.text({ x:3.02, y:.68, z:0, text:'таблица', size:12, color:C.axis, alpha:seg(t, 1.2, 1.6) * (1 - sh) });
+    [[-2.95, '(6, 6)'], [-.05, '(2,)'], [3.02, '(3, 2)']].forEach(([x, s]) => D.text({ x, y:.68, z:0, text:(wd ? 'np.array · ' : '') + s, size:12, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:sh }));
+    D.shadow({ x0:-4.3, x1:4.3, z0:-.3, z1:.3, gy:.85, hgt:.2, alpha:seg(t, .3, 1.0) });
   } },
 
-{ title:'Почему не обычные списки', dur:16, poster:12.6,
+{ title:'Почему не списки', dur:16, poster:12.6,
   beats:[
     { t:.3, text:'В обычном списке Python каждый элемент — отдельный объект где-то в памяти, и тип у всех может быть разный.', code:"[42, 'кот', 3.14, True, [1, 2]]" },
     { t:5.2, text:'Массив NumPy — сплошная полка из одинаковых ячеек. Один тип, плотно подряд — такую полку процессор обрабатывает очень быстро.', code:'np.array([42, 7, 13, 5, 21])' },
-    { t:10.0, text:'Сумма миллиона чисел: цикл по списку — около 20 миллисекунд, np.sum — около половины миллисекунды. Разница в десятки раз — а в ML чисел миллионы.', code:'arr.sum()   # ≈ 0.5 мс  против  ≈ 20 мс у цикла' }],
+    { t:10.0, text:'Сумма миллиона чисел: цикл по списку — около 20 мс, np.sum — около 0.5 мс. В десятки раз быстрее, а в ML чисел миллионы.', code:'arr.sum()  # ≈ 0.5 мс против ≈ 20 мс' }],
   hud:t => t < 10.4 ? [['список', 'разные объекты'], ['массив', 'одна полка']] : [['быстрее', '≈ 40×']],
-  frame:t => introCam(t, 16),
+  frame:t => npIntroCam(t, 16),
   draw(t, D){
     const out = seg(t, 10.2, 10.9), la = 1 - out;
     const OBJ = [['42', PD_TYPE_C.int, -3.95, 2.35], ["'кот'", PD_TYPE_C.str, -2.35, 2.2], ['3.14', PD_TYPE_C.float, -3.15, 1.55], ['True', PD_TRUE, -1.55, 1.35], ['[1, 2]', 0xC5CCD8, -3.9, .95]];
@@ -6222,15 +6266,15 @@ const N0_SCENES = [
       const sx = -3.9 + i * .58, p = seg(t, .4 + i * .12, .8 + i * .12, backOut), q = seg(t, 1.2 + i * .25, 1.8 + i * .25, backOut);
       if (p > .003) D.box({ x:sx, y:3.4, z:0, w:.5 * p, h:.5 * p, d:.4, color:0x3A4360, alpha:la, shadow:false, round:.5 });
       if (q > .003){
-        D.box({ x:ox, y:oy, z:-.3, w:.95 * q, h:.5 * q, d:.4, color:col, label:lab, labelSize:34, alpha:la, shadow:false, round:.6 });
+        npBox(D, { x:ox, y:oy, z:-.3, w:1.05 * q, h:.52 * q, d:.4, color:col, label:lab, textSize:11, alpha:la, shadow:false, round:.6 });
         D.line({ a:[sx, 3.15, .1], b:[ox, oy + .25, -.1], color:'#9AA3B5', width:.016, alpha:la * q });
       }
     });
-    D.text({ x:-2.75, y:4.05, z:0, text:'list', size:13, mono:true, color:C.axis, bg:TAG, alpha:seg(t, .5, 1.0) * la });
+    D.text({ x:-2.75, y:4.0, z:0, text:'list', size:13, mono:true, color:C.axis, bg:TAG, alpha:seg(t, .5, 1.0) * la });
     const ar = seg(t, 5.6, 6.4);
     if (ar > .003){
       D.box({ x:2.4, y:2.48, z:0, w:3.3 * ar, h:.12, d:.9, color:C.board, alpha:la, shadow:false, layer:0 });
-      [42, 7, 13, 5, 21].forEach((v, i) => { const p = seg(t, 5.8 + i * .1, 6.3 + i * .1, backOut); if (p > .003) D.box({ x:1.04 + i * .68, y:2.86, z:0, w:.62 * p, h:.62 * p, d:.62 * p, color:C.orange, label:String(v), alpha:la, shadow:false }); });
+      [42, 7, 13, 5, 21].forEach((v, i) => { const p = seg(t, 5.8 + i * .1, 6.3 + i * .1, backOut); if (p > .003) npBox(D, { x:1.04 + i * .68, y:2.86, z:0, w:.62 * p, h:.62 * p, d:.62 * p, color:C.orange, label:String(v), textSize:11.5, alpha:la, shadow:false }); });
       D.text({ x:2.4, y:3.65, z:0, text:'np.ndarray · int64', size:13, mono:true, color:'#FFFFFF', bg:BLUE_INK, alpha:seg(t, 6.6, 7.0) * la });
     }
     const kb = seg(t, 10.8, 12.4), BX = -2.2;
@@ -6239,7 +6283,7 @@ const N0_SCENES = [
       D.text({ x:BX - .15, y:2.35, z:0, text:'np.sum', size:12, mono:true, color:C.ink, alpha:out, align:'right' });
       D.box({ x:BX + 2.85 * kb, y:3.55, z:0, w:5.7 * kb + .01, h:.55, d:.4, color:0xEE827A, alpha:out, shadow:false, round:.6 });
       D.box({ x:BX + .07 * kb, y:2.35, z:0, w:.14 * kb + .01, h:.55, d:.4, color:0x86CFA2, alpha:out, shadow:false, round:.6 });
-      D.text({ x:BX + 5.7 * kb - .6, y:4.1, z:0, text:'≈ 20 мс', size:13, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 12.2, 12.6) });
+      D.text({ x:BX + 5.7 * kb - .6, y:4.05, z:0, text:'≈ 20 мс', size:13, mono:true, color:'#B4573A', bg:PILL_BAD, alpha:seg(t, 12.2, 12.6) });
       D.text({ x:BX + .9, y:2.9, z:0, text:'≈ 0.5 мс', size:13, mono:true, color:GREEN_INK, bg:PILL_OK, alpha:seg(t, 12.2, 12.6) });
       D.text({ x:.4, y:1.35, z:0, text:'1 000 000 чисел', size:12, color:C.axis, bg:TAG, alpha:out });
     }
@@ -6251,20 +6295,20 @@ const N0_SCENES = [
     { t:5.2, text:'Предсказание — каждая строка, умноженная на веса и сложенная: 1·2 + 2·1 + 0·3 = 4. Для всех строк сразу — одна операция.', code:'pred = X @ w   # [4, 10, 7, 6]' },
     { t:10.4, text:'А обучение — это подбор весов, чтобы предсказания стали ближе к правде. Тоже операции над массивами — на них и держится вся математика ML.', code:'w = w - lr * grad   # шаг обучения' }],
   hud:t => [['X', '(4, 3)'], ['w', '(3,)'], ['pred', '(4,)']],
-  frame:t => introCam(t, 16),
+  frame:t => npIntroCam(t, 16),
   draw(t, D){
-    const XX = c => -3.55 + c * .7, RY = r => 3.4 - r * .7, WX = -.6, PX = 2.0, sw = r => winK(t, 5.6 + r * .95, 6.5 + r * .95, .15, .2), kw = seg(t, 10.8, 11.6), kp = seg(t, 11.8, 12.6);
-    N0_X.forEach((row, r) => row.forEach((v, c) => { const p = seg(t, .4 + (r + c) * .05, .8 + (r + c) * .05, backOut); if (p > .003) D.box({ x:XX(c), y:RY(r), z:0, w:.6 * p, h:.6 * p, d:.5 * p, color:C.orange, label:String(v), shadow:false, glow:.4 * sw(r) }); }));
-    N0_W.forEach((v, i) => { const p = seg(t, 1.4 + i * .1, 1.8 + i * .1, backOut); if (p > .003) D.box({ x:WX, y:RY(i) - .35, z:0, w:.6 * p, h:.6 * p, d:.5 * p, color:C.blue, label:kw >= .5 ? N0_W2[i] : String(v), rx:Math.PI * 2 * kw, shadow:false, glow:.3 * Math.max(sw(0), sw(1), sw(2), sw(3)) }); });
-    D.text({ x:(XX(0) + XX(2)) / 2, y:4.1, z:0, text:'X — признаки', size:12, color:C.axis, bg:TAG, alpha:seg(t, .8, 1.2) });
-    D.text({ x:WX, y:4.1, z:0, text:'w — веса', size:12, color:C.axis, bg:TAG, alpha:seg(t, 1.6, 2.0) });
+    const wd = npWide(), XX = c => -3.55 + c * .7, RY = r => 3.4 - r * .7, WX = -.6, PX = 2.0, sw = r => winK(t, 5.6 + r * .95, 6.5 + r * .95, .15, .2), kw = seg(t, 10.8, 11.6), kp = seg(t, 11.8, 12.6);
+    N0_X.forEach((row, r) => row.forEach((v, c) => { const p = seg(t, .4 + (r + c) * .05, .8 + (r + c) * .05, backOut); if (p > .003) npBox(D, { x:XX(c), y:RY(r), z:0, w:.6 * p, h:.6 * p, d:.5 * p, color:C.orange, label:String(v), textSize:11.5, shadow:false, glow:.4 * sw(r) }); }));
+    N0_W.forEach((v, i) => { const p = seg(t, 1.4 + i * .1, 1.8 + i * .1, backOut); if (p > .003) npBox(D, { x:WX, y:RY(i) - .35, z:0, w:.6 * p, h:.6 * p, d:.5 * p, color:C.blue, label:kw >= .5 ? N0_W2[i] : String(v), textSize:11.5, rx:Math.PI * 2 * kw, shadow:false, glow:.3 * Math.max(sw(0), sw(1), sw(2), sw(3)) }); });
+    D.text({ x:(XX(0) + XX(2)) / 2, y:4.05, z:0, text:'X — признаки', size:12, color:C.axis, bg:TAG, alpha:seg(t, .8, 1.2) });
+    D.text({ x:WX, y:4.05, z:0, text:'w — веса', size:12, color:C.axis, bg:TAG, alpha:seg(t, 1.6, 2.0) });
     D.text({ x:-1.35, y:2.35, z:0, text:'@', size:22, weight:700, mono:true, color:C.ink, alpha:seg(t, 5.4, 5.8) });
     D.text({ x:.75, y:2.35, z:0, text:'=', size:22, weight:700, mono:true, color:C.ink, alpha:seg(t, 5.4, 5.8) });
-    N0_P.forEach((v, r) => { const p = seg(t, 6.2 + r * .95, 6.6 + r * .95, backOut); if (p > .003) D.box({ x:PX, y:RY(r), z:0, w:.8 * p, h:.6 * p, d:.5 * p, color:C.green, label:kp >= .5 ? N0_P2[r] : String(v), rx:Math.PI * 2 * kp, shadow:false, glow:.4 * sw(r) }); });
-    D.text({ x:PX, y:4.1, z:0, text:'предсказания', size:12, color:C.axis, bg:TAG, alpha:seg(t, 6.2, 6.6) });
+    N0_P.forEach((v, r) => { const p = seg(t, 6.2 + r * .95, 6.6 + r * .95, backOut); if (p > .003) npBox(D, { x:PX, y:RY(r), z:0, w:.8 * p, h:.6 * p, d:.5 * p, color:C.green, label:kp >= .5 ? N0_P2[r] : String(v), textSize:11.5, rx:Math.PI * 2 * kp, shadow:false, glow:.4 * sw(r) }); });
+    D.text({ x:PX, y:4.05, z:0, text:'предсказания', size:12, color:C.axis, bg:TAG, alpha:seg(t, 6.2, 6.6) });
     const r = Math.min(3, Math.max(0, Math.floor((t - 5.6) / .95)));
-    if (t > 5.6 && t < 9.7){ const row = N0_X[r], wd = pd6Wide(); D.text({ x:wd ? 3.55 : -.6, y:wd ? RY(r) : .75, z:.2, text:`${row[0]}·2 + ${row[1]}·1 + ${row[2]}·3 = ${N0_P[r]}`, size:12, mono:true, color:C.ink, bg:PILL_HOT, alpha:sw(r) }); }
-    D.text({ x:2.9, y:.75, z:.2, text:'веса подобрали → предсказания сдвинулись', size:12, color:BLUE_INK, bg:TAG, alpha:seg(t, 12.4, 12.9) });
+    if (t > 5.6 && t < 9.7){ const row = N0_X[r]; D.text({ x:wd ? 3.55 : -.6, y:wd ? RY(r) : .75, z:.2, text:`${row[0]}·2 + ${row[1]}·1 + ${row[2]}·3 = ${N0_P[r]}`, size:12, mono:true, color:C.ink, bg:PILL_HOT, alpha:sw(r) }); }
+    D.text({ x:wd ? 1.2 : 0, y:.75, z:.2, text:'веса подобрали → предсказания сдвинулись', size:12, color:BLUE_INK, bg:TAG, alpha:seg(t, 12.4, 12.9) });
     D.shadow({ x0:-4.0, x1:2.5, z0:-.3, z1:.3, gy:.6, hgt:.2, alpha:seg(t, .3, 1.0) });
   } },
 
@@ -6274,9 +6318,9 @@ const N0_SCENES = [
     { t:4.8, text:'scikit-learn принимает данные массивами, Matplotlib рисует массивы, а PyTorch умеет превращать их в свои тензоры.' },
     { t:9.4, text:'Поэтому NumPy учат первым: его массивы встретятся тебе в каждой библиотеке, с которой работает ML-инженер.' }],
   hud:t => [['библиотек сверху', String(t < 4.8 ? 1 : 4)]],
-  frame:t => introCam(t, 14),
+  frame:t => npIntroCam(t, 14),
   draw(t, D){
-    introStack(D, t, ['NumPy · массивы', 0xF4A766], [['Pandas', -2.85, 0xCDBDF3, 1.6], ['scikit-learn', -.95, 0x86CFA2, 5.2], ['Matplotlib', .95, 0x9DB6F5, 5.6], ['PyTorch', 2.85, 0xEE827A, 6.0]],
+    npIntroStack(D, t, ['NumPy · массивы', 0xF4A766], [['Pandas', -2.85, 0xCDBDF3, 1.6], ['scikit-learn', -.95, 0x86CFA2, 5.2], ['Matplotlib', .95, 0x9DB6F5, 5.6], ['PyTorch', 2.85, 0xEE827A, 6.0]],
       { baseGlow:.3 * winK(t, 9.6, 14, .3, .1) });
     D.text({ x:0, y:3.35, z:0, text:'все они принимают и отдают массивы NumPy', size:13, color:BLUE_INK, bg:TAG, alpha:seg(t, 9.8, 10.3) });
   } },
@@ -6287,10 +6331,10 @@ const N0_SCENES = [
     { t:5.0, text:'Потом — как менять форму и считать без циклов: reshape, broadcasting, сортировка и поиск.' },
     { t:9.6, text:'И в конце — итоги по осям и случайные числа, без которых не обходится ни одно обучение. Поехали!' }],
   hud:t => [['уроков', '8']],
-  frame:t => introCam(t, 15, { w:9.8 }),
+  frame:t => npIntroCam(t, 15, { w:10.0 }),
   draw(t, D){
     const G = [[0, 1, 2], [3, 4, 5], [6, 7]], T0 = [1.0, 5.4, 10.0];
-    introMap(D, t, ['dtype и shape', 'индексы', 'copy и view', 'reshape', 'broadcasting', 'сортировка', 'агрегаты', 'случайность'],
+    npIntroMap(D, t, ['dtype и shape', 'индексы', 'copy и view', 'reshape', 'broadcasting', 'сортировка', 'агрегаты', 'случайность'],
       i => { const g = G.findIndex(a => a.includes(i)); return seg(t, T0[g] + G[g].indexOf(i) * .25, T0[g] + .6 + G[g].indexOf(i) * .25); }, { color:0xF8D9B0 });
   } }
 ];
@@ -6643,7 +6687,7 @@ LESSONS.unshift({ short:'Введение', title:'Что такое NumPy и з
   intro:{ eyebrow:'Введение · NumPy', title:'NumPy — числа, с которыми работает ML',
           text:'Почему для модели всё на свете — числа, чем массив NumPy лучше обычного списка, как модель выглядит изнутри и почему NumPy — фундамент всех ML-библиотек. И карта модуля.',
           meta:'5 сцен · около 3 минут' },
-  end:{ title:'Введение', text:'Модель понимает только числа, поэтому картинки, тексты и таблицы первым делом превращают в массивы. Массив NumPy — плотная полка одного типа, и считать на нём в десятки раз быстрее, чем циклом по списку. А предсказание и обучение модели — это операции над такими массивами.',
+  end:{ title:'Введение', text:'Модель видит только числа, поэтому картинки, тексты и таблицы превращают в массивы. Массив NumPy — плотная полка одного типа: он в десятки раз быстрее списка, а предсказание и обучение — операции над массивами.',
         rule:'Запомни: NumPy — язык, на котором говорят все ML-библиотеки.' },
   legend:[['#F4A766', 'числа'], ['#86A8F0', 'веса модели'], ['#86CFA2', 'предсказания'], ['#CDBDF3', 'текст']],
   cheat:`<span class="kw">import</span> numpy <span class="kw">as</span> np
