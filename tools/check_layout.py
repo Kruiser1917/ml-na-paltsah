@@ -215,7 +215,9 @@ def main() -> int:
         print("ERROR: Could not find closing '})();' in HTML script", file=sys.stderr)
         return 2
 
-    tmp_dir = pathlib.Path("/tmp/mlnp_test")
+    # temp-папка уникальна для каждой копии репо (параллельные прогоны не конфликтуют)
+    import hashlib
+    tmp_dir = pathlib.Path(os.environ.get("MLNP_TMP") or "/tmp/mlnp_" + hashlib.sha1(str(src_path.parent).encode()).hexdigest()[:8])
     tmp_dir.mkdir(parents=True, exist_ok=True)
     audit_html = tmp_dir / "audit_layout.html"
     audit_html.write_text(src[:idx] + HOOK + src[idx:], encoding="utf-8")
