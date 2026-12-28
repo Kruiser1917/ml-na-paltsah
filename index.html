@@ -18754,8 +18754,590 @@ assert _top_str == _ref_top, f'Неверный список top_spam_terms: о�
       okMsg:'Pipeline обучен строго на train без утечки, а топ-3 маркера спама извлечены верно!' }
   ] });
 
+const NLP3_SCENES = [
+{ title:"Гипотеза контекста", dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:"В матрице BoW и TF-IDF синонимы \"отличный\" и \"прекрасный\" занимают разные столбцы из нулей: их cos = 0!", code:"cos(v_great, v_exc)  # 0.0 (ортог.)" },
+    { t:6.0, text:"Обучаясь по общим контекстам (\"фильм ___ сюжет\"), близкие слова получают похожие плотные векторы в R^d.", code:"cos(emb[\"отличный\"], emb[\"прекр.\"])", hold:3.8 },
+    { t:12.0, text:"Разности векторов выстраивают оси (\"king − man + woman ≈ queen\"), но это статистика корпуса, а не разум.", code:"target = king - man + woman  # queen" }],
+  hud:t => t < 6.0 ? [['TF-IDF', 'синонимы: cos = 0']] : t < 12.0 ? [['R^d', 'контекст → 0,88', 'i']] : [['аналогия', 'статистика корпуса', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.60, z:.1, text:'BoW / TF-IDF: синонимы ортогональны (cos = 0)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const cx = [-1.55, -.35, .85, 2.05].map(v => v * s);
+      ['фильм', 'отличн.', 'прекрасн.', 'спам'].forEach((w, j) =>
+        D.text({ x:cx[j], y:3.12, z:.1, text:w, size:11, mono:true, weight:700, color:M_MUTED, alpha:p0 }));
+      [['отличн.', [0, 1, 0, 0]], ['прекрасн.', [0, 0, 1, 0]]].forEach(([rn, row], i) => {
+        const y = 2.60 - i * .58, kr = p0 * seg(t, .5 + i * .35, 1.0 + i * .35);
+        D.text({ x:-2.85 * s, y, z:.1, text:rn, size:11, mono:true, weight:700, color:C.ink, alpha:kr });
+        row.forEach((v, j) =>
+          dl8Tag(D, cx[j], y, 1.02 * s, String(v), kr, { mono:true, size:11, fill:v ? (i === 0 ? 0xBFD3F7 : 0xFBD9B5) : 0xE9ECF2, h:.40 }));
+      });
+      mtChip(D, 0, 1.32, wd ? 'разные столбцы из нулей: скалярное произведение = 0 ✗' : 'разные столбцы: cos = 0 ✗', p0 * seg(t, 1.4, 2.0), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      const L = mAx(wd ? -3.65 : -3.30, 1.44, wd ? 2.80 : 2.35, 1.84, [0, 1.15], [0, 1.15]);
+      mFrame(D, L, { a:p1, sp:p1, spines:{ l:1, b:1 }, ticks:0, grid:.35 });
+      D.text({ x:L.cx, y:L.y1 + .24, z:.1, text:'Векторы в R^d', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      [[.88, .74, '#3A9E4F', 'отличный', .17, GREEN_INK], [.94, .44, '#3A9E4F', 'прекрасный', -.20, GREEN_INK], [.16, .96, '#D9534A', 'спам', .17, '#B4573A']].forEach(([vx, vy, col, lb, dy, tcol], i) => {
+        const kv = p1 * seg(t, 6.2 + i * .25, 6.8 + i * .25); if (kv < .01) return;
+        D.arrow({ a:[L.X(0), L.Y(0), .06], b:[L.X(vx * kv), L.Y(vy * kv), .06], color:col, alpha:kv });
+        D.text({ x:L.X(vx), y:L.Y(vy) + dy, z:.12, text:lb, size:11, weight:700, color:tcol, alpha:kv });
+      });
+      const RX = wd ? 1.88 : 1.68;
+      D.text({ x:RX, y:3.52, z:.1, text:'Общий контекст', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, RX, 2.96, wd ? 3.15 : 2.65, '"фильм ___ сюжет"', p1, { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, RX, 2.34, 'cos ≈ 0,88 (рядом) ✓', p1 * seg(t, 6.6, 7.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, RX, 1.74, 'плотный R^d · d = 300', p1 * seg(t, 7.0, 7.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const L2 = mAx(wd ? -3.65 : -3.30, 1.44, wd ? 2.90 : 2.40, 1.84, [0, 1.2], [0, 1.2]);
+      mFrame(D, L2, { a:p2, sp:p2, spines:{ l:1, b:1 }, ticks:0, grid:.35 });
+      D.text({ x:L2.cx, y:L2.y1 + .24, z:.1, text:'Оси смыслов', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.arrow({ a:[L2.X(.22), L2.Y(.28), .06], b:[L2.X(.32), L2.Y(.88), .06], color:'#3B78C4', alpha:p2 });
+      D.arrow({ a:[L2.X(.88), L2.Y(.28), .06], b:[L2.X(.98), L2.Y(.88), .06], color:'#3A9E4F', alpha:p2 });
+      D.line({ a:[L2.X(.22), L2.Y(.28), .05], b:[L2.X(.88), L2.Y(.28), .05], color:'#F08A2C', width:.025, alpha:p2 });
+      D.line({ a:[L2.X(.32), L2.Y(.88), .05], b:[L2.X(.98), L2.Y(.88), .05], color:'#F08A2C', width:.025, alpha:p2 });
+      mtDots(D, [[L2.X(.22), L2.Y(.28), '#3B78C4', p2, .07], [L2.X(.32), L2.Y(.88), '#3B78C4', p2, .07], [L2.X(.88), L2.Y(.28), '#3A9E4F', p2, .07], [L2.X(.98), L2.Y(.88), '#3A9E4F', p2, .07]]);
+      [['man', .22, .28, -.19], ['king', .32, .88, .17], ['woman', .88, .28, -.19], ['queen', .98, .88, .17]].forEach(([lb, x, y, dy]) =>
+        D.text({ x:L2.X(x), y:L2.Y(y) + dy, z:.12, text:lb, size:11, mono:true, weight:700, color:C.ink, alpha:p2 }));
+      const RX2 = wd ? 1.95 : 1.72;
+      D.text({ x:RX2, y:3.52, z:.1, text:'Векторная аналогия', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      mtChip(D, RX2, 2.96, 'king − man + woman', p2, { size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX2, 2.34, '≈ queen (cos = 0,86) ✓', p2 * seg(t, 12.5, 13.1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, RX2, 1.74, wd ? 'статистика корпуса, не разум' : 'статистика, не разум', p2 * seg(t, 13.0, 13.6), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+    }
+  } },
+
+{ title:"CBOW и Skip-gram", dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:"Word2Vec двигает окно радиуса k по сырому тексту без ручной разметки, собирая учебные пары \"центр и соседи\".", code:"window = 2  # без ручной разметки!" },
+    { t:6.0, text:"Режим CBOW усредняет векторы соседей в окне и угадывает центральное слово — учится быстро на частой лексике.", code:"h = mean(ctx_vecs) -> P(w_center)", hold:3.8 },
+    { t:12.0, text:"Skip-gram по центральному слову предсказывает каждого соседа отдельно — медленнее, зато точнее учит редкие!", code:"w_center -> P(w_{t-2}), P(w_{t+1})" }],
+  hud:t => t < 6.0 ? [['окно ±2', 'самообучение']] : t < 12.0 ? [['CBOW', 'соседи → центр', 'i']] : [['Skip-gram', 'центр → соседи', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Skip-gram: по центру предсказываем каждого соседа' : k1 > .5 ? 'CBOW: усредняем соседей и угадываем центр' : 'Скользящее окно Word2Vec (радиус k = 2)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const xs = [-2.76, -1.38, 0, 1.38, 2.76].map(v => v * s);
+      D.box({ x:0, y:2.60, z:-.08, w:6.85 * s, h:.92, d:.06, round:.30, shadow:false, color:mixHex(0xFFFFFF, 0xBFD3F7, .35), alpha:p0, layer:0 });
+      [['win', 't−2'], ['your', 't−1'], ['free', 'центр'], ['prize', 't+1'], ['today', 't+2']].forEach(([w, pos], i) => {
+        const kp = p0 * seg(t, .4 + i * .18, .9 + i * .18);
+        D.text({ x:xs[i], y:3.16, z:.1, text:pos, size:11, mono:true, weight:700, color:i === 2 ? '#B4573A' : M_MUTED, alpha:kp });
+        dl8Tag(D, xs[i], 2.60, 1.16 * s, w, kp, { mono:true, size:11, fill:i === 2 ? 0xFBD9B5 : 0xBFD3F7, h:.44 });
+      });
+      mtChip(D, 0, 1.44, wd ? 'сырой текст сам даёт миллионы пар без разметки ✓' : 'миллионы пар без разметки ✓', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      const lx = -2.35 * s, rx = 2.35 * s, ys = [3.12, 2.66, 2.20, 1.74];
+      ['win', 'your', 'prize', 'today'].forEach((w, i) => {
+        const kp = p1 * seg(t, 6.1 + i * .15, 6.6 + i * .15);
+        dl8Tag(D, lx, ys[i], 1.32 * s, w, kp, { mono:true, size:11, fill:0xBFD3F7, h:.36 });
+        D.arrow({ a:[lx + .70 * s, ys[i], .06], b:[-.82 * s, 2.43, .06], color:'#7D869B', alpha:kp });
+      });
+      dl8Tag(D, 0, 2.43, 1.52 * s, 'mean(ctx)', p1, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      D.arrow({ a:[.80 * s, 2.43, .06], b:[rx - .80 * s, 2.43, .06], color:'#3A9E4F', alpha:p1 });
+      dl8Tag(D, rx, 2.43, 1.48 * s, '"free" ?', p1, { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+      mtChip(D, 0, 1.18, 'быстрее учится · сглаживает частые слова', p1 * seg(t, 6.8, 7.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const lx = -2.15 * s, rx = 1.85 * s, ys = [3.12, 2.66, 2.20, 1.74];
+      dl8Tag(D, lx, 2.43, 1.48 * s, '"free"', p2, { mono:true, size:11, fill:0xFBD9B5, h:.46 });
+      ['"win" ?', '"your" ?', '"prize" ?', '"today" ?'].forEach((w, i) => {
+        const kp = p2 * seg(t, 12.2 + i * .18, 12.7 + i * .18);
+        D.arrow({ a:[lx + .78 * s, 2.43, .06], b:[rx - .86 * s, ys[i], .06], color:'#3A9E4F', alpha:kp });
+        dl8Tag(D, rx, ys[i], 1.60 * s, w, kp, { mono:true, size:11, fill:0xC9EBD5, h:.36 });
+      });
+      mtChip(D, 0, 1.18, 'больше обновлений → точнее редкие слова ✓', p2 * seg(t, 12.9, 13.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:"GloVe: матрица X", dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:"Word2Vec шагает по локальным окнам, а GloVe заранее собирает глобальную матрицу совстречаемости X_ij корпуса.", code:"X[i, j] += 1  # глобальная матрица" },
+    { t:6.0, text:"Модель приближает скалярное произведение векторов w_i и w_j к логарифму частоты совместных встреч ln(X_ij).", code:"w_i @ w_j + b_i + b_j ≈ np.log(X_ij)", hold:3.8 },
+    { t:12.0, text:"Вес f(X_ij) приглушает нули и сверхчастые пары стоп-слов, соединяя глобальную статистику с геометрией окон!", code:"loss = f(X_ij) * (dot - log_X) ** 2" }],
+  hud:t => t < 6.0 ? [['матрица X_ij', 'весь корпус']] : t < 12.0 ? [['цель GloVe', 'wᵢᵀw̃ⱼ ≈ ln Xᵢⱼ', 'i']] : [['вес f(X_ij)', 'потолок стоп-пар', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const pM = a0 * (1 - k2), p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (pM > .01){
+      D.text({ x:0, y:3.60, z:.1, text:k1 > .5 ? 'GloVe: скалярное произведение → ln(X_ij)' : 'Глобальная матрица совстречаемости X_ij', size:11.5, weight:700, color:C.ink, alpha:pM });
+      const cx = wd ? [-2.40, -1.35, -.30] : [-2.22, -1.26, -.30], cw = wd ? .92 : .84;
+      ['free', 'prize', 'meet'].forEach((w, j) =>
+        D.text({ x:cx[j], y:3.12, z:.1, text:w, size:11, mono:true, weight:700, color:M_MUTED, alpha:pM }));
+      [['free', [12, 84, 2]], ['prize', [84, 9, 1]], ['meet', [2, 1, 45]]].forEach(([rn, row], i) => {
+        const y = 2.66 - i * .52, kr = pM * seg(t, .5 + i * .25, 1.0 + i * .25);
+        D.text({ x:wd ? -3.38 : -3.15, y, z:.1, text:rn, size:11, mono:true, weight:700, color:C.ink, alpha:kr });
+        row.forEach((v, j) =>
+          dl8Tag(D, cx[j], y, cw, String(v), kr, { mono:true, size:11, fill:v >= 80 ? 0xC9EBD5 : v >= 10 ? 0xBFD3F7 : 0xE9ECF2, h:.40 }));
+      });
+      const RX = wd ? 2.00 : 1.76;
+      if (p0 > .01){
+        mtChip(D, RX, 2.84, 'весь корпус за 1 проход', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+        mtChip(D, RX, 2.24, 'X(free, prize) = 84 ↑', p0 * seg(t, 1.0, 1.6), { size:11, color:GREEN_INK, bg:PILL_OK });
+        mtChip(D, RX, 1.64, 'X(prize, meet) = 1 ↓', p0 * seg(t, 1.4, 2.0), { size:11, color:'#B4573A', bg:PILL_BAD });
+      }
+      if (p1 > .01){
+        mtChip(D, RX, 2.84, wd ? 'wᵢᵀw̃ⱼ + bᵢ + b̃ⱼ ≈ ln Xᵢⱼ' : 'wᵢᵀw̃ⱼ ≈ ln Xᵢⱼ', p1, { size:11, color:BLUE_INK, bg:TAG });
+        mtChip(D, RX, 2.24, 'ln(84) = 4,43 → близко ✓', p1 * seg(t, 6.4, 7.0), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+        mtChip(D, RX, 1.64, 'ln(1) = 0,00 → ортог.', p1 * seg(t, 6.8, 7.4), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+      }
+    }
+    if (p2 > .01){
+      const A = mAx(wd ? -3.60 : -3.25, 1.48, wd ? 2.95 : 2.40, 1.82, [0, 140], [0, 1.2]);
+      mFrame(D, A, { a:p2, sp:p2, spines:{ l:1, b:1 }, ticks:p2, xt:[0, 100], xtl:v => v === 100 ? 'x_max' : '0', yt:[0, 1], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:'Вес f(X_ij)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      mtCurve(D, A, x => x < 100 ? Math.pow(x / 100, .75) : 1, 0, 140, '#3B78C4', seg(t, 12.2, 13.2), { a:p2, w:.05 });
+      const RX2 = wd ? 1.95 : 1.72;
+      D.text({ x:RX2, y:3.54, z:.1, text:'Сглаживание loss', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      mtChip(D, RX2, 2.96, 'f(0) = 0 · редкий шум тише', p2, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+      mtChip(D, RX2, 2.36, 'X ≥ x_max → потолок 1,0', p2 * seg(t, 12.5, 13.1), { mono:false, size:11, color:'#B4573A', bg:PILL_HOT });
+      mtChip(D, RX2, 1.76, wd ? 'стоп-пары не забивают loss ✓' : 'стоп-пары под контролем ✓', p2 * seg(t, 12.9, 13.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:"Подслова FastText", dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:"В Word2Vec и GloVe словарь закрыт: редкая словоформа \"prizes\" или опечатка \"prze\" падают в единый токен <UNK>.", code:"w2v.get('prizes', UNK)  # нет слова" },
+    { t:6.0, text:"FastText обрамляет <слово> скобками, режет на буквенные n-граммы (<pr, pri, riz, ize…) и складывает векторы.", code:"ngrams('<prize>', 3)  # <pr, pri...", hold:3.8 },
+    { t:12.0, text:"Общие подслова собирают вектор редкой формы и опечатки рядом с корнем (cos ≈ 0,89) — спасение для русского!", code:"v_oov = mean([T[g] for g in ngrams])" }],
+  hud:t => t < 6.0 ? [['Word2Vec / GloVe', 'OOV → <UNK> ✗']] : t < 12.0 ? [['FastText', 'буквенные 3-граммы', 'i']] : [['редкие и опечатки', 'cos ≈ 0,89 ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'Сборка вектора редкой формы и опечатки' : k1 > .5 ? 'FastText: буквенные триграммы <prizes>' : 'Закрытый словарь Word2Vec / GloVe: проблема OOV', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const lx = wd ? -2.05 : -1.80, rx = wd ? 1.95 : 1.70, lw = wd ? 2.25 : 1.96, rw = wd ? 2.40 : 2.08;
+      ['"prizes"', '"prze" (опеч.)', '"нейросетями"'].forEach((w, i) => {
+        const y = 3.02 - i * .56, kp = p0 * seg(t, .5 + i * .25, 1.0 + i * .25);
+        dl8Tag(D, lx, y, lw, w, kp, { mono:true, size:11, fill:0xFBD9B5, h:.40 });
+        D.arrow({ a:[lx + lw / 2 + .06, y, .06], b:[rx - rw / 2 - .06, 2.46, .06], color:'#B4573A', alpha:kp });
+      });
+      dl8Tag(D, rx, 2.46, rw, '<UNK> · 1 вектор ✗', p0, { mono:true, size:11, fill:0xFAD4D0, h:.48 });
+      mtChip(D, 0, 1.24, 'нет точного слова в словаре → смысл потерян ✗', p0 * seg(t, 1.4, 2.0), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      dl8Tag(D, 0, 3.04, 1.95 * s, '<prizes>', p1, { mono:true, size:11.5, fill:0xBFD3F7, h:.44 });
+      const xs = [-2.80, -1.68, -.56, .56, 1.68, 2.80].map(v => v * s);
+      ['<pr', 'pri', 'riz', 'ize', 'zes', 'es>'].forEach((g, i) => {
+        const kp = p1 * seg(t, 6.2 + i * .15, 6.7 + i * .15);
+        dl8Tag(D, xs[i], 2.32, .96 * s, g, kp, { mono:true, size:11, fill:i < 4 ? 0xC9EBD5 : 0xBFD3F7, h:.42 });
+      });
+      mtChip(D, 0, 1.48, wd ? '4 зелёные триграммы совпадают с корнем <prize>!' : '4 из 6 триграмм общие с <prize>!', p1 * seg(t, 7.0, 7.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      const lx = wd ? -1.35 : -1.22, rx = wd ? 2.15 : 1.96, lw = wd ? 3.50 : 3.05;
+      dl8Tag(D, lx, 2.94, lw, wd ? '"prizes" → среднее 3-грамм' : '"prizes" → 3-граммы', p2, { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+      mtChip(D, rx, 2.94, 'cos = 0,91 ✓', p2 * seg(t, 12.3, 12.8), { size:11, color:GREEN_INK, bg:PILL_OK });
+      dl8Tag(D, lx, 2.26, lw, wd ? '"нейросетями" → корень цел' : '"нейросетями" → n-гр.', p2 * seg(t, 12.5, 13.0), { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+      mtChip(D, rx, 2.26, 'cos = 0,88 ✓', p2 * seg(t, 12.7, 13.2), { size:11, color:GREEN_INK, bg:PILL_OK });
+      mtChip(D, 0, 1.48, 'устойчив к падежам, суффиксам и опечаткам ✓', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:"Предел статики", dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:"Первая слепая зона: у омонима \"ключ\" ровно один застывший вектор в таблице — дверь, родник и гайка смешаны!", code:"emb['ключ']  # 1 вектор на 3 смысла!" },
+    { t:6.0, text:"Вторая зона: среднее векторов фразы (mean pooling) теряет порядок слов и размывает важные маркеры среди фона.", code:"doc_vec = np.mean(word_vecs, axis=0)", hold:3.8 },
+    { t:12.0, text:"Чтобы вектор слова менялся от окружения и учитывал порядок, дальше переходим к Seq2Seq и контекстным моделям!", code:"h_t = context_model(tokens)  # далее" }],
+  hud:t => t < 6.0 ? [['полисемия', '1 слово = 1 вектор ✗']] : t < 12.0 ? [['mean pooling', 'нет порядка слов ✗', 'i']] : [['выход', 'контекстные модели →', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.0, 6.8), k2 = seg(t, 12.0, 12.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.60, z:.1, text:k2 > .5 ? 'От статической таблицы к контекстным моделям' : k1 > .5 ? 'Слепая зона 2: mean pooling теряет порядок слов' : 'Слепая зона 1: один вектор на все значения слова', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const lx = -2.45 * s, rx = 2.45 * s;
+      dl8Tag(D, lx, 2.98, 1.95 * s, 'дверной замок', p0, { size:11, fill:0xBFD3F7, h:.40 });
+      dl8Tag(D, lx, 1.94, 1.95 * s, 'лесной родник', p0 * seg(t, .6, 1.1), { size:11, fill:0xC9EBD5, h:.40 });
+      dl8Tag(D, rx, 2.46, 1.95 * s, 'гаечный ремонт', p0 * seg(t, .9, 1.4), { size:11, fill:0xFBD9B5, h:.40 });
+      D.arrow({ a:[lx + 1.02 * s, 2.98, .06], b:[-.92 * s, 2.54, .06], color:'#7D869B', alpha:p0 });
+      D.arrow({ a:[lx + 1.02 * s, 1.94, .06], b:[-.92 * s, 2.38, .06], color:'#7D869B', alpha:p0 });
+      D.arrow({ a:[rx - 1.02 * s, 2.46, .06], b:[.92 * s, 2.46, .06], color:'#7D869B', alpha:p0 });
+      dl8Tag(D, 0, 2.46, 1.72 * s, 'emb["ключ"]', p0, { mono:true, size:11, fill:0xFAD4D0, h:.48 });
+      mtChip(D, 0, 1.24, 'все три смысла смешаны в одной средней точке ✗', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      const lx = -1.35 * s, rx = 1.90 * s;
+      dl8Tag(D, lx, 2.96, 2.80 * s, '"пёс укусил кота"', p1, { mono:true, size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, lx, 2.36, 2.80 * s, '"кот укусил пса"', p1 * seg(t, 6.3, 6.8), { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      D.arrow({ a:[lx + 1.45 * s, 2.96, .06], b:[rx - 1.08 * s, 2.72, .06], color:'#B4573A', alpha:p1 });
+      D.arrow({ a:[lx + 1.45 * s, 2.36, .06], b:[rx - 1.08 * s, 2.60, .06], color:'#B4573A', alpha:p1 });
+      dl8Tag(D, rx, 2.66, 2.05 * s, 'один mean(v) ✗', p1, { mono:true, size:11, fill:0xFAD4D0, h:.46 });
+      mtChip(D, 0, 1.48, wd ? 'сумма не знает порядка · редкий сигнал размыт ✗' : 'нет порядка · сигнал размыт ✗', p1 * seg(t, 6.9, 7.5), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      const lx = wd ? -1.95 : -1.92, rx = wd ? 1.95 : 1.92, cw = wd ? 3.15 : 3.22, cy = 2.48;
+      D.box({ x:lx, y:cy, z:-.08, w:cw, h:1.54, d:.1, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xFBD9B5, .55), alpha:p2, layer:0 });
+      D.text({ x:lx, y:cy + .44, z:.12, text:'Статика (Урок 3)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:lx, y:cy + .04, z:.12, text:'таблица слово→v', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:lx, y:cy - .36, z:.12, text:'1 вектор всегда', size:11, weight:600, color:'#B4573A', alpha:p2 });
+      D.arrow({ a:[-.24, cy, .08], b:[.24, cy, .08], color:'#3A9E4F', alpha:p2 });
+      D.box({ x:rx, y:cy, z:-.08, w:cw, h:1.54, d:.1, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xC9EBD5, .55), alpha:p2, layer:0 });
+      D.text({ x:rx, y:cy + .44, z:.12, text:'Контекст (4–5)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:rx, y:cy + .04, z:.12, text:'RNN · Transformer', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:rx, y:cy - .36, z:.12, text:'вектор от фразы ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.24, 'в каждом предложении слово получит свой вектор ✓', p2 * seg(t, 12.6, 13.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const NLP3_META = [
+  { intro:"Почему в TF-IDF синонимы ортогональны и как контекст сближает слова.",
+    key:"В BoW и TF-IDF синонимы ортогональны (cos = 0); обучение по контекстам даёт близкие векторы R^d и оси смыслов (king − man + woman ≈ queen) из статистики корпуса.",
+    keySay:"Главное. В боу и ти-эф ай-ди-эф синонимы ортогональны, а дистрибутивная гипотеза по общим контекстам переводит близкие слова в похожие плотные векторы и выстраивает оси аналогий из статистики корпуса.",
+    says:["В моделях боу и ти-эф ай-ди-эф каждое слово — отдельный столбец из нулей и одной единицы. Поэтому синонимы отличный и прекрасный ортогональны: их косайн симиларити равна нулю, и модель не видит между ними ничего общего.",
+          "Дистрибутивная гипотеза говорит: смысл слова определяется его соседями. Если слова отличный и прекрасный постоянно стоят в окружении фильм и сюжет, ворд эмбеддингс выучивают для них близкие плотные векторы с косинусом около ноль восемьдесят восемь.",
+          "В таком пространстве даже разности векторов обретают геометрию: кинг минус мэн плюс вуман попадает рядом с вектором квин. Но помним: у модели нет человеческого понимания мира — она лишь сжимает статистику совместных контекстов корпуса."],
+    terms:[["ортогональность", "cos = 0 у разных столбцов"], ["R^d (d = 100..300)", "плотный вектор слова"], ["аналогия", "king − man + woman ≈ queen"]] },
+  { intro:"Как окно учит векторы без разметки и чем отличаются CBOW и Skip-gram.",
+    key:"Word2Vec учится по окну текста: CBOW усредняет соседей и предсказывает центр (быстрее), а Skip-gram по центру предсказывает каждого соседа (точнее редкие).",
+    keySay:"Главное. Ворд-ту-век учится без разметки по скользящему окну: си-боу быстро предсказывает центр по среднему соседей, а скип-грэм предсказывает соседей по центру и лучше выучивает редкие слова.",
+    says:["Откуда взять разметку для сотен тысяч слов? Ворд-ту-век использует самообучение: по сырому корпусу скользит окно радиуса два — центральное слово и его соседи слева и справа сами образуют миллионы обучающих примеров.",
+          "В архитектуре си-боу модель берёт векторы всех соседей в окне, усредняет их в один вектор контекста и пытается угадать пропущенное центральное слово. Один шаг на всё окно делает обучение очень быстрым и сглаживает частую лексику.",
+          "Архитектура скип-грэм решает обратную задачу: по одному центральному слову она отдельно предсказывает каждого соседа в окне. Градиентных шагов больше, но именно поэтому редкие слова получают достаточно обновлений и точные векторы!"],
+    terms:[["самообучение", "пары из окна сырого текста"], ["CBOW", "среднее соседей → центр"], ["Skip-gram", "центр → каждый сосед"]] },
+  { intro:"Как GloVe объединяет глобальную матрицу совстречаемости корпуса с векторной геометрией.",
+    key:"GloVe заранее строит глобальную матрицу совстречаемости X_ij по всему корпусу и приближает скалярное произведение w_i^T w̃_j к ln X_ij со сглаживающим весом f(X_ij).",
+    keySay:"Главное. Глов собирает глобальную матрицу совместных встреч по всему корпусу сразу и приближает скалярное произведение векторов двух слов к логарифму их общей частоты.",
+    says:["Ворд-ту-век учится локально: видит одно маленькое окно за шаг и многократно пересчитывает одни и те же частые пары. Авторы модели глов предложили сначала за один проход собрать глобальную матрицу совстречаемости по всему корпусу.",
+          "В клетке матрицы записано, сколько раз второе слово встретилось в окне рядом с первым. Глов подбирает плотные векторы так, чтобы их скалярное произведение плюс сдвиги приближало натуральный логарифм этой частоты.",
+          "Чтобы случайные единичные встречи не шумели, а сверхчастые пары служебных слов не перетягивали на себя всю функцию потерь, квадрат ошибки умножают на весовую функцию с потолком единица. Так глобальная статистика даёт чёткую геометрию!"],
+    terms:[["матрица X_ij", "число совместных встреч в окнах"], ["wᵢᵀw̃ⱼ ≈ ln Xᵢⱼ", "скалярное произведение → лог частоты"], ["вес f(X_ij)", "ограничение вклада сверхчастых пар"]] },
+  { intro:"Почему Word2Vec и GloVe слепы к новым словоформам и как FastText собирает вектор из подслов.",
+    key:"В Word2Vec и GloVe слова вне словаря (редкие падежи, опечатки) падают в <UNK>; FastText режет <слово> на буквенные n-граммы и складывает их векторы, сохраняя близость к корню.",
+    keySay:"Главное. Ворд-ту-век и глов сваливают незнакомые формы и опечатки в токен анк, а фаст-текст складывает вектор из буквенных эн-грамм и узнаёт корень даже в новом слове.",
+    says:["У ворд-ту-век и глов есть болезненная слабость: каждое слово хранится как цельный номер в фиксированном словаре. Если на входе пришла редкая форма нейросетями, множественное число прайзес или опечатка без гласной, слово падает в общий токен анк.",
+          "Модель фаст-текст смотрит внутрь слова. Сначала к токену добавляют угловые скобки начала и конца, а затем режут его на все буквенные эн-граммы длины от трёх до шести символов и заводят отдельный вектор под каждый такой кусочек.",
+          "Итоговый вектор слова равен сумме или среднему векторов его подслов. Поэтому даже незнакомая форма или опечатка делит большинство эн-грамм с исходным корнем и автоматически встаёт рядом с ним — это особенно важно для богатой русской морфологии!"],
+    terms:[["OOV / <UNK>", "слово вне словаря обучения"], ["буквенные n-граммы", "<pr, pri, riz, ize, ze>"], ["морфология", "близость падежей и опечаток к корню"]] },
+  { intro:"Две главные слепые зоны статических эмбеддингов и зачем дальше нужны контекстные модели.",
+    key:"Статическая таблица даёт слову ровно один вектор (смешивая все значения омонима \"ключ\"), а mean pooling по предложению теряет порядок слов и размывает редкие маркеры.",
+    keySay:"Главное. У статических ворд эмбеддингс одно слово навсегда привязано к одному вектору, а усреднение фразы теряет порядок слов — поэтому дальше нам понадобятся последовательные и контекстные модели.",
+    says:["Подведём честную черту под возможностями статических ворд эмбеддингс. Первая слепая зона — многозначность. У слова ключ в таблице хранится ровно один застывший вектор: дверной замок, лесной родник и гаечный ключ притягивают его в размытую среднюю точку.",
+          "Вторая проблема возникает, когда нужен вектор целого предложения. Самый частый приём — мин пулинг, простое среднее векторов всех слов. Но сумма не зависит от порядка: фразы пёс укусил кота и кот укусил пса сливаются, а ключевое слово тонет в фоне.",
+          "Чтобы вектор слова динамически менялся от конкретного предложения и учитывал порядок токенов, статической таблицы уже недостаточно. Поэтому в следующих уроках мы перейдём к последовательным сетям и контекстным моделям!"],
+    terms:[["полисемия", "несколько смыслов одного слова"], ["mean pooling", "усреднение векторов токенов текста"], ["контекстный вектор", "зависит от соседей в конкретной фразе"]] }
+];
+
+const NLP3_CHEAT = `<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">cosine_sim</span>(a, b):
+    <span class="kw">return</span> <span class="fn">float</span>(np.<span class="fn">dot</span>(a, b) / (np.linalg.<span class="fn">norm</span>(a) * np.linalg.<span class="fn">norm</span>(b)))
+
+<span class="c"># Векторная аналогия в плотном пространстве R^d</span>
+target = emb[<span class="c">'king'</span>] - emb[<span class="c">'man'</span>] + emb[<span class="c">'woman'</span>]  <span class="c"># -> близко к emb['queen']</span>
+
+<span class="c"># FastText: сборка вектора OOV-слова из буквенных триграмм &lt;слово&gt;</span>
+<span class="kw">def</span> <span class="fn">char_ngrams</span>(word, n=3):
+    s = <span class="c">f'&lt;{word}&gt;'</span>
+    <span class="kw">return</span> [s[i:i + n] <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(s) - n + 1)]
+
+<span class="kw">def</span> <span class="fn">fasttext_vec</span>(word, table, dim=100):
+    vecs = [table[g] <span class="kw">for</span> g <span class="kw">in</span> <span class="fn">char_ngrams</span>(word, 3) <span class="kw">if</span> g <span class="kw">in</span> table]
+    <span class="kw">return</span> np.<span class="fn">mean</span>(vecs, axis=0) <span class="kw">if</span> vecs <span class="kw">else</span> np.<span class="fn">zeros</span>(dim)`;
+
+applyMeta(NLP3_SCENES, NLP3_META);
+NLP_LESSONS.push({ short:"Word Embeddings", title:"Статические Word Embeddings",
+  intro:{ eyebrow:'Тема 03 · NLP', title:'От ортогональных слов к плотным векторам',
+          text:'Дистрибутивная гипотеза и косинусная близость вместо нулей TF-IDF, скользящее окно Word2Vec (CBOW и Skip-gram), глобальная матрица GloVe, буквенные n-граммы FastText против <UNK> и слепые зоны статики.',
+          meta:'5 сцен · около 3,5 минут в спокойном темпе' },
+  end:{ title:"Плотное пространство слов", text:"Word2Vec и GloVe переводят слова из похожих контекстов в близкие плотные векторы, а FastText спасает редкие формы и опечатки через буквенные n-граммы. Но один статический вектор смешивает омонимы и теряет порядок слов.",
+        rule:"Статика сближает синонимы и опечатки, но не разделяет смыслы в контексте." },
+  legend:[['#86A8F0', 'контекст · CBOW'], ['#F4A766', 'центр · подслова'], ['#3A9E4F', 'близость · FastText'], ['#D9534A', '<UNK> · слепая зона']],
+  cheat:NLP3_CHEAT,
+  scenes:NLP3_SCENES,
+  practice:[
+    { title:"Косинусная близость и векторная аналогия",
+      desc:"В словаре <code>emb</code> даны 6-мерные векторы слов. 1) Реализуй <code>cosine_sim(a, b)</code> (скалярное произведение, делённое на произведение L2-норм). 2) Найди ближайшее по <code>cosine_sim</code> слово к <code>'spam'</code> (исключая само <code>'spam'</code>) в переменную <code>nearest_to_spam</code>. 3) Вычисли вектор аналогии <code>target = emb['king'] - emb['man'] + emb['woman']</code> и найди самое близкое к <code>target</code> слово из <code>emb</code> (исключая <code>{'king', 'man', 'woman'}</code>) в переменную <code>analogy_word</code>.",
+      vars:["cosine_sim(a, b)", "nearest_to_spam", "target", "analogy_word"],
+      pkgs:["numpy"],
+      starter:`import numpy as np
+
+emb = {
+    'king': np.array([0.92, -0.78, 0.82, 0.02, 0.10, -0.05]),
+    'man': np.array([0.06, -0.82, 0.86, 0.01, 0.12, -0.02]),
+    'woman': np.array([0.08, 0.84, -0.80, 0.00, 0.11, -0.03]),
+    'queen': np.array([0.91, 0.85, -0.81, 0.03, 0.09, -0.04]),
+    'spam': np.array([-0.05, 0.02, 0.01, 0.94, -0.35, 0.82]),
+    'prize': np.array([-0.02, 0.04, 0.00, 0.91, -0.30, 0.79]),
+    'offer': np.array([0.01, 0.05, -0.02, 0.72, 0.10, 0.38]),
+    'meeting': np.array([0.04, 0.03, 0.05, -0.38, 0.93, -0.22]),
+    'office': np.array([0.05, 0.01, 0.07, -0.34, 0.90, -0.18]),
+}
+
+def cosine_sim(a, b):
+    # Верни косинусную близость векторов a и b: (a @ b) / (||a|| * ||b||)
+    return ...
+
+# 2. Самое близкое слово к 'spam' (кроме 'spam')
+nearest_to_spam = ...
+
+# 3. Вектор king - man + woman и ближайшее слово (кроме king, man, woman)
+target = ...
+analogy_word = ...
+
+print('nearest_to_spam:', nearest_to_spam)
+print('analogy_word:', analogy_word)`,
+      hint:"В <code>cosine_sim(a, b)</code> используй <code>float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))</code>. Для поиска ближайшего слова удобно перебрать кандидатов: <code>max((w for w in emb if w != 'spam'), key=lambda w: cosine_sim(emb['spam'], emb[w]))</code>, а для аналогии исключить множество <code>{'king', 'man', 'woman'}</code>.",
+      solution:`import numpy as np
+
+emb = {
+    'king': np.array([0.92, -0.78, 0.82, 0.02, 0.10, -0.05]),
+    'man': np.array([0.06, -0.82, 0.86, 0.01, 0.12, -0.02]),
+    'woman': np.array([0.08, 0.84, -0.80, 0.00, 0.11, -0.03]),
+    'queen': np.array([0.91, 0.85, -0.81, 0.03, 0.09, -0.04]),
+    'spam': np.array([-0.05, 0.02, 0.01, 0.94, -0.35, 0.82]),
+    'prize': np.array([-0.02, 0.04, 0.00, 0.91, -0.30, 0.79]),
+    'offer': np.array([0.01, 0.05, -0.02, 0.72, 0.10, 0.38]),
+    'meeting': np.array([0.04, 0.03, 0.05, -0.38, 0.93, -0.22]),
+    'office': np.array([0.05, 0.01, 0.07, -0.34, 0.90, -0.18]),
+}
+
+def cosine_sim(a, b):
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    return float(np.dot(a, b) / denom)
+
+spam_candidates = [w for w in emb if w != 'spam']
+nearest_to_spam = max(spam_candidates, key=lambda w: cosine_sim(emb['spam'], emb[w]))
+
+target = emb['king'] - emb['man'] + emb['woman']
+skip = {'king', 'man', 'woman'}
+analogy_candidates = [w for w in emb if w not in skip]
+analogy_word = max(analogy_candidates, key=lambda w: cosine_sim(target, emb[w]))
+
+print('nearest_to_spam:', nearest_to_spam)
+print('analogy_word:', analogy_word)`,
+      check:`import numpy as _np
+assert callable(globals().get('cosine_sim')), 'Объяви функцию cosine_sim(a, b).'
+_c_same = cosine_sim(_np.array([3.0, 4.0]), _np.array([6.0, 8.0]))
+assert isinstance(_c_same, (float, int, _np.floating)), 'Функция cosine_sim(a, b) должна возвращать число (float).'
+assert _np.isclose(float(_c_same), 1.0), f'На сонаправленных векторах [3, 4] и [6, 8] косинус должен быть 1.0 (не забывай делить на нормы!), получено: {_c_same}'
+_c_ort = cosine_sim(_np.array([1.0, 0.0]), _np.array([0.0, 5.0]))
+assert _np.isclose(float(_c_ort), 0.0), f'На ортогональных векторах косинус должен быть 0.0, получено: {_c_ort}'
+assert isinstance(globals().get('nearest_to_spam'), str), "Сохрани ближайшее к 'spam' слово (строку) в переменную nearest_to_spam."
+assert nearest_to_spam != 'spam', "Исключи само слово 'spam' при поиске ближайшего соседа."
+assert nearest_to_spam == 'prize', f"Неверный ближайший сосед 'spam': ожидалось 'prize', получено '{nearest_to_spam}'."
+_tgt_ref = emb['king'] - emb['man'] + emb['woman']
+assert isinstance(globals().get('target'), _np.ndarray) and target.shape == (6,), "Сохрани вектор emb['king'] - emb['man'] + emb['woman'] в переменную target."
+assert _np.allclose(target, _tgt_ref), "Проверь формулу аналогии: target = emb['king'] - emb['man'] + emb['woman']."
+assert isinstance(globals().get('analogy_word'), str), 'Сохрани найденное слово аналогии (строку) в переменную analogy_word.'
+assert analogy_word not in {'king', 'man', 'woman'}, 'При поиске аналогии исключи исходную тройку слов king, man и woman.'
+assert analogy_word == 'queen', f"Ожидалось слово аналогии 'queen', получено '{analogy_word}'." `,
+      okMsg:"Косинусная близость и векторная аналогия king − man + woman ≈ queen найдены точно!" },
+    { title:"Дистрибутивная гипотеза: матрица совстречаемости",
+      desc:"В мини-корпусе <code>corpus</code> слова <code>'great'</code> и <code>'excellent'</code> ни разу не стоят в одном предложении, но встречаются в одинаковых контекстах, а <code>'spam'</code> — в рекламных. 1) Заполни матрицу совместной встречаемости <code>cooc</code> формы <code>(V, V)</code> в окне радиуса <code>window = 1</code>: для каждой позиции <code>i</code> в предложении и каждого соседа <code>j</code> с <code>1 &lt;= |i - j| &lt;= window</code> прибавь <code>1.0</code> к <code>cooc[w_i, w_j]</code>. 2) Посчитай косинусное сходство строк <code>cooc</code> между <code>'great'</code> и <code>'excellent'</code> в <code>sim_synonyms</code> и между <code>'great'</code> и <code>'spam'</code> в <code>sim_unrelated</code>.",
+      vars:["cooc", "sim_synonyms", "sim_unrelated"],
+      pkgs:["numpy"],
+      starter:`import numpy as np
+
+corpus = [
+    'movie great plot',
+    'truly great acting',
+    'great plot today',
+    'watch great film',
+    'movie excellent plot',
+    'truly excellent acting',
+    'excellent plot today',
+    'watch excellent story',
+    'free spam call',
+    'free spam offer',
+]
+
+vocab = sorted({w for s in corpus for w in s.split()})
+word2id = {w: idx for idx, w in enumerate(vocab)}
+V = len(vocab)
+window = 1
+
+def row_cos(u, v):
+    denom = np.linalg.norm(u) * np.linalg.norm(v)
+    return float(np.dot(u, v) / denom) if denom > 0 else 0.0
+
+# 1. Заполни матрицу совстречаемости cooc (V, V) для соседей 1 <= |i - j| <= window
+cooc = np.zeros((V, V), dtype=float)
+
+# 2. Косинусное сходство строк 'great' и 'excellent', а также 'great' и 'spam'
+sim_synonyms = ...
+sim_unrelated = ...
+
+print('cooc[great, excellent]:', cooc[word2id['great'], word2id['excellent']])
+print('sim_synonyms:', sim_synonyms)
+print('sim_unrelated:', sim_unrelated)`,
+      hint:"Разбей каждое предложение <code>toks = s.split()</code>, пройди по индексам <code>i</code> и соседям <code>for j in range(max(0, i - window), min(len(toks), i + window + 1))</code>: если <code>i != j</code>, делай <code>cooc[word2id[toks[i]], word2id[toks[j]]] += 1.0</code>. Затем передай соответствующие строки <code>cooc[word2id[...]]</code> в <code>row_cos</code>.",
+      solution:`import numpy as np
+
+corpus = [
+    'movie great plot',
+    'truly great acting',
+    'great plot today',
+    'watch great film',
+    'movie excellent plot',
+    'truly excellent acting',
+    'excellent plot today',
+    'watch excellent story',
+    'free spam call',
+    'free spam offer',
+]
+
+vocab = sorted({w for s in corpus for w in s.split()})
+word2id = {w: idx for idx, w in enumerate(vocab)}
+V = len(vocab)
+window = 1
+
+def row_cos(u, v):
+    denom = np.linalg.norm(u) * np.linalg.norm(v)
+    return float(np.dot(u, v) / denom) if denom > 0 else 0.0
+
+cooc = np.zeros((V, V), dtype=float)
+for sent in corpus:
+    toks = sent.split()
+    for i, wi in enumerate(toks):
+        left = max(0, i - window)
+        right = min(len(toks), i + window + 1)
+        for j in range(left, right):
+            if i != j:
+                cooc[word2id[wi], word2id[toks[j]]] += 1.0
+
+id_great = word2id['great']
+id_exc = word2id['excellent']
+id_spam = word2id['spam']
+sim_synonyms = row_cos(cooc[id_great], cooc[id_exc])
+sim_unrelated = row_cos(cooc[id_great], cooc[id_spam])
+
+print('cooc[great, excellent]:', cooc[id_great, id_exc])
+print('sim_synonyms:', round(sim_synonyms, 4))
+print('sim_unrelated:', round(sim_unrelated, 4))`,
+      check:`import numpy as _np
+_ref = _np.zeros((V, V), dtype=float)
+for _s in corpus:
+    _t = _s.split()
+    for _i, _wi in enumerate(_t):
+        for _j in range(max(0, _i - 1), min(len(_t), _i + 2)):
+            if _i != _j:
+                _ref[word2id[_wi], word2id[_t[_j]]] += 1.0
+assert isinstance(globals().get('cooc'), _np.ndarray) and cooc.shape == (V, V), f'Матрица cooc должна быть массивом NumPy формы ({V}, {V}).'
+assert float(_np.sum(cooc)) > 0, 'Матрица cooc пустая — заполни счётчики соседей в окне window = 1.'
+assert _np.allclose(_np.diag(cooc), 0.0), 'На диагонали cooc должны быть нули: слово не считается соседом самому себе (проверяй i != j).'
+assert _np.allclose(cooc, cooc.T), 'В симметричном окне радиуса 1 матрица cooc должна учитывать соседей и слева, и справа (симметрично).'
+assert _np.allclose(cooc, _ref), 'Значения матрицы cooc не совпадают с подсчётом соседей при window = 1.'
+assert cooc[word2id['great'], word2id['excellent']] == 0.0, "Слова 'great' и 'excellent' ни разу не встречались рядом."
+assert isinstance(globals().get('sim_synonyms'), (float, int, _np.floating)), 'Посчитай косинусное сходство строк great и excellent в переменную sim_synonyms.'
+assert isinstance(globals().get('sim_unrelated'), (float, int, _np.floating)), 'Посчитай косинусное сходство строк great и spam в переменную sim_unrelated.'
+_exp_syn = float(_np.dot(_ref[word2id['great']], _ref[word2id['excellent']]) / (_np.linalg.norm(_ref[word2id['great']]) * _np.linalg.norm(_ref[word2id['excellent']])))
+assert _np.isclose(float(sim_synonyms), _exp_syn) and float(sim_synonyms) > 0.85, f'Ожидалось sim_synonyms ≈ {_exp_syn:.4f} (> 0.85), получено: {sim_synonyms}'
+assert _np.isclose(float(sim_unrelated), 0.0), f"У 'great' и 'spam' нет общих контекстов (ожидалось 0.0), получено: {sim_unrelated}" `,
+      okMsg:"Дистрибутивная гипотеза в действии: даже без совместных встреч синонимы получили cos ≈ 0,89!" },
+    { title:"FastText: вектор незнакомого слова из буквенных триграмм",
+      desc:"Дана таблица векторов буквенных триграмм <code>ngram_vecs</code> размерности <code>4</code> и эталонные векторы слов <code>prize_vec</code> и <code>meeting_vec</code>. 1) Реализуй <code>char_ngrams(word, n=3)</code>: оберни слово в угловые скобки <code>f'&lt;{word}&gt;'</code> и верни список всех подстрок длины <code>n</code> (например, <code>'prize' -&gt; ['&lt;pr', 'pri', 'riz', 'ize', 'ze&gt;']</code>). 2) Реализуй <code>fasttext_vec(word, table, dim=4)</code>: верни среднее векторов тех триграмм из <code>char_ngrams(word, 3)</code>, которые есть в <code>table</code> (или <code>np.zeros(dim)</code>, если совпадений нет). 3) Вычисли вектор OOV-формы <code>oov_vec = fasttext_vec('prizes', ngram_vecs)</code> и её косинусные близости <code>sim_prize</code> и <code>sim_meeting</code>.",
+      vars:["char_ngrams(word, n=3)", "fasttext_vec(word, table, dim=4)", "oov_vec", "sim_prize", "sim_meeting"],
+      pkgs:["numpy"],
+      starter:`import numpy as np
+
+ngram_vecs = {
+    '<pr': np.array([0.88, 0.76, -0.20, 0.12]),
+    'pri': np.array([0.92, 0.81, -0.25, 0.15]),
+    'riz': np.array([0.85, 0.79, -0.18, 0.10]),
+    'ize': np.array([0.80, 0.74, -0.22, 0.08]),
+    'ze>': np.array([0.78, 0.70, -0.15, 0.09]),
+    'es>': np.array([0.10, -0.05, 0.30, 0.18]),
+    '<me': np.array([-0.30, -0.25, 0.91, 0.84]),
+    'mee': np.array([-0.35, -0.28, 0.94, 0.87]),
+    'eet': np.array([-0.28, -0.22, 0.89, 0.82]),
+    'eti': np.array([-0.25, -0.20, 0.86, 0.80]),
+    'tin': np.array([-0.22, -0.18, 0.84, 0.79]),
+    'ing': np.array([-0.18, -0.15, 0.80, 0.76]),
+    'ng>': np.array([-0.20, -0.16, 0.82, 0.77]),
+}
+prize_vec = np.array([0.846, 0.760, -0.200, 0.108])
+meeting_vec = np.array([-0.254, -0.206, 0.866, 0.807])
+
+def cos_sim(a, b):
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    return float(np.dot(a, b) / denom) if denom > 0 else 0.0
+
+def char_ngrams(word, n=3):
+    # Оберни слово в f'<{word}>' и верни список всех подстрок длины n
+    return ...
+
+def fasttext_vec(word, table, dim=4):
+    # Среднее векторов известных триграмм слова (или np.zeros(dim))
+    return ...
+
+# 3. Вектор OOV-слова 'prizes' и его близость к 'prize' и 'meeting'
+oov_vec = ...
+sim_prize = ...
+sim_meeting = ...
+
+print('ngrams:', char_ngrams('prize', 3))
+print('sim_prize:', sim_prize, 'sim_meeting:', sim_meeting)`,
+      hint:"Пусть <code>padded = f'&lt;{word}&gt;'</code>, тогда список подстрок: <code>[padded[i:i + n] for i in range(len(padded) - n + 1)]</code>. В <code>fasttext_vec</code> собери <code>vecs = [table[g] for g in char_ngrams(word, 3) if g in table]</code> и верни <code>np.mean(vecs, axis=0) if vecs else np.zeros(dim)</code>.",
+      solution:`import numpy as np
+
+ngram_vecs = {
+    '<pr': np.array([0.88, 0.76, -0.20, 0.12]),
+    'pri': np.array([0.92, 0.81, -0.25, 0.15]),
+    'riz': np.array([0.85, 0.79, -0.18, 0.10]),
+    'ize': np.array([0.80, 0.74, -0.22, 0.08]),
+    'ze>': np.array([0.78, 0.70, -0.15, 0.09]),
+    'es>': np.array([0.10, -0.05, 0.30, 0.18]),
+    '<me': np.array([-0.30, -0.25, 0.91, 0.84]),
+    'mee': np.array([-0.35, -0.28, 0.94, 0.87]),
+    'eet': np.array([-0.28, -0.22, 0.89, 0.82]),
+    'eti': np.array([-0.25, -0.20, 0.86, 0.80]),
+    'tin': np.array([-0.22, -0.18, 0.84, 0.79]),
+    'ing': np.array([-0.18, -0.15, 0.80, 0.76]),
+    'ng>': np.array([-0.20, -0.16, 0.82, 0.77]),
+}
+prize_vec = np.array([0.846, 0.760, -0.200, 0.108])
+meeting_vec = np.array([-0.254, -0.206, 0.866, 0.807])
+
+def cos_sim(a, b):
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    return float(np.dot(a, b) / denom) if denom > 0 else 0.0
+
+def char_ngrams(word, n=3):
+    padded = f'<{word}>'
+    return [padded[i:i + n] for i in range(len(padded) - n + 1)]
+
+def fasttext_vec(word, table, dim=4):
+    vecs = [table[g] for g in char_ngrams(word, 3) if g in table]
+    if not vecs:
+        return np.zeros(dim)
+    return np.mean(vecs, axis=0)
+
+oov_vec = fasttext_vec('prizes', ngram_vecs)
+sim_prize = cos_sim(oov_vec, prize_vec)
+sim_meeting = cos_sim(oov_vec, meeting_vec)
+
+print('ngrams:', char_ngrams('prize', 3))
+print('sim_prize:', round(sim_prize, 4), 'sim_meeting:', round(sim_meeting, 4))`,
+      check:`import numpy as _np
+assert callable(globals().get('char_ngrams')), 'Объяви функцию char_ngrams(word, n=3).'
+_ng = char_ngrams('prize', 3)
+assert _ng == ['<pr', 'pri', 'riz', 'ize', 'ze>'], f"Для 'prize' при n=3 ожидалось ['<pr', 'pri', 'riz', 'ize', 'ze>'] (не забудь скобки <...>), получено: {_ng}"
+assert char_ngrams('go', 4) == ['<go>'], f"Проверь работу параметра n в char_ngrams('go', 4): ожидалось ['<go>'], получено {char_ngrams('go', 4)}"
+assert callable(globals().get('fasttext_vec')), 'Объяви функцию fasttext_vec(word, table, dim=4).'
+_z = fasttext_vec('???', ngram_vecs, dim=4)
+assert isinstance(_z, _np.ndarray) and _z.shape == (4,) and _np.allclose(_z, 0.0), 'Если ни одна триграмма слова не найдена в table, fasttext_vec должна возвращать np.zeros(dim).'
+_ref_oov = _np.mean([ngram_vecs[g] for g in ['<pr', 'pri', 'riz', 'ize', 'es>']], axis=0)
+assert isinstance(globals().get('oov_vec'), _np.ndarray) and oov_vec.shape == (4,), "Сохрани вектор fasttext_vec('prizes', ngram_vecs) в переменную oov_vec."
+assert _np.allclose(oov_vec, _ref_oov), f"Неверный вектор oov_vec для 'prizes': ожидалось среднее 5 найденных триграмм {_ref_oov}, получено {oov_vec}."
+assert isinstance(globals().get('sim_prize'), (float, int, _np.floating)) and isinstance(globals().get('sim_meeting'), (float, int, _np.floating)), 'Вычисли косинусные близости sim_prize и sim_meeting через cos_sim.'
+assert _np.isclose(float(sim_prize), cos_sim(_ref_oov, prize_vec)), 'sim_prize должна равняться cos_sim(oov_vec, prize_vec).'
+assert _np.isclose(float(sim_meeting), cos_sim(_ref_oov, meeting_vec)), 'sim_meeting должна равняться cos_sim(oov_vec, meeting_vec).'
+assert float(sim_prize) > 0.95 and float(sim_prize) > float(sim_meeting), 'Вектор OOV-слова prizes должен быть гораздо ближе к prize, чем к meeting!'`,
+      okMsg:"Вектор незнакомой словоформы собран из буквенных триграмм и оказался рядом с корнем prize!" }
+  ] });
+
 const NLP_UPCOMING = [
-  [3, 'Статические Word Embeddings'],
   [4, 'Последовательные модели и Seq2Seq'],
   [5, 'Токенизация и Transformer'],
   [6, 'Классификация с Transformers'],
