@@ -22226,7 +22226,7 @@ const NLP_UPCOMING = [];
 
 /* BEGIN_AI_MODULE */
 /* =========================================================================
-   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search)
+   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems)
    ========================================================================= */
 function aiIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 5 : 2, SX = wd ? 1.90 : 2.86;
@@ -23619,8 +23619,348 @@ AI_LESSONS.push({ short:'Embeddings и поиск', title:'Embeddings и Vector 
   cheat:AI3_CHEAT,
   scenes:AI3_SCENES });
 
+const AI4_SCENES = [
+{ title:'Контур RAG и сбои', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'RAG не меняет веса LLM: офлайн-контур строит индекс знаний, а онлайн подаёт найденные факты прямо в окно запроса.', code:'ctx = retrieve(q); ans = llm(q, ctx)' },
+    { t:6.4, text:'Онлайн-путь идёт в три шага Retrieve → Augment → Generate, опираясь на готовый узел гибридного поиска и реранкинга.', code:'q -> Retrieve -> Augment -> Generate', hold:3.8 },
+    { t:12.6, text:'Неверный ответ — не всегда вина LLM: сбой рождается в парсинге, нарезке чанков, поиске, сборке окна или генерации!', code:'# 5 узлов отказа: от парсинга до LLM' }],
+  hud:t => t < 6.4 ? [['архитектура', 'веса LLM заморожены']] : t < 12.6 ? [['онлайн-путь', 'Retrieve → Augment → LLM', 'i']] : [['диагностика', '5 точек отказа RAG', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Два контура RAG: офлайн-индексация и онлайн-ответ (веса LLM не меняются)' : 'Два контура RAG (веса LLM неизменны)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Офлайн: Indexing базы знаний' : 'Офлайн: Indexing', p0, { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Документы → чанки → индекс' : 'Доки → чанки → индекс', p0 * seg(t, .6, 1.2), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Обновление фактов без обучения ✓' : 'Свежие факты без GPU ✓', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Онлайн: Запрос к готовой LLM' : 'Онлайн: ответ LLM', p0 * seg(t, .4, 1.0), { size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Веса модели заморожены' : 'Веса LLM заморожены', p0 * seg(t, .8, 1.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Факты подаются прямо в окно ✓' : 'Факты подаются в окно ✓', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'RAG обновляет знания через индекс и контекст, не трогая веса модели' : 'знания обновляются в индексе без переобучения', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Онлайн-цепочка RAG: узел поиска → сборка контекста → ответ LLM' : 'Онлайн: Retrieve → Augment → Generate', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [['1 · Retrieve', wd ? 'узел поиска top-K' : 'поиск top-K', 0xBFD3F7, 6.5], ['2 · Augment', wd ? 'окно + [chunk_id]' : 'окно + [id]', 0xFBD9B5, 7.0], ['3 · Generate', wd ? 'ответ по фактам' : 'ответ LLM', 0xC9EBD5, 7.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.56, z:0, w:cw, h:.86, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.76, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.36, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.56, .06], b:[xs[i] - cw / 2 - .06, 2.56, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'гибридный поиск и реранкинг выступают готовым узлом Retrieve ✓' : 'готовый узел поиска подаёт чистый top-K в окно ✓', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Пять точек отказа RAG: ошибка рождается задолго до генератора!' : 'Пять точек отказа в конвейере RAG', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = [-2.85 * s, 0, 2.85 * s], tw = (wd ? 2.40 : 2.16) * s, yT = 2.92, yB = 1.92;
+      [[wd ? '1 · Грязный парсинг' : '1 · Парсинг ✗', 0xFAD4D0, 12.7], [wd ? '2 · Плохой chunking' : '2 · Chunking ✗', 0xFBD9B5, 13.0], [wd ? '3 · Промах поиска' : '3 · Поиск ✗', 0xFBD9B5, 13.3]].forEach(([lb, col, t0], i) => {
+        const kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xs[i], yT, tw, lb, kp, { size:11, fill:col, h:.50 });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#B4573A', alpha:kp });
+      });
+      const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.12 : 2.68) * s, k4 = p2 * seg(t, 13.6, 14.2), k5 = p2 * seg(t, 13.9, 14.5);
+      if (k4 > .01){
+        D.line({ a:[xs[2], yT - .27, .05], b:[xs[2], 2.42, .05], color:'#B4573A', width:.025, alpha:k4 });
+        D.line({ a:[xs[2], 2.42, .05], b:[xL, 2.42, .05], color:'#B4573A', width:.025, alpha:k4 });
+        D.arrow({ a:[xL, 2.42, .05], b:[xL, yB + .29, .05], color:'#B4573A', alpha:k4 });
+        dl8Tag(D, xL, yB, bw, wd ? '4 · Шумная сборка окна' : '4 · Шум в окне ✗', k4, { size:11, fill:0xFBD9B5, h:.50 });
+      }
+      if (k5 > .01){
+        D.arrow({ a:[xL + bw / 2 + .06, yB, .06], b:[xR - bw / 2 - .06, yB, .06], color:'#B4573A', alpha:k5 });
+        dl8Tag(D, xR, yB, bw, wd ? '5 · Галлюцинация модели' : '5 · Выдумка LLM ✗', k5, { size:11, fill:0xFAD4D0, h:.50 });
+      }
+      mtChip(D, 0, 1.20, wd ? 'сбой на любом из 4 ранних шагов ломает ответ даже идеальной LLM!' : 'поломка до генератора обнуляет качество ответа!', p2 * seg(t, 14.3, 14.9), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+  } },
+
+{ title:'Indexing и Chunking', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Офлайн-пайплайн ведёт документ через пять шагов: загрузка, очистка мусора, разбиение с overlap, metadata и запись.', code:'load -> clean -> chunk -> meta -> idx' },
+    { t:6.4, text:'Универсального размера чанка нет: слишком мелкий рвёт условие фразы, а слишком крупный размывает вектор и шлёт шум.', code:'# 60 tok: обрыв | 1800 tok: шум окна', hold:3.8 },
+    { t:12.6, text:'Нахлёст overlap 10–15% спасает мысль на стыке кусков, а заголовок раздела в metadata удерживает контекст документа!', code:'chunk(size=400, overlap=60, section)' }],
+  hud:t => t < 6.4 ? [['Indexing', '5 шагов до индекса']] : t < 12.6 ? [['размер chunk', 'мелкий ✗ · крупный ✗', 'i']] : [['стыки и смысл', 'overlap + section ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Офлайн Indexing Pipeline: 5 шагов подготовки документа' : 'Путь документа в индекс (5 шагов)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.85 * s, 0, 2.85 * s], tw = (wd ? 2.40 : 2.16) * s, yT = 2.92, yB = 1.92;
+      [[wd ? '1 · Загрузка сырья' : '1 · Загрузка', 0xE9ECF2, .3], [wd ? '2 · Очистка мусора' : '2 · Очистка', 0xBFD3F7, .7], [wd ? '3 · Chunk + overlap' : '3 · Chunking', 0xDCCDF5, 1.1]].forEach(([lb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xs[i], yT, tw, lb, kp, { size:11, fill:col, h:.50 });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+      });
+      const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.12 : 2.68) * s, k4 = p0 * seg(t, 1.5, 2.1), k5 = p0 * seg(t, 1.9, 2.5);
+      if (k4 > .01){
+        D.line({ a:[xs[2], yT - .27, .05], b:[xs[2], 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+        D.line({ a:[xs[2], 2.42, .05], b:[xL, 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+        D.arrow({ a:[xL, 2.42, .05], b:[xL, yB + .29, .05], color:'#7D869B', alpha:k4 });
+        dl8Tag(D, xL, yB, bw, wd ? '4 · Обогащение metadata' : '4 · + Metadata', k4, { size:11, fill:0xFBD9B5, h:.50 });
+      }
+      if (k5 > .01){
+        D.arrow({ a:[xL + bw / 2 + .06, yB, .06], b:[xR - bw / 2 - .06, yB, .06], color:'#3A9E4F', alpha:k5 });
+        dl8Tag(D, xR, yB, bw, wd ? '5 · Запись в индекс БД ✓' : '5 · В индекс БД ✓', k5, { size:11, fill:0xC9EBD5, h:.50 });
+      }
+      mtChip(D, 0, 1.20, wd ? 'битые таблицы, колонтитулы и HTML-мусор очищают до нарезки чанков' : 'колонтитулы и HTML-мусор чистят до нарезки', p0 * seg(t, 2.2, 2.8), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Компромисс размера Chunk: обрыв условия против размытия вектора' : 'Компромисс размера Chunk', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Слишком мелкий (< 80 ток.)' : 'Мелкий (< 80 ток.)', p1, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Обрывает условие и числа ✗' : 'Обрывает условие ✗', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Фраза без важной оговорки' : 'Потеря оговорки фразы', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Слишком крупный (> 1500 ток.)' : 'Крупный (> 1500 ток.)', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Размывает вектор смысла ✗' : 'Размывает эмбеддинг ✗', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Забивает окно генератора шумом' : 'Лишний шум в окне LLM', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xE9ECF2, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'рабочий ориентир для статей — 300..600 токенов с проверкой по Recall@K' : 'рабочий старт: 300..600 токенов по метрикам', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Защита стыков и контекста: нахлёст Overlap + заголовок в Metadata' : 'Overlap 10–15% + заголовок в Metadata', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const c1x = wd ? -1.55 : -1.28, c2x = wd ? 1.15 : .96, cw = wd ? 4.10 : 3.44;
+      const ovL = c2x - cw / 2, ovR = c1x + cw / 2;
+      dl8Tag(D, c1x, 2.98, cw, wd ? 'chunk_01 (400 ток.) · …условия →' : 'chunk_01 · …условия →', p2, { size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, wd ? 2.15 : 1.82, 2.98, wd ? 2.10 : 1.76, wd ? 'overlap 15% ✓' : 'overlap ✓', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, c2x, 2.42, cw, wd ? '← условия… · chunk_02 (400 ток.)' : '← условия… · chunk_02', p2 * seg(t, 12.9, 13.5), { size:11, fill:0xDCCDF5, h:.42 });
+      const kov = p2 * seg(t, 13.1, 13.7);
+      D.line({ a:[ovL, 3.22, .08], b:[ovL, 2.18, .08], color:'#3A9E4F', width:.022, dash:true, alpha:kov });
+      D.line({ a:[ovR, 3.22, .08], b:[ovR, 2.18, .08], color:'#3A9E4F', width:.022, dash:true, alpha:kov });
+      dl8Tag(D, 0, 1.84, wd ? 6.10 : 5.18, wd ? 'metadata: {"doc":"sla.md", "section":"Тариф Pro · Возвраты"}' : 'meta: {"section":"Тариф Pro"}', p2 * seg(t, 13.4, 14.0), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.18, wd ? 'overlap не рвёт фразу на границе, а section объясняет, о чём фрагмент ✓' : 'overlap спасает стык, section держит контекст ✓', p2 * seg(t, 13.8, 14.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Rewrite и Routing', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Живой вопрос клиента часто рваный или зависит от чата: Query Rewriting превращает «а для про?» в полный запрос.', code:'q_full = rewrite_query(chat_tail, q)' },
+    { t:6.4, text:'Составной вопрос бьют через Decomposition на подзапросы, а Routing направляет поиск в нужный источник: Docs или SQL.', code:'route = router(q)  # docs | sql | api', hold:3.8 },
+    { t:12.6, text:'Но каждый LLM-шаг до поиска добавляет +300..700 мс, цену и риск искажения — оставляй его только при росте Recall@K!', code:'# оставляем шаг только при Recall@K ↑' }],
+  hud:t => t < 6.4 ? [['Query Rewrite', 'реплика чата → полный запрос']] : t < 12.6 ? [['ветвление', 'Decomposition и Routing', 'i']] : [['цена vs польза', '+мс и $ только за Recall@K ↑', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Query Rewriting: превращение неполной реплики в поисковый запрос' : 'Query Rewriting перед поиском', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const lw = wd ? 5.95 : 5.18;
+      dl8Tag(D, 0, 3.00, lw, wd ? '1 · Сырая реплика: «а какой там срок возврата у него?» ✗' : '1 · Вход: «а какой срок у него?» ✗', p0, { size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 2.44, lw, wd ? '2 · Хвост диалога: клиент спрашивал про тариф Enterprise v2' : '2 · Хвост чата: тариф Enterprise v2', p0 * seg(t, .7, 1.3), { size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 1.88, lw, wd ? '3 · Чистый запрос: «срок возврата средств по Enterprise v2» ✓' : '3 · «срок возврата Enterprise v2» ✓', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.20, wd ? 'индекс базы не видит историю чата — ему нужен самодостаточный вопрос' : 'индекс не видит чат — запрос делают полным', p0 * seg(t, 1.7, 2.3), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Составные вопросы и выбор источника: Decomposition + Routing' : 'Decomposition и Routing источников', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Multi-Query / Decomposition' : 'Decomposition запроса', p1, { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? '«Сравни лимиты Free и Pro»' : '«Сравни Free и Pro»', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Подзапросы q1 + q2 → слияние ✓' : 'q1(Free) + q2(Pro) ✓', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Routing между источниками' : 'Routing источников', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Правила тарифа → индекс Docs' : 'Правила → база Docs', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Статус заказа #42 → SQL / API ✓' : 'Заказ #42 → SQL / API ✓', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'один векторный запрос не сравнит два тарифа и не достанет живой заказ' : 'составной вопрос делят, живые заказы шлют в БД', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const A = mAx(wd ? -3.80 : -3.32, 1.54, wd ? 3.18 : 2.52, 1.76, [.4, 3.6], [0, 920]);
+      mFrame(D, A, { a:p2, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => (wd ? ['Прямой', '+Rewrite', '+Multi-Q'] : ['Прям.', '+Rew.', '+Multi'])[i], yt:[0, 400, 800], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:wd ? 'Задержка до поиска (мс)' : 'Latency до LLM', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [[1, 45, 2, '45мс'], [2, 390, 0, '390мс'], [3, 780, 1, '780мс']].forEach(([x, v, c, lb], i) => {
+        const kb = p2 * seg(t, 12.7 + i * .25, 13.3 + i * .25); if (kb < .01) return;
+        mBar(D, A, x, v, { k:kb, w:.52, c });
+        D.text({ x:A.X(x), y:A.Y(v * kb) + .15, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:kb });
+      });
+      const RX = wd ? 1.96 : 1.70, rw = wd ? 3.38 : 2.74;
+      D.text({ x:RX, y:3.54, z:.1, text:wd ? 'Цена LLM-шага до поиска' : 'Цена до поиска', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, RX, 2.94, rw, wd ? '+350..700 мс и ×2 расход $' : 'Latency и цена ×2 ↑', p2 * seg(t, 12.9, 13.5), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, RX, 2.28, rw, wd ? 'Риск исказить редкий код ✗' : 'Риск исказить код ✗', p2 * seg(t, 13.3, 13.9), { size:11, fill:0xFAD4D0, h:.43 });
+      mtChip(D, RX, 1.56, wd ? 'оставляй при росте Recall@K ✓' : 'только за Recall@K ↑ ✓', p2 * seg(t, 13.7, 14.3), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Grounding и Citations', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Grounding запирает ответ на найденных фактах: каждый чанк в промпте помечают ID, а домыслы из памяти весов запрещают.', code:'[c_14] Срок возврата Pro — 30 дней.' },
+    { t:6.4, text:'Если в переданных чанках ответа нет, честный отказ abstain=True в сто раз надёжнее правдоподобной выдумки модели!', code:'GroundedAnswer(abstain=True, ...)', hold:3.8 },
+    { t:12.6, text:'Модель способна выдумать даже номер ссылки — код обязан сверить, что все citations входят в реально выданные chunk_id!', code:'assert set(ans.cites) <= retrieved_ids' }],
+  hud:t => t < 6.4 ? [['Grounding', 'ответ строго по [chunk_id]']] : t < 12.6 ? [['нет в чанках', 'abstain = True (отказ)', 'i']] : [['проверка кодом', 'citations ⊆ retrieved_ids ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Grounding: размеченный контекст с [chunk_id] вместо памяти весов' : 'Grounding: ответ строго по [chunk_id]', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xR = wd ? -2.76 : -2.54, wR = wd ? 1.98 : 1.90, xB = wd ? 1.04 : .96, wB = wd ? 5.16 : 4.70;
+      const ROWS = [
+        [wd ? 'system-правило' : 'system', wd ? 'Отвечай ТОЛЬКО по <context>, без догадок' : 'Ответ строго по <context>', 0xBFD3F7, .3, false],
+        ['[c_14] sla.md', wd ? '«Возврат по тарифу Pro доступен 30 дней»' : '«Возврат тарифа Pro — 30 дней»', 0xC9EBD5, .8, true],
+        ['[c_29] faq.md', wd ? '«Заявка подаётся в меню Billing → Refund»' : '«Заявка в меню Billing → Refund»', 0xDCCDF5, 1.3, true]
+      ];
+      ROWS.forEach(([rl, txt, col, t0, mn], i) => {
+        const y = 3.02 - i * .56, kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xR, y, wR, rl, kp, { mono:mn, size:11, fill:col, h:.43 });
+        dl8Tag(D, xB, y, wB, txt, kp, { mono:false, size:11, fill:0xFFFFFF, h:.43 });
+      });
+      mtChip(D, 0, 1.20, wd ? 'явные метки [c_14] связывают каждый тезис ответа с источником' : 'каждый фрагмент в окне несёт свой [chunk_id]', p0 * seg(t, 1.8, 2.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Честный отказ (Abstain): когда в контексте нет подтверждения' : 'Факт в окне против честного отказа', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Факт найден в <context> ✓' : 'Факт есть в окне ✓', p1, { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, 'abstain = False', p1 * seg(t, 6.8, 7.4), { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? "Ответ + citations=['c_14']" : "Ответ + cites=['c_14']", p1 * seg(t, 7.2, 7.8), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Факта НЕТ в <context>' : 'Факта НЕТ в окне', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'abstain = True  (честный отказ)' : 'abstain = True (отказ)', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? '«Нет данных в базе» · cites=[]' : '«Нет в базе» · cites=[]', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xE9ECF2, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'явный флаг abstain=True в схеме Pydantic защищает продукт от выдумок ✓' : 'флаг abstain=True блокирует домыслы модели ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Верификация Citations в коде: отсев выдуманных ссылок' : 'Проверка citations ⊆ retrieved_ids', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const lw = wd ? 5.95 : 5.18;
+      dl8Tag(D, 0, 3.00, lw, wd ? "1 · Выдано поиском: retrieved_ids = {'c_14', 'c_29'}" : "1 · Выдано: {'c_14', 'c_29'}", p2, { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 2.44, lw, wd ? "2 · Выдумка модели: citations = ['c_14', 'c_99'] ✗" : "2 · Ответ LLM: ['c_14', 'c_99'] ✗", p2 * seg(t, 13.0, 13.6), { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 1.88, lw, wd ? '3 · Код Python: set(citations) <= retrieved_ids → стоп ✓' : '3 · set(cites) <= retrieved → стоп ✓', p2 * seg(t, 13.4, 14.0), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.20, wd ? 'ссылка валидна только если её chunk_id реально передавался в окно ✓' : 'принимаем только реальные chunk_id из выдачи ✓', p2 * seg(t, 13.8, 14.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Раздельная оценка RAG', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Оценивать RAG одной общей цифрой слепо: метрики строго делят на качество поиска Retrieval и качество ответа Generation.', code:'eval_search(ds); eval_answer(ds)' },
+    { t:6.4, text:'Поиск меряют по Recall@K и MRR, а генерацию — по опоре на контекст Faithfulness, точности ответа и валидности ссылок.', code:'# Recall@K, MRR | Faithfulness, Cites', hold:3.8 },
+    { t:12.6, text:'Диагностическая матрица экономит недели: при Recall@K = 0 бессмысленно править промпт — сначала чинят чанки и индекс!', code:'if recall == 0: fix_chunks_and_index()' }],
+  hud:t => t < 6.4 ? [['два слоя Evals', 'Retrieval ≠ Generation']] : t < 12.6 ? [['метрики слоёв', 'Recall@K · Faithfulness', 'i']] : [['диагностика', 'Recall = 0 → чини индекс!', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Почему одна сквозная оценка не говорит инженеру, что чинить' : 'Два независимых слоя оценки RAG', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? '1 · Слой Retrieval (поиск)' : '1 · Слой Retrieval', p0, { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Парсинг · Чанки · Индекс · Rerank' : 'Чанки · Индекс · Rerank', p0 * seg(t, .6, 1.2), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Дошёл ли нужный факт в top-K?' : 'Попал ли факт в top-K?', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? '2 · Слой Generation (ответ)' : '2 · Слой Generation', p0 * seg(t, .4, 1.0), { size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Промпт · Схема Pydantic · LLM' : 'Промпт · Схема · LLM', p0 * seg(t, .8, 1.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Точен ли ответ строго по окну?' : 'Верен ли ответ по окну?', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xDCCDF5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'один плохой ответ может быть промахом индекса или выдумкой генератора' : 'без разделения неясно: виноват поиск или LLM', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Приборная панель RAG: метрики поиска против метрик ответа' : 'Метрики поиска и метрики ответа', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Поиск: Recall@K и MRR' : 'Поиск: Recall@K · MRR', p1, { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Полнота и ранг верного чанка' : 'Ранг и полнота чанков', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Precision@K — доля пользы в окне' : 'Precision@K — чистота', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Ответ: Faithfulness (без выдумок)' : 'Ответ: Faithfulness', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Correctness — сверка с эталоном' : 'Correctness к эталону', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Valid Citations % — сверка кодом' : 'Valid Citations % кодом', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'Faithfulness проверяет опору на чанки, Correctness — полноту ответа ✓' : 'Faithfulness — опора на окно, Correctness — полнота ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      const x0 = wd ? -2.62 : -2.08, w0 = wd ? 2.52 : 2.02, x1 = wd ? .12 : -.02, w1 = wd ? 2.54 : 1.90, x2 = wd ? 2.82 : 2.06, w2 = wd ? 2.28 : 1.96;
+      D.text({ x:x0, y:3.54, z:.1, text:wd ? 'Сигнал метрик' : 'Метрики', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x1, y:3.54, z:.1, text:wd ? 'Где поломка' : 'Причина', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x2, y:3.54, z:.1, text:wd ? 'Что чинить' : 'Действие', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const ROWS = [
+        [wd ? 'Recall@K = 0' : 'Recall = 0', wd ? 'Факт не найден' : 'Промах поиска', wd ? 'Чанки и индекс' : 'Чанки·индекс', 0xFAD4D0, 12.8],
+        [wd ? 'Recall ✓ · Faith ✗' : 'Faithful. ✗', wd ? 'Выдумка от себя' : 'Домысел LLM', wd ? 'Промпт и T = 0' : 'Промпт · T=0', 0xFBD9B5, 13.2],
+        [wd ? 'Recall@20 ✓ · @5 ✗' : 'Топ-5 шумный', wd ? 'Шум вытеснил топ' : 'Шум в окне', wd ? 'Cross-Encoder ✓' : 'Reranker ✓', 0xFBD9B5, 13.6]
+      ];
+      ROWS.forEach(([sig, why, fix, col, t0], i) => {
+        const y = 2.98 - i * .56, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, x0, y, w0, sig, kp, { size:11, fill:col, h:.42 });
+        dl8Tag(D, x1, y, w1, why, kp, { size:11, fill:0xFFFFFF, h:.42 });
+        dl8Tag(D, x2, y, w2, fix, kp, { size:11, fill:0xC9EBD5, h:.42 });
+      });
+      mtChip(D, 0, 1.20, wd ? 'при Recall@K = 0 тюнить промпт бесполезно — модель не видит факта ✓' : 'при Recall@K = 0 сначала чинят чанки и поиск ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const AI4_META = [
+  { intro:'Как разделены офлайн- и онлайн-контуры RAG и в каких пяти точках рождаются ошибки.',
+    key:'RAG не меняет веса LLM, а подаёт найденные фрагменты в контекст (Indexing офлайн + Retrieve → Augment → Generate онлайн); сбой возможен в парсинге, чанкинге, поиске, сборке окна или генерации.',
+    keySay:'Главное. Архитектура раг не меняет веса эл-эл-эм, а опирается на офлайн-индексацию и онлайн-цепочку ретрив, аугмент, дженерейт, где ошибка может родиться в любой из пяти точек — от грязного парсинга до генерации.',
+    says:['Архитектура раг решает главную проблему замороженных весов эл-эл-эм: вместо дорогого дообучения мы строим офлайн-контур индексации документов, а в онлайне подкладываем свежие проверенные факты прямо в окно запроса.',
+          'Онлайн-путь опирается на уже знакомый нам узел гибридного поиска и реранкинга и идёт в три шага: ретрив находит релевантные фрагменты, аугмент собирает размеченный контекст, а дженерейт формирует ответ строго по фактам.',
+          'Инженерная ловушка в том, что плохой ответ — далеко не всегда вина самой языковой модели. Сбой может родиться в любой из пяти точек: грязный парсинг файла, неудачный чанкинг, промах поиска, шумная сборка контекста или галлюцинация генератора!'],
+    terms:[['Два контура RAG', 'офлайн Indexing + онлайн R→A→G'], ['Веса заморожены', 'знания обновляются через индекс базы'], ['5 точек отказа', 'парсинг · чанки · поиск · окно · LLM']] },
+  { intro:'Из каких этапов состоит Indexing Pipeline и как выбрать размер чанка с overlap и metadata.',
+    key:'Путь документа идёт от загрузки и очистки к разбиению с overlap 10–15% и заголовком секции в metadata: мелкий чанк рвёт условие, а крупный размывает эмбеддинг и шлёт шум.',
+    keySay:'Главное. В пайплайне индексации документ очищают и режут с нахлёстом оверлэп и сохранением заголовка раздела в метаданных, избегая слишком мелких обрывочных кусков и слишком крупных шумных простыней.',
+    says:['Качество любой раг-системы закладывается офлайн в пяти шагах: загрузка исходника, очистка от колонтитулов, битых таблиц и разметки, нарезка на чанки с нахлёстом, обогащение метаданными и запись в индекс.',
+          'Универсального размера чанка не существует. Слишком мелкий кусок в пятьдесят токенов обрывает фразу и теряет критичную оговорку тарифа, а слишком крупный в две тысячи токенов размывает смысл эмбеддинга и забивает окно модели лишним шумом.',
+          'Чтобы не резать мысль по живому на границе кусков, добавляют нахлёст оверлэп десять-пятнадцать процентов, а в метаданные каждого чанка записывают путь и заголовок раздела — так ни поиск, ни модель не теряют контекст документа!'],
+    terms:[['Indexing Pipeline', 'загрузка → очистка → чанки → meta → БД'], ['Компромисс Chunk', 'мелкий рвёт условие, крупный шлёт шум'], ['Overlap + Section', 'нахлёст стыков и заголовок в metadata']] },
+  { intro:'Когда нужны Query Rewriting, Decomposition и Routing и какую цену они добавляют.',
+    key:'Query Rewriting чинит неполные реплики чата, Decomposition делит составные вопросы, а Routing выбирает источник; каждый LLM-вызов до поиска оставляют только при росте Recall@K.',
+    keySay:'Главное. Квери рерайтинг, декомпозиция сложных вопросов и роутинг по источникам спасают трудные запросы, но каждый лишний вызов эл-эл-эм до поиска добавляет задержку и стоимость, поэтому остаётся только при измеримом приросте реколл эт кей.',
+    says:['В реальном чате пользователь редко пишет идеальный поисковый запрос: он опирается на прошлые реплики и местоимения. Шаг квери рерайтинг сжимает хвост диалога и превращает неполное «а какой срок у него?» в точный самодостаточный вопрос.',
+          'Если вопрос просит сравнить сразу два тарифа, один векторный поиск теряет половину фактов — тогда декомпозишн бьёт его на независимые подзапросы. А роутинг решает, куда вообще идти: в документацию за правилами или в эс-кью-эл базу за живым статусом заказа.',
+          'Но у каждого такого украшательства есть жёсткая инженерная цена: лишний вызов эл-эл-эм до поиска добавляет сотни миллисекунд латенси, удваивает чек и рискует исказить редкий код ошибки. В проде шаг оставляют только при доказанном росте реколл эт кей!'],
+    terms:[['Query Rewriting', 'снятие местоимений по хвосту диалога'], ['Decomposition / Routing', 'подзапросы и выбор базы Docs / SQL'], ['Цена пред-шага LLM', '+мс и $ оправданы только ростом Recall@K']] },
+  { intro:'Как заземлить ответ на контекст, научить систему честному отказу и проверять citations кодом.',
+    key:'Grounding требует ответа строго по фрагментам с [chunk_id], явного отказа abstain=True при нехватке данных и детерминированной проверки в коде, что все citations входят в retrieved_ids.',
+    keySay:'Главное. Надёжный граундинг опирается на размеченные чанки с ай-ди, явный флаг честного отказа абстейн при отсутствии факта в окне и обязательную проверку в коде, что все ссылки сайтэйшнс реально входят в выданный список.',
+    says:['Механизм граундинга запирает генератор на фактах: каждый найденный фрагмент в промпте помечают явным идентификатором чанк ай-ди, а системное правило запрещает додумывать детали из внутренней памяти весов.',
+          'Если же нужного факта в переданных чанках нет, попытка угадать превращается в опасную галлюцинацию. В строгую схему Пайдантик закладывают булев флаг абстейн: честный отказ «в базе нет данных» позволяет бэкенду безопасно переключить сценарий.',
+          'Наконец, никогда не верьте ссылкам модели на слово: эл-эл-эм легко рисует правдоподобный, но выдуманный номер источника. Обычный код на Пайтон обязан проверить, что множество сайтэйшнс целиком входит в реально выданные ретривд ай-ди!'],
+    terms:[['Grounding', 'ответ строго по фрагментам <context>'], ['Abstain (отказ)', 'явный флаг отсутствия факта без выдумок'], ['Проверка Citations', 'set(citations) <= retrieved_ids в коде']] },
+  { intro:'Почему в RAG раздельно оценивают поиск и генерацию и как читать диагностическую матрицу.',
+    key:'Оценку RAG делят на Retrieval (Recall@K, MRR) и Generation (Faithfulness, Correctness, валидность citations): при Recall@K = 0 тюнить промпт бесполезно — чинят чанки и индекс.',
+    keySay:'Главное. В раг-системах поиск и генерацию всегда оценивают раздельно: сначала проверяют реколл эт кей и эм-эр-эр поиска, затем фейтфулнесс и ссылки ответа, ведь при нулевом реколл тюнить промпт генератора совершенно бесполезно.',
+    says:['Оценивать раг-систему одной сквозной метрикой «хороший или плохой ответ» — всё равно что чинить двигатель с закрытыми глазами. Неудачный исход может быть как промахом поискового индекса, так и отсебятиной генератора.',
+          'Поэтому приборную панель строго делят надвое. Сначала на слое ретривал считают полноту реколл эт кей и ранг первого факта эм-эр-эр, а затем на слое дженерейшн измеряют верность контексту фейтфулнесс, смысловую точность корректнесс и процент валидных ссылок.',
+          'Такая матрица мгновенно ставит инженерный диагноз: если факт пришёл в окно, но упал фейтфулнесс — ужесточаем промпт и схему, а если реколл эт кей равен нулю — модель просто не видит данных, и тюнить промпт бессмысленно, пока не починены чанки и поиск!'],
+    terms:[['Слой Retrieval', 'Recall@K, MRR и чистота чанков'], ['Слой Generation', 'Faithfulness, Correctness и Citations'], ['Матрица диагностики', 'Recall = 0 → чиним индекс, не промпт']] }
+];
+
+const AI4_CHEAT = `<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field
+
+<span class="c"># 1. Нарезка на чанки с overlap и заголовком секции в metadata</span>
+<span class="kw">def</span> <span class="fn">chunk_section</span>(doc_id: <span class="fn">str</span>, section: <span class="fn">str</span>, words: <span class="fn">list</span>[<span class="fn">str</span>], size: <span class="fn">int</span> = <span class="num">300</span>, overlap: <span class="fn">int</span> = <span class="num">45</span>):
+    step = size - overlap
+    <span class="kw">return</span> [
+        {<span class="c">'id'</span>: <span class="c">f'{doc_id}_{i}'</span>, <span class="c">'text'</span>: <span class="c">' '</span>.<span class="fn">join</span>(words[i:i + size]),
+         <span class="c">'meta'</span>: {<span class="c">'doc'</span>: doc_id, <span class="c">'section'</span>: section}}
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">0</span>, <span class="fn">len</span>(words), step) <span class="kw">if</span> words[i:i + size]
+    ]
+
+<span class="c"># 2. Сборка контекста с [chunk_id] и строгая Pydantic-схема с abstain</span>
+<span class="kw">def</span> <span class="fn">build_rag_context</span>(hits: <span class="fn">list</span>[<span class="fn">dict</span>]) -&gt; <span class="fn">tuple</span>[<span class="fn">str</span>, <span class="fn">set</span>[<span class="fn">str</span>]]:
+    ctx = <span class="c">'\\n\\n'</span>.<span class="fn">join</span>(<span class="c">f"[{c['id']}] ({c['meta']['section']})\\n{c['text']}"</span> <span class="kw">for</span> c <span class="kw">in</span> hits)
+    <span class="kw">return</span> ctx, {c[<span class="c">'id'</span>] <span class="kw">for</span> c <span class="kw">in</span> hits}
+
+<span class="kw">class</span> <span class="fn">GroundedAnswer</span>(BaseModel):
+    abstain: <span class="fn">bool</span> = <span class="fn">Field</span>(description=<span class="c">'True, если ответа нет в контексте'</span>)
+    answer: <span class="fn">str</span>
+    citations: <span class="fn">list</span>[<span class="fn">str</span>] = <span class="fn">Field</span>(default_factory=<span class="fn">list</span>)
+
+rag_llm = llm.<span class="fn">with_structured_output</span>(GroundedAnswer)
+
+<span class="kw">def</span> <span class="fn">answer_grounded</span>(question: <span class="fn">str</span>, hits: <span class="fn">list</span>[<span class="fn">dict</span>]) -&gt; GroundedAnswer:
+    ctx, retrieved_ids = <span class="fn">build_rag_context</span>(hits)
+    prompt = (<span class="c">f'Отвечай СТРОГО по &lt;context&gt;. Нет подтверждения — abstain=True.\\n'</span>
+              <span class="c">f'&lt;context&gt;\\n{ctx}\\n&lt;/context&gt;\\nВопрос: {question}'</span>)
+    res = rag_llm.<span class="fn">invoke</span>(prompt)
+    <span class="c"># 3. Детерминированная проверка: все citations реально выданы поиском!</span>
+    <span class="kw">if</span> res.abstain <span class="kw">or</span> <span class="kw">not</span> res.citations <span class="kw">or</span> <span class="kw">not</span> (<span class="fn">set</span>(res.citations) &lt;= retrieved_ids):
+        <span class="kw">return</span> <span class="fn">GroundedAnswer</span>(abstain=<span class="kw">True</span>, answer=<span class="c">'Недостаточно подтверждённых данных.'</span>, citations=[])
+    <span class="kw">return</span> res`;
+
+applyMeta(AI4_SCENES, AI4_META);
+AI_LESSONS.push({ short:'RAG-системы', title:'RAG-системы: архитектура и оценка',
+  intro:{ eyebrow:'Тема 04 · AI Engineering', title:'От документов к проверяемым ответам',
+          text:'Как устроен контур RAG и его пять точек отказа, как резать документы с overlap и metadata, когда окупаются Query Rewrite и Routing, как проверять citations кодом и раздельно оценивать поиск и ответ.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Инженерия надёжного RAG', text:'Надёжный RAG держится на чистом чанкинге с метаданными, экономной маршрутизации запроса, строгом ответе по контексту с правом на честный отказ, кодовой проверке citations и раздельных метриках.',
+        rule:'Чисти чанки, сверяй citations кодом и чини поиск до промпта.' },
+  legend:[['#86A8F0', 'индекс · чанки'], ['#F4A766', 'запрос · роутинг'], ['#B7A1EC', 'контекст · ответ'], ['#3A9E4F', 'citations · оценка']],
+  cheat:AI4_CHEAT,
+  scenes:AI4_SCENES });
+
 const AI_UPCOMING = [
-  [4, 'RAG-системы'],
   [5, 'LangChain: tools и memory'],
   [6, 'Агентные системы с нуля'],
   [7, 'LangGraph: stateful workflows'],
