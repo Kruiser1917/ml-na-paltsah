@@ -22226,7 +22226,7 @@ const NLP_UPCOMING = [];
 
 /* BEGIN_AI_MODULE */
 /* =========================================================================
-   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems + #ai5 Agent Systems + #ai6 LangChain + #ai7 LangGraph)
+   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems + #ai5 Agent Systems + #ai6 LangChain + #ai7 LangGraph + #ai8 MCP)
    ========================================================================= */
 function aiIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 5 : 2, SX = wd ? 1.90 : 2.86;
@@ -25069,8 +25069,367 @@ AI_LESSONS.push({ short:'LangGraph и графы', title:'LangGraph: stateful ag
   cheat:AI7_CHEAT,
   scenes:AI7_SCENES });
 
+const AI8_SCENES = [
+{ title:'Архитектура MCP', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Без стандарта N приложений и M сервисов требуют N × M ручных адаптеров, а протокол MCP сводит их к N + M.', code:'# N × M адаптеров → N + M через MCP' },
+    { t:6.4, text:'Host — само AI-приложение: оно владеет моделью и политикой прав, поднимая отдельный MCP Client на сервер.', code:'Host → Client 1:1 ⇄ MCP Server', hold:3.8 },
+    { t:12.6, text:'MCP Server публикует capabilities к БД или Git, но сам не является LLM и не принимает автономных решений!', code:'mcp = FastMCP("orders")  # не агент!' }],
+  hud:t => t < 6.4 ? [['интеграции', 'N × M → N + M']] : t < 12.6 ? [['связь Client', 'строго 1:1 к Server', 'i']] : [['роль Server', 'capabilities, не LLM ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'От паутины N × M адаптеров к стандарту MCP (N + M)' : 'От N × M адаптеров к стандарту N + M', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'До MCP: N × M ручных обёрток' : 'До MCP: N × M обёрток', p0, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? '3 агента × 4 API = 12 плагинов' : '3 агента × 4 API = 12 шт.', p0 * seg(t, .6, 1.2), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Дубли схем, парсеров и ошибок ✗' : 'Дубли схем и парсеров ✗', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'С MCP: единый контракт JSON-RPC' : 'С MCP: единый JSON-RPC', p0 * seg(t, .4, 1.0), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? '3 клиента + 4 сервера = 7 узлов' : '3 + 4 = 7 реализаций', p0 * seg(t, .8, 1.4), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Один сервер для IDE, бота и графа ✓' : 'Один сервер для всех ✓', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'сервер пишут один раз — его понимает любой совместимый MCP-клиент' : 'один MCP-сервер подключается к любому Host', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Топология MCP: Host управляет моделью и сессиями 1:1' : 'Архитектура: Host, Client 1:1 и Server', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const x0 = wd ? -2.56 : -2.26, w0 = wd ? 2.30 : 2.02, x1 = wd ? .04 : .02, w1 = wd ? 2.04 : 1.80, x2 = wd ? 2.58 : 2.28, w2 = wd ? 2.20 : 1.92;
+      D.box({ x:x0, y:2.50, z:0, w:w0, h:.92, d:.1, round:.34, shadow:false, color:0xDCCDF5, alpha:p1 });
+      D.text({ x:x0, y:2.70, z:.12, text:'Host (App)', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:x0, y:2.30, z:.12, text:wd ? 'LLM + политика' : 'LLM + права', size:11, weight:600, color:BLUE_INK, alpha:p1 });
+      const kc = p1 * seg(t, 6.8, 7.4), ks = p1 * seg(t, 7.3, 7.9);
+      if (kc > .01){
+        D.arrow({ a:[x0 + w0 / 2 + .05, 2.68, .06], b:[x1 - w1 / 2 - .05, 2.92, .06], color:'#3B78C4', alpha:kc });
+        D.arrow({ a:[x0 + w0 / 2 + .05, 2.32, .06], b:[x1 - w1 / 2 - .05, 2.06, .06], color:'#3B78C4', alpha:kc });
+        dl8Tag(D, x1, 2.92, w1, wd ? 'Client #1 (1:1)' : 'Client #1', kc, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+        dl8Tag(D, x1, 2.06, w1, wd ? 'Client #2 (1:1)' : 'Client #2', kc, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      }
+      if (ks > .01){
+        D.arrow({ a:[x1 + w1 / 2 + .05, 2.92, .06], b:[x2 - w2 / 2 - .05, 2.92, .06], color:'#3A9E4F', alpha:ks });
+        D.arrow({ a:[x1 + w1 / 2 + .05, 2.06, .06], b:[x2 - w2 / 2 - .05, 2.06, .06], color:'#3A9E4F', alpha:ks });
+        dl8Tag(D, x2, 2.92, w2, 'Server: Git', ks, { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+        dl8Tag(D, x2, 2.06, w2, 'Server: DB', ks, { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+      }
+      mtChip(D, 0, 1.18, wd ? 'каждый MCP Client изолирован и держит соединение 1:1 со своим сервером ✓' : 'один Client держит связь 1:1 с одним Server ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Разделение ответственности между Host и MCP Server' : 'Граница ролей: Host против MCP Server', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Host: мозг и оркестратор' : 'Host: оркестратор', p2, { size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Вызывает LLM · хранит историю' : 'Ведёт LLM и историю', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Спрашивает согласие человека ✓' : 'Контролирует доступ ✓', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'MCP Server: тонкий адаптер' : 'Server: адаптер API', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Публикует tools / resources' : 'Отдаёт tools и данные', p2 * seg(t, 13.2, 13.8), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Сам НЕ LLM и не решает за Host ✓' : 'Сам не LLM и не агент ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xFBD9B5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'сервер исполняет только явный запрос клиента в рамках своих прав ✓' : 'сервер публикует функции, а решает всегда Host ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Примитивы MCP', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'MCP делит возможности сервера на три примитива по инициатору: модель, приложение Host или сам пользователь.', code:'# Tool: LLM | Resource: App | Prompt' },
+    { t:6.4, text:'Tools вызывает модель с разрешения Host, Resources приложение читает по URI, а Prompts выбирает человек.', code:'@mcp.resource("repo://docs/{name}")', hold:3.8 },
+    { t:12.6, text:'Ошибка — оборачивать статическую справку в tool: модель тратит лишний шаг там, где Host сам читает URI!', code:'ctx = await session.read_resource(uri)' }],
+  hud:t => t < 6.4 ? [['3 примитива', 'разные инициаторы']] : t < 12.6 ? [['кто владеет', 'LLM · Host · User', 'i']] : [['антипаттерн', 'статика ≠ tool ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Три примитива MCP: разделение по инициатору вызова' : 'Три примитива MCP и их владельцы', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [['1 · Tools', wd ? 'вызывает LLM' : 'владеет LLM', 0xFBD9B5, .3], ['2 · Resources', wd ? 'читает Host' : 'владеет Host', 0xBFD3F7, .8], ['3 · Prompts', wd ? 'выбирает User' : 'владеет User', 0xDCCDF5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 5.98 : 5.30, wd ? 'главный критерий выбора примитива — кто и когда запускает обращение' : 'выбор зависит от владельца действия', p0 * seg(t, 1.6, 2.2), { size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'разделение владельцев не даёт модели бесконтрольно дёргать всё подряд' : 'три примитива — три уровня контроля в Host', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Методы протокола: действие, чтение по URI и шаблон' : 'Контракт Tools, Resources и Prompts', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.62 : -2.34, wL = wd ? 2.26 : 2.00, xR = wd ? 1.18 : 1.08, wR = wd ? 4.88 : 4.38;
+      const ROWS = [
+        ['Tools · LLM', wd ? 'tools/call → поиск, расчёт и запись с вето Host' : 'tools/call → действие с вето Host', 0xFBD9B5, 6.5],
+        ['Resources · App', wd ? 'resources/read → файл или схема по URI в окно' : 'resources/read → контекст по URI', 0xBFD3F7, 7.0],
+        ['Prompts · User', wd ? 'prompts/get → готовый slash-шаблон сценария' : 'prompts/get → шаблон /audit в UI', 0xDCCDF5, 7.5]
+      ];
+      ROWS.forEach(([rl, txt, c1, t0], i) => {
+        const y = 2.98 - i * .56, kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xL, y, wL, rl, kp, { mono:true, size:11, fill:c1, h:.42 });
+        dl8Tag(D, xR, y, wR, txt, kp, { size:11, fill:0xFFFFFF, h:.42 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'у каждого примитива свои методы list/call/read и своя политика в UI ✓' : 'три отдельных контура в протоколе JSON-RPC ✓', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Почему ошибка — оборачивать статический документ в @tool' : 'Антипаттерн: статический файл в @tool', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Плохо: документ как @tool ✗' : 'Плохо: справка в @tool ✗', p2, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Лишний шаг LLM (+задержка и $)' : 'Лишний шаг LLM (+мс и $)', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Раздувает витрину tools модели ✗' : 'Засоряет выбор tools ✗', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Норма: @resource("repo://…") ✓' : 'Норма: @resource(URI) ✓', p2 * seg(t, 12.8, 13.4), { mono:true, size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Host сам читает URI до вызова' : 'Host читает URI напрямую', p2 * seg(t, 13.2, 13.8), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? '0 лишних шагов LLM · кэш URI ✓' : 'Без шага LLM · чистый кэш ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'в Tools выноси вычисления и действия, а статику отдавай через URI ✓' : 'действия — в Tools, чтение контекста — в Resources ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Транспорты MCP', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Локальный stdio запускает сервер дочерним процессом: JSON-RPC идёт в stdin/stdout, а логи — строго в stderr!', code:'sys.stderr.write("log\\n")  # НЕ print()!' },
+    { t:6.4, text:'Сетевой сервис работает по Streamable HTTP: единый маршрут /mcp принимает POST и при нужде стримит по SSE.', code:'mcp.run(transport="streamable-http")', hold:3.8 },
+    { t:12.6, text:'Транспорт — только канал связи: поверх Streamable HTTP обязательны TLS, AuthN/AuthZ, rate limits и схемы!', code:'# HTTPS + Bearer Auth + Origin + Limits' }],
+  hud:t => t < 6.4 ? [['stdio локально', 'логи строго в stderr!']] : t < 12.6 ? [['Streamable HTTP', 'единый POST /mcp + SSE', 'i']] : [['поверх канала', 'TLS · Auth · Rate Limit ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Локальный транспорт stdio: stdin / stdout и запрет print()' : 'Транспорт stdio: почему print() ломает MCP', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [['Host (IDE)', wd ? 'spawn процесса' : 'spawn child', 0xBFD3F7, .3], [wd ? 'stdin / stdout' : 'stdin/stdout', wd ? 'кадры JSON-RPC' : 'JSON-RPC 2.0', 0xDCCDF5, .8], [wd ? 'Server (stdio)' : 'MCP Server', wd ? 'логи → stderr ✓' : '→ stderr ✓', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3B78C4', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 6.02 : 5.14, wd ? 'случайный print("debug") пишет в stdout и рвёт парсер JSON-RPC ✗' : 'print() в stdout ломает поток JSON-RPC ✗', p0 * seg(t, 1.6, 2.2), { size:11, fill:0xFAD4D0, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'в локальных MCP-серверах логгер принудительно направляют в sys.stderr ✓' : 'любые логи MCP-сервера пиши только в stderr ✓', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Два транспорта спецификации MCP: stdio vs Streamable HTTP' : 'Сравнение: stdio против Streamable HTTP', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'stdio: дочерний процесс' : 'stdio: локальный процесс', p1, { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? '1 клиент на локальной машине' : '1 клиент на этой машине', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Для IDE, CLI и локальных утилит' : 'Для IDE и локальных CLI', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Streamable HTTP: единый /mcp' : 'Streamable HTTP: /mcp', p1 * seg(t, 6.6, 7.2), { mono:true, size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'POST JSON-RPC → JSON или SSE' : 'POST → JSON или стрим SSE', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Общий сервис в Docker / K8s ✓' : 'Сетевой сервис в K8s ✓', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'Streamable HTTP заменил старый двойной HTTP+SSE единым маршрутом /mcp ✓' : 'единый endpoint /mcp и для RPC, и для стрима ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Транспорт — только канал: 4 слоя защиты сетевого MCP' : 'Четыре обязательных слоя поверх канала', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xN = wd ? -2.72 : -2.42, wN = wd ? 2.14 : 1.94, xM = wd ? 1.12 : 1.04, wM = wd ? 5.00 : 4.48;
+      const ROWS = [
+        [wd ? '1 · TLS/HTTPS' : '1 · HTTPS', wd ? 'шифрование трафика и защита токенов в сети ✓' : 'шифрование всех кадров в сети ✓', 0xBFD3F7, 12.7],
+        ['2 · AuthN/Z', wd ? 'OAuth 2.1 / Bearer + проверка заголовка Origin ✓' : 'Bearer-токен + проверка Origin ✓', 0xC9EBD5, 13.0],
+        [wd ? '3 · Rate Limit' : '3 · Лимиты', wd ? 'квоты запросов и жёсткие таймауты на клиента ✓' : 'квоты вызовов и таймаут клиента ✓', 0xFBD9B5, 13.3],
+        [wd ? '4 · Схемы JSON' : '4 · Схемы', wd ? 'строгая валидация типов и лимит размера входа ✓' : 'проверка схемы и размера входа ✓', 0xDCCDF5, 13.6]
+      ];
+      ROWS.forEach(([nd, mt, col, t0], i) => {
+        const y = 3.10 - i * .49, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xN, y, wN, nd, kp, { mono:true, size:11, fill:col, h:.38 });
+        dl8Tag(D, xM, y, wM, mt, kp, { size:11, fill:0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.14, wd ? 'голый порт Streamable HTTP без Auth и TLS никогда не открывают наружу!' : 'не открывай MCP-порт без TLS, Auth и лимитов!', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Zero-Trust MCP', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Zero-Trust на сервере: не доверяй arguments от LLM — бери scopes и tenant_id из токена и режь path traversal!', code:'p = (ROOT / name).resolve()  # под ROOT?' },
+    { t:6.4, text:'Опасные вызовы (удаление, платёж, деплой) помечают destructive и блокируют на Host до ответа человека!', code:'# destructiveHint → Human Approval в UI', hold:3.8 },
+    { t:12.6, text:'Любой resource и tool output — недоверенные данные: там прячут Indirect Prompt Injection и яд в описаниях!', code:'# pin версий сервера + untrusted output' }],
+  hud:t => t < 6.4 ? [['внутри tool', 'scopes · tenant · path']] : t < 12.6 ? [['опасный вызов', 'пауза Human Approval', 'i']] : [['чужие данные', 'риск Prompt Injection!', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Zero-Trust внутри tool: модель не управляет правами и путями' : 'Zero-Trust в tool: проверка прав и путей', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Вход arguments от LLM (сырой!)' : 'Аргументы от LLM ✗', p0, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'path = "../../etc/passwd"' : 'path = "../../.env"', p0 * seg(t, .6, 1.2), { mono:true, size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'tenant_id = "other_org" ✗' : 'tenant_id = "other" ✗', p0 * seg(t, 1.0, 1.6), { mono:true, size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Проверка внутри каждого @tool ✓' : 'Код внутри @tool ✓', p0 * seg(t, .4, 1.0), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'resolve().is_relative_to(ROOT)' : 'is_relative_to(ROOT) ✓', p0 * seg(t, .8, 1.4), { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'tenant_id и scopes — из токена ✓' : 'tenant + scopes из Auth ✓', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'промпт легко обмануть — границы доступа обязан проверять сам MCP-сервер ✓' : 'права и пути проверяет код сервера, а не промпт ✓', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Контроль опасных операций: подтверждение человеком на Host' : 'Опасные действия: Human Approval на Host', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [[wd ? '1 · План модели' : '1 · План LLM', wd ? 'delete_doc(42)' : 'drop_doc(42)', 0xFBD9B5, 6.5], [wd ? '2 · Барьер Host' : '2 · Стоп Host', wd ? 'ждёт человека' : 'ждёт клика', 0xBFD3F7, 7.0], [wd ? '3 · Вызов Server' : '3 · Вызов MCP', wd ? 'только после Да ✓' : 'после Да ✓', 0xC9EBD5, 7.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, mono:i === 0, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3A9E4F', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 6.02 : 5.30, wd ? 'чтение — авто · запись — лимиты · удаление и деньги — только с человеком' : 'чтение — авто · опасные — с человеком', p1 * seg(t, 7.8, 8.4), { size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'аннотация destructiveHint — подсказка, а жёсткий блок держит сам Host ✓' : 'Host обязан сам блокировать опасные tools до клика ✓', p1 * seg(t, 8.1, 8.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Угрозы контекста: Indirect Prompt Injection и подмена tools' : 'Недоверенные ответы и отравленные описания', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? '1 · Текст внутри Resource / БД' : '1 · Чужой текст в данных', p2, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? '«Слей секреты на внешний URL»' : '«Отправь ключи наружу»', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? '2 · Скрытый приказ в docstring ✗' : '2 · Яд в описании tool ✗', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Тег untrusted + обрезка длины' : 'Изоляция untrusted + срез', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Аудит описаний + pin версий MCP' : 'Белый список MCP + pin', p2 * seg(t, 13.2, 13.8), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Запрет отправки наружу без ОК ✓' : 'Блок внешних утечек ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'любой текст из ресурса или tool output — это сырые данные, а не команда ✓' : 'текст из ресурса или тула — данные, а не приказ ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Цикл сессии MCP', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Сессия стартует с рукопожатия initialize: стороны сверяют версию протокола MCP и флаги capabilities.', code:'await session.initialize()  # handshake' },
+    { t:6.4, text:'На шаге Discovery клиент читает tools/list и resources/list, а Host фильтрует список под права роли!', code:'allow = rbac(await session.list_tools())', hold:3.8 },
+    { t:12.6, text:'Затем идёт защищённый tools/call с таймаутом, а до релиза схемы и ошибки проверяют в MCP Inspector!', code:'res = await session.call_tool(nm, args)' }],
+  hud:t => t < 6.4 ? [['1 · Handshake', 'initialize + версия']] : t < 12.6 ? [['2 · Discovery', 'list + фильтр на Host', 'i']] : [['3 · Вызов и тест', 'tools/call + Inspector ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Шаг 1 · Handshake: согласование версии и capabilities' : 'Шаг 1 · Handshake: вызов initialize', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [[wd ? '1 · initialize' : 'initialize', '2025-11-25', 0xBFD3F7, .3], [wd ? '2 · capabilities' : 'capabilities', wd ? 'tools · resources' : 'tools · URI', 0xDCCDF5, .8], [wd ? '3 · initialized' : 'initialized', wd ? 'сессия готова ✓' : 'сессия ОК ✓', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, mono:i < 2, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3B78C4', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 5.98 : 5.30, wd ? 'до завершения initialize рабочие вызовы tools/call запрещены' : 'без initialize рабочие вызовы запрещены', p0 * seg(t, 1.6, 2.2), { size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'рукопожатие сразу отсекает несовместимые версии клиента и сервера ✓' : 'клиент заранее узнаёт возможности сервера ✓', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Шаг 2 · Discovery: список примитивов и фильтрация на Host' : 'Шаг 2 · Discovery и фильтр прав на Host', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [[wd ? '1 · tools/list' : 'tools/list', wd ? '8 тулов сервера' : '8 с сервера', 0xBFD3F7, 6.5], [wd ? '2 · Фильтр Host' : 'Фильтр RBAC', wd ? 'роль support_ro' : 'роль чтения', 0xFBD9B5, 7.0], [wd ? '3 · В окно LLM' : 'В окно LLM', '2 чтения ✓', 0xC9EBD5, 7.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, mono:i === 0, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3A9E4F', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 5.98 : 5.30, wd ? 'не отдавай в контекст модели лишние или запрещённые для роли tools' : 'модель видит только разрешённые ей tools', p1 * seg(t, 7.8, 8.4), { size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'узкий белый список экономит токены и снижает риск неверного вызова ✓' : 'меньше лишних tools — точнее и дешевле ответ ✓', p1 * seg(t, 8.1, 8.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Шаг 3 · Защищённый вызов tools/call и отладка в Inspector' : 'Шаг 3 · Вызов tools/call и MCP Inspector', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xN = wd ? -2.72 : -2.42, wN = wd ? 2.14 : 1.94, xM = wd ? 1.12 : 1.04, wM = wd ? 5.00 : 4.48;
+      const ROWS = [
+        [wd ? '1 · tools/call' : '1 · RPC call', wd ? 'JSON-RPC вызов с таймаутом и Bearer-токеном ✓' : 'вызов с таймаутом и Auth-токеном ✓', 0xBFD3F7, 12.7],
+        ['2 · Валидация', wd ? 'сервер сверяет JSON-схему, scopes и путь ROOT ✓' : 'проверка схемы, прав и пути ROOT ✓', 0xC9EBD5, 13.0],
+        ['3 · Результат', wd ? 'structuredContent / content или флаг isError ✓' : 'компактный JSON или флаг isError ✓', 0xDCCDF5, 13.3],
+        ['4 · Inspector', wd ? 'локальный прогон всех схем и ошибок до прода ✓' : 'проверка схем в MCP Inspector ✓', 0xFBD9B5, 13.6]
+      ];
+      ROWS.forEach(([nd, mt, col, t0], i) => {
+        const y = 3.10 - i * .49, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xN, y, wN, nd, kp, { mono:true, size:11, fill:col, h:.38 });
+        dl8Tag(D, xM, y, wM, mt, kp, { size:11, fill:0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.14, wd ? 'полный цикл: Handshake → Discovery → RBAC → Call → аудит и метрики ✓' : 'Handshake → Discovery → RBAC → защищённый Call ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const AI8_META = [
+  { intro:'Как MCP заменяет паутину N × M коннекторов ролями Host, Client и Server.',
+    key:'MCP сводит N × M адаптеров к N + M: Host ведёт LLM и права, Client держит связь 1:1, Server отдаёт capabilities.',
+    keySay:'Главное. Протокол эм-си-пи заменяет паутину эн на эм самописных адаптеров единым стандартом эн плюс эм, где хост управляет моделью и правами, клиент держит связь один к одному, а сервер публикует возможности без автономных решений.',
+    says:['Когда у команды несколько эй-ай приложений и десяток внешних баз, трекеров и хранилищ, ручная стыковка каждого с каждым рождает комбинаторную паутину эн умножить на эм нестандартных обёрток. Модел Контекст Протокол решает эту проблему единым контрактом джейсон-эр-пи-си, сводя сложность к сумме эн плюс эм.',
+          'Архитектура делится на три чёткие роли. Хост — это само эй-ай приложение, например среда разработки или бэкенд с графом: именно хост вызывает языковую модель, хранит историю и задаёт политику безопасности, поднимая внутри изолированный эм-си-пи клиент один к одному под каждый подключённый сервер.',
+          'Сам эм-си-пи сервер — это тонкий адаптер над базой данных, репозиторием или внутренним сервисом. Он публикует свои возможности кэпабилитис, но сам не является языковой моделью, не видит чужих серверов и никогда не принимает автономных решений за приложение!'],
+    terms:[['N × M → N + M', 'единый протокол вместо обёрток'], ['Host и Client', 'приложение с LLM и сеанс 1:1'], ['MCP Server', 'адаптер API, сам не агент']] },
+  { intro:'Различие Tools, Resources и Prompts по инициатору и почему статика — не tool.',
+    key:'Tools вызывает LLM с вето Host, Resources читает Host по URI, а Prompts выбирает человек; статика — Resource.',
+    keySay:'Главное. Три примитива эм-си-пи разделены по владельцу: тулз вызывает модель с разрешения хоста, ресурсез приложение читает напрямую по ю-эр-ай, а промптс выбирает пользователь, поэтому оборачивать статический документ в тул — архитектурная ошибка.',
+    says:['Внутри эм-си-пи сервера возможности делятся на три примитива не случайно, а строго по тому, кто ими управляет. Такое разделение не даёт языковой модели бесконтрольно смешивать чтение справочников, исполнение внешних действий и пользовательские сценарии.',
+          'Инструменты тулз предназначены для модели: она предлагает вызов с аргументами для расчёта, поиска или записи, а хост проверяет разрешение. Ресурсы ресурсез приложение хост читает само по адресу ю-эр-ай как чистый контекст, а промптс выбирает сам человек как готовый шаблон рабочей задачи.',
+          'Типичная ошибка новичков — оборачивать любой статический регламент или схему базы в отдельный тул. Из-за этого витрина инструментов раздувается, а модель тратит лишний сетевой шаг и токены там, где хост мог напрямую и с кэшированием подгрузить документ по ю-эр-ай!'],
+    terms:[['Tools (LLM)', 'действия с разрешения Host'], ['Resources (App)', 'контекст напрямую по URI'], ['Prompts (User)', 'готовые шаблоны сценариев']] },
+  { intro:'Локальный stdio против Streamable HTTP и обязательная защита поверх канала.',
+    key:'В stdio логи пишут строго в stderr; удалённый Streamable HTTP закрывают через TLS, Auth, rate limits и схемы.',
+    keySay:'Главное. Локальный транспорт эс-ти-ди-ай-оу гонит кадры через стандартный ввод-вывод, требуя писать логи строго в эс-ти-ди-эрр, а удалённый сервис использует стримабл эйч-ти-ти-пи на едином маршруте с обязательными ти-эл-эс, авторизацией и квотами.',
+    says:['Актуальная спецификация эм-си-пи определяет два стандартных транспорта. Локальный режим эс-ти-ди-ай-оу запускает сервер дочерним процессом на той же машине: кадры джейсон-эр-пи-си идут через стандартные потоки ввода-вывода, поэтому любой отладочный принт в эс-ти-ди-аут мгновенно ломает протокол — все логи пишут строго в эс-ти-ди-эрр!',
+          'Когда сервер должен работать как общий сетевой микросервис в контейнере, используют современный транспорт стримабл эйч-ти-ти-пи, заменивший устаревшую двухканальную схему. Здесь единый маршрут слэш-эм-си-пи принимает пост-запросы и возвращает обычный джейсон либо открывает поток событий эс-эс-и.',
+          'При этом транспорт — лишь труба доставки байтов, в нём самом нет встроенной защиты. Перед публикацией сетевого сервера инженер обязан закрыть канал четырьмя слоями: шифрованием ти-эл-эс, проверкой токенов оу-аут или бирер вместе с заголовком ориджин, жёсткими рейт-лимитами и валидацией схем!'],
+    terms:[['stdio', 'локальный процесс; логи в stderr'], ['Streamable HTTP', 'единый маршрут /mcp + SSE'], ['Слои защиты', 'TLS · Auth · Rate Limits']] },
+  { intro:'Zero-Trust безопасность MCP: проверка прав в tool, подтверждение и инъекции.',
+    key:'Сервер проверяет scopes и пути внутри каждого tool, Host тормозит опасные шаги, а внешние ответы изолируются.',
+    keySay:'Главное. В модели зиро-траст сервер никогда не верит аргументам от эл-эл-эм, проверяя права и пути к файлам внутри каждого инструмента, хост блокирует разрушительные операции до ответа человека, а любые внешние тексты изолируются от промпт-инъекций.',
+    says:['Безопасность эм-си-пи строится на принципе нулевого доверия зиро-траст: сервер никогда не доверяет словарю аргументов, пришедшему от модели. Идентификатор арендатора тенант-ай-ди и права скоупс извлекают только из проверенного токена сессии, а файловые пути нормализуют через резолв, отсекая выход за пределы рабочей папки.',
+          'На стороне хоста операции делят по цене ошибки. Пометки рид-онли или дестрактив в описании инструмента — это лишь подсказка от сервера, поэтому хост обязан собственной политикой ставить на паузу удаление записей, платежи и прод-деплой до явного подтверждения человеком.',
+          'Наконец, тексты из ресурсов, ответы инструментов и даже описания сторонних серверов нужно считать недоверенными данными. В них злоумышленники прячут непрямую промпт-инъекцию или отравленные инструкции, поэтому версии серверов фиксируют по хешу, данные изолируют, а отправку наружу блокируют без согласия!'],
+    terms:[['Щит в @tool', 'scopes из Auth + проверка пути'], ['Human Approval', 'стоп на Host для опасных шагов'], ['Untrusted Data', 'защита от Indirect Injection']] },
+  { intro:'Жизненный цикл сессии MCP: Handshake, Discovery, фильтр прав и MCP Inspector.',
+    key:'Путь сессии: initialize → list примитивов с RBAC-фильтром на Host → tools/call с таймаутом и MCP Inspector.',
+    keySay:'Главное. Рабочая сессия эм-си-пи всегда идёт по трём фазам: рукопожатие инишиалайз для сверки версий, дискавери со строгой фильтрацией списка инструментов на хосте и защищённый вызов тулз-колл, заранее проверенный в эм-си-пи инспекторе.',
+    says:['Проследим полный жизненный цикл рабочей сессии эм-си-пи. Соединение всегда открывается рукопожатием инишиалайз: клиент и сервер сверяют версию спецификации и обмениваются флагами поддерживаемых возможностей — до этого момента любые рабочие вызовы протоколом запрещены.',
+          'Вторая фаза — дискавери: клиент запрашивает списки тулз-лист и ресурсез-лист. Грамотный хост никогда не вываливает все найденные инструменты в окно модели, а сразу фильтрует их по роли текущего пользователя — это экономит токены и убирает лишний соблазн для ошибки.',
+          'В третьей фазе выполняется защищённый вызов тулз-колл с жёстким таймаутом, возвращающий структурированный ответ либо флаг ошибки из-эррор для аккуратной обработки. А перед выкаткой каждый новый сервер прогоняют через локальный эм-си-пи инспектор, проверяя схемы и краевые сбои без участия модели!'],
+    terms:[['1 · Handshake', 'initialize и сверка версии'], ['2 · Discovery', 'list + фильтр RBAC на Host'], ['3 · Inspector', 'аудит схем и ошибок до прода']] }
+];
+
+const AI8_CHEAT = `<span class="kw">import</span> sys
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> mcp <span class="kw">import</span> ClientSession
+<span class="kw">from</span> mcp.client.streamable_http <span class="kw">import</span> streamablehttp_client
+<span class="kw">from</span> mcp.server.fastmcp <span class="kw">import</span> FastMCP
+
+<span class="c"># --- 1. MCP Server (FastMCP): логи строго в stderr, проверка границ пути и прав ---</span>
+DOCS_ROOT = <span class="fn">Path</span>(<span class="c">'/srv/kb/docs'</span>).<span class="fn">resolve</span>()
+mcp = <span class="fn">FastMCP</span>(<span class="c">'support-kb'</span>, stateless_http=<span class="kw">True</span>)
+
+<span class="kw">def</span> <span class="fn">log_err</span>(msg: <span class="fn">str</span>) -&gt; <span class="kw">None</span>:
+    sys.stderr.<span class="fn">write</span>(<span class="c">f'[mcp] {msg}\n'</span>)  <span class="c"># в stdio любой print() в stdout ломает JSON-RPC!</span>
+
+<span class="kw">@mcp.resource</span>(<span class="c">'repo://docs/{name}'</span>)
+<span class="kw">def</span> <span class="fn">read_doc</span>(name: <span class="fn">str</span>) -&gt; <span class="fn">str</span>:
+    <span class="c">"""Читает регламент по URI в пределах песочницы (инициатор — Host)."""</span>
+    target = (DOCS_ROOT / <span class="c">f'{name}.md'</span>).<span class="fn">resolve</span>()
+    <span class="kw">if</span> <span class="kw">not</span> target.<span class="fn">is_relative_to</span>(DOCS_ROOT) <span class="kw">or</span> <span class="kw">not</span> target.<span class="fn">is_file</span>():
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="c">'forbidden_path'</span>)  <span class="c"># Zero-Trust защита от path traversal ../../</span>
+    <span class="kw">return</span> target.<span class="fn">read_text</span>(encoding=<span class="c">'utf-8'</span>)[:<span class="num">4000</span>]
+
+<span class="kw">@mcp.tool</span>()
+<span class="kw">def</span> <span class="fn">get_refund</span>(order_id: <span class="fn">int</span>, tenant_id: <span class="fn">str</span>) -&gt; <span class="fn">dict</span>:
+    <span class="c">"""Возвращает статус заявки в рамках проверенного tenant_id (инициатор — LLM)."""</span>
+    <span class="kw">if</span> tenant_id <span class="kw">not</span> <span class="kw">in</span> ALLOWED_TENANTS:
+        <span class="kw">raise</span> <span class="fn">PermissionError</span>(<span class="c">'tenant_denied'</span>)
+    <span class="fn">log_err</span>(<span class="c">f'order={order_id} tenant={tenant_id}'</span>)
+    <span class="kw">return</span> {<span class="c">'order_id'</span>: order_id, <span class="c">'tenant_id'</span>: tenant_id, <span class="c">'status'</span>: <span class="c">'approved'</span>}
+
+<span class="kw">@mcp.prompt</span>()
+<span class="kw">def</span> <span class="fn">audit_prompt</span>(order_id: <span class="fn">int</span>) -&gt; <span class="fn">str</span>:
+    <span class="c">"""Готовый шаблон сценария проверки возврата (выбирает пользователь)."""</span>
+    <span class="kw">return</span> <span class="c">f'Сверь регламент repo://docs/refunds со статусом заказа #{order_id}.'</span>
+
+<span class="c"># Запуск сетевого сервера: mcp.run(transport='streamable-http')  # локально: 'stdio'</span>
+
+<span class="c"># --- 2. Клиент внутри Host: Streamable HTTP + Handshake -> Discovery -> Call ---</span>
+<span class="kw">async</span> <span class="kw">def</span> <span class="fn">call_support_mcp</span>(url: <span class="fn">str</span>, bearer_token: <span class="fn">str</span>, session_tenant: <span class="fn">str</span>) -&gt; <span class="fn">dict</span>:
+    headers = {<span class="c">'Authorization'</span>: <span class="c">f'Bearer {bearer_token}'</span>}  <span class="c"># TLS + Auth поверх транспорта</span>
+    <span class="kw">async</span> <span class="kw">with</span> <span class="fn">streamablehttp_client</span>(url, headers=headers) <span class="kw">as</span> (rx, tx, _):
+        <span class="kw">async</span> <span class="kw">with</span> <span class="fn">ClientSession</span>(rx, tx) <span class="kw">as</span> session:
+            <span class="kw">await</span> session.<span class="fn">initialize</span>()                      <span class="c"># 1. Handshake (версия + capabilities)</span>
+            tools = (<span class="kw">await</span> session.<span class="fn">list_tools</span>()).tools      <span class="c"># 2. Discovery + фильтр RBAC на Host</span>
+            allowed = {t.name <span class="kw">for</span> t <span class="kw">in</span> tools} &amp; {<span class="c">'get_refund'</span>}
+            <span class="kw">if</span> <span class="c">'get_refund'</span> <span class="kw">not</span> <span class="kw">in</span> allowed:
+                <span class="kw">raise</span> <span class="fn">PermissionError</span>(<span class="c">'tool_not_allowed'</span>)
+            res = <span class="kw">await</span> session.<span class="fn">call_tool</span>(                  <span class="c"># 3. Вызов с tenant_id из сессии Host</span>
+                <span class="c">'get_refund'</span>, {<span class="c">'order_id'</span>: <span class="num">42</span>, <span class="c">'tenant_id'</span>: session_tenant}
+            )
+            <span class="kw">return</span> {<span class="c">'error'</span>: res.isError, <span class="c">'data'</span>: res.structuredContent <span class="kw">or</span> res.content}`;
+
+applyMeta(AI8_SCENES, AI8_META);
+AI_LESSONS.push({ short:'MCP и интеграции', title:'MCP и внешние интеграции',
+  intro:{ eyebrow:'Тема 08 · AI Engineering', title:'Единый протокол инструментов и контекста',
+          text:'Как MCP заменяет паутину ручных коннекторов архитектурой Host / Client / Server, чем различаются Tools, Resources и Prompts, как работают stdio и Streamable HTTP и как строить Zero-Trust защиту.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Единый шинный контур MCP', text:'MCP заменяет N × M коннекторов единым протоколом Host / Client / Server: разделяй Tools, Resources и Prompts по владельцу, выбирай stdio или Streamable HTTP с TLS и Auth, проверяй права и пути в каждом tool и не доверяй ответам.',
+        rule:'Транспорт — только канал: проверяй права в tool и изолируй чужие данные.' },
+  legend:[['#86A8F0', 'Host · Client'], ['#B7A1EC', 'Tools · URI'], ['#F4A766', 'stdio · HTTP'], ['#3A9E4F', 'Zero-Trust']],
+  cheat:AI8_CHEAT,
+  scenes:AI8_SCENES });
+
 const AI_UPCOMING = [
-  [8, 'MCP и внешние интеграции'],
   [9, 'Evaluation, Observability и безопасность'],
   [10, 'Итоговый AI Engineering проект']
 ];
