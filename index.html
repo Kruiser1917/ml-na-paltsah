@@ -22226,7 +22226,7 @@ const NLP_UPCOMING = [];
 
 /* BEGIN_AI_MODULE */
 /* =========================================================================
-   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems)
+   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems + #ai5 LangChain)
    ========================================================================= */
 function aiIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 5 : 2, SX = wd ? 1.90 : 2.86;
@@ -23960,8 +23960,359 @@ AI_LESSONS.push({ short:'RAG-системы', title:'RAG-системы: арх�
   cheat:AI4_CHEAT,
   scenes:AI4_SCENES });
 
+const AI5_SCENES = [
+{ title:'LCEL и Runnable', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Оператор | в LCEL соединяет шаги в единый Runnable с общими методами invoke, batch, stream и ainvoke.', code:'chain = prompt | model | parser' },
+    { t:6.4, text:'Если маршрут известен заранее, прямой chain всегда быстрее, дешевле и предсказуемее свободного агента!', code:'res = chain.invoke({"q": q})  # 1 шаг', hold:3.8 },
+    { t:12.6, text:'Фреймворк — не чёрный ящик: под любой обёрткой в API уходит явный список messages, и его надо проверять!', code:'msgs = prompt.invoke(inp).to_messages()' }],
+  hud:t => t < 6.4 ? [['LCEL', 'prompt | model | parser']] : t < 12.6 ? [['маршрут', 'Chain быстрее Агента', 'i']] : [['под капотом', 'явный список messages ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Композиция LCEL: единый протокол Runnable для каждого узла' : 'LCEL: prompt | model | parser', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [['1 · Prompt', wd ? 'dict → messages' : 'вход → msgs', 0xBFD3F7, .3], ['2 · ChatModel', wd ? 'messages → AI' : 'msgs → AI', 0xDCCDF5, .8], [wd ? '3 · Схема / JSON' : '3 · Parser', wd ? 'AI → объект ✓' : 'AI → JSON ✓', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.80, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.47, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3B78C4', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.84, wd ? 6.10 : 5.18, wd ? 'Методы Runnable: .invoke() · .batch() · .stream() · .ainvoke()' : '.invoke · .batch · .stream · .ainvoke', p0 * seg(t, 1.6, 2.2), { mono:true, size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'любой шаг и вся цепочка поддерживают одиночный, пакетный и потоковый запуск' : 'один интерфейс на узел и на всю цепочку', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Фиксированный маршрут: детерминированный Chain против Агента' : 'Детерминированный Chain против Агента', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'LCEL Chain (жёсткий маршрут)' : 'LCEL Chain (1 маршрут)', p1, { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Ровно 1 вызов LLM · ~450 мс' : '1 вызов LLM · ~450 мс', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Предсказуемая цена $ и тесты ✓' : 'Предсказуемо и дёшево ✓', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Агентный цикл (свободный выбор)' : 'Агент (свободный цикл)', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? '3–7 вызовов LLM · 2–6 секунд' : '3–7 вызовов · 2–6 сек', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Риск петли и ×4 расход токенов' : 'Риск петли и ×4 цена $', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xFBD9B5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'агент нужен только там, где набор шагов зависит от промежуточных ответов ✓' : 'фиксированный путь → всегда выбирай Chain ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Под обёрткой Runnable: реальный массив messages на входе API' : 'Под капотом LCEL: реальные messages', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xR = wd ? -2.76 : -2.54, wR = wd ? 2.04 : 1.88, xB = wd ? 1.06 : .96, wB = wd ? 5.12 : 4.68;
+      const ROWS = [
+        [wd ? 'SystemMessage' : 'SystemMsg', wd ? '«Ты саппорт тарифов. Отвечай строго по фактам»' : '«Отвечай строго по фактам»', 0xBFD3F7, 12.7, true],
+        [wd ? 'HumanMessage' : 'HumanMsg', wd ? '«Какой лимит API у тарифа Pro?»' : '«Какой лимит у тарифа Pro?»', 0xE9ECF2, 13.1, true],
+        [wd ? 'AIMessage' : 'AIMsg', wd ? 'content + usage_metadata (in: 84, out: 26) ✓' : 'content + usage_metadata ✓', 0xC9EBD5, 13.5, true]
+      ];
+      ROWS.forEach(([rl, txt, col, t0, mn], i) => {
+        const y = 3.00 - i * .56, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xR, y, wR, rl, kp, { mono:mn, size:11, fill:col, h:.42 });
+        dl8Tag(D, xB, y, wB, txt, kp, { mono:i === 2, size:11, fill:0xFFFFFF, h:.42 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'всегда инспектируй .to_messages() — никакой скрытой магии промпта под капотом ✓' : 'никакой магии: проверяй реальные messages ✓', p2 * seg(t, 13.9, 14.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Tools и ToolMessage', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Декоратор @tool читает типы аргументов и docstring функции, собирая строгую JSON-схему инструмента для LLM.', code:'@tool def get_order(id: int) -> str:' },
+    { t:6.4, text:'Сама LLM не запускает Python-код и не ходит в базу — она лишь возвращает заявку tool_calls с аргументами!', code:'ai.tool_calls  # [{"name":"get_order"}]', hold:3.8 },
+    { t:12.6, text:'Код выполняет функцию, упаковывает ответ в ToolMessage с тем же tool_call_id и подаёт список обратно в LLM!', code:'ToolMessage(content=r, tool_call_id=i)' }],
+  hud:t => t < 6.4 ? [['@tool', 'типы + docstring → схема']] : t < 12.6 ? [['заявка LLM', 'tool_calls (не запуск!)', 'i']] : [['протокол', 'ToolMessage + call_id ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Декоратор @tool: из типизированной функции Python в JSON Schema' : '@tool: типы + docstring → JSON Schema', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, '@tool · get_order', p0, { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'order_id: int  (аннотация типа)' : 'order_id: int (тип)', p0 * seg(t, .6, 1.2), { mono:true, size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? '"""Статус заказа клиента по ID."""' : '"""Статус заказа по ID."""', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xFBD9B5, h:.43 });
+      D.arrow({ a:[xL + cw / 2 + .05, 2.38, .08], b:[xR - cw / 2 - .05, 2.38, .08], color:'#3B78C4', alpha:p0 * seg(t, .8, 1.4) });
+      dl8Tag(D, xR, 2.96, cw, 'name: "get_order"', p0 * seg(t, .5, 1.1), { mono:true, size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'description ← текст docstring' : 'description ← docstring', p0 * seg(t, .9, 1.5), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'args_schema: {order_id: int} ✓' : 'schema: {order_id: int} ✓', p0 * seg(t, 1.3, 1.9), { mono:true, size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'модель не видит тело функции — она выбирает инструмент только по docstring и схеме!' : 'модель видит только имя, docstring и типы!', p0 * seg(t, 1.7, 2.3), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Граница ответственности: модель пишет заявку, код исполняет вызов' : 'Модель пишет заявку — исполняет Python', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [['1 · Заявка LLM', 'tool_calls=[…]', 0xDCCDF5, 6.5], ['2 · Код сервиса', wd ? 'валидация + БД' : 'проверка + БД', 0xFBD9B5, 7.0], ['3 · Ответ кода', 'ToolMessage ✓', 0xC9EBD5, 7.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.56, z:0, w:cw, h:.86, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.76, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.36, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.56, .06], b:[xs[i] - cw / 2 - .06, 2.56, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'нейросеть никогда сама не выполняет SQL и HTTP — доступ к ресурсам в руках кода' : 'LLM сама не ходит в БД — функцию вызывает код', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Полный цикл протокола в массиве messages (связка по tool_call_id)' : 'Протокол вызова: связка по tool_call_id', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xR = wd ? -2.78 : -2.52, wR = wd ? 1.98 : 1.84, xB = wd ? 1.04 : .98, wB = wd ? 5.14 : 4.64;
+      const ROWS = [
+        ['1 · Human', wd ? '«Где мой заказ #42?»' : '«Где заказ #42?»', 0xE9ECF2, 12.7, false],
+        [wd ? '2 · AI (call)' : '2 · AI call', wd ? 'tool_calls: [{id:"c1", get_order(42)}]' : 'call c1: get_order(42)', 0xDCCDF5, 13.0, true],
+        ['3 · ToolMsg', wd ? 'tool_call_id:"c1" → {"status":"paid"}' : 'id:"c1" → {"status":"paid"}', 0xFBD9B5, 13.3, true],
+        [wd ? '4 · AI (ответ)' : '4 · AI ответ', wd ? '«Заказ #42 оплачен и готовится к отправке» ✓' : '«Заказ #42 уже оплачен» ✓', 0xC9EBD5, 13.6, false]
+      ];
+      ROWS.forEach(([rl, txt, col, t0, mn], i) => {
+        const y = 3.10 - i * .49, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xR, y, wR, rl, kp, { mono:true, size:11, fill:col, h:.38 });
+        dl8Tag(D, xB, y, wB, txt, kp, { mono:mn, size:11, fill:0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.14, wd ? 'без совпадающего tool_call_id API отклонит историю — протокол всегда парный ✓' : 'каждый tool_call закрывается своим ToolMessage ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Агент и Middleware', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Функция create_agent строит управляемую петлю model → tools → model, пока модель не соберёт финальный ответ.', code:'agent = create_agent(model, tools=tls)' },
+    { t:6.4, text:'Слой middleware перехватывает каждый шаг: режет бесконечные петли по call limit и сжимает пухнущий контекст.', code:'ModelCallLimitMiddleware(run_limit=6)', hold:3.8 },
+    { t:12.6, text:'Для опасных действий вроде refund или delete включают Human-in-the-Loop: агент ждёт подтверждения человека!', code:'HumanInTheLoopMiddleware(interrupt_on)' }],
+  hud:t => t < 6.4 ? [['create_agent', 'петля Model ⇄ Tools']] : t < 12.6 ? [['middleware', 'call limit · сводка окна', 'i']] : [['HITL-пауза', 'refund / delete → человек ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Цикл create_agent: петля Model ⇄ Tools до готовности ответа' : 'Петля create_agent: Model ⇄ Tools', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [[wd ? '1 · Вход messages' : '1 · Вход чата', 'запрос + state', 0xBFD3F7, .3], ['2 · Узел Model', wd ? 'ответ | call' : 'ответ / call', 0xDCCDF5, .8], ['3 · Узел Tools', wd ? 'вызов → ToolMsg' : 'код → ToolMsg', 0xFBD9B5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.68, z:0, w:cw, h:.80, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.86, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.49, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.68, .06], b:[xs[i] - cw / 2 - .06, 2.68, .06], color:'#7D869B', alpha:kp });
+      });
+      const kl = p0 * seg(t, 1.5, 2.1);
+      if (kl > .01){
+        D.line({ a:[xs[2], 2.26, .05], b:[xs[2], 2.08, .05], color:'#3B78C4', width:.024, alpha:kl });
+        D.line({ a:[xs[2], 2.08, .05], b:[xs[1], 2.08, .05], color:'#3B78C4', width:.024, alpha:kl });
+        D.arrow({ a:[xs[1], 2.08, .05], b:[xs[1], 2.26, .05], color:'#3B78C4', alpha:kl });
+      }
+      dl8Tag(D, 0, 1.72, wd ? 5.20 : 4.56, wd ? 'нет новых tool_calls → выход с финальным AIMessage ✓' : 'нет tool_calls → готовый ответ ✓', p0 * seg(t, 1.8, 2.4), { size:11, fill:0xC9EBD5, h:.39 });
+      mtChip(D, 0, 1.16, wd ? 'без предохранителей свободная петля может зациклиться и раздуть счёт!' : 'свободной петле агента нужны предохранители!', p0 * seg(t, 2.1, 2.7), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Конвейер Middleware вокруг модели: лимит шагов и сжатие окна' : 'Middleware: Call Limit и Summarization', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? '1 · ModelCallLimitMiddleware' : '1 · CallLimitMiddleware', p1, { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'run_limit = 6 шагов за запуск' : 'run_limit = 6 вызовов', p1 * seg(t, 6.8, 7.4), { mono:true, size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Стоп бесконечной петли и трат ✓' : 'Защита от вечной петли ✓', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? '2 · SummarizationMiddleware' : '2 · Summarization', p1 * seg(t, 6.6, 7.2), { mono:true, size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Порог > 3 000 ток. → сводка' : '> 3 000 ток. → сводка', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Свежий хвост цел, окно в норме ✓' : 'Сжатие старого хвоста ✓', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'перехватчики работают декларативно снаружи, не засоряя бизнес-код инструментов ✓' : 'защита вынесена в middleware вне кода tools ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Human-in-the-Loop (HITL): пауза перед чувствительной операцией' : 'Human-in-the-Loop: одобрение человеком', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const lw = wd ? 5.95 : 5.18;
+      dl8Tag(D, 0, 3.00, lw, wd ? '1 · Чтение get_order(42) → interrupt: False (авто-пуск ✓)' : '1 · get_order(42) → авто-пуск ✓', p2, { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 2.44, lw, wd ? '2 · Опасно: refund_order(42) / delete → ПАУЗА (interrupt!)' : '2 · refund / delete → ПАУЗА HITL!', p2 * seg(t, 13.0, 13.6), { mono:true, size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 1.88, lw, wd ? '3 · Решение оператора: approve / reject → безопасное продолжение ✓' : '3 · Оператор: approve / reject ✓', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xBFD3F7, h:.41 });
+      mtChip(D, 0, 1.20, wd ? 'возврат денег и удаление данных никогда не доверяют голому решению LLM ✓' : 'деньги и удаление всегда ждут человека ✓', p2 * seg(t, 13.8, 14.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Checkpointer и Store', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Сама LLM между вызовами ничего не помнит: короткую память одного диалога хранит Checkpointer по ключу thread_id.', code:'cfg = {"configurable":{"thread_id":id}}' },
+    { t:6.4, text:'Копить всю историю вечно нельзя: перед вызовом модели старые реплики режут через trimming или сжимают в сводку!', code:'trim_messages(hist, max_tokens=2000)', hold:3.8 },
+    { t:12.6, text:'Факты о клиенте, нужные в будущих чатах, выносят из треда в Store — это долгая память между разными thread_id!', code:'store.put(("users", uid), "prefs", val)' }],
+  hud:t => t < 6.4 ? [['Short-term', 'Checkpointer · thread_id']] : t < 12.6 ? [['бюджет окна', 'trimming · сводка истории', 'i']] : [['Long-term', 'Store между тредами ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Short-term Memory: изоляция сессий в Checkpointer по thread_id' : 'Short-term Memory: ключ thread_id', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, 'thread_id = "t_101"', p0, { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Снимок state после каждого шага' : 'Снимок state каждого шага', p0 * seg(t, .6, 1.2), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Диалог клиента А изолирован ✓' : 'Своя ветка диалога А ✓', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, 'thread_id = "t_202"', p0 * seg(t, .4, 1.0), { mono:true, size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'В проде: PostgresSaver / Redis' : 'Прод: Postgres / Redis', p0 * seg(t, .8, 1.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Никакого смешения контекстов ✓' : 'Сессии не смешиваются ✓', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'модель stateless: без Checkpointer и thread_id каждый ход начинается с нуля' : 'без Checkpointer модель забывает прошлый ход', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Контроль роста истории: Trimming хвоста или Summarization' : 'Подрезка Trimming и Summarization', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [[wd ? '1 · Сырой тред' : '1 · 80 реплик', wd ? '18 000 ток. ✗' : '18k ток. ✗', 0xFAD4D0, 6.5], [wd ? '2 · Trim / Сводка' : '2 · Trim / Sum', wd ? 'сжатие старого' : 'срез старого', 0xFBD9B5, 7.0], [wd ? '3 · Чистый вход' : '3 · Вход LLM', wd ? '1 400 ток. ✓' : '1,4k ток. ✓', 0xC9EBD5, 7.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.56, z:0, w:cw, h:.86, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.76, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.36, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 0 ? '#B4573A' : i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.56, .06], b:[xs[i] - cw / 2 - .06, 2.56, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'сохраняем SystemMessage и не разрываем пару AI tool_call ↔ ToolMessage ✓' : 'храним System и целые пары call ↔ ToolMsg ✓', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Два контура памяти: Checkpointer (1 тред) против Store (между тредами)' : 'Checkpointer (1 чат) и Store (между чатами)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Checkpointer (Short-term)' : 'Checkpointer (1 тред)', p2, { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Ключ: один конкретный thread_id' : 'Ключ: один thread_id', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Текущие реплики и пауза HITL' : 'Шаги текущего диалога', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Store (Long-term между чатами)' : 'Store (между тредами)', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Namespace: ("users", user_id)' : 'Ключ: ("users", uid)', p2 * seg(t, 13.2, 13.8), { mono:true, size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Профиль, тариф и правила клиента ✓' : 'Профиль во всех чатах ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'новый чат открывает чистый thread_id, но подтягивает профиль клиента из Store ✓' : 'новый thread_id читает долгие факты из Store ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Streaming и Traces', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Метод stream отдаёт токены и статусы шагов по мере готовности, снижая ожидание первого отклика с секунд до мс.', code:'agent.stream(inp, cfg, stream_mode=…)' },
+    { t:6.4, text:'Дерево Trace записывает входы, выходы, задержку и токены каждого шага — без него причину сбоя агента не найти!', code:'# Trace: node -> in/out, ms, in/out_tok', hold:3.8 },
+    { t:12.6, text:'Сырой поток нельзя отдавать в UI напрямую: код обязан скрыть секреты, ошибки БД и внутренние системные промпты!', code:'yield sanitize_event(ev)  # фильтр в UI' }],
+  hud:t => t < 6.4 ? [['Streaming', 'TTFT 3,2 с → 0,28 с']] : t < 12.6 ? [['Trace-дерево', 'in/out · мс · токены', 'i']] : [['фильтр UI', 'без секретов и SQL-ошибок ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      const A = mAx(wd ? -3.80 : -3.32, 1.54, wd ? 3.05 : 2.46, 1.76, [.4, 2.6], [0, 3600]);
+      mFrame(D, A, { a:p0, spines:{ l:1, b:1 }, xt:[1, 2], xtl:(v, i) => ['invoke', 'stream'][i], yt:[0, 1800, 3600], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:wd ? 'Ожидание 1-го отклика (мс)' : 'До 1-го отклика', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      [[1, 3200, 1, '3,2 с'], [2, 280, 2, '0,28 с']].forEach(([x, v, c, lb], i) => {
+        const kb = p0 * seg(t, .5 + i * .3, 1.1 + i * .3); if (kb < .01) return;
+        mBar(D, A, x, v, { k:kb, w:.54, c });
+        D.text({ x:A.X(x), y:A.Y(v * kb) + .16, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:kb });
+      });
+      const RX = wd ? 1.94 : 1.68, rw = wd ? 3.40 : 2.74;
+      D.text({ x:RX, y:3.54, z:.1, text:wd ? 'Режимы agent.stream()' : 'Режимы stream', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, RX, 2.94, rw, wd ? 'mode="updates" → шаги узлов' : '"updates" → шаги', p0 * seg(t, .7, 1.3), { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, RX, 2.28, rw, wd ? 'mode="messages" → поток токенов' : '"messages" → токены', p0 * seg(t, 1.1, 1.7), { mono:true, size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, RX, 1.56, wd ? 'живой отклик без долгого ожидания ✓' : 'быстрый первый токен ✓', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Дерево Trace: полная рентгенограмма одного запуска агента' : 'Дерево Trace: мс и токены каждого узла', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xN = wd ? -2.72 : -2.42, wN = wd ? 2.14 : 1.94, xM = wd ? 1.12 : 1.04, wM = wd ? 5.00 : 4.48;
+      const ROWS = [
+        [wd ? 'Run · AgentGraph' : 'Run · Agent', wd ? 'total: 1 140 мс · 920 ток. · status: OK' : '1 140 мс · 920 ток. · OK', 0xBFD3F7, 6.5],
+        [wd ? '├ ChatModel #1' : '├ Model #1', wd ? '410 мс · in:380 out:28 → get_order(42)' : '410 мс · call get_order', 0xDCCDF5, 6.8],
+        [wd ? '├ Tool get_order' : '├ Tool #1', wd ? '35 мс · args:{id:42} → {"state":"paid"}' : '35 мс · {"state":"paid"}', 0xFBD9B5, 7.1],
+        [wd ? '└ ChatModel #2' : '└ Model #2', wd ? '695 мс · in:460 out:52 → финальный ответ ✓' : '695 мс · готовый ответ ✓', 0xC9EBD5, 7.4]
+      ];
+      ROWS.forEach(([nd, mt, col, t0], i) => {
+        const y = 3.10 - i * .49, kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xN, y, wN, nd, kp, { mono:true, size:11, fill:col, h:.38 });
+        dl8Tag(D, xM, y, wM, mt, kp, { mono:true, size:11, fill:0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.14, wd ? 'по дереву Trace сразу видно: ошибся промпт, аргумент tool или внешний сервис ✓' : 'Trace показывает точный узел поломки и цену ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Фильтр безопасности перед UI: что никогда не уходит клиенту' : 'Фильтр потока перед отправкой в UI', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Блокируем на бэкенде ✗' : 'Скрываем от UI ✗', p2, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'API-ключи · токены · PII базы' : 'Секреты · ключи · PII', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'SQL Traceback и скрытый system' : 'Traceback БД и system', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Отдаём в клиентский UI ✓' : 'Безопасно в UI ✓', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Чистые токены финального ответа' : 'Чистые токены ответа', p2 * seg(t, 13.2, 13.8), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Понятный статус: «Ищу заказ…» ✓' : 'Статус: «Ищу заказ…» ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'полный Trace пишем в защищённый лог инженера, а клиенту шлём чистый поток ✓' : 'полный Trace — в лог, чистый ответ — клиенту ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const AI5_META = [
+  { intro:'Как LCEL строит цепочки Runnable и когда прямой chain лучше агента.',
+    key:'Конвейер prompt | model | parser даёт единый Runnable; для известного пути chain быстрее агента, а messages проверяют явно.',
+    keySay:'Главное. Оператор конвейера в эл-си-и-эл собирает шаги в единый раннэбл с общими методами вызова; на фиксированном маршруте прямая цепочка всегда надёжнее и дешевле агента, а под капотом важно проверять реальный список месседжес.',
+    says:['В современном Ланг-Чейн базовым кирпичиком служит протокол раннэбл и язык композиции эл-си-и-эл. Вертикальная черта соединяет шаблон промпта, языковую модель и парсер схемы в единый конвейер с общими методами инвоук, батч, стрим и асинхронным эй-инвоук.',
+          'Важное архитектурное правило: если последовательность шагов известна заранее, детерминированный чейн всегда выигрывает у агента. Он делает ровно один предсказуемый вызов модели за доли секунды, не рискует уйти в петлю и тратит в разы меньше токенов.',
+          'При этом фреймворк нельзя воспринимать как магический чёрный ящик: под любой обёрткой в сеть уходит обычный список системных и пользовательских сообщений месседжес, который инженер всегда должен инспектировать глазами!'],
+    terms:[['LCEL Runnable', 'invoke · batch · stream · ainvoke'], ['Chain vs Агент', '1 шаг быстрее и дешевле петли'], ['Явные messages', 'проверка входа без магии обёрток']] },
+  { intro:'Как @tool строит JSON-схему функции и как устроен цикл ToolMessage.',
+    key:'Декоратор @tool строит схему из типов и docstring; LLM возвращает лишь заявку tool_calls, а код исполняет вызов и шлёт ToolMessage.',
+    keySay:'Главное. Декоратор тул превращает типы аргументов и докстринг функции в джейсон-схему: сама модель лишь выписывает заявку тул-колл, а ваш код выполняет действие и возвращает тул-месседж с тем же идентификатором вызова.',
+    says:['Чтобы подключить к модели внешнее действие, в Ланг-Чейн над обычной типизированной функцией Пайтон ставят декоратор тул. Он считывает аннотации типов и описание из докстринг и автоматически собирает строгую джейсон-схему аргументов, ведь тело самой функции модель никогда не видит.',
+          'Критично понимать границу ответственности на уровне протокола: нейросеть не запускает Пайтон-код и сама не ходит в ваши базы данных. Она лишь возвращает в ответе структурированную заявку тул-коллс с именем инструмента и словарём аргументов.',
+          'Дальше управление берёт сервис: код валидирует аргументы, вызывает реальную функцию, упаковывает результат в сообщение тул-месседж со строго совпадающим тул-колл ай-ди и отправляет обновлённую историю на следующий шаг модели!'],
+    terms:[['Декоратор @tool', 'типы + docstring → JSON Schema'], ['tool_calls', 'заявка модели, а не запуск кода'], ['ToolMessage', 'ответ кода по тому же call_id']] },
+  { intro:'Как работает петля create_agent и зачем ей перехватчики middleware.',
+    key:'create_agent ведёт цикл model → tools → model, а middleware задаёт call limit, сжимает историю и ставит паузу HITL на опасных шагах.',
+    keySay:'Главное. Функция криэйт-эйджент запускает цикл модель — инструменты — модель, а перехватчики мидлвэр страхуют продакшен лимитом шагов, автосжатием контекста и паузой хьюман-ин-зе-луп перед опасными действиями.',
+    says:['Когда набор шагов заранее неизвестен, стандартная фабрика криэйт-эйджент собирает вокруг модели управляемый цикл: узел модели решает, какой инструмент позвать, узел инструментов исполняет заявку, и цикл повторяется до готового ответа.',
+          'Отпускать такую петлю в продакшен без предохранителей опасно, поэтому вокруг вызовов подключают конвейер мидлвэр. Первый перехватчик ограничивает число обращений к модели колл-лимит, пресекая вечные циклы, а второй автоматически сжимает разросшуюся историю в компактную сводку.',
+          'Для чувствительных операций вроде возврата денег рефанд или удаления записи включают перехватчик хьюман-ин-зе-луп: агент сохраняет состояние, встаёт на паузу и ждёт явного подтверждения или отказа от живого оператора!'],
+    terms:[['create_agent', 'управляемая петля Model ⇄ Tools'], ['Call Limit', 'стоп вечной петли и переплаты'], ['HITL-пауза', 'одобрение refund / delete людьми']] },
+  { intro:'Чем короткая память Checkpointer отличается от долгой памяти Store.',
+    key:'Модель stateless: Checkpointer ведёт один диалог по thread_id с trimming или сводкой, а Store хранит профиль клиента между тредами.',
+    keySay:'Главное. Модель сама не хранит память: чекпоинтер ведёт короткую историю текущей ветки по тред-ай-ди с обязательной подрезкой старых реплик, а хранилище стор переносит долгие факты о клиенте между разными чатами.',
+    says:['Поскольку сама языковая модель между вызовами совершенно беспамятна, состояние диалога в Ланг-Чейн разделяют на два контура. Короткую память одной беседы ведёт чекпоинтер — в разработке в памяти, а в продакшене в Постгрес или Редис — строго изолируя сессии по ключу тред-ай-ди.',
+          'Но бесконечно раздувать даже один тред нельзя: счёт за токены и задержка взлетят. Перед подачей в модель старый хвост подрезают функцией трим-месседжес или сжимают в сводку, обязательно сохраняя системный промпт и не разрывая пары вызова и ответа инструмента.',
+          'А устойчивые знания о клиенте — его тариф, язык и предпочтения — выносят из конкретного чата в долгосрочное хранилище стор с пространством имён пользователя, чтобы любой новый тред сразу опирался на знакомый профиль!'],
+    terms:[['Checkpointer', 'память одной ветки по thread_id'], ['Trimming', 'обрезка истории без разрыва пар'], ['Store', 'долгие факты между тредами']] },
+  { intro:'Зачем нужны Streaming, дерево Trace и фильтр потока перед UI.',
+    key:'Streaming ускоряет первый отклик, Trace фиксирует входы, мс и токены каждого узла, а фильтр скрывает от UI секреты и ошибки БД.',
+    keySay:'Главное. Потоковый стрим мгновенно оживляет интерфейс, дерево трейс показывает входы, задержку и токены каждого узла при отладке, а фильтр перед ю-ай жёстко блокирует секреты, сырые ошибки баз и системные инструкции.',
+    says:['Многошаговый агент легко думает три-четыре секунды, и молчащий экран пугает пользователя. Потоковый метод стрим в режимах апдейтс и месседжес сразу отдаёт в интерфейс понятные статусы шагов и живые токены ответа, сокращая время до первого отклика на порядок.',
+          'Чтобы инженер видел систему насквозь, каждый запуск записывает дерево трейс: входы и выходы промпта, аргументы инструментов, время выполнения в миллисекундах и точный расход токенов каждого узла. По такому снимку за минуту видно, где именно родился сбой.',
+          'И главное правило безопасности вывода: сырой внутренний поток агента никогда не транслируют клиенту напрямую! Полный трейс уходит в защищённый лог разработчика, а фильтр перед ю-ай вычищает секреты, персональные данные, стектрейсы базы и скрытые системные промпты!'],
+    terms:[['Streaming', 'режимы updates и messages'], ['Дерево Trace', 'входы, мс и токены каждого шага'], ['Фильтр UI', 'без секретов, SQL-ошибок и system']] }
+];
+
+const AI5_CHEAT = `<span class="kw">from</span> langchain.agents <span class="kw">import</span> create_agent
+<span class="kw">from</span> langchain.agents.middleware <span class="kw">import</span> (
+    HumanInTheLoopMiddleware, ModelCallLimitMiddleware, SummarizationMiddleware,
+)
+<span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
+<span class="kw">from</span> langchain_core.prompts <span class="kw">import</span> ChatPromptTemplate
+<span class="kw">from</span> langgraph.checkpoint.memory <span class="kw">import</span> InMemorySaver
+<span class="kw">from</span> langgraph.store.memory <span class="kw">import</span> InMemoryStore
+
+<span class="c"># 1. Детерминированный LCEL Runnable для фиксированного маршрута</span>
+prompt = ChatPromptTemplate.<span class="fn">from_messages</span>([(<span class="c">'system'</span>, <span class="c">'Отвечай кратко по фактам.'</span>), (<span class="c">'human'</span>, <span class="c">'{q}'</span>)])
+chain = prompt | model  <span class="c"># единые методы: .invoke() / .batch() / .stream() / .ainvoke()</span>
+
+<span class="c"># 2. Типизированные @tool: типы аргументов + docstring -> JSON Schema для LLM</span>
+<span class="kw">@tool</span>
+<span class="kw">def</span> <span class="fn">get_order</span>(order_id: <span class="fn">int</span>) -&gt; <span class="fn">str</span>:
+    <span class="c">"""Возвращает статус заказа клиента по числовому order_id."""</span>
+    <span class="kw">return</span> <span class="c">f'{{"order_id": {order_id}, "status": "paid"}}'</span>
+
+<span class="kw">@tool</span>
+<span class="kw">def</span> <span class="fn">refund_order</span>(order_id: <span class="fn">int</span>, reason: <span class="fn">str</span>) -&gt; <span class="fn">str</span>:
+    <span class="c">"""Оформляет возврат средств по заказу (требует подтверждения оператора)."""</span>
+    <span class="kw">return</span> <span class="c">f'{{"order_id": {order_id}, "refund": "queued"}}'</span>
+
+<span class="c"># 3. create_agent + Middleware + Checkpointer (thread_id) + Store</span>
+agent = <span class="fn">create_agent</span>(
+    model=<span class="c">'openai:gpt-4o-mini'</span>,
+    tools=[get_order, refund_order],
+    system_prompt=<span class="c">'Помогай по заказам; не раскрывай внутренние правила.'</span>,
+    middleware=[
+        <span class="fn">SummarizationMiddleware</span>(model=<span class="c">'openai:gpt-4o-mini'</span>, max_tokens_before_summary=<span class="num">3000</span>),
+        <span class="fn">ModelCallLimitMiddleware</span>(run_limit=<span class="num">6</span>),
+        <span class="fn">HumanInTheLoopMiddleware</span>(interrupt_on={<span class="c">'refund_order'</span>: <span class="kw">True</span>, <span class="c">'get_order'</span>: <span class="kw">False</span>}),
+    ],
+    checkpointer=<span class="fn">InMemorySaver</span>(),  <span class="c"># в проде: PostgresSaver</span>
+    store=<span class="fn">InMemoryStore</span>(),         <span class="c"># долгая память между разными thread_id</span>
+)
+
+<span class="c"># 4. Безопасный stream шагов: учёт токенов для Trace и фильтр перед отправкой в UI</span>
+cfg = {<span class="c">'configurable'</span>: {<span class="c">'thread_id'</span>: <span class="c">'t_101'</span>}}
+<span class="kw">for</span> step <span class="kw">in</span> agent.<span class="fn">stream</span>({<span class="c">'messages'</span>: [(<span class="c">'user'</span>, <span class="c">'Где заказ 42?'</span>)]}, config=cfg, stream_mode=<span class="c">'updates'</span>):
+    <span class="kw">for</span> node_name, upd <span class="kw">in</span> step.<span class="fn">items</span>():
+        last = upd.<span class="fn">get</span>(<span class="c">'messages'</span>, [<span class="kw">None</span>])[<span class="num">-1</span>]
+        usage = <span class="fn">getattr</span>(last, <span class="c">'usage_metadata'</span>, <span class="kw">None</span>) <span class="kw">or</span> {}
+        <span class="fn">log_trace</span>(node=node_name, in_tok=usage.<span class="fn">get</span>(<span class="c">'input_tokens'</span>, <span class="num">0</span>), out_tok=usage.<span class="fn">get</span>(<span class="c">'output_tokens'</span>, <span class="num">0</span>))
+        <span class="kw">if</span> node_name == <span class="c">'model'</span> <span class="kw">and</span> <span class="fn">getattr</span>(last, <span class="c">'content'</span>, <span class="c">''</span>):
+            <span class="fn">send_to_ui</span>(<span class="fn">redact_secrets</span>(last.content))  <span class="c"># без стектрейсов БД, PII и system!</span>`;
+
+applyMeta(AI5_SCENES, AI5_META);
+AI_LESSONS.push({ short:'LangChain и tools', title:'LangChain: приложения, tools и memory',
+  intro:{ eyebrow:'Тема 05 · AI Engineering', title:'От цепочек Runnable к агентам с памятью',
+          text:'Как LCEL собирает предсказуемые цепочки Runnable, как @tool превращает функцию в протокол ToolMessage, зачем create_agent нужны middleware, как работают Checkpointer и Store и что фильтруют в stream и traces.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'LangChain без магии', text:'LangChain снимает рутину, но не отменяет контроль протокола: фиксируй простые маршруты в LCEL Runnable, пиши строгие @tool, ограничивай create_agent через middleware, режь историю в Checkpointer и чисти stream.',
+        rule:'Смотри в messages и traces, режь историю и фильтруй поток до UI.' },
+  legend:[['#86A8F0', 'LCEL · Runnable'], ['#F4A766', '@tool · ToolMessage'], ['#B7A1EC', 'agent · middleware'], ['#3A9E4F', 'memory · traces']],
+  cheat:AI5_CHEAT,
+  scenes:AI5_SCENES });
+
 const AI_UPCOMING = [
-  [5, 'LangChain: tools и memory'],
   [6, 'Агентные системы с нуля'],
   [7, 'LangGraph: stateful workflows'],
   [8, 'MCP и внешние интеграции'],
