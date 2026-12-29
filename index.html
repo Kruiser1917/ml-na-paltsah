@@ -22226,7 +22226,7 @@ const NLP_UPCOMING = [];
 
 /* BEGIN_AI_MODULE */
 /* =========================================================================
-   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & Structured Output)
+   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search)
    ========================================================================= */
 function aiIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 5 : 2, SX = wd ? 1.90 : 2.86;
@@ -23273,8 +23273,353 @@ AI_LESSONS.push({ short:'Промпт и JSON-схема', title:'Prompt Enginee
   cheat:AI2_CHEAT,
   scenes:AI2_SCENES });
 
+const AI3_SCENES = [
+{ title:'Point, чанки и HNSW', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Документы чистят от мусора, режут на связные chunks и кодируют с префиксом модели (query: или passage:).', code:"emb = encode('passage: ' + chunk_txt)" },
+    { t:6.4, text:'В векторной БД каждый чанк хранится как Point: уникальный id, плотный vector и JSON-словарь payload.', code:'PointStruct(id=42, vector=v, payload)', hold:3.8 },
+    { t:12.6, text:'Полный перебор O(N) на миллионах точек медленный, а многослойный граф HNSW прыгает к соседям за миллисекунды!', code:'hnsw.search(q_vec, k=20)  # ~3–5 мс' }],
+  hud:t => t < 6.4 ? [['индексация', 'chunks + passage: / query:']] : t < 12.6 ? [['запись Point', 'id + vector + payload', 'i']] : [['индекс HNSW', 'слои графа → ~4 мс ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Подготовка базы: очистка → нарезка на chunks → префикс модели' : 'Индексация: очистка → chunks → префикс', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [['1 · Очистка', wd ? 'без HTML-шума' : 'без мусора', 0xE9ECF2, .3], [wd ? '2 · Нарезка' : '2 · Chunks', wd ? 'chunks 400 ток.' : '300–500 ток.', 0xBFD3F7, .9], [wd ? '3 · Префиксы' : '3 · Префикс', wd ? 'query / passage' : 'passage: …', 0xDCCDF5, 1.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.56, z:0, w:cw, h:.86, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.76, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.36, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.56, .06], b:[xs[i] - cw / 2 - .06, 2.56, .06], color:'#7D869B', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'запрос кодируют с query:, чанк базы — с passage: (в E5 и BGE)' : 'префиксы query: и passage: выравнивают векторы', p0 * seg(t, 1.8, 2.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Структура записи Point в векторной БД (Qdrant / Milvus)' : 'Запись Point в векторной БД', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xR = wd ? -2.86 : -2.62, wR = wd ? 1.82 : 1.78, xB = wd ? .96 : .90, wB = wd ? 5.34 : 4.78;
+      const ROWS = [
+        ['id', wd ? "'chunk_0042'  (UUID или uint64 ключ точки)" : "'chunk_0042' (ключ точки)", 0xBFD3F7, 6.5, true],
+        ['vector', wd ? '[0.04, -0.19, …, 0.11]  (d = 768, L2-норма)' : '[0.04, -0.19, …] (d = 768)', 0xDCCDF5, 7.0, true],
+        ['payload', wd ? '{"doc":"api","acl":"pro","ver":2,"text":"…"}' : '{"acl":"pro","ver":2,"text":"…"}', 0xC9EBD5, 7.5, true]
+      ];
+      ROWS.forEach(([rl, txt, col, t0, mn], i) => {
+        const y = 3.02 - i * .56, kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xR, y, wR, rl, kp, { mono:true, size:11, fill:col, h:.43 });
+        dl8Tag(D, xB, y, wB, txt, kp, { mono:mn, size:11, fill:0xFFFFFF, h:.43 });
+      });
+      mtChip(D, 0, 1.20, wd ? 'payload хранит текст чанка и поля фильтрации прямо рядом с вектором ✓' : 'payload хранит текст и метаданные точки ✓', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Полный перебор O(N) против многослойного графа HNSW' : 'Перебор O(N) против графа HNSW', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const gx0 = wd ? -3.32 : -2.66, gx1 = wd ? .16 : .06, gxL = wd ? -3.86 : -3.14, X = u => lerp(gx0, gx1, u);
+      const YS = [3.04, 2.42, 1.80], NS = [[.08, .68], [.08, .38, .68, .88], [.08, .24, .38, .53, .68, .79, .88, .96]];
+      YS.forEach((ly, li) => {
+        const kl = p2 * seg(t, 12.7 + li * .18, 13.2 + li * .18); if (kl < .01) return;
+        D.box({ x:(gx0 + gx1) / 2, y:ly, z:-.04, w:gx1 - gx0 + .34, h:.36, d:.04, round:.22, shadow:false, color:li === 2 ? 0xDDF2E4 : 0xE9ECF2, alpha:kl * .9 });
+        D.text({ x:gxL, y:ly, z:.1, text:'L' + (2 - li), size:11, mono:true, weight:700, color:BLUE_INK, alpha:kl });
+        const us = NS[li];
+        for (let j = 0; j < us.length - 1; j++) D.line({ a:[X(us[j]), ly, .05], b:[X(us[j + 1]), ly, .05], color:'#9AA3B5', width:.022, alpha:kl });
+        us.forEach(u => {
+          const hit = li === 2 && Math.abs(u - .79) < .01;
+          D.sphere({ x:X(u), y:ly, z:.08, r:hit ? .105 : .078, color:hit ? 0x3A9E4F : 0x7A9BE8, shadow:false, alpha:kl });
+        });
+      });
+      [[.08, 0, 1], [.08, 1, 2], [.68, 0, 1], [.68, 1, 2], [.88, 1, 2]].forEach(([u, a, b]) =>
+        D.line({ a:[X(u), YS[a] - .09, .05], b:[X(u), YS[b] + .09, .05], color:'#9AA3B5', width:.018, dash:true, alpha:p2 * .75 }));
+      const kh1 = p2 * seg(t, 13.1, 13.6), kh2 = p2 * seg(t, 13.5, 14.0), kh3 = p2 * seg(t, 13.9, 14.4);
+      D.arrow({ a:[X(.08) + .09, YS[0], .12], b:[X(.68) - .09, YS[0], .12], color:'#3A9E4F', alpha:kh1 });
+      D.arrow({ a:[X(.68), YS[0] - .09, .12], b:[X(.68), YS[1] + .09, .12], color:'#3A9E4F', alpha:kh2 });
+      D.arrow({ a:[X(.68) + .09, YS[1], .12], b:[X(.88) - .09, YS[1], .12], color:'#3A9E4F', alpha:kh2 });
+      D.arrow({ a:[X(.88), YS[1] - .09, .12], b:[X(.88), YS[2] + .09, .12], color:'#3A9E4F', alpha:kh3 });
+      D.arrow({ a:[X(.88) - .08, YS[2], .12], b:[X(.79) + .10, YS[2], .12], color:'#3A9E4F', alpha:kh3 });
+      const RX = wd ? 2.34 : 1.90, rw = wd ? 2.94 : 2.36;
+      dl8Tag(D, RX, 3.04, rw, wd ? 'Flat O(N): 10M → ~180 мс ✗' : 'O(N): ~180 мс ✗', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, RX, 2.42, rw, wd ? 'HNSW: прыжки → ~4 мс ✓' : 'HNSW: ~4 мс ✓', p2 * seg(t, 13.2, 13.8), { size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, RX, 1.80, rw, wd ? 'ANN: Recall@20 ≈ 98 %' : 'Recall ≈ 98 %', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xBFD3F7, h:.41 });
+      mtChip(D, 0, 1.18, wd ? 'верхний слой делает длинные прыжки, нижний находит ближайший top-K ✓' : 'длинные прыжки сверху → точный сосед снизу ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Dense против BM25', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Dense-поиск по cosine и dot product отлично ловит смысл, но размывает редкие коды вроде ERR-504 и SKU-9182.', code:"dense('код ERR-504') -> общий обзор" },
+    { t:6.2, text:'Разреженный индекс BM25 даёт огромный вес IDF точным редким токенам, но слепнет при перефразировании смысла.', code:"bm25('ERR-504 SKU-9182')  # пик IDF", hold:3.8 },
+    { t:12.2, text:'В живом трафике смешаны оба типа запросов — ни один одиночный индекс не закроет весь поток без потерь!', code:'# в проде нужны оба: Dense + BM25!' }],
+  hud:t => t < 6.2 ? [['Dense-вектор', 'смысл ✓ · артикулы ✗']] : t < 12.2 ? [['Sparse BM25', 'точные токены · пик IDF', 'i']] : [['два индекса', 'смысл + редкие коды ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Слепое пятно Dense-поиска: редкие коды ошибок и SKU размываются' : 'Слепое пятно Dense: коды и SKU', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = -1.74 * s, xR = 1.74 * s, bw = (wd ? 3.12 : 2.68) * s;
+      dl8Tag(D, 0, 3.02, wd ? 5.60 : 5.10, wd ? 'q: "сбой шлюза ERR-504 на модуле SKU-9182"' : 'q: "сбой ERR-504 · SKU-9182"', p0, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      D.arrow({ a:[-.8 * s, 2.78, .06], b:[xL, 2.40, .06], color:'#D97736', alpha:p0 * seg(t, .6, 1.1) });
+      D.arrow({ a:[.8 * s, 2.78, .06], b:[xR, 2.40, .06], color:'#7D869B', alpha:p0 * seg(t, .8, 1.3) });
+      dl8Tag(D, xL, 2.12, bw, wd ? 'Общий обзор шлюзов · cos 0,88 ✗' : 'Обзор сети · 0,88 ✗', p0 * seg(t, .7, 1.3), { size:11, fill:0xFAD4D0, h:.45 });
+      dl8Tag(D, xR, 2.12, bw, wd ? 'Патч ERR-504 SKU-9182 · 0,79' : 'Патч ERR-504 · 0,79', p0 * seg(t, .9, 1.5), { size:11, fill:0xFBD9B5, h:.45 });
+      mtChip(D, 0, 1.22, wd ? 'редкий артикул бьётся на подслова и тонет в среднем векторе фразы ✗' : 'коды и артикулы тонут в среднем векторе ✗', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      const A = mAx(wd ? -3.80 : -3.32, 1.54, wd ? 3.18 : 2.52, 1.76, [.4, 3.6], [0, 7.2]);
+      mFrame(D, A, { a:p1, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => (wd ? ['общие', 'ERR-504', 'SKU-9182'] : ['общ.', 'ERR', 'SKU'])[i], yt:[0, 3, 6], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:wd ? 'Вес токена IDF в BM25' : 'Вес IDF в BM25', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      [[1, .9, 0, '0,9'], [2, 5.4, 1, '5,4'], [3, 6.3, 2, '6,3']].forEach(([x, v, c, lb], i) => {
+        const kb = p1 * seg(t, 6.4 + i * .25, 7.0 + i * .25); if (kb < .01) return;
+        mBar(D, A, x, v, { k:kb, w:.52, c });
+        D.text({ x:A.X(x), y:A.Y(v * kb) + .16, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:kb });
+      });
+      const RX = wd ? 1.96 : 1.70, rw = wd ? 3.38 : 2.74;
+      D.text({ x:RX, y:3.54, z:.1, text:wd ? 'Сила и предел BM25' : 'Свойства BM25', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, RX, 2.94, rw, wd ? 'Коды, SKU, имена, версии ✓' : 'Коды · SKU · имена ✓', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, RX, 2.28, rw, wd ? 'Пересказ другими словами → 0 ✗' : 'Перефразировка → 0 ✗', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xFAD4D0, h:.43 });
+      mtChip(D, RX, 1.56, wd ? 'инвертированный индекс слов' : 'точный вес редких слов', p1 * seg(t, 7.4, 8.0), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const x0 = wd ? -2.56 : -2.08, w0 = wd ? 2.76 : 2.24, x1 = wd ? .46 : .44, w1 = wd ? 2.12 : 1.72, x2 = wd ? 2.86 : 2.38, w2 = wd ? 2.12 : 1.72;
+      D.text({ x:x0, y:3.54, z:.1, text:wd ? 'Тип запроса' : 'Запрос', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x1, y:3.54, z:.1, text:wd ? 'Dense (смысл)' : 'Dense', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x2, y:3.54, z:.1, text:wd ? 'Sparse BM25' : 'BM25', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const ROWS = [
+        [wd ? 'Пересказ смысла' : 'Перефразировка', wd ? '✓ cos 0,89' : '✓ 0,89', 0xC9EBD5, wd ? '✗ 0 общих слов' : '✗ 0,00', 0xFAD4D0, 12.4],
+        [wd ? 'Код ERR-504 / SKU' : 'ERR-504 / SKU', wd ? '✗ общий шум' : '✗ шум', 0xFAD4D0, wd ? '✓ точный #1' : '✓ топ #1', 0xC9EBD5, 12.8],
+        [wd ? 'Имена и термины' : 'Редкие имена', wd ? '~ размывает' : '~ слабо', 0xFBD9B5, wd ? '✓ точный токен' : '✓ точно', 0xC9EBD5, 13.2]
+      ];
+      ROWS.forEach(([q, dTxt, dCol, bTxt, bCol, t0], i) => {
+        const y = 2.98 - i * .56, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, x0, y, w0, q, kp, { size:11, fill:0xE9ECF2, h:.42 });
+        dl8Tag(D, x1, y, w1, dTxt, kp, { size:11, fill:dCol, h:.42 });
+        dl8Tag(D, x2, y, w2, bTxt, kp, { size:11, fill:bCol, h:.42 });
+      });
+      mtChip(D, 0, 1.20, wd ? 'два индекса страхуют слепые зоны друг друга на реальном потоке ✓' : 'Dense и BM25 закрывают слепые зоны друг друга ✓', p2 * seg(t, 13.6, 14.2), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Hybrid Search и RRF', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Складывать сырые скоры опасно: косинус зажат в [-1, 1], а оценка BM25 не ограничена и скачет от запроса!', code:'# cos=0.84 vs bm25=14.7 — разный шаг' },
+    { t:6.4, text:'Hybrid Search запускает Dense и BM25 параллельно и сливает ранги документов по формуле RRF = Σ 1 / (k + rank).', code:'rrf[d] += 1.0 / (60 + rank)  # k=60', hold:3.8 },
+    { t:12.6, text:'Документ из верхушки обоих списков получает сумму двух вкладов RRF и выходит в топ-1 без подбора весов!', code:'doc_42: 1/62 + 1/62 = 0.0323 -> #1' }],
+  hud:t => t < 6.4 ? [['сырые скоры', 'cos ∈ [-1,1] ≠ BM25']] : t < 12.6 ? [['формула RRF', 'Σ 1 / (60 + rank)', 'i']] : [['слияние рангов', '#2 + #2 → лидер #1 ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .88, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Почему линейное смешивание сырых скоров α·cos + (1−α)·BM25 хрупко' : 'Почему нельзя складывать сырые скоры', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.16 : -1.94, xR = wd ? 2.16 : 1.94, cw = wd ? 3.56 : 3.28;
+      dl8Tag(D, xL, 2.94, cw, wd ? 'Dense cosine ∈ [-1 .. +1]' : 'Dense cos ∈ [-1, 1]', p0, { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'топ-20 плотно в [0,79 .. 0,86]' : 'топ в [0,79 .. 0,86]', p0 * seg(t, .6, 1.2), { size:11, fill:0xE9ECF2, h:.41 });
+      dl8Tag(D, xR, 2.94, cw, wd ? 'Sparse BM25 ∈ [0 .. +∞)' : 'BM25 ∈ [0 .. +∞)', p0 * seg(t, .4, 1.0), { mono:true, size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'скачет от 2,1 до 19,4 на кодах!' : 'скачет 2,1 → 19,4!', p0 * seg(t, .8, 1.4), { size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 1.80, wd ? 5.95 : 5.18, wd ? 'один выброс редкого слова ломает Min-Max нормировку и вес α ✗' : 'выброс BM25 перебивает вес α и портит топ ✗', p0 * seg(t, 1.3, 1.9), { size:11, fill:0xFAD4D0, h:.41 });
+      mtChip(D, 0, 1.18, wd ? 'сырые скоры двух моделей живут в несовместимых шкалах ✗' : 'скоры Dense и BM25 несопоставимы напрямую ✗', p0 * seg(t, 1.7, 2.3), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Параллельный Hybrid Search и слияние рангов RRF' : 'Параллельный Hybrid Search + RRF', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.10 : 2.68) * s;
+      dl8Tag(D, 0, 3.08, wd ? 5.30 : 4.90, wd ? 'Запрос q: "таймаут шлюза при ERR-504"' : 'Запрос q: "таймаут ERR-504"', p1, { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      D.arrow({ a:[-.85 * s, 2.86, .06], b:[xL, 2.62, .06], color:'#3B78C4', alpha:p1 * seg(t, 6.6, 7.1) });
+      D.arrow({ a:[.85 * s, 2.86, .06], b:[xR, 2.62, .06], color:'#D97736', alpha:p1 * seg(t, 6.7, 7.2) });
+      dl8Tag(D, xL, 2.40, bw, wd ? 'Dense HNSW → позиции r_d' : 'Dense → ранги r_d', p1 * seg(t, 6.7, 7.3), { size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, xR, 2.40, bw, wd ? 'Sparse BM25 → позиции r_s' : 'BM25 → ранги r_s', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xFBD9B5, h:.42 });
+      D.arrow({ a:[xL, 2.18, .06], b:[-.85 * s, 1.94, .06], color:'#3A9E4F', alpha:p1 * seg(t, 7.1, 7.6) });
+      D.arrow({ a:[xR, 2.18, .06], b:[.85 * s, 1.94, .06], color:'#3A9E4F', alpha:p1 * seg(t, 7.2, 7.7) });
+      dl8Tag(D, 0, 1.72, wd ? 5.65 : 5.10, wd ? 'RRF(d) = 1 / (k + r_d) + 1 / (k + r_s),   k = 60' : 'RRF(d) = Σ 1 / (60 + rank)', p1 * seg(t, 7.3, 7.9), { mono:true, size:11, fill:0xDCCDF5, h:.42 });
+      mtChip(D, 0, 1.16, wd ? 'используются только порядковые места 1, 2, 3… без хрупкой калибровки ✓' : 'важны только места 1, 2, 3… без подбора весов ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const x0 = wd ? -2.62 : -2.14, w0 = wd ? 2.52 : 2.08, x1 = wd ? .20 : .22, w1 = wd ? 2.58 : 2.12, x2 = wd ? 2.86 : 2.40, w2 = wd ? 2.16 : 1.72;
+      D.text({ x:x0, y:3.54, z:.1, text:'Документ', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x1, y:3.54, z:.1, text:wd ? 'Места Dense / BM25' : 'Ранги D / B', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x2, y:3.54, z:.1, text:'Скор RRF', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const ROWS = [
+        [wd ? 'doc_42 (патч 504)' : 'doc_42 ★', wd ? 'Dense #2 + BM25 #2' : '#2 и #2', wd ? '0,0323 → #1 ✓' : '0,032 → #1', 0xC9EBD5, 12.8],
+        [wd ? 'doc_A (обзор сети)' : 'doc_A', wd ? 'Dense #1 · BM25 нет' : '#1 и —', wd ? '0,0164 → #2' : '0,016 → #2', 0xE9ECF2, 13.2],
+        [wd ? 'doc_B (лог ошибки)' : 'doc_B', wd ? 'Dense нет · BM25 #1' : '— и #1', wd ? '0,0164 → #3' : '0,016 → #3', 0xE9ECF2, 13.6]
+      ];
+      ROWS.forEach(([nm, rk, sc, col, t0], i) => {
+        const y = 2.98 - i * .56, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, x0, y, w0, nm, kp, { mono:true, size:11, fill:col, h:.42 });
+        dl8Tag(D, x1, y, w1, rk, kp, { size:11, fill:0xFFFFFF, h:.42 });
+        dl8Tag(D, x2, y, w2, sc, kp, { mono:true, size:11, fill:col, h:.42 });
+      });
+      mtChip(D, 0, 1.20, wd ? 'консенсус двух индексов (#2 + #2) уверенно обгоняет одиночный #1 ✓' : 'стабильный #2 + #2 обгоняет одиночный #1 ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Metadata и Reranking', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Опасная ловушка — post-filtering: если резать фильтром готовый top-20, нужные чанки отсекутся и ответ опустеет!', code:'# ПЛОХО: фильтровать после top-20!' },
+    { t:6.4, text:'Фильтр передают внутрь поиска: Filterable HNSW обходит граф только по точкам с подходящим payload без потерь.', code:'client.query_points(q, query_filter=F)', hold:3.8 },
+    { t:12.6, text:'На втором шаге дорогой Cross-Encoder переранжирует только узкий чистый список: из top-20 оставляет top-5!', code:'top5 = reranker.rank(q, cands_20)[:5]' }],
+  hud:t => t < 6.4 ? [['Post-filtering', 'отсев после top-K → пусто ✗']] : t < 12.6 ? [['Filterable HNSW', 'фильтр внутри графа ✓', 'i']] : [['2-й этап', 'top-20 → Cross-Encoder → top-5', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ловушка Post-filtering: фильтрация ПОСЛЕ поиска опустошает выдачу' : 'Ошибка Post-filtering после top-20', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [[wd ? '1 · Поиск top-20' : '1 · top-20', wd ? 'без фильтра БД' : 'без фильтра', 0xBFD3F7, .3], [wd ? '2 · Post-filter' : '2 · Фильтр', wd ? '19 из 20 чужие!' : '19 чужих!', 0xFBD9B5, .9], [wd ? '3 · Пустой итог' : '3 · 0–1 док', wd ? '0–1 документ ✗' : 'пусто ✗', 0xFAD4D0, 1.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.56, z:0, w:cw, h:.86, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.76, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.36, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? '#B4573A' : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.56, .06], b:[xs[i] - cw / 2 - .06, 2.56, .06], color:'#B4573A', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'документы нужного клиента или версии не вошли в общий top-20 и пропали ✗' : 'нужные чанки вытеснены из top-20 до фильтра ✗', p0 * seg(t, 1.8, 2.4), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Filterable HNSW: фильтр payload работает прямо внутри обхода графа' : 'Filterable HNSW: фильтр внутри поиска', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Условие: acl="pro" ∧ active=True' : 'acl="pro" ∧ active', p1, { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Индекс payload отсекает чужие узлы' : 'Отсев чужих узлов графа', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Строгая изоляция прав доступа ✓' : 'Защита прав ACL ✓', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Возвращает полные 20 из 20 точек ✓' : 'Полные 20 из 20 точек ✓', p1 * seg(t, 6.6, 7.2), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Ни один редкий отдел не пустеет' : 'Выдача не пустеет ✓', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Скорость с индексом поля: ~6 мс' : 'Латенси с индексом: ~6 мс', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xE9ECF2, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'всегда строй payload-индекс по полям фильтрации (tenant, acl, date) ✓' : 'строй payload-индекс по полям фильтрации ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Двухэтапная воронка: Filter + Hybrid → top-20 → Cross-Encoder top-5' : 'Воронка: Filter + Hybrid → Rerank top-5', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = [-2.68 * s, 0, 2.68 * s], cw = (wd ? 2.28 : 2.10) * s;
+      [[wd ? '1 · Filter+Hybrid' : '1 · Hybrid', wd ? 'top-20 · ~9 мс' : 'top-20 · 9мс', 0xBFD3F7, 1.00, 12.7], [wd ? '2 · Cross-Encoder' : '2 · Rerank', wd ? '20 пар · ~33 мс' : '20 пар·33мс', 0xDCCDF5, .88, 13.2], [wd ? '3 · Чистый top-5' : '3 · top-5 ✓', wd ? 'в LLM · ~42 мс ✓' : '~42 мс ✓', 0xC9EBD5, .78, 13.7]].forEach(([hd, sb, col, bh, t0], i) => {
+        const kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.54, z:0, w:cw, h:bh, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.73, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.35, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.54, .06], b:[xs[i] - cw / 2 - .06, 2.54, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.20, wd ? 'тяжёлый Cross-Encoder читает всего 20 разрешённых кандидатов вместо миллионов ✓' : 'Cross-Encoder оценивает только 20 чистых чанков ✓', p2 * seg(t, 14.1, 14.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Метрики и баланс', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Отбор кандидатов меряют полнотой Recall@K, а чистоту узкого окна для LLM — долей полезных чанков Precision@K.', code:'rec20 = hits / total_rel  # полнота' },
+    { t:6.4, text:'MRR оценивает высоту первого ответа (1/rank), а nDCG@K учитывает порядок сразу нескольких релевантных чанков.', code:'mrr = 1 / rank1; ndcg = dcg / idcg', hold:3.8 },
+    { t:12.6, text:'Стек выбирают по балансу качества и latency: связка Hybrid + Rerank даёт пик nDCG@5 при задержке около 42 мс!', code:'# BM25 3мс | Hyb 9мс | +Rerank 42мс' }],
+  hud:t => t < 6.4 ? [['отбор и окно', 'Recall@20 · Precision@5']] : t < 12.6 ? [['ранги ответа', 'MRR (1-й) · nDCG@5 (все)', 'i']] : [['баланс в проде', 'nDCG 0,89 за ~42 мс ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'Ранговые метрики верхушки: позиция первого факта и порядок всех чанков' : 'Ранги верхушки: MRR и nDCG@K') : (wd ? 'Метрики корзины и окна: полнота отбора против чистоты контекста' : 'Полнота Recall@K и чистота Precision@K'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      const CARDS = [
+        [xL, 2.86, 'Recall@20 (полнота)', wd ? 'не потерять факты на 1-м шаге' : 'не упустить факты', 0xBFD3F7, .3],
+        [xR, 2.86, 'Precision@5 (чистота)', wd ? 'доля пользы в узком окне LLM' : 'чистота окна LLM', 0xFBD9B5, .8],
+        [xL, 1.94, 'MRR = mean(1 / rank)', wd ? 'высота первого верного чанка' : 'место 1-го ответа', 0xDCCDF5, 6.5],
+        [xR, 1.94, 'nDCG@5 (порядок)', wd ? 'несколько чанков с весом места' : 'порядок всех чанков', 0xC9EBD5, 7.0]
+      ];
+      CARDS.forEach(([cx, cy, hd, sb, col, t0]) => {
+        const kp = p01 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:cx, y:cy, z:0, w:cw, h:.72, d:.1, round:.30, shadow:false, color:col, alpha:kp });
+        D.text({ x:cx, y:cy + .17, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:cx, y:cy - .17, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, k1 > .5 ? (wd ? 'для одного ответа смотрят MRR, для сборки контекста из 3–5 кусков — nDCG@5 ✓' : '1 факт → MRR, сборка нескольких чанков → nDCG@5 ✓') : (wd ? '1-й этап оптимизируют по Recall@20, финал для промпта — по Precision@5' : 'Recall@20 — полнота 1-го шага, Precision@5 — окно LLM'), p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Инженерный баланс пайплайнов: качество nDCG@5 против Latency' : 'Сравнение пайплайнов: nDCG@5 и мс', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xN = wd ? -3.02 : -2.42, wN = wd ? 2.04 : 1.66, xB0 = wd ? -1.72 : -1.36, maxW = wd ? 3.52 : 2.66, xL = wd ? 2.94 : 2.34, wL = wd ? 1.92 : 1.72;
+      const PIPES = [
+        [wd ? '1 · Sparse BM25' : 'BM25', .58, '0,58', 0xFBD9B5, wd ? '~3 мс · токены' : '~3 мс', 12.7],
+        [wd ? '2 · Dense HNSW' : 'Dense', .69, '0,69', 0xBFD3F7, wd ? '~5 мс · смысл' : '~5 мс', 13.0],
+        [wd ? '3 · Hybrid RRF' : 'Hybrid', .79, '0,79', 0xDCCDF5, wd ? '~9 мс · оба' : '~9 мс', 13.3],
+        [wd ? '4 · Hybrid + CE' : 'Hyb+CE', .89, '0,89', 0xC9EBD5, wd ? '~42 мс · топ ✓' : '~42 мс ✓', 13.6]
+      ];
+      PIPES.forEach(([nm, val, vTxt, col, lat, t0], i) => {
+        const y = 3.10 - i * .49, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xN, y, wN, nm, kp, { size:11, fill:col, h:.38 });
+        D.box({ x:xB0 + maxW / 2, y, z:0, w:maxW, h:.36, d:.06, round:.24, shadow:false, color:0xE9ECF2, alpha:kp });
+        const bw = Math.max(.24, maxW * val * kp);
+        D.box({ x:xB0 + bw / 2, y, z:.03, w:bw, h:.36, d:.07, round:.24, shadow:false, color:col, alpha:kp });
+        D.text({ x:xB0 + maxW / 2, y, z:.14, text:(wd ? 'nDCG@5 = ' : '') + vTxt, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        dl8Tag(D, xL, y, wL, lat, kp, { mono:true, size:11, fill:i === 3 ? 0xC9EBD5 : 0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.15, wd ? 'Hybrid RRF + Rerank (top-20 → top-5) даёт максимум точности в рамках SLA ✓' : 'пик nDCG@5 = 0,89 при задержке ~42 мс ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const AI3_META = [
+  { intro:'Как устроена запись Point в векторной БД и почему HNSW ищет быстро.',
+    key:'Запись Point хранит id, L2-вектор чанка с префиксом и payload, а многослойный граф HNSW заменяет перебор O(N) прыжками.',
+    keySay:'Главное. В векторной базе каждый очищенный чанк хранится как поинт из ай-ди, вектора с нужным префиксом и словаря пейлоад, а многослойный граф эйч-эн-эс-дабл-ю находит соседей за миллисекунды вместо полного перебора.',
+    says:['Перед загрузкой в базу документы вычищают от разметки и мусора, режут на связные смысловые чанки и кодируют моделью эмбеддингов, не забывая обязательные префиксы вроде пэсседж для базы и квери для поискового вопроса.',
+          'В самой векторной базе, например в Кудрант или Милвус, каждый фрагмент хранится как запись поинт из трёх частей: уникальный ключ ай-ди, нормированный числовой вектор и джейсон-словарь метаданных пейлоад с текстом и правами доступа.',
+          'Сравнивать запрос в лоб с десятью миллионами точек за время о от эн слишком долго — сотни миллисекунд. Поэтому база строит многослойный граф эйч-эн-эс-дабл-ю: верхний редкий слой делает длинные прыжки в нужный район, а нижний плотный слой за три-пять миллисекунд находит ближайших соседей!'],
+    terms:[['Запись Point', 'id + L2-вектор + JSON payload'], ['query: / passage:', 'префиксы вопроса и чанка базы'], ['Индекс HNSW', 'многослойный граф поиска ANN']] },
+  { intro:'Где ошибается векторный Dense-поиск и как его дополняет лексический индекс BM25.',
+    key:'Dense-векторы находят смысловые перефразировки, но размывают коды ошибок, артикулы и редкие имена; разреженный BM25 точно ловит редкие токены, но не видит пересказ.',
+    keySay:'Главное. Плотный денс-поиск понимает смысл и пересказ, но теряет точные коды ошибок и артикулы, тогда как разреженный би-эм двадцать пять снайперски находит редкие токены, но слепнет без общих слов.',
+    says:['Плотный денс-поиск по косинусу или скалярному произведению прекрасно улавливает общий смысл, но у него есть опасное инженерное слепое пятно: точные коды вроде эррор пятьсот четыре, артикулы товаров, номера версий и редкие фамилии.',
+          'Токенизатор дробит незнакомый артикул на мелкие кусочки, и при усреднении они тонут в общем векторе текста. Зато разреженный индекс би-эм двадцать пять назначает таким редким токенам огромный вес ай-ди-эф и мгновенно выводит точный патч на первое место, хотя совсем не понимает перефразировок.',
+          'В реальном продакшен-потоке пользователи вперемешку пишут и размытые описания симптомов, и сухие коды из логов — поэтому ни один одиночный индекс не способен закрыть весь трафик без провалов!'],
+    terms:[['Слепое пятно Dense', 'коды ошибок, SKU, версии и редкие имена'], ['Sparse BM25', 'высокий вес IDF на точных редких словах'], ['Взаимная страховка', 'смысл из Dense + точные токены из BM25']] },
+  { intro:'Как объединить выдачу Dense и BM25 через Reciprocal Rank Fusion без хрупких весов.',
+    key:'Сырые скоры косинуса и BM25 живут в несовместимых шкалах, поэтому Hybrid Search запускает оба индекса параллельно и сливает ранги по формуле RRF = Σ 1 / (k + rank).',
+    keySay:'Главное. В гибридном поиске сырые скоры разных шкал не складывают: алгоритм эр-эр-эф суммирует обратные ранги с константой шестьдесят и выводит наверх документы, подтверждённые обоими индексами.',
+    says:['Возникает соблазн просто сложить оценки двух поисковиков с весом альфа. Но косинус зажат между минус и плюс единицей, а скор би-эм двадцать пять не ограничен сверху и резко скачет от одного редкого слова, ломая любую линейную нормировку.',
+          'Инженерный стандарт хайбрид сёрч решает проблему иначе: он запускает плотный и разреженный поиск параллельно, отбрасывает сырые числа и передаёт в формулу ресипрокал ранк фьюжн только порядковые места документов со сглаживающей константой кей равной шестидесяти.',
+          'Документ, занявший второе место сразу в обоих списках, получает сумму двух вкладов эр-эр-эф и уверенно обгоняет случайных одиночных лидеров без единого хрупкого коэффициента!'],
+    terms:[['Разные шкалы скоров', 'узкий косинус [-1, 1] против скачков BM25'], ['Формула RRF (k = 60)', 'Σ 1 / (k + rank) только по позициям выдачи'], ['Консенсус списков', 'попадание в оба топа выводит документ на #1']] },
+  { intro:'Почему фильтр работает внутри поиска и как устроен двухэтапный Reranking.',
+    key:'Post-filter после top-K опустошает выдачу: фильтр включают в Filterable HNSW, а Cross-Encoder дожимает top-20 → top-5.',
+    keySay:'Главное. Фильтровать права и метаданные после отбора топ-кей нельзя — выдача опустеет; фильтр пейлоад включают прямо внутрь обхода эйч-эн-эс-дабл-ю, а затем кросс-энкодер переранжирует узкий топ двадцать в чистый топ пять.',
+    says:['Типичная ошибка новичка — пост-фильтрация: сначала попросить у базы двадцать ближайших векторов вообще без условий, а потом в коде отбросить чужие документы. Если у нужного клиента мало статей, все двадцать мест займут чужие чанки и ответ станет пустым!',
+          'В промышленных векторных базах условие передают прямо внутрь поискового запроса. Механизм фильтруемого эйч-эн-эс-дабл-ю опирается на индекс полей пейлоад, обходит граф только по разрешённым узлам и гарантированно возвращает полную двадцатку подходящих кандидатов.',
+          'И уже на втором этапе тяжёлый кросс-энкодер внимательно перечитывает только эти двадцать отфильтрованных пар вопрос-чанк и оставляет пять самых точных фрагментов для промпта модели!'],
+    terms:[['Post-filtering', 'отсев после top-K опустошает ответ'], ['Filterable HNSW', 'фильтр payload внутри обхода графа'], ['top-20 → top-5', 'Cross-Encoder на узком списке']] },
+  { intro:'Какими метриками измеряют поиск и как выбрать стек под бюджет latency.',
+    key:'Recall@K меряет полноту отбора, Precision@K — чистоту окна, MRR и nDCG@K — порядок верхушки в балансе с бюджетом мс.',
+    keySay:'Главное. Качество воронки измеряют связкой реколл эт кей, пресижн эт кей, эм-эр-эр и эн-ди-си-джи эт кей и выбирают архитектуру поиска по балансу точности и бюджета латенси в миллисекундах.',
+    says:['Чтобы управлять качеством поиска по приборам, разделяют метрики этапов. На широкой корзине первого шага следят за полнотой реколл эт кей, чтобы не потерять нужные факты, а на узком входе в языковую модель важна чистота окна пресижн эт кей.',
+          'Когда пользователю достаточен один точный факт, считают эм-эр-эр — обратный номер первого попадания. А когда ответ собирается сразу из нескольких дополняющих кусков документации, главной метрикой становится эн-ди-си-джи эт кей, штрафующая за сдвиг ценных чанков вниз.',
+          'В итоге архитектуру выбирают как инженерный компромисс точности и латенси: одиночный индекс отвечает за четыре-пять миллисекунд, гибрид эр-эр-эф за девять, а полная связка гибрида с реранкингом двадцати кандидатов даёт максимум эн-ди-си-джи примерно за сорок миллисекунд!'],
+    terms:[['Recall / Precision', 'полнота отбора и чистота окна LLM'], ['MRR и nDCG@K', 'позиция 1-го факта и порядок всех'], ['Баланс с Latency', 'выбор пайплайна в рамках SLA мс']] }
+];
+
+const AI3_CHEAT = `<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> qdrant_client <span class="kw">import</span> models
+
+<span class="c"># 1. PointStruct (passage: + payload) и запрос с Filter внутри HNSW</span>
+vecs = bi.<span class="fn">encode</span>([<span class="c">'passage: '</span> + c[<span class="c">'text'</span>] <span class="kw">for</span> c <span class="kw">in</span> chunks], normalize_embeddings=<span class="kw">True</span>)
+client.<span class="fn">upsert</span>(<span class="c">'kb'</span>, [models.<span class="fn">PointStruct</span>(id=c[<span class="c">'id'</span>], vector=v.<span class="fn">tolist</span>(), payload=c) <span class="kw">for</span> c, v <span class="kw">in</span> <span class="fn">zip</span>(chunks, vecs)])
+q_vec = bi.<span class="fn">encode</span>(<span class="c">'query: '</span> + query, normalize_embeddings=<span class="kw">True</span>).<span class="fn">tolist</span>()
+flt = models.<span class="fn">Filter</span>(must=[models.<span class="fn">FieldCondition</span>(key=<span class="c">'acl'</span>, match=models.<span class="fn">MatchValue</span>(value=<span class="c">'pro'</span>))])
+dense_ids = [p.id <span class="kw">for</span> p <span class="kw">in</span> client.<span class="fn">query_points</span>(<span class="c">'kb'</span>, query=q_vec, query_filter=flt, limit=<span class="num">20</span>).points]
+
+<span class="c"># 2. Hybrid Search (RRF) и метрики Recall@K, MRR, nDCG@K</span>
+<span class="kw">def</span> <span class="fn">reciprocal_rank_fusion</span>(rank_lists: <span class="fn">list</span>[<span class="fn">list</span>], k: <span class="fn">int</span> = <span class="num">60</span>) -&gt; <span class="fn">list</span>:
+    scores = {}
+    <span class="kw">for</span> ids <span class="kw">in</span> rank_lists:
+        <span class="kw">for</span> r, did <span class="kw">in</span> <span class="fn">enumerate</span>(ids, <span class="num">1</span>):
+            scores[did] = scores.<span class="fn">get</span>(did, <span class="num">0.0</span>) + <span class="num">1.0</span> / (k + r)
+    <span class="kw">return</span> <span class="fn">sorted</span>(scores, key=scores.get, reverse=<span class="kw">True</span>)
+
+recall_k = <span class="fn">len</span>(<span class="fn">set</span>(pred_ids[:k]) &amp; rel_set) / <span class="fn">max</span>(<span class="fn">len</span>(rel_set), <span class="num">1</span>)
+mrr = <span class="fn">next</span>((<span class="num">1.0</span> / r <span class="kw">for</span> r, d <span class="kw">in</span> <span class="fn">enumerate</span>(pred_ids, <span class="num">1</span>) <span class="kw">if</span> d <span class="kw">in</span> rel_set), <span class="num">0.0</span>)
+dcg = <span class="kw">lambda</span> g: <span class="fn">float</span>(np.<span class="fn">sum</span>((<span class="num">2.0</span> ** np.<span class="fn">asarray</span>(g) - <span class="num">1.0</span>) / np.<span class="fn">log2</span>(np.<span class="fn">arange</span>(<span class="num">2</span>, <span class="fn">len</span>(g) + <span class="num">2</span>))))
+ndcg_k = <span class="fn">dcg</span>(gains[:k]) / <span class="fn">max</span>(<span class="fn">dcg</span>(<span class="fn">sorted</span>(gains, reverse=<span class="kw">True</span>)[:k]), <span class="num">1e-12</span>)`;
+
+applyMeta(AI3_SCENES, AI3_META);
+AI_LESSONS.push({ short:'Embeddings и поиск', title:'Embeddings и Vector Search',
+  intro:{ eyebrow:'Тема 03 · AI Engineering', title:'От векторной БД к гибридному поиску',
+          text:'Как устроена запись Point и графовый индекс HNSW в векторной БД, почему Dense-поиск объединяют с BM25 по формуле RRF, зачем фильтровать метаданные внутри поиска до Cross-Encoder и как балансировать метрики и latency.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Инженерия Vector Search', text:'Надёжный поиск в проде опирается на чистые чанки с payload в HNSW-индексе, гибрид Dense + BM25 со слиянием рангов RRF, фильтрацию метаданных внутри поиска и точный Cross-Encoder Reranking на узком top-K.',
+        rule:'Сливай Dense и BM25 по RRF, фильтруй внутри HNSW и дожимай узкий top-K.' },
+  legend:[['#86A8F0', 'Point · Dense HNSW'], ['#F4A766', 'BM25 · metadata'], ['#B7A1EC', 'RRF · Cross-Encoder'], ['#3A9E4F', 'Recall · MRR · nDCG']],
+  cheat:AI3_CHEAT,
+  scenes:AI3_SCENES });
+
 const AI_UPCOMING = [
-  [3, 'Embeddings и Vector Search'],
   [4, 'RAG-системы'],
   [5, 'LangChain: tools и memory'],
   [6, 'Агентные системы с нуля'],
