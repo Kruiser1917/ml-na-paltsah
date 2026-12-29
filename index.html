@@ -22226,7 +22226,7 @@ const NLP_UPCOMING = [];
 
 /* BEGIN_AI_MODULE */
 /* =========================================================================
-   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems + #ai5 Agent Systems + #ai6 LangChain)
+   AI — Module 09: AI Engineering (#ai0 Intro + #ai1 LLM & API + #ai2 Prompt & JSON + #ai3 Vector Search + #ai4 RAG Systems + #ai5 Agent Systems + #ai6 LangChain + #ai7 LangGraph)
    ========================================================================= */
 function aiIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 5 : 2, SX = wd ? 1.90 : 2.86;
@@ -24696,8 +24696,380 @@ AI_LESSONS.push({ short:'LangChain и tools', title:'LangChain: приложен
   cheat:AI6_CHEAT,
   scenes:AI6_SCENES });
 
+const AI7_SCENES = [
+{ title:'State и сырые данные', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Одной петли Model ⇄ Tools мало для сложных процессов: StateGraph задаёт явные узлы, переходы и циклы проверки.', code:'builder = StateGraph(SupportState)' },
+    { t:6.4, text:'State — типизированная схема запуска, а каждый Node — функция state → update, возвращающая только патч полей.', code:'def classify(s: State) -> dict: ...', hold:3.8 },
+    { t:12.6, text:'Храни в State сырые поля (ticket, chunks, amount, status), а не готовый промпт: каждый узел соберёт свой контекст!', code:'# State: raw fields, НЕ склеенный текст' }],
+  hud:t => t < 6.4 ? [['StateGraph', 'от петли к графу']] : t < 12.6 ? [['Node', 'state → partial update', 'i']] : [['гигиена State', 'сырые поля, не промпт ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'От слепой петли к StateGraph: явные узлы и переходы' : 'От одной петли к явному StateGraph', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Простая петля: 1 промпт на всё' : 'Петля: 1 промпт на всё', p0, { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Ветвления и паузы путаются ✗' : 'Ветви и паузы хрупки ✗', p0 * seg(t, .6, 1.2), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Трудно чинить шаг в середине' : 'Сложно чинить сбои ✗', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'StateGraph: конечный автомат' : 'StateGraph: явный граф', p0 * seg(t, .4, 1.0), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'parse → retrieve → check' : 'parse → rag → check', p0 * seg(t, .8, 1.4), { mono:true, size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Явные циклы, ветви и паузы ✓' : 'Циклы, ветви и паузы ✓', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'граф разделяет сложный процесс на маленькие тестируемые шаги' : 'граф делит процесс на понятные шаги', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Контракт узла графа: Node читает State и возвращает патч' : 'Узел Node: функция state → update', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [[wd ? '1 · Вход State' : '1 · State', 'query · order', 0xBFD3F7, 6.5], [wd ? '2 · Node triage' : '2 · Node', 'state → dict', 0xDCCDF5, 7.0], [wd ? '3 · Новый State' : '3 · Патч ✓', '+ amount: 120', 0xC9EBD5, 7.5]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3B78C4', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 5.96 : 5.12, wd ? 'TypedDict задаёт поля, а reducer add_messages копит реплики' : 'TypedDict + reducer для списков', p1 * seg(t, 7.8, 8.4), { size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'узел не мутирует объект на месте — он отдаёт только изменившиеся поля ✓' : 'Node возвращает только патч нужных полей ✓', p1 * seg(t, 8.1, 8.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Что хранить в State: сырые факты вместо склеенного промпта' : 'В State — сырые поля, а не промпт', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Плохо: готовый текст промпта ✗' : 'Плохо: текст промпта ✗', p2, { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'state["prompt"] = строка 8 КБ' : 'state["prompt"] = 8 КБ', p2 * seg(t, 13.0, 13.6), { mono:true, size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Код не проверит сумму и статус ✗' : 'Код не видит чисел ✗', p2 * seg(t, 13.4, 14.0), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Норма: сырые поля данных ✓' : 'Норма: сырые поля ✓', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'ticket · chunks · amount: 120' : 'ticket · chunks · sum', p2 * seg(t, 13.2, 13.8), { mono:true, size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'status: "ok" · промпт в Node ✓' : 'status: "ok" · тип ясен ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'сырые поля легко валидировать кодом, а промпт собирает сам узел ✓' : 'храни факты в State, собирай промпт в Node ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Edges и Command', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Прямое ребро add_edge жёстко связывает шаги от START, когда следующий узел конвейера всегда известен заранее.', code:'g.add_edge(START, "parse_ticket")' },
+    { t:6.4, text:'Для развилок add_conditional_edges вызывает функцию-роутер: она читает поля State и выбирает ветку или выход END.', code:'g.add_conditional_edges("chk", route)', hold:3.8 },
+    { t:12.6, text:'Объект Command(update, goto) объединяет обновление полей State и выбор следующего узла прямо в одном возврате!', code:'return Command(update=u, goto="pay")' }],
+  hud:t => t < 6.4 ? [['add_edge', 'START → прямой шаг']] : t < 12.6 ? [['conditional', 'ветвление по State', 'i']] : [['Command API', 'update + goto вместе ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Прямые переходы add_edge: жёсткий маршрут от START' : 'Прямые рёбра: START → шаг за шагом', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [['START', 'вход в граф', 0xE9ECF2, .3], ['parse_ticket', 'JSON тикета', 0xBFD3F7, .8], ['fetch_order', 'факты из БД ✓', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3B78C4', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 5.90 : 5.10, wd ? 'builder.add_edge(START, "parse_ticket")  # 100% прямой шаг' : 'add_edge(START, "parse_ticket")', p0 * seg(t, 1.6, 2.2), { mono:true, size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'когда порядок шагов фиксирован, переход задаётся прямым ребром' : 'безусловные шаги связываем через add_edge', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Условное ветвление conditional edges по полям State' : 'Развилка conditional edges по State', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const x0 = -2.62 * s, w0 = (wd ? 2.10 : 1.88) * s, x1 = -.18 * s, w1 = (wd ? 1.98 : 1.78) * s, x2 = 2.46 * s, w2 = (wd ? 2.44 : 2.12) * s;
+      D.box({ x:x0, y:2.42, z:0, w:w0, h:.78, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:x0, y:2.60, z:.12, text:'Node · chk', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:x0, y:2.24, z:.12, text:'amount: 250', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p1 });
+      const kr = p1 * seg(t, 6.8, 7.4);
+      if (kr > .01){
+        D.arrow({ a:[x0 + w0 / 2 + .05, 2.42, .06], b:[x1 - w1 / 2 - .05, 2.42, .06], color:'#3B78C4', alpha:kr });
+        D.box({ x:x1, y:2.42, z:0, w:w1, h:.78, d:.1, round:.32, shadow:false, color:0xDCCDF5, alpha:kr });
+        D.text({ x:x1, y:2.60, z:.12, text:'route(s)', size:11.5, mono:true, weight:700, color:C.ink, alpha:kr });
+        D.text({ x:x1, y:2.24, z:.12, text:'if/else код', size:11, weight:600, color:BLUE_INK, alpha:kr });
+      }
+      const kb = p1 * seg(t, 7.3, 7.9);
+      if (kb > .01){
+        D.arrow({ a:[x1 + w1 / 2 + .05, 2.56, .06], b:[x2 - w2 / 2 - .05, 2.94, .06], color:'#D97A2B', alpha:kb });
+        D.arrow({ a:[x1 + w1 / 2 + .05, 2.28, .06], b:[x2 - w2 / 2 - .05, 1.90, .06], color:'#3A9E4F', alpha:kb });
+        dl8Tag(D, x2, 2.94, w2, '> 100 → approve', kb, { mono:true, size:11, fill:0xFBD9B5, h:.46 });
+        dl8Tag(D, x2, 1.90, w2, '<= 100 → END ✓', kb, { mono:true, size:11, fill:0xC9EBD5, h:.46 });
+      }
+      mtChip(D, 0, 1.18, wd ? 'чистая функция route_fn выбирает ветку без лишнего вызова LLM' : 'роутер в Python мгновенно выбирает ветку', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Объект Command: обновление State и переход в одном return' : 'Command: update + goto в одном узле', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const x0 = wd ? -2.34 : -2.10, w0 = wd ? 2.46 : 2.14, xR = wd ? 1.54 : 1.38, rw = wd ? 4.18 : 3.68;
+      D.box({ x:x0, y:2.42, z:0, w:w0, h:.94, d:.1, round:.34, shadow:false, color:0xDCCDF5, alpha:p2 });
+      D.text({ x:x0, y:2.64, z:.12, text:'Node · triage', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:x0, y:2.22, z:.12, text:'return Command', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      const ku = p2 * seg(t, 13.0, 13.6), kg = p2 * seg(t, 13.4, 14.0);
+      if (ku > .01){
+        D.arrow({ a:[x0 + w0 / 2 + .06, 2.60, .06], b:[xR - rw / 2 - .06, 2.86, .06], color:'#3B78C4', alpha:ku });
+        dl8Tag(D, xR, 2.86, rw, wd ? '1 · update={"amount": 250, "ok": True}' : '1 · update={"amount": 250}', ku, { mono:true, size:11, fill:0xBFD3F7, h:.46 });
+      }
+      if (kg > .01){
+        D.arrow({ a:[x0 + w0 / 2 + .06, 2.24, .06], b:[xR - rw / 2 - .06, 1.98, .06], color:'#3A9E4F', alpha:kg });
+        dl8Tag(D, xR, 1.98, rw, wd ? '2 · goto="human_approve" (цель ✓)' : '2 · goto="human_approve" ✓', kg, { mono:true, size:11, fill:0xC9EBD5, h:.46 });
+      }
+      mtChip(D, 0, 1.18, wd ? 'аннотация Command[Literal["a", "b"]] проверяет маршруты при сборке ✓' : 'Command атомарно патчит State и ведёт граф ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Persistence и сбои', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'В конце каждого супер-шага граф пишет snapshot: версию State и указатель next по thread_id, а Store доступен узлам.', code:'snap = graph.get_state(cfg)  # .next' },
+    { t:6.4, text:'InMemorySaver хранит снимки в RAM процесса: любой деплой, OOM или рестарт контейнера стирает остановленные графы!', code:'# InMemorySaver: рестарт пода = потеря', hold:3.8 },
+    { t:12.6, text:'PostgresSaver и SqliteSaver пишут шаги на диск: после сбоя новый воркер читает чекпоинт и продолжает ровно с узла next!', code:'PostgresSaver.from_conn_string(DB_URI)' }],
+  hud:t => t < 6.4 ? [['super-step', 'snapshot State + next']] : t < 12.6 ? [['InMemorySaver', 'рестарт пода → потеря ✗', 'i']] : [['Crash Recovery', 'Postgres → старт с next ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Супер-шаги графа: snapshot состояния и указатель next' : 'Снимок супер-шага: State и узел next', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [['Step 1 · parse', 'cp_1 → в БД', 0xBFD3F7, .3], ['Step 2 · search', 'cp_2 → в БД', 0xDCCDF5, .8], [wd ? 'Точка продолжения' : 'Указатель next', 'next=("pay",)', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3B78C4', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 6.02 : 5.14, wd ? 'thread_id хранит цепочку шагов + Store ("users", uid) между тредами' : 'thread_id (шаги) + Store (между тредами)', p0 * seg(t, 1.6, 2.2), { size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'после каждого узла граф фиксирует точную точку продолжения' : 'каждый завершённый шаг сохраняет точку next', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Падение или рестарт контейнера: RAM против внешней СУБД' : 'Рестарт сервиса: InMemory vs Postgres', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'InMemorySaver (только pytest)' : 'InMemorySaver (тесты)', p1, { size:11, fill:0xFBD9B5, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Снимки живут в RAM процесса' : 'Живёт только в RAM', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Рестарт контейнера → всё стёрто ✗' : 'Рестарт пода → потеря ✗', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xFAD4D0, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'PostgresSaver / SqliteSaver' : 'Postgres / SqliteSaver', p1 * seg(t, 6.6, 7.2), { mono:true, size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Транзакция чекпоинта на диске' : 'Чекпоинты в БД на диске', p1 * seg(t, 7.0, 7.6), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Новый воркер подхватит тред ✓' : 'Переживает рестарт пода ✓', p1 * seg(t, 7.4, 8.0), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'в проде контейнеры эфемерны — состояние графа обязано жить в БД ✓' : 'в проде чекпоинты хранят только во внешней БД ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Crash Recovery: продолжение оборванного run ровно с узла next' : 'Восстановление графа с последнего узла', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xN = wd ? -2.72 : -2.42, wN = wd ? 2.14 : 1.94, xM = wd ? 1.12 : 1.04, wM = wd ? 5.00 : 4.48;
+      const ROWS = [
+        [wd ? '1 · cp_1 parse' : '1 · cp_1 БД', wd ? 'записан в Postgres (выполнен до аварии ✓)' : 'в БД до сбоя (уже готов ✓)', 0xC9EBD5, 12.7],
+        [wd ? '2 · cp_2 rag' : '2 · cp_2 БД', wd ? 'записан в Postgres · next = ("verify",)' : 'в БД · next=("verify",)', 0xC9EBD5, 13.0],
+        [wd ? '3 · Сбой Pod #1' : '3 · Сбой #1', wd ? 'OOM / деплой релиза → подъём нового Pod #2' : 'Рестарт контейнера → Pod #2', 0xFAD4D0, 13.3],
+        [wd ? '4 · Pod #2 пуск' : '4 · Пуск #2', wd ? 'invoke(None, cfg) → старт сразу с verify ✓' : 'старт ровно с узла verify ✓', 0xBFD3F7, 13.6]
+      ];
+      ROWS.forEach(([nd, mt, col, t0], i) => {
+        const y = 3.10 - i * .49, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xN, y, wN, nd, kp, { mono:true, size:11, fill:col, h:.38 });
+        dl8Tag(D, xM, y, wM, mt, kp, { size:11, fill:0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.14, wd ? 'шаги 1 и 2 не запускаются заново — ни лишних токенов, ни дублей ✓' : 'пройденные узлы не повторяются после сбоя ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'interrupt и эффекты', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Вызов interrupt(payload) сохраняет чекпоинт в БД и освобождает воркер, пока человек не вернёт Command(resume=...).', code:'ok = interrupt({"sum": s["amount"]})' },
+    { t:6.4, text:'Важная деталь: при Command(resume=...) функция узла стартует С НАЧАЛА, поэтому API-вызов до interrupt сработает дважды!', code:'graph.invoke(Command(resume=True), c)', hold:3.8 },
+    { t:12.6, text:'Правило прод-графов: до interrupt — только расчёт; запись в БД и письма — строго после resume или в следующем узле!', code:'if interrupt(req): charge_api(idem_k)' }],
+  hud:t => t < 6.4 ? [['interrupt()', 'пауза в БД · 0% CPU']] : t < 12.6 ? [['ловушка resume', 'узел стартует с начала!', 'i']] : [['Side Effects', 'эффекты строго ПОСЛЕ ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Динамическая пауза interrupt() и ответ Command(resume=...)' : 'Пауза interrupt() и Command(resume)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.66 * s, 0, 2.66 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [['1 · interrupt()', 'State → в БД', 0xFBD9B5, .3], [wd ? '2 · Ждём человека' : '2 · Оператор', '0% CPU воркера', 0xBFD3F7, .8], ['3 · resume=True', 'возврат в узел ✓', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.66, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.66, .06], b:[xs[i] - cw / 2 - .06, 2.66, .06], color:'#3A9E4F', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.82, wd ? 5.98 : 5.12, wd ? 'ok = interrupt({"amount": 250})  # динамически по условию в коде' : 'ok = interrupt({"amount": 250})', p0 * seg(t, 1.6, 2.2), { mono:true, size:11, fill:0xE9ECF2, h:.40 });
+      mtChip(D, 0, 1.18, wd ? 'граф не висит в sleep — он выгружен в БД до клика оператора' : 'воркер свободен, пока человек проверяет шаг', p0 * seg(t, 2.0, 2.6), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ловушка resume: узел перезапускается с первой строки кода!' : 'Ловушка resume: повтор узла с начала!', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.62 : -2.34, wL = wd ? 2.26 : 2.00, xR = wd ? 1.18 : 1.08, wR = wd ? 4.88 : 4.38;
+      const ROWS = [
+        ['1 · До паузы', wd ? 'charge_api() списал 250 $ → стоп на interrupt' : 'charge_api() #1 → пауза', 0xFBD9B5, 0xFFFFFF, 6.5],
+        ['2 · Клик resume', wd ? 'LangGraph запускает функцию узла С НАЧАЛА!' : 'Функция узла идёт С НАЧАЛА!', 0xFAD4D0, 0xFAD4D0, 7.0],
+        ['3 · Дубль вызова', wd ? 'charge_api() списывает вторые 250 $ до interrupt ✗' : 'charge_api() #2 → −500 $ ✗', 0xFAD4D0, 0xFAD4D0, 7.5]
+      ];
+      ROWS.forEach(([rl, txt, c1, c2, t0], i) => {
+        const y = 2.98 - i * .56, kp = p1 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xL, y, wL, rl, kp, { size:11, fill:c1, h:.42 });
+        dl8Tag(D, xR, y, wR, txt, kp, { size:11, fill:c2, h:.42 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'любой API-запрос или INSERT перед interrupt() сработает повторно ✗' : 'эффекты перед interrupt() выполнятся дважды ✗', p1 * seg(t, 8.0, 8.6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Правило Side Effects: внешние действия строго после resume' : 'Безопасный узел: эффекты после resume', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? '1 · До interrupt (чистый расчёт)' : '1 · До interrupt (расчёт)', p2, { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Сборка payload без записи в БД' : 'Только чтение и payload', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'ok = interrupt(req)  # пауза' : 'ok = interrupt(req)', p2 * seg(t, 13.4, 14.0), { mono:true, size:11, fill:0xFBD9B5, h:.43 });
+      D.arrow({ a:[xL + cw / 2 + .04, 2.38, .08], b:[xR - cw / 2 - .04, 2.38, .08], color:'#3A9E4F', alpha:p2 * seg(t, 13.2, 13.8) });
+      dl8Tag(D, xR, 2.96, cw, wd ? '2 · Строго после подтверждения ✓' : '2 · После подтверждения ✓', p2 * seg(t, 12.8, 13.4), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'charge_api(key=idem_id) / письмо' : 'charge_api(idem_key)', p2 * seg(t, 13.2, 13.8), { mono:true, size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Или вынос в следующий Node графа ✓' : 'Ровно 1 запись без дублей ✓', p2 * seg(t, 13.6, 14.2), { size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'перезапуск чистого расчёта безвреден, а списание идёт ровно один раз ✓' : 'до паузы — расчёт, после resume — внешний API ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Workflow vs Агент', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Не отдавай весь бизнес-процесс на волю одного агента: валидацию схем, лимиты, retries и approvals пиши узлами кода!', code:'# Код: схема · лимиты · retries · HITL' },
+    { t:6.4, text:'LLM вызывай точечно там, где ветки нельзя зашить правилами: понять намерение текста, выбрать поиск или собрать ответ.', code:'intent = structured_llm.invoke(query)', hold:3.8 },
+    { t:12.6, text:'Задай recursion_limit, подключи PostgresSaver и тестируй каждый Node отдельно — так граф предсказуемо живёт в проде!', code:'graph.invoke(inp, {"recursion_limit":8})' }],
+  hud:t => t < 6.4 ? [['детерминизм', 'рёбра и чеки — в коде']] : t < 12.6 ? [['роль LLM', 'только нечёткий смысл', 'i']] : [['прод-граф', 'лимит · БД · pytest узлов ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Разделение ролей: детерминированный граф против свободы LLM' : 'Детерминированный код и свобода LLM', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.18 : -1.96, xR = wd ? 2.18 : 1.96, cw = wd ? 3.58 : 3.30;
+      dl8Tag(D, xL, 2.96, cw, wd ? 'Узлы и рёбра кода (100% точно)' : 'Узлы и рёбра кода ✓', p0, { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xL, 2.38, cw, wd ? 'Routing по суммам · проверка схем' : 'Routing · проверка схем', p0 * seg(t, .6, 1.2), { size:11, fill:0xBFD3F7, h:.43 });
+      dl8Tag(D, xL, 1.80, cw, wd ? 'Счётчик retries · пауза approvals ✓' : 'Лимит retries · approvals ✓', p0 * seg(t, 1.0, 1.6), { size:11, fill:0xC9EBD5, h:.43 });
+      dl8Tag(D, xR, 2.96, cw, wd ? 'Точечный вызов LLM внутри узла' : 'Узкие задачи для LLM', p0 * seg(t, .4, 1.0), { size:11, fill:0xDCCDF5, h:.43 });
+      dl8Tag(D, xR, 2.38, cw, wd ? 'Разбор живого текста и намерения' : 'Смысл живого запроса', p0 * seg(t, .8, 1.4), { size:11, fill:0xE9ECF2, h:.43 });
+      dl8Tag(D, xR, 1.80, cw, wd ? 'Синтез ответа по найденным фактам' : 'Ответ по фактам RAG', p0 * seg(t, 1.2, 1.8), { size:11, fill:0xFBD9B5, h:.43 });
+      mtChip(D, 0, 1.18, wd ? 'всё, что можно выразить правилом if/else, принадлежит коду графа' : 'правила, ретраи и лимиты всегда пишем кодом', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Архитектура прод-графа: узкие вызовы LLM в жёстком каркасе' : 'Гибридный граф: LLM в каркасе кода', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.62 * s, 0, 2.62 * s], tw = (wd ? 2.28 : 2.02) * s, yT = 2.94, yB = 1.96;
+      [[wd ? '1 · LLM: Triage' : '1 · LLM Triage', 0xDCCDF5, 6.5], [wd ? '2 · Код: Схема' : '2 · Код: Схема', 0xBFD3F7, 6.8], [wd ? '3 · Код: Роутер $' : '3 · Роутер $', 0xC9EBD5, 7.1]].forEach(([lb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        dl8Tag(D, xs[i], yT, tw, lb, kp, { size:11, fill:col, h:.48 });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+      });
+      const xL = -1.66 * s, xR = 1.66 * s, bw = (wd ? 2.98 : 2.58) * s, k4 = p1 * seg(t, 7.4, 7.9), k5 = p1 * seg(t, 7.7, 8.2);
+      if (k4 > .01){
+        D.line({ a:[xs[2], yT - .26, .05], b:[xs[2], 2.45, .05], color:'#7D869B', width:.024, alpha:k4 });
+        D.line({ a:[xs[2], 2.45, .05], b:[xL, 2.45, .05], color:'#7D869B', width:.024, alpha:k4 });
+        D.arrow({ a:[xL, 2.45, .05], b:[xL, yB + .28, .05], color:'#7D869B', alpha:k4 });
+        dl8Tag(D, xL, yB, bw, wd ? '4 · interrupt + API (ключ)' : '4 · interrupt + API', k4, { size:11, fill:0xFBD9B5, h:.48 });
+      }
+      if (k5 > .01){
+        D.arrow({ a:[xL + bw / 2 + .06, yB, .06], b:[xR - bw / 2 - .06, yB, .06], color:'#3A9E4F', alpha:k5 });
+        dl8Tag(D, xR, yB, bw, wd ? '5 · LLM: Финальный ответ ✓' : '5 · LLM: Ответ ✓', k5, { size:11, fill:0xC9EBD5, h:.48 });
+      }
+      mtChip(D, 0, 1.18, wd ? 'модель не может перепрыгнуть валидацию или обойти паузу оператора ✓' : 'рёбра графа не дадут модели обойти проверки ✓', p1 * seg(t, 8.1, 8.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Четыре инварианта надёжного графа LangGraph в продакшене' : 'Четыре правила LangGraph в проде', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xN = wd ? -2.72 : -2.42, wN = wd ? 2.14 : 1.94, xM = wd ? 1.12 : 1.04, wM = wd ? 5.00 : 4.48;
+      const ROWS = [
+        [wd ? '1 · Raw State' : '1 · State', wd ? 'сырые поля фактов вместо склеенных промптов ✓' : 'сырые поля, а не промпт ✓', 0xBFD3F7, 12.7],
+        [wd ? '2 · Postgres БД' : '2 · Postgres', wd ? 'снимки супер-шагов для crash recovery с next ✓' : 'crash recovery с узла next ✓', 0xC9EBD5, 13.0],
+        [wd ? '3 · Чистый узел' : '3 · Эффекты', wd ? 'запись и письма строго после interrupt + ключ ✓' : 'эффекты после interrupt ✓', 0xFBD9B5, 13.3],
+        [wd ? '4 · Контроль' : '4 · Лимит', wd ? 'recursion_limit на запуск + pytest каждого Node ✓' : 'recursion_limit + pytest ✓', 0xDCCDF5, 13.6]
+      ];
+      ROWS.forEach(([nd, mt, col, t0], i) => {
+        const y = 3.10 - i * .49, kp = p2 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        dl8Tag(D, xN, y, wN, nd, kp, { mono:true, size:11, fill:col, h:.38 });
+        dl8Tag(D, xM, y, wM, mt, kp, { size:11, fill:0xFFFFFF, h:.38 });
+      });
+      mtChip(D, 0, 1.14, wd ? 'теперь граф готов подключать внешние системы по стандарту MCP ✓' : 'дальше подключим внешние сервисы через MCP ✓', p2 * seg(t, 14.0, 14.6), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const AI7_META = [
+  { intro:'Зачем переходить от простой петли агента к StateGraph и почему в State хранят сырые данные.',
+    key:'StateGraph задаёт явный автомат из функций state → update, а в State хранят сырые поля фактов, а не готовый текст промпта.',
+    keySay:'Главное. Стейт-граф превращает хрупкую петлю в явный граф из чистых узлов стейт — апдейт, где в состоянии хранят сырые типизированные поля данных, а не заранее склеенный промпт.',
+    says:['Одиночная петля агента хороша для коротких запросов, но на реальном бизнес-процессе с ветвлениями, циклами самопроверки и ожиданием человека один гигантский системный промпт быстро становится неуправляемым. В Ланг-Граф процесс описывают явно через конечный автомат стейт-граф.',
+          'Основа графа — типизированная схема состояния стейт, а каждый узел ноуд — это обычная функция Пайтон, которая читает текущее состояние и возвращает словарь только с изменившимися полями, либо дописывает сообщения через редьюсер эдд-месседжес.',
+          'Золотое правило проектирования состояния: храните в стейт сырые структурированные данные — идентификатор тикета, найденные чанки, сумму и статус — а не заранее склеенную простыню промпта. Тогда каждый узел соберёт минимальный промпт под свою задачу, а код проверит числа напрямую!'],
+    terms:[['StateGraph', 'явный граф узлов и переходов'], ['Контракт Node', 'чистая функция state → partial update'], ['Сырой State', 'типизированные факты вместо промпта']] },
+  { intro:'Как управлять маршрутами в графе через прямые рёбра, conditional edges и объект Command.',
+    key:'Прямые переходы задаёт add_edge, развилки по данным — conditional edges, а Command(update, goto) объединяет патч и маршрут.',
+    keySay:'Главное. Безусловные шаги соединяют через эдд-эдж, развилки по полям состояния — через кондишнл эджес, а современный объект комманд объединяет обновление стейт и переход гоу-ту прямо в одном возврате узла.',
+    says:['Маршруты в графе строятся тремя способами. Когда следующий этап конвейера известен заранее — например, после старта всегда идёт разбор заявки — узлы жёстко соединяют прямым ребром эдд-эдж со стопроцентной гарантией перехода.',
+          'Если маршрут зависит от данных, подключают условные рёбра эдд-кондишнл-эджес. Короткая функция-роутер на Пайтон за микросекунды проверяет поля состояния — скажем, превышает ли сумма порог — и направляет поток в нужную ветку или в финальный узел энд.',
+          'А в современном динамическом эй-пи-ай Ланг-Граф узел может вернуть объект комманд с аргументами апдейт и гоу-ту. Это позволяет одним возвратом атомарно обновить поля состояния и сразу указать следующий узел без дублирования логики во внешнем роутере!'],
+    terms:[['add_edge', 'безусловный переход между узлами'], ['conditional edges', 'ветвление функцией по полям State'], ['Command API', 'update состояния + goto в одном шаге']] },
+  { intro:'Как снимки супер-шагов в Postgres или SQLite восстанавливают граф после падения сервиса.',
+    key:'Checkpointer пишет snapshot и узел next после каждого шага: InMemorySaver теряет всё при рестарте, а Postgres продолжает с места сбоя.',
+    keySay:'Главное. В конце каждого супер-шага граф сохраняет снимок состояния и указатель некст: ин-мемори-сейвер теряет их при перезапуске контейнера, а постгрес-сейвер восстанавливает граф ровно с последнего узла без повтора прошлых шагов.',
+    says:['На уровне исполнения Ланг-Граф движется дискретными супер-шагами. Как только узел завершился, чекпоинтер записывает полный снимок состояния и указатель следующего узла некст по ключу тред-ай-ди, а кросс-тредовый стор остаётся доступен узлам для общих знаний о клиенте.',
+          'Критично выбрать правильное хранилище снимков: ин-мемори-сейвер держит всё в оперативной памяти процесса и годится только для локальных тестов. В продакшене любой деплой, нехватка памяти или рестарт контейнера мгновенно сотрёт все незавершённые запуски.',
+          'Подключив постгрес-сейвер или эс-кью-лайт-сейвер, мы получаем честный крэш-рекавери. Если сервис упал после второго шага из четырёх, новый воркер прочитает последний чекпоинт из базы и продолжит выполнение ровно с третьего узла, не тратя токены на повтор первых двух!'],
+    terms:[['Super-step snapshot', 'снимок State и указатель next'], ['InMemorySaver', 'только RAM — теряется при рестарте'], ['Crash Recovery', 'старт с последнего узла из Postgres']] },
+  { intro:'Как работает динамическая пауза interrupt() и почему внешние эффекты выносят после resume.',
+    key:'interrupt() выгружает граф в БД до Command(resume), но при resume узел стартует с начала — все side effects должны стоять после паузы.',
+    keySay:'Главное. Функция интеррапт сохраняет граф в базу и освобождает воркер до прихода комманд-резьюм, но при возобновлении узел перезапускается с первой строки, поэтому любые внешние эффекты обязаны стоять строго после интеррапт.',
+    says:['Вместо устаревших статических точек останова современный Ланг-Граф использует динамический вызов интеррапт прямо внутри кода узла. Граф сериализует состояние в базу и полностью освобождает воркер — пауза может длиться минуту или трое суток, пока человек не пришлёт комманд с полем резьюм.',
+          'Здесь кроется важнейшая инженерная тонкость: при получении комманд-резьюм Ланг-Граф не прыгает в середину байткода, а запускает функцию прерванного узла заново с самой первой строки, просто подставляя ответ оператора в точку вызова интеррапт!',
+          'Следовательно, любой внешний сайд-эффект — списание денег, запись в базу или отправка письма — стоящий выше строки интеррапт, выполнится повторно! До паузы оставляют только чистые расчёты, а все внешние вызовы с ключом идемпотентности ставят строго после интеррапт или в следующий узел!'],
+    terms:[['interrupt(payload)', 'динамическая пауза с выгрузкой в БД'], ['Command(resume=…)', 'перезапуск узла с ответом оператора'], ['Правило Side Effects', 'запись в БД и API строго после паузы']] },
+  { intro:'Как сочетать жёсткий инженерный workflow графа с точечной свободой LLM внутри узлов.',
+    key:'Маршруты, схемы, retries и approvals кодируют детерминированными узлами графа, оставляя LLM только нечёткие задачи с защитой recursion_limit.',
+    keySay:'Главное. Маршрутизацию по правилам, валидацию схем, ретраи и подтверждения оформляют детерминированными узлами кода, оставляя эл-эл-эм только нечёткие текстовые задачи и страхуя граф через рекуршн-лимит и тесты пай-тест.',
+    says:['Подведём архитектурный итог: не превращайте весь бизнес-процесс в одного всемогущего автономного агента. Проверку джейсон-схем, маршрутизацию по суммам, подсчёт попыток ретрай и обязательные паузы для оператора всегда оформляйте детерминированными узлами и рёбрами кода.',
+          'Свободу языковой модели оставляйте точечно внутри узких узлов — там, где правила невозможно зашить обычным условием иф-элс: распознать намерение живого письма, сформулировать поисковый запрос или синтезировать вежливый ответ по найденным фактам.',
+          'В продакшене ограничьте число шагов графа параметром рекуршн-лимит, храните чекпоинты в Постгрес и покрывайте каждый узел модульными тестами пай-тест как обычную функцию. А в следующей теме научим наши графы безопасно подключать внешние инструменты по стандарту эм-си-пи!'],
+    terms:[['Явный Workflow', 'схемы, лимиты, retries и HITL в коде'], ['Узкая роль LLM', 'смысл текста и синтез внутри узла'], ['recursion_limit', 'жёсткий потолок супер-шагов графа']] }
+];
+
+const AI7_CHEAT = `<span class="kw">from</span> typing <span class="kw">import</span> Literal, TypedDict
+<span class="kw">from</span> langgraph.checkpoint.postgres <span class="kw">import</span> PostgresSaver  <span class="c"># локально: SqliteSaver / pytest: InMemorySaver</span>
+<span class="kw">from</span> langgraph.graph <span class="kw">import</span> END, START, StateGraph
+<span class="kw">from</span> langgraph.types <span class="kw">import</span> Command, interrupt
+
+<span class="c"># 1. Типизированный State: храним сырые поля данных, а НЕ заранее склеенный промпт</span>
+<span class="kw">class</span> <span class="fn">RefundState</span>(TypedDict):
+    order_id: <span class="fn">int</span>
+    query: <span class="fn">str</span>
+    amount: <span class="fn">float</span>
+    status: <span class="fn">str</span>
+
+<span class="c"># 2. Node + динамический Command: атомарный патч State и выбор следующего узла</span>
+<span class="kw">def</span> <span class="fn">triage_node</span>(state: RefundState) -&gt; Command[Literal[<span class="c">'auto_refund'</span>, <span class="c">'human_refund'</span>]]:
+    amt = <span class="fn">fetch_order_amount</span>(state[<span class="c">'order_id'</span>])  <span class="c"># чистый запрос факта из БД</span>
+    nxt = <span class="c">'human_refund'</span> <span class="kw">if</span> amt &gt; <span class="num">100.0</span> <span class="kw">else</span> <span class="c">'auto_refund'</span>
+    <span class="kw">return</span> <span class="fn">Command</span>(update={<span class="c">'amount'</span>: amt, <span class="c">'status'</span>: <span class="c">'triaged'</span>}, goto=nxt)
+
+<span class="c"># 3. Динамический interrupt(): внешние side effects СТРОГО после подтверждения!</span>
+<span class="kw">def</span> <span class="fn">human_refund</span>(state: RefundState) -&gt; <span class="fn">dict</span>:
+    payload = {<span class="c">'order_id'</span>: state[<span class="c">'order_id'</span>], <span class="c">'amount'</span>: state[<span class="c">'amount'</span>]}  <span class="c"># чистый расчёт</span>
+    approved = <span class="fn">interrupt</span>(payload)  <span class="c"># при resume узел перезапускается с первой строки!</span>
+    <span class="kw">if</span> <span class="kw">not</span> approved:
+        <span class="kw">return</span> {<span class="c">'status'</span>: <span class="c">'rejected'</span>}
+    <span class="fn">call_refund_api</span>(order_id=state[<span class="c">'order_id'</span>], idempotency_key=<span class="c">f"ref:{state['order_id']}"</span>)
+    <span class="kw">return</span> {<span class="c">'status'</span>: <span class="c">'refunded'</span>}
+
+<span class="kw">def</span> <span class="fn">auto_refund</span>(state: RefundState) -&gt; <span class="fn">dict</span>:
+    <span class="fn">call_refund_api</span>(order_id=state[<span class="c">'order_id'</span>], idempotency_key=<span class="c">f"ref:{state['order_id']}"</span>)
+    <span class="kw">return</span> {<span class="c">'status'</span>: <span class="c">'refunded'</span>}
+
+<span class="c"># 4. Устойчивый Checkpointer в Postgres: переживает рестарт контейнера и паузы HITL</span>
+<span class="kw">with</span> PostgresSaver.<span class="fn">from_conn_string</span>(DB_URI) <span class="kw">as</span> saver:
+    saver.<span class="fn">setup</span>()
+    g = <span class="fn">StateGraph</span>(RefundState)
+    g.<span class="fn">add_node</span>(<span class="c">'triage'</span>, triage_node)
+    g.<span class="fn">add_node</span>(<span class="c">'auto_refund'</span>, auto_refund)
+    g.<span class="fn">add_node</span>(<span class="c">'human_refund'</span>, human_refund)
+    g.<span class="fn">add_edge</span>(START, <span class="c">'triage'</span>)
+    g.<span class="fn">add_edge</span>(<span class="c">'auto_refund'</span>, END)
+    g.<span class="fn">add_edge</span>(<span class="c">'human_refund'</span>, END)
+    graph = g.<span class="fn">compile</span>(checkpointer=saver)
+
+    cfg = {<span class="c">'configurable'</span>: {<span class="c">'thread_id'</span>: <span class="c">'ord_42'</span>}, <span class="c">'recursion_limit'</span>: <span class="num">8</span>}
+    graph.<span class="fn">invoke</span>({<span class="c">'order_id'</span>: <span class="num">42</span>, <span class="c">'query'</span>: <span class="c">'Возврат'</span>, <span class="c">'amount'</span>: <span class="num">0.0</span>, <span class="c">'status'</span>: <span class="c">'new'</span>}, cfg)
+    res = graph.<span class="fn">invoke</span>(<span class="fn">Command</span>(resume=<span class="kw">True</span>), cfg)  <span class="c"># продолжит с чекпоинта даже после рестарта пода</span>`;
+
+applyMeta(AI7_SCENES, AI7_META);
+AI_LESSONS.push({ short:'LangGraph и графы', title:'LangGraph: stateful agents и workflows',
+  intro:{ eyebrow:'Тема 07 · AI Engineering', title:'Управляемые графы состояний в продакшене',
+          text:'Зачем переходить от петли агента к StateGraph со структурированным State, как работают conditional edges и Command, как Postgres спасает граф при сбое и почему side effects выносят за interrupt.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Каркас графа вокруг LLM', text:'LangGraph превращает хрупкую петлю агента в управляемый конечный автомат: сырые поля в State, явные маршруты и Command, снимки шагов в Postgres для crash recovery и безопасная пауза interrupt без дублей.',
+        rule:'Храни в State факты, пиши снимки в БД и выноси эффекты за interrupt.' },
+  legend:[['#86A8F0', 'State · Nodes'], ['#B7A1EC', 'Edges · Command'], ['#F4A766', 'interrupt · эффекты'], ['#3A9E4F', 'Postgres · workflow']],
+  cheat:AI7_CHEAT,
+  scenes:AI7_SCENES });
+
 const AI_UPCOMING = [
-  [7, 'LangGraph: stateful workflows'],
   [8, 'MCP и внешние интеграции'],
   [9, 'Evaluation, Observability и безопасность'],
   [10, 'Итоговый AI Engineering проект']
