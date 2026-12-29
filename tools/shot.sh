@@ -11,7 +11,8 @@ T="${MLNP_TMP:-/tmp/mlnp_$(print -rn -- "$ROOT" | shasum | cut -c1-8)}"
 mkdir -p "$T"
 python3 -I "$DIR/build_test.py" "$ROOT/index.html" $T/index.html
 if (( W < 500 )); then
-  print "<html><body style='margin:0;background:#fff'><iframe src='index.html?shot=$2' style='width:${W}px;height:${H}px;border:0;display:block'></iframe></body></html>" > $T/phone.html
+  BG="#fff"; [[ "$2" == *"dark="* ]] && BG="#0E131F"
+  print "<html><body style='margin:0;background:${BG}'><iframe src='index.html?shot=$2' style='width:${W}px;height:${H}px;border:0;display:block'></iframe></body></html>" > $T/phone.html
   "$CH" --headless=new --disable-gpu --hide-scrollbars --window-size=520,$H --virtual-time-budget=3000 --screenshot="$1" "file://$T/phone.html" >/dev/null 2>&1
 else
   "$CH" --headless=new --disable-gpu --hide-scrollbars --window-size=$W,$H --virtual-time-budget=2500 --screenshot="$1" "file://$T/index.html?shot=$2" >/dev/null 2>&1

@@ -18,7 +18,7 @@ snippet = r"""
     })));
     document.body.setAttribute('data-check', JSON.stringify({ n, errs }));
   }
-  if (q.has('shot')){ const [m, l, s, tt] = q.get('shot').split(',').map(Number); openLesson(l, false, m); begin(); load(s, false); t = tt; }
+  if (q.has('shot')){ if (q.has('dark')){ darkOn = true; document.documentElement.dataset.theme = 'dark'; syncThemeBtn(); } const [m, l, s, tt] = q.get('shot').split(',').map(Number); openLesson(l, false, m); begin(); load(s, false); t = tt; }
 })();
 """
 i = src.rfind("})();")
