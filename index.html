@@ -306,11 +306,6 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .h-cta .go{margin:0;text-decoration:none;max-width:100%;text-align:left}
 .h-cta .go svg{flex:none}
 .h-cta .pill{text-decoration:none;color:var(--ink)}
-.h-how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.h-how li{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;min-width:0}
-.h-how .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-family:var(--f-mono);font-size:13px;font-weight:600}
-.h-how b{display:block;font-size:15px;margin-bottom:2px}
-.h-how p{margin:0;font-size:14px;color:var(--muted)}
 .h-sec{font-family:var(--f-display);font-weight:700;font-size:20px;margin:6px 0 -6px}
 .h-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
 .h-mod{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -439,11 +434,6 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
       <div class="h-stats" id="h-stats"></div>
       <div class="h-cta" id="h-cta"></div>
     </div>
-    <ol class="h-how" aria-label="Как проходить">
-      <li><span class="n">1</span><div><b>По порядку</b><p id="h-order"></p></div></li>
-      <li><span class="n">2</span><div><b>Урок — это сцены</b><p>Пауза — пробел или клик по картинке, сцены — стрелки и полоса сцен. Скорость и голос — под плеером.</p></div></li>
-      <li><span class="n">3</span><div><b>Итог в конце</b><p>Каждый урок завершает короткий вывод о главном. Пройденные уроки отмечаются в этом браузере.</p></div></li>
-    </ol>
     <h2 class="h-sec">Карта программы</h2>
     <div class="h-map" id="h-map"></div>
     <p class="h-foot"><button class="h-reset" id="h-reset" hidden>Сбросить прогресс</button></p>
@@ -25435,7 +25425,6 @@ function renderHome(){
   $id('h-cta').innerHTML = nx
     ? `<a class="go" href="#${lkey(nx.m, nx.l)}">${PLAY_SVG}<span>Продолжить: ${esc(MODULES[nx.m].name + ' · ' + MODULES[nx.m].lessons[nx.l].title)}</span></a><a class="pill" href="#${lkey(0, 0)}">Начать с нуля</a>`
     : `<a class="go" href="#${lkey(0, 0)}">${PLAY_SVG}<span>Начать с нуля</span></a>`;
-  $id('h-order').textContent = MODULES.map(M => M.name).join(' → ') + '. Каждый модуль опирается на предыдущие.';
   const wide = window.matchMedia('(min-width:641px)').matches;
   $id('h-map').innerHTML = MODULES.map((M, mi) => {
     const n = M.lessons.length, d = M.lessons.filter((_, l) => PROG.done[lkey(mi, l)]).length;
