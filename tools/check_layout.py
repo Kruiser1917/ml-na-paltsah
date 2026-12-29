@@ -78,7 +78,7 @@ HOOK = r"""
     curTexts.push({ text:o.text, size:o.size ?? 14, cssFs:+cssFs.toFixed(1), l:+cssL.toFixed(1), t:+cssT.toFixed(1), r:+cssR.toFixed(1), b:+cssB.toFixed(1), w:+cssW.toFixed(1), h:+cssH.toFixed(1), clamped:+clamped.toFixed(1), bg:!!o.bg, rot:!!o.rot, wx:o.x, wy:o.y });
   };
 
-  const targetMods = (q.get('mods') || 'ML,DL,NLP').split(',');
+  const targetMods = (q.get('mods') || 'ML,DL,NLP,AI').split(',');
   const report = [];
 
   for (let mi = 0; mi < MODULES.length; mi++){
@@ -205,7 +205,7 @@ def main() -> int:
     default_html = pathlib.Path(__file__).resolve().parent.parent / "index.html"
     ap = argparse.ArgumentParser(description="Check layout & typography across Desktop, Laptop, and Mobile viewports.")
     ap.add_argument("html", nargs="?", default=str(default_html), help="Path to index.html")
-    ap.add_argument("--mods", default="ML,DL,NLP", help="Comma-separated module names to check (default: ML,DL,NLP)")
+    ap.add_argument("--mods", default="ML,DL,NLP,AI", help="Comma-separated module names to check (default: ML,DL,NLP,AI)")
     args = ap.parse_args()
 
     src_path = pathlib.Path(args.html).expanduser().resolve()

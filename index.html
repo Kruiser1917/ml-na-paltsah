@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{if(localStorage.getItem('mlnp-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0E131F;color:#E6ECF8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>ML на пальцах</title>
-<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, машинное обучение, Deep Learning и NLP с нуля.">
+<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, машинное обучение, Deep Learning, NLP и AI Engineering (LLM, RAG, агенты) с нуля.">
 <meta property="og:title" content="ML на пальцах">
-<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning и NLP. С нуля, прямо в браузере.">
+<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning, NLP и AI Engineering (LLM и RAG). С нуля, прямо в браузере.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -434,7 +434,7 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
     <div class="h-hero">
       <span class="h-eyebrow">Курс с нуля</span>
       <h1 class="h-title">ML на пальцах</h1>
-      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning и NLP.</p>
+      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning, NLP и AI Engineering.</p>
       <p class="h-for">Для тех, кто начинает с нуля. Ничего не нужно устанавливать — достаточно браузера.</p>
       <div class="h-stats" id="h-stats"></div>
       <div class="h-cta" id="h-cta"></div>
@@ -22234,6 +22234,795 @@ assert isinstance(globals().get('speedup_x'), (int, float, _np.floating)) and _n
 
 const NLP_UPCOMING = [];
 
+/* BEGIN_AI_MODULE */
+/* =========================================================================
+   AI — Module 09: AI Engineering (Intro #ai0 + Lesson 1 #ai1: LLM & API)
+   ========================================================================= */
+function aiIntroMap(D, t, names, lit, o = {}){
+  const wd = pd6Wide(), cols = wd ? 5 : 2, SX = wd ? 1.90 : 2.86;
+  names.forEach((nm, i) => {
+    const r = Math.floor(i / cols), c = i % cols;
+    const x = (c - (cols - 1) / 2) * SX, y = wd ? (3.00 - r * 1.28) : (3.60 - r * .61);
+    const p = seg(t, .25 + i * .07, .68 + i * .07, backOut); if (p <= .003) return;
+    const pp = clamp01(p), L = clamp01(lit(i)), zc = .26 * hop(L);
+    D.box({ x, y, z:zc, w:(wd ? 1.74 : 2.68) * pp, h:(wd ? .94 : .50) * pp, d:.16, color:mixHex(0xE1E5EC, o.color ?? 0xC9D6F7, L), shadow:false, round:wd ? .38 : .30, glow:.10 * L });
+    if (wd){
+      D.text({ x, y:y + .22, z:zc + .14, text:String(i + 1), size:11, mono:true, weight:700, color:'#FFFFFF', bg:L > .5 ? BLUE_INK : '#9DA6B8', alpha:pp });
+      D.text({ x, y:y - .18, z:zc + .14, text:nm, size:11.5, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:pp });
+    } else {
+      D.text({ x, y, z:zc + .14, text:(i + 1) + ' · ' + nm, size:11.5, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:pp });
+    }
+  });
+}
+
+const AI0_SCENES = [
+{ title:'Контур вокруг LLM', dur:18.5, poster:15.6,
+  beats:[
+    { t:.3, text:'В классическом ML и DL главная задача — обучить веса самой модели на датасете, минимизируя функцию потерь.', code:'loss.backward(); opt.step()  # учим веса' },
+    { t:6.2, text:'В AI Engineering веса готовой LLM уже обучены, а инженер строит вокруг неё надёжный программный контур.', code:'ans = app_contour(query, llm_api)', hold:3.8 },
+    { t:12.2, text:'Контур объединяет контекст, память, вызов инструментов, жёсткую проверку ответа кодом и мониторинг в проде!', code:'# контекст + tools + код + мониторинг' }],
+  hud:t => t < 6.2 ? [['ML / DL', 'обучаем веса W']] : t < 12.2 ? [['AI Eng', 'контур вокруг LLM', 'i']] : [['в проде', '5 элементов контура', 'f']],
+  frame:t => mtCam(t, 18.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p0 = a0 * (1 - k1), p1 = k1;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Классический ML / DL: обучаем веса самой модели' : 'ML / DL: обучаем веса модели W', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.75 * s, 0, 2.75 * s], cw = (wd ? 2.26 : 2.10) * s;
+      [[wd ? 'Датасет (X, y)' : 'Датасет X, y', 'примеры', 0xE9ECF2, .3], [wd ? 'Обучение W' : 'Шаг grad W', 'loss → step', 0xBFD3F7, .8], [wd ? 'Модель f(x)' : 'Новые веса', 'веса W*', 0xC9EBD5, 1.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .6); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw, h:.88, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.72, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.32, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.52, .06], b:[xs[i] - cw / 2 - .06, 2.52, .06], color:'#7D869B', alpha:kp });
+      });
+      mtChip(D, 0, 1.28, wd ? 'меняем параметры внутри самой нейросети на обучающей выборке' : 'обучаем веса W внутри самой модели', p0 * seg(t, 1.6, 2.2), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'AI Engineering: программный контур вокруг готовой LLM' : 'Контур системы вокруг готовой LLM', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const cw = (wd ? 2.18 : 1.96) * s, sw = (wd ? 2.28 : 2.02) * s, xL = -2.86 * s, xR = 2.86 * s;
+      D.box({ x:0, y:2.46, z:0, w:cw, h:.88, d:.12, round:.34, shadow:false, color:0xDCCDF5, alpha:p1 });
+      D.text({ x:0, y:2.64, z:.14, text:'Готовая LLM', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:0, y:2.26, z:.14, text:wd ? 'веса заморожены' : 'готовые веса', size:11, weight:600, color:BLUE_INK, alpha:p1 });
+      dl8Tag(D, xL, 3.00, sw, wd ? '1 · Контекст и RAG' : '1 · Контекст', p1 * seg(t, 6.4, 7.0), { size:11, fill:0xBFD3F7, h:.44 });
+      dl8Tag(D, xL, 1.92, sw, wd ? '2 · Память диалога' : '2 · Память', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xFBD9B5, h:.44 });
+      dl8Tag(D, xR, 3.00, sw, wd ? '3 · Инструменты' : '3 · Tools', p1 * seg(t, 7.2, 7.8), { size:11, fill:0xFBD9B5, h:.44 });
+      dl8Tag(D, xR, 1.92, sw, wd ? '4 · Проверка кодом' : '4 · Код-чек', p1 * seg(t, 12.2, 12.8), { size:11, fill:0xC9EBD5, h:.44 });
+      D.arrow({ a:[xL + sw / 2 + .06, 2.94, .06], b:[-cw / 2 - .06, 2.64, .06], color:'#3B78C4', alpha:p1 * seg(t, 6.6, 7.1) });
+      D.arrow({ a:[xL + sw / 2 + .06, 1.98, .06], b:[-cw / 2 - .06, 2.28, .06], color:'#3B78C4', alpha:p1 * seg(t, 7.0, 7.5) });
+      D.arrow({ a:[cw / 2 + .06, 2.64, .06], b:[xR - sw / 2 - .06, 2.94, .06], color:'#3A9E4F', alpha:p1 * seg(t, 7.4, 7.9) });
+      D.arrow({ a:[cw / 2 + .06, 2.28, .06], b:[xR - sw / 2 - .06, 1.98, .06], color:'#3A9E4F', alpha:p1 * seg(t, 12.3, 12.9) });
+      mtChip(D, 0, 1.24, wd ? '5 · Мониторинг продакшена: токены · latency · качество · цена $ ✓' : '5 · Мониторинг: токены · мс · $ ✓', k2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Четыре опоры AI', dur:19.0, poster:16.2,
+  beats:[
+    { t:.3, text:'Первая опора — промптинг и Structured Output: чёткие системные роли и возврат ответа строго по JSON-схеме.', code:'resp = llm(messages, schema=Ticket)' },
+    { t:5.0, text:'Вторая опора — векторный поиск и RAG: перед генерацией подаём в окно проверенные факты из своей базы знаний.', code:'docs = retriever.search(query, k=4)' },
+    { t:9.8, text:'Третья опора — агенты, графы LangGraph и протокол MCP: модель вызывает внешние функции и идёт по шагам.', code:'out = graph.invoke(state, tools=mcp)' },
+    { t:14.5, text:'Четвёртая опора — Evals, наблюдаемость и защита: метрики качества, логи токенов и фильтр опасных входов!', code:'eval_run(dataset); log_trace(span)' }],
+  hud:t => [['опоры AI Eng', String(t < 5.0 ? 1 : t < 9.8 ? 2 : t < 14.5 ? 3 : 4) + ' из 4', 'i']],
+  frame:t => mlCardCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide();
+    mlCards(D, t, [
+      [wd ? '1. Промпт и JSON' : '1. Промпт·JSON', 'role · схема', ['Роли и правила', 'строгая схема'], 0xBFD3F7, .3],
+      ['2. Поиск и RAG', 'top-k факты', ['Своя база знаний', 'ответ по фактам'], 0xFBD9B5, 5.0],
+      ['3. Агенты и MCP', 'tools · графы', ['Вызов функций', 'шаги и графы'], 0xDCCDF5, 9.8],
+      ['4. Evals и защита', 'метрики · логи', ['Замер качества', 'безопасность'], 0xC9EBD5, 14.5]
+    ]);
+  } },
+
+{ title:'Путь запроса', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Путь в продакшене начинается не с модели: сервис принимает запрос и собирает чистый контекст в рамках лимита.', code:'ctx = build_context(user_q, history)' },
+    { t:6.2, text:'Затем клиент вызывает LLM API с таймаутом и ретраями, а вернувшийся ответ обязательно валидируется кодом.', code:'raw = call_api(ctx); data = parse(raw)', hold:3.8 },
+    { t:12.2, text:'В финале сервис возвращает проверенный результат и пишет безопасный лог: задержку, число токенов и цену в $!', code:'log_usage(ms, in_tok, out_tok, usd)' }],
+  hud:t => t < 6.2 ? [['шаги 1–2', 'Запрос → Контекст']] : t < 12.2 ? [['шаги 3–4', 'LLM API → Код-чек', 'i']] : [['шаг 5', 'Лог токенов и $', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Конвейер продакшен-запроса: 5 обязательных шагов' : 'Путь запроса в продакшене (5 шагов)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs = [-2.85 * s, 0, 2.85 * s], tw = (wd ? 2.40 : 2.18) * s, yT = 2.92, yB = 1.92;
+    [[wd ? '1 · Запрос' : '1 · Запрос', 0xE9ECF2, .3], [wd ? '2 · Сборка контекста' : '2 · Контекст', 0xBFD3F7, 1.5], [wd ? '3 · Вызов LLM API' : '3 · LLM API', 0xDCCDF5, 6.2]].forEach(([lb, col, t0], i) => {
+      const kp = seg(t, t0, t0 + .6); if (kp < .01) return;
+      dl8Tag(D, xs[i], yT, tw, lb, kp, { size:11, fill:col, h:.52 });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+    });
+    const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.10 : 2.68) * s, k4 = seg(t, 7.4, 8.0), k5 = seg(t, 12.2, 12.8);
+    if (k4 > .01){
+      D.line({ a:[xs[2], yT - .28, .05], b:[xs[2], 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+      D.line({ a:[xs[2], 2.42, .05], b:[xL, 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+      D.arrow({ a:[xL, 2.42, .05], b:[xL, yB + .30, .05], color:'#7D869B', alpha:k4 });
+      dl8Tag(D, xL, yB, bw, wd ? '4 · Проверка ответа кодом' : '4 · Проверка кодом', k4, { size:11, fill:0xFBD9B5, h:.52 });
+    }
+    if (k5 > .01){
+      D.arrow({ a:[xL + bw / 2 + .06, yB, .06], b:[xR - bw / 2 - .06, yB, .06], color:'#3A9E4F', alpha:k5 });
+      dl8Tag(D, xR, yB, bw, wd ? '5 · Лог токенов и цены $' : '5 · Лог токенов и $', k5, { size:11, fill:0xC9EBD5, h:.52 });
+    }
+    mtChip(D, 0, 1.20, k2 > .5 ? (wd ? 'проверенный ответ клиенту + метрики задержки и цены в мониторинг ✓' : 'проверенный ответ + лог мс и $ ✓') : k1 > .5 ? (wd ? 'ответ сети никогда не идёт в продукт без кодовой валидации!' : 'ответ API всегда проверяется кодом!') : (wd ? 'сначала отбираем историю и факты строго под бюджет окна' : 'собираем контекст строго под лимит'), a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Карта 10 тем AI', dur:18.5, poster:15.8,
+  beats:[
+    { t:.3, text:'В модуле 10 тем: начнём с устройства LLM API, промптинга со строгим JSON, векторного поиска и систем RAG.' },
+    { t:6.2, text:'В темах 5–8 соберём инструменты и память в LangChain, агентов с нуля, графы LangGraph и интеграции по MCP.', hold:3.8 },
+    { t:12.2, text:'В финале выстроим Evaluation, логи и защиту от атак и объединим весь стек в итоговом AI Engineering проекте!' }],
+  hud:t => [['тем в модуле', '10', 'i'], ['путь', 'LLM API → AI-проект']],
+  frame:t => mtCam(t, 18.5, pd6Wide() ? {} : { y:2.38, w:6.1, h:7.62 }),
+  draw(t, D){
+    const T0 = [.5, 1.5, 2.5, 3.5, 6.0, 7.0, 8.0, 9.0, 12.0, 13.2];
+    const NAMES = ['LLM и API', 'Промпт · JSON', 'Embeddings', 'RAG-системы', 'LangChain', 'Агенты с нуля', 'LangGraph', 'MCP-серверы', 'Evals и логи', 'AI-проект'];
+    aiIntroMap(D, t, NAMES, i => seg(t, T0[i], T0[i] + .6), { color:0xC9D6F7 });
+  } }
+];
+
+const AI0_META = [
+  { intro:'Чем AI Engineering отличается от обучения весов в классическом ML и DL.',
+    key:'В AI Engineering веса LLM уже обучены: инженер строит вокруг неё контур из контекста, памяти, инструментов, кодовых проверок и мониторинга.',
+    keySay:'Главное. В эй-ай инжиниринге мы не учим веса с нуля, а строим вокруг готовой эл-эл-эм надёжную программную систему: контекст, память, инструменты, проверку кодом и мониторинг.',
+    says:['Добро пожаловать в девятый модуль — эй-ай инжиниринг. В классическом машинном обучении и дип лёрнинге наша главная работа шла вокруг обучения весов самой модели на тренировочном датасете.',
+          'В эй-ай инжиниринге точка опоры меняется: большая языковая модель эл-эл-эм уже обучена на триллионах токенов, а её веса заморожены. Но сама по себе голая модель без обвязки не помнит прошлых шагов и легко ошибается.',
+          'Поэтому инженер строит вокруг модели надёжный программный контур: подаёт точный контекст и память диалога, подключает вызов инструментов, проверяет каждый ответ обычным кодом и следит за метриками в продакшене!'],
+    terms:[['AI Engineering', 'построение систем вокруг готовых моделей'], ['Контур LLM', 'контекст + память + tools + код + логи'], ['Замороженные веса', 'использование модели через вызов API']] },
+  { intro:'На каких четырёх инженерных опорах держатся современные LLM-приложения.',
+    key:'Четыре опоры AI-систем: 1) промпт и строгая JSON-схема, 2) векторный поиск и RAG, 3) агенты, графы и MCP, 4) Evals, логи и защита.',
+    keySay:'Главное. Четыре опоры эй-ай систем — это управляемый промпт со строгой джейсон-схемой, поиск фактов раг, агентные графы с эм-си-пи и система оценки эвалс с защитой.',
+    says:['Любая зрелая система вокруг эл-эл-эм опирается на четыре столпа. Первый — промптинг и стракчерд аутпут: мы задаём чёткие роли и заставляем модель возвращать ответ строго по заданной джейсон-схеме.',
+          'Вторая опора — векторный поиск и архитектура раг. Вместо того чтобы надеяться на память весов, сервис находит проверенные абзацы в собственной базе знаний и подкладывает факты прямо в окно запроса.',
+          'Третья опора — агенты, графы состояний ланг-граф и стандарт эм-си-пи, которые позволяют модели вызывать внешние функции, ходить в базы и выполнять многошаговые рабочие процессы.',
+          'И четвёртая опора — эвалс, наблюдаемость и безопасность: автоматические замеры качества на эталонных примерах, учёт задержки и стоимости и защита от вредоносных инструкций!'],
+    terms:[['Structured Output', 'ответ модели строго по JSON-схеме'], ['RAG', 'генерация с опорой на найденные факты'], ['Агенты и MCP', 'вызов внешних функций и сервисов']] },
+  { intro:'Какие пять этапов проходит каждый запрос пользователя в продакшене.',
+    key:'Путь запроса: Запрос → Сборка контекста → Вызов LLM API → Проверка ответа кодом → Лог токенов, задержки и цены.',
+    keySay:'Главное. В продакшене запрос проходит пять шагов: приём входа, экономная сборка контекста, защищённый вызов эл-эл-эм эй-пи-ай, обязательная проверка ответа кодом и запись безопасного лога.',
+    says:['Посмотрим, как один запрос живёт в реальном продакшене. Всё начинается не с вызова нейросети: сначала бэкенд принимает запрос пользователя и аккуратно собирает контекст, чтобы уложиться в бюджет окна.',
+          'На третьем шаге отказоустойчивый клиент вызывает эл-эл-эм эй-пи-ай с жёстким таймаутом и повторами при сбоях сети, а на четвёртом шаге обычный код проверяет схему, типы полей и бизнес-ограничения ответа.',
+          'Только после успешной проверки результат уходит пользователю, а пятый шаг записывает безопасную телеметрию: время отклика, число входных и выходных токенов и точную стоимость вызова в долларах!'],
+    terms:[['Сборка контекста', 'отбор правил, фактов и свежей истории'], ['Кодовая проверка', 'валидация JSON и бизнес-правил в Python'], ['Телеметрия', 'учёт latency, токенов и цены вызова']] },
+  { intro:'Обзор всех десяти практических тем модуля AI Engineering.',
+    key:'Десять тем ведут от основ LLM API, промптинга и RAG к LangChain, агентам с нуля, LangGraph, MCP, Evals и итоговому проекту.',
+    keySay:'Главное. За десять тем модуля мы пройдём полный путь от работы с эл-эл-эм эй-пи-ай, промптинга и систем раг до агентов, графов ланг-граф, протокола эм-си-пи, оценки качества и финального проекта.',
+    says:['В этом модуле нас ждут десять последовательных тем. В первых четырёх уроках освоим фундамент: работу с эл-эл-эм эй-пи-ай, промпт-инжиниринг со строгим джейсоном, векторный поиск и полноценные системы раг.',
+          'В темах с пятой по восьмую перейдём к действиям и оркестрации: разберём инструменты и память в ланг-чейн, напишем агентный цикл с нуля, построим управляемые графы в ланг-граф и подключим внешние сервисы по протоколу эм-си-пи.',
+          'В девятой теме настроим оценку качества эвалс, наблюдаемость и защиту от инъекций, а в десятой соберём все кирпичики вместе в итоговом инженерном эй-ай проекте!'],
+    terms:[['Темы 1–4', 'LLM API, JSON, Vector Search и RAG'], ['Темы 5–8', 'LangChain, агенты, LangGraph и MCP'], ['Темы 9–10', 'Evals, безопасность и итоговый проект']] }
+];
+
+const AI0_CHEAT = `<span class="c"># Контур AI Engineering вокруг готовой LLM в продакшене</span>
+ctx_msgs, in_tok = <span class="fn">build_context</span>(system_prompt, history, rag_docs, limit=<span class="num">4096</span>)
+
+raw_text, usage = <span class="fn">call_llm_resilient</span>(           <span class="c"># timeout + backoff на 429/503</span>
+    model=<span class="c">'gpt-4o-mini'</span>, messages=ctx_msgs, temperature=<span class="num">0.0</span>, timeout=<span class="num">8.0</span>
+)
+ticket = <span class="fn">validate_ticket_json</span>(raw_text)          <span class="c"># строгая кодовая проверка JSON!</span>
+<span class="kw">if</span> ticket <span class="kw">is</span> <span class="kw">None</span>:
+    ticket = {<span class="c">'category'</span>: <span class="c">'other'</span>, <span class="c">'priority'</span>: <span class="num">3</span>}  <span class="c"># безопасный fallback</span>
+
+<span class="fn">log_telemetry</span>(model=<span class="c">'gpt-4o-mini'</span>, latency_ms=usage[<span class="c">'ms'</span>],
+              in_tok=usage[<span class="c">'in_tok'</span>], out_tok=usage[<span class="c">'out_tok'</span>])  <span class="c"># без ключей и PII!</span>`;
+
+const AI_LESSONS = [];
+applyMeta(AI0_SCENES, AI0_META);
+AI_LESSONS.push({ short:'Введение', title:'Что такое AI Engineering и контур LLM', isIntro:true,
+  intro:{ eyebrow:'Модуль 09 · AI Engineering', title:'От готовой модели к надёжной системе',
+          text:'Чем AI Engineering отличается от обучения весов в ML и DL, на каких четырёх опорах строятся LLM-приложения, как запрос проходит путь в продакшене и план 10 тем модуля.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'Система вокруг модели', text:'В AI Engineering мы не учим веса с нуля, а строим надёжный программный контур вокруг готовой LLM: контекст и RAG дают факты, инструменты и агенты выполняют действия, а строгие схемы, проверки в коде и логи защищают продакшен.',
+        rule:'Модель генерирует гипотезу — контекст, код и метрики делают её продуктом.' },
+  legend:[['#86A8F0', 'контекст · API'], ['#F4A766', 'промпт · RAG'], ['#B7A1EC', 'агенты · MCP'], ['#3A9E4F', 'проверка · Evals']],
+  cheat:AI0_CHEAT,
+  scenes:AI0_SCENES });
+
+const AI1_SCENES = [
+{ title:'Генератор токенов', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'LLM не ищет готовый ответ в таблице базы данных — она шаг за шагом оценивает вероятности следующего токена.', code:'p_next = llm_probs(prefix_tokens)' },
+    { t:6.2, text:'На каждом шаге модель считает распределение P(x_t | x_<t), выбирает один токен и дописывает его в конец входа.', code:'tok = sample(p_next); ctx.append(tok)', hold:3.8 },
+    { t:12.2, text:'Один и тот же смысл на кириллице или в длинных JSON-ключах занимает больше токенов — а значит, дороже и дольше!', code:'EN: 4 tok < RU: 8 tok < JSON: 14 tok' }],
+  hud:t => t < 6.2 ? [['природа LLM', 'P(x_t | x_<t)']] : t < 12.2 ? [['шаг генерации', '+1 токен в хвост', 'i']] : [['EN / RU / JSON', '4 / 8 / 14 ток.', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      const xL = wd ? -2.25 : -1.95, lw = wd ? 3.55 : 2.95;
+      D.text({ x:xL, y:3.52, z:.1, text:wd ? 'Цепочка P(x_t | x_<t)' : 'Авторегрессия', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      dl8Tag(D, xL, 2.92, lw, k1 > .5 ? (wd ? 'Цепочка: "Заказ #42 оплачен"' : '"Заказ #42 оплачен"') : (wd ? 'Префикс: "Заказ #42 …"' : '"Заказ #42 …"'), p01, { mono:true, size:11, fill:k1 > .5 ? 0xC9EBD5 : 0xBFD3F7, h:.46 });
+      dl8Tag(D, xL, 2.24, lw, wd ? 'Таблицы ответов в модели нет!' : 'Не поиск по таблице!', p01 * seg(t, .7, 1.3), { size:11, fill:0xFAD4D0, h:.44 });
+      mtChip(D, xL, 1.54, k1 > .5 ? (wd ? '+1 токен в хвост → шаг ✓' : '+1 токен в хвост ✓') : (wd ? 'продолжение по вероятностям' : 'выбор по вероятности'), p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+      const R = mAx(wd ? .45 : .25, 1.54, wd ? 3.35 : 2.95, 1.74, [.4, 3.6], [0, 1.0]);
+      mFrame(D, R, { a:p01, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => (wd ? ['оплачен', 'в пути', 'отменён'] : ['опл.', 'путь', 'отм.'])[i], yt:[0, .5, 1], grid:.35 });
+      D.text({ x:R.cx, y:R.y1 + .24, z:.1, text:wd ? 'Вероятность токена' : 'P(токен)', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      [[1, .74, 2, '0,74'], [2, .19, 0, '0,19'], [3, .07, 1, '0,07']].forEach(([x, v, c, lb], i) => {
+        const kb = p01 * seg(t, .6 + i * .25, 1.2 + i * .25); if (kb < .01) return;
+        mBar(D, R, x, v, { k:kb, w:.52, c });
+        D.text({ x:R.X(x), y:R.Y(v * kb) + .16, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:kb });
+      });
+    }
+    if (p2 > .01){
+      const A = mAx(wd ? -3.75 : -3.30, 1.54, wd ? 3.25 : 2.55, 1.76, [.4, 3.6], [0, 16]);
+      mFrame(D, A, { a:p2, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => ['EN', 'RU', 'JSON'][i], yt:[0, 8, 16], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .24, z:.1, text:wd ? 'Токенов на один смысл' : 'Число токенов', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [[1, 4, 2, '4'], [2, 8, 1, '8'], [3, 14, 3, '14']].forEach(([x, v, c, lb], i) => {
+        const kb = p2 * seg(t, 12.4 + i * .25, 13.0 + i * .25); if (kb < .01) return;
+        mBar(D, A, x, v, { k:kb, w:.52, c });
+        D.text({ x:A.X(x), y:A.Y(v * kb) + .16, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:kb });
+      });
+      const RX = wd ? 1.98 : 1.70, rw = wd ? 3.30 : 2.70;
+      D.text({ x:RX, y:3.54, z:.1, text:wd ? 'Влияние на цену и мс' : 'Цена и время', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, RX, 2.94, rw, wd ? 'Кириллица: ~×2 токена к EN' : 'RU: ~×2 токена', p2 * seg(t, 12.6, 13.2), { size:11, fill:0xFBD9B5, h:.44 });
+      dl8Tag(D, RX, 2.26, rw, wd ? 'Длинные JSON-ключи → мс и $ ↑' : 'JSON-ключи → мс и $ ↑', p2 * seg(t, 13.0, 13.6), { size:11, fill:0xFAD4D0, h:.44 });
+      mtChip(D, RX, 1.56, wd ? 'считай токены токенизатором!' : 'токены ≠ число слов!', p2 * seg(t, 13.4, 14.0), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } },
+
+{ title:'Бюджет окна LLM', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Context Window — общий лимит одного вызова: туда кладут system, историю, данные, ответы tools и резерв выхода.', code:'in_tok + reserve_out <= WINDOW_LIMIT' },
+    { t:6.2, text:'Если бездумно копить всю переписку и сырые логи, окно переполняется, а счёт в долларах и latency резко растут.', code:'# 64k шума -> рост latency и цены $', hold:3.8 },
+    { t:12.2, text:'Лишний шум в середине окна ещё и размывает внимание модели — оставляй system, свежий хвост и нужные факты!', code:'ctx = [sys_msg] + trim_tail(history)' }],
+  hud:t => t < 6.2 ? [['бюджет окна', 'in + reserve <= max']] : t < 12.2 ? [['перегруз', '128 % · шум и $ ↑', 'i']] : [['обрезка', 'system + хвост ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    D.text({ x:0, y:3.58, z:.1, text:k2 > .5 ? (wd ? 'Экономное окно: system + свежий хвост + резерв ответа' : 'Чистый бюджет Context Window') : k1 > .5 ? (wd ? 'Раздутый контекст: переплата, высокая latency и шум' : 'Перегруз окна: рост latency и цены $') : (wd ? 'Пять статей бюджета одного Context Window (100 %)' : 'Бюджет Context Window (100 %)'), size:11.5, weight:700, color:C.ink, alpha:a0 });
+    if (p0 > .01){
+      const W0 = wd ? 7.50 : 6.50, SEGS = [[.15, 'system', 'sys', 0xBFD3F7, 1], [.22, 'история', 'ист.', 0xE9ECF2, 0], [.20, 'данные', 'дан.', 0xDCCDF5, 1], [.18, 'tools', 'tool', 0xFBD9B5, 0], [.25, 'резерв out', 'out', 0xC9EBD5, 1]];
+      let cur = -W0 / 2;
+      SEGS.forEach(([fr, lw, lm, col, up], i) => {
+        const sw = W0 * fr, cx = cur + sw / 2, kp = p0 * seg(t, .35 + i * .22, .85 + i * .22);
+        cur += sw; if (kp < .01) return;
+        D.box({ x:cx, y:2.62, z:0, w:(sw - .06) * kp, h:.56, d:.1, round:.24, shadow:false, color:col, alpha:kp });
+        D.text({ x:cx, y:up ? 3.10 : 2.14, z:.12, text:wd ? lw : lm, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+      });
+      mtChip(D, 0, 1.26, wd ? 'входные токены и резерв под генерацию делят одно общее окно!' : 'вход + резерв ответа <= лимит окна', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      dl8Tag(D, 0, 2.92, wd ? 5.95 : 5.25, wd ? 'Вся история + сырые дампы = 128 % лимита ✗' : 'Сырая история + логи = 128 % ✗', p1, { size:11, fill:0xFAD4D0, h:.46 });
+      dl8Tag(D, 0, 2.16, wd ? 5.95 : 5.25, wd ? 'Latency ×3,4 ↑  ·  Счёт в $ ×5 ↑  ·  Шум в середине окна' : 'Latency ↑ · Счёт $ ↑ · Шум в середине', p1 * seg(t, 6.7, 7.3), { size:11, fill:0xFBD9B5, h:.46 });
+      mtChip(D, 0, 1.26, wd ? 'модель хуже находит факты, затерянные в длинной шумной середине ✗' : 'лишний шум в середине снижает точность ✗', p1 * seg(t, 7.3, 7.9), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      const xs = [-2.58 * s, 0, 2.58 * s], cw = (wd ? 2.28 : 2.06) * s;
+      [[wd ? '1 · system' : 'system', 'всегда №1', 0xBFD3F7], [wd ? '2 · свежий хвост' : 'хвост реплик', 'по лимиту', 0xDCCDF5], [wd ? '3 · резерв out' : 'резерв out', 'под ответ', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.3 + i * .3, 12.9 + i * .3); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.56, z:0, w:cw, h:.86, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.76, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.36, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.26, wd ? 'system сохранён, старый шум отрезан, бюджет и точность под контролем ✓' : 'system + свежий хвост + резерв <= лимит ✓', p2 * seg(t, 13.3, 13.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Четыре роли API', dur:19.0, poster:16.2,
+  beats:[
+    { t:.3, text:'HTTP-вызов LLM API не хранит память между запросами: всю нужную историю приложение каждый раз шлёт в messages.', code:'POST /chat/completions { messages }' },
+    { t:6.2, text:'Четыре роли разделяют контекст: system задаёт правила, user — вход, assistant — ответ или запрос вызова функции.', code:"{'role': 'system' | 'user' | ...}", hold:3.8 },
+    { t:12.2, text:'Роль tool возвращает модели результат внешней функции, а в следующий вызов берут только нужные для шага реплики!', code:"{'role': 'tool', 'content': res_json}" }],
+  hud:t => t < 6.2 ? [['HTTP API', 'stateless (без памяти)']] : t < 12.2 ? [['роли 1–3', 'system · user · assistant', 'i']] : [['роль 4', 'tool → результат функции', 'f']],
+  frame:t => mtCam(t, 19.0, pd6Wide() ? {} : { y:2.35, w:7.4, h:7.8 }),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k2 = seg(t, 12.2, 13.0);
+    D.text({ x:0, y:3.60, z:.1, text:wd ? 'Массив messages: сервер без памяти, историю формирует код' : 'Массив messages и 4 роли API', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xR = wd ? -2.90 : -2.35, wR = wd ? 1.66 : 1.52, xB = wd ? .88 : .76, wB = wd ? 5.50 : 4.32;
+    const ROWS = [
+      ['system', wd ? 'устойчивые правила, роль и JSON-формат' : 'правила и формат JSON', 0xBFD3F7, .4],
+      ['user', wd ? 'входной запрос: "Статус заказа #42?"' : 'вход: "Статус заказа #42?"', 0xE9ECF2, 6.2],
+      ['assistant', wd ? 'ответ или вызов get_order(order_id=42)' : 'вызов get_order(42)', 0xDCCDF5, 7.2],
+      ['tool', wd ? 'результат функции: {"id":42,"state":"paid"}' : 'ответ: {"state":"paid"}', 0xC9EBD5, 12.2]
+    ];
+    ROWS.forEach(([rl, txt, col, t0], i) => {
+      const y = 3.14 - i * .50, kp = seg(t, t0, t0 + .6); if (kp < .01) return;
+      dl8Tag(D, xR, y, wR, rl, kp, { mono:true, size:11, fill:col, h:.39 });
+      dl8Tag(D, xB, y, wB, txt, kp, { mono:i >= 2, size:11, fill:0xFFFFFF, h:.39 });
+    });
+    mtChip(D, 0, 1.14, k2 > .5 ? (wd ? 'в массив берём только сообщения, нужные для следующего шага ✓' : 'берём только нужные для шага реплики ✓') : (wd ? 'между двумя HTTP-вызовами модель ничего не помнит сама по себе' : 'память между запросами передаёт клиент'), a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Sampling и схема', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Параметры temperature и top_p меняют разброс выбора токенов, а не «ум» модели: для JSON ставят 0 .. 0,2.', code:'temperature=0.0, top_p=1.0  # узко' },
+    { t:6.2, text:'Но даже при temperature = 0 параллельная математика на GPU не даёт стопроцентной идентичности и гарантии схемы.', code:'# T=0 на GPU != 100% гарантия JSON', hold:3.8 },
+    { t:12.2, text:'Поэтому выход LLM всегда проверяют кодом: парсинг JSON, типы полей, допустимые категории и бизнес-границы!', code:'data = validate_schema(raw_output)' }],
+  hud:t => t < 6.2 ? [['temperature', '0 .. 0,2 для JSON']] : t < 12.2 ? [['T = 0 на GPU', 'не 100 % детерминизм', 'i']] : [['валидатор', 'JSON + типы + границы ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), kS = seg(t, 2.0, 3.2), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const L = mAx(wd ? -3.85 : -3.35, 1.54, wd ? 3.00 : 2.45, 1.76, [.4, 3.6], [0, 1.0]);
+    mFrame(D, L, { a:a0, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => (wd ? ['ток.1', 'ток.2', 'ток.3'] : ['т1', 'т2', 'т3'])[i], yt:[0, .5, 1], grid:.35 });
+    D.text({ x:L.cx, y:L.y1 + .24, z:.1, text:kS > .5 ? (wd ? 'Softmax: T = 0,1 (пик)' : 'T = 0,1 (узко)') : (wd ? 'Softmax: T = 1,1 (разброс)' : 'T = 1,1 (шум)'), size:11.5, weight:700, color:C.ink, alpha:a0 });
+    [[1, .46, .92, 2], [2, .33, .06, 0], [3, .21, .02, 1]].forEach(([x, v0, v1, c], i) => {
+      const kb = seg(t, .5 + i * .2, 1.1 + i * .2), v = lerp(v0, v1, kS); if (kb < .01) return;
+      mBar(D, L, x, v, { k:kb, w:.52, c });
+      D.text({ x:L.X(x), y:L.Y(v * kb) + .16, z:.1, text:mtNum(v, 2), size:11, weight:700, color:C.ink, alpha:kb });
+    });
+    const RX = wd ? 1.92 : 1.68, rw = wd ? 3.42 : 2.74;
+    D.text({ x:RX, y:3.54, z:.1, text:wd ? 'Обязательная проверка кодом' : 'Проверка кодом', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    dl8Tag(D, RX, 3.02, rw, k1 > .5 ? (wd ? 'T = 0 на GPU ≠ 100 % гарантия' : 'T = 0 ≠ 100 % схема') : (wd ? 'Для автоматизации: T = 0 .. 0,2' : 'Автоматика: T = 0..0,2'), a0, { size:11, fill:k1 > .5 ? 0xFBD9B5 : 0xBFD3F7, h:.40 });
+    dl8Tag(D, RX, 2.50, rw, wd ? '1 · json.loads + isinstance(dict)' : '1 · json.loads + dict', k1, { mono:true, size:11, fill:0xE9ECF2, h:.40 });
+    dl8Tag(D, RX, 1.98, rw, wd ? '2 · category ∈ {…}, priority 1..5 ✓' : '2 · типы и 1..5 ✓', k2, { size:11, fill:0xC9EBD5, h:.40 });
+    mtChip(D, RX, 1.44, k2 > .5 ? (wd ? 'перехват ошибок схемы в Python ✓' : 'отсев битых ответов ✓') : (wd ? 'temperature не страхует контракт' : 'нужна код-проверка'), a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Клиент API и логи', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'В проде вызов API оборачивают в жёсткий timeout с отменой зависшего соединения, чтобы воркер не встал навечно.', code:'call_api(req, timeout=8.0)  # лимит' },
+    { t:6.4, text:'Временные ошибки 429 и 503 повторяют с экспоненциальным backoff и jitter, а фатальные 400 и 401 не ретраят!', code:'delay = base * (2 ** att) + jitter', hold:3.8 },
+    { t:12.6, text:'В телеметрию пишут модель, latency, input/output токены и цену в $, но маскируют API-ключи и PII пользователя!', code:'log(model, ms, tok, usd)  # без PII!' }],
+  hud:t => t < 6.4 ? [['защита сокета', 'timeout = 8,0 с']] : t < 12.6 ? [['429 / 503', 'backoff 0,5 → 1 → 2 с', 'i']] : [['телеметрия', 'мс · токены · $ · без PII', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Защита сервиса: жёсткий Timeout и отмена зависшего запроса' : 'Жёсткий Timeout на вызов API', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 2.92, wd ? 5.85 : 5.15, wd ? 'Без timeout: зависший ответ модели вешает пул воркеров ✗' : 'Без timeout: воркер завис ✗', p0, { size:11, fill:0xFAD4D0, h:.46 });
+      dl8Tag(D, 0, 2.16, wd ? 5.85 : 5.15, wd ? 'timeout = 8,0 с → отмена соединения и контроль времени ✓' : 'timeout = 8,0 с → отмена ✓', p0 * seg(t, .8, 1.4), { mono:true, size:11, fill:0xC9EBD5, h:.46 });
+      mtChip(D, 0, 1.24, wd ? 'сетевой вызов к внешнему провайдеру никогда не оставляют бессрочным' : 'каждый внешний вызов ограничен таймаутом', p0 * seg(t, 1.5, 2.1), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      const L = mAx(wd ? -3.85 : -3.35, 1.54, wd ? 3.00 : 2.45, 1.76, [.4, 3.6], [0, 2.5]);
+      mFrame(D, L, { a:p1, spines:{ l:1, b:1 }, xt:[1, 2, 3], xtl:(v, i) => ['#1', '#2', '#3'][i], yt:[0, 1, 2], grid:.35 });
+      D.text({ x:L.cx, y:L.y1 + .24, z:.1, text:wd ? 'Паузы Backoff + Jitter' : 'Backoff (с)', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      [[1, .5, 0, '0,5с'], [2, 1.0, 1, '1,0с'], [3, 2.0, 2, '2,0с']].forEach(([x, v, c, lb], i) => {
+        const kb = p1 * seg(t, 6.6 + i * .3, 7.2 + i * .3); if (kb < .01) return;
+        mBar(D, L, x, v, { k:kb, w:.52, c });
+        D.text({ x:L.X(x), y:L.Y(v * kb) + .16, z:.1, text:lb, size:11, weight:700, color:C.ink, alpha:kb });
+      });
+      const RX = wd ? 1.92 : 1.68, rw = wd ? 3.40 : 2.74;
+      D.text({ x:RX, y:3.54, z:.1, text:wd ? 'Правила повтора' : 'Коды ответа', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, RX, 2.94, rw, wd ? '429 / 503 → повтор с паузой ✓' : '429 / 503 → retry ✓', p1 * seg(t, 6.8, 7.4), { size:11, fill:0xC9EBD5, h:.44 });
+      dl8Tag(D, RX, 2.26, rw, wd ? '400 / 401 → сразу ошибка ✗' : '400 / 401 → без ретрая ✗', p1 * seg(t, 7.3, 7.9), { size:11, fill:0xFAD4D0, h:.44 });
+      mtChip(D, RX, 1.56, wd ? 'backoff + jitter гасит шторм' : 'backoff + jitter ✓', p1 * seg(t, 7.8, 8.4), { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Безопасная телеметрия: метрики, стоимость и защита секретов' : 'Безопасный лог телеметрии', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const lw = wd ? 5.95 : 5.18;
+      dl8Tag(D, 0, 3.00, lw, wd ? 'model: gpt-4o-mini  ·  latency: 420 мс  ·  status: 200' : 'gpt-4o-mini · 420 мс · 200 OK', p2, { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 2.44, lw, wd ? 'in_tok: 1 200  ·  out_tok: 300  ·  cost_usd: $0,00036' : 'in:1200 out:300 · $0,00036', p2 * seg(t, 13.0, 13.6), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 1.88, lw, wd ? 'api_key: [REDACTED]  ·  user_email: [REDACTED]' : 'sk-… / email → [REDACTED]', p2 * seg(t, 13.4, 14.0), { mono:true, size:11, fill:0xFBD9B5, h:.41 });
+      mtChip(D, 0, 1.20, wd ? 'ключи API и чувствительные данные клиента никогда не пишут в лог ✓' : 'ключи и PII всегда маскируются до лога ✓', p2 * seg(t, 13.9, 14.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const AI1_META = [
+  { intro:'Почему LLM — не поисковая база и как токенизация влияет на цену и скорость.',
+    key:'LLM авторегрессивно продолжает цепочку токенов P(x_t | x_<t); кириллица и длинные JSON-ключи тратят больше токенов, времени и денег.',
+    keySay:'Главное. Эл-эл-эм не достаёт готовый факт из таблицы, а шаг за шагом продолжает цепочку токенов по вероятностям, причём кириллица и многословный джейсон обходятся заметно дороже.',
+    says:['Когда разработчик впервые вызывает эл-эл-эм по сети, её легко принять за всезнающую базу данных или строгую математическую формулу. Но внутри модели нет таблиц с готовыми ответами.',
+          'Языковая модель работает как авторегрессионный генератор: на каждом шаге она оценивает вероятности следующего токена при всех предыдущих, выбирает один кусочек, дописывает его в конец входа и повторяет цикл заново.',
+          'При этом один и тот же смысл на разных языках и в разных форматах режется на разное число токенов. Текст на кириллице или раздутые ключи джейсона занимают в полтора-два раза больше токенов, напрямую увеличивая латенси и счёт!'],
+    terms:[['Авторегрессия', 'порождение по шагам P(x_t | x_<t)'], ['Токенизация', 'разбиение текста на подсловные ID'], ['Цена токена', 'кириллица и JSON стоят больше токенов']] },
+  { intro:'Как делят бюджет Context Window и чем опасен бесконтрольный рост истории.',
+    key:'Context Window вмещает system, историю, данные, ответы tools и резерв под выход; лишний контекст растит latency и счёт и портит точность.',
+    keySay:'Главное. В одно окно контекст виндоу нужно уложить систем месседж, свежую историю, данные, выходы инструментов и резерв ответа — лишний шум в середине раздувает латенси, счёт в долларах и снижает точность.',
+    says:['У каждого вызова модели есть жёсткий потолок — контекст виндоу. В этот единый бюджет одновременно помещают систем месседж, историю переписки, входные данные пользователя, ответы внешних инструментов и обязательный резерв под сам выход модели.',
+          'Если бездумно складывать в массив всю переписку за неделю и сырые дампы таблиц, окно быстро переполняется. Каждый лишний килотокен входа замедляет первый токен ответа, увеличивает общую латенси и кратно раздувает счёт в долларах.',
+          'Но дело не только в деньгах: на длинном шумном входе внимание модели размывается, и факты в середине окна теряются. Поэтому в продакшене всегда сохраняют систем месседж и оставляют только свежий хвост реплик в пределах бюджета!'],
+    terms:[['Context Window', 'общий лимит входных и выходных токенов'], ['Резерв выхода', 'запас токенов под ответ модели'], ['Шум в середине', 'падение точности на раздутом контексте']] },
+  { intro:'Почему HTTP-вызов не помнит прошлых шагов и зачем нужны четыре роли сообщений.',
+    key:'LLM API не хранит состояние: историю передаёт клиент массивом messages с ролями system, user, assistant и tool.',
+    keySay:'Главное. Вызов эл-эл-эм эй-пи-ай не хранит память между запросами: приложение само передаёт нужный контекст массивом сообщений с ролями систем месседж, юзер, ассистент и тул месседж.',
+    says:['Важнейшее свойство любого эл-эл-эм эй-пи-ай — отсутствие памяти между запросами. Сам эйч-ти-ти-пи сервер после отправки ответа мгновенно забывает диалог, поэтому всю нужную историю каждый раз присылает ваше приложение в массиве сообщений.',
+          'Чтобы модель не путала инструкции разработчика со словами клиента, сообщения разделены по ролям. Систем месседж задаёт устойчивые правила и формат, юзер несёт вход пользователя, а ассистент хранит прошлые ответы или запрос на вызов функции.',
+          'Четвёртая роль — тул месседж — возвращает модели результат работы внешней функции, например статус заказа из базы. И грамотный бэкенд кладёт в следующий запрос не весь архив подряд, а только реплики, нужные для очередного шага!'],
+    terms:[['Stateless API', 'сервер не хранит состояние диалога'], ['system / user / assistant', 'правила, вход клиента и шаги модели'], ['tool message', 'возврат результата вызванной функции']] },
+  { intro:'За что отвечают temperature и top_p и почему код всегда проверяет ответ.',
+    key:'temperature и top_p меняют разброс выбора токенов; для автоматизации ставят 0..0,2, но схему, типы и границы всегда проверяют кодом.',
+    keySay:'Главное. Параметры темпераче и топ-пи регулируют разброс выбора токенов, но даже нулевая темпераче на джи-пи-ю не гарантирует идеальную схему — выход модели всегда валидируют кодом.',
+    says:['Параметры сэмплирования темпераче и топ-пи часто ошибочно считают ручкой «ума» модели. На самом деле они лишь меняют остроту распределения софтмакс: высокая темпераче даёт разнообразный текст, а низкая, от нуля до двух десятых, сужает выбор для извлечения данных.',
+          'Однако даже при темпераче равной нулю параллельные вычисления с плавающей точкой на джи-пи-ю не гарантируют стопроцентной побитовой идентичности и не защищают от случайной поломки структуры на сложном входе.',
+          'Вот почему в инженерном коде ответу модели никогда не верят на слово. Вернувшуюся строку обязательно пропускают через кодовый валидатор: проверяют парсинг джейсона, точные типы полей без подмены числа булевым флагом и допустимые бизнес-границы!'],
+    terms:[['temperature / top_p', 'управление разбросом при выборе токена'], ['Недетерминизм GPU', 'T = 0 не даёт 100 % гарантии формата'], ['Кодовая валидация', 'проверка JSON, типов и границ в Python']] },
+  { intro:'Как построить отказоустойчивый API-клиент и безопасную телеметрию без утечек.',
+    key:'Клиент задаёт timeout, повторяет 429/503 с экспоненциальным backoff + jitter и логирует токены, мс и $ без API-ключей и PII.',
+    keySay:'Главное. Продакшен-клиент эй-пи-ай обязан ставить таймаут, обрабатывать рейт лимит и сбои через экспоненшл бэкофф с джиттером и писать в телеметрию латенси, токены и цену, никогда не логируя ключи и пи-ай-ай.',
+    says:['В реальном продакшене внешний эй-пи-ай периодически тормозит или отвечает отказом. Поэтому клиентская обёртка обязана задавать жёсткий таймаут и уметь отменять зависший запрос, чтобы один медленный сокет не заблокировал все воркеры сервиса.',
+          'Если провайдер вернул рейт лимит четыреста двадцать девять или временную перегрузку пятьсот три, запрос повторяют по схеме экспоненшл бэкофф с добавлением случайного сдвига джиттер. А вот ошибки клиента четыреста и четыреста один ретраить бессмысленно — их сразу пробрасывают наверх.',
+          'Наконец, каждый вызов записывают в телеметрию: имя модели, латенси в миллисекундах, входные и выходные токены и расчётную цену в долларах. При этом секретные ключи эй-пи-ай и персональные данные пи-ай-ай всегда вычищают до записи в лог!'],
+    terms:[['Timeout + Backoff', 'отмена зависаний и паузы 2^k + jitter'], ['429 / 503 vs 400', 'временные сбои ретраим, ошибки входа — нет'], ['Логи без секретов', 'токены и $ в лог, ключи и PII — [REDACTED]']] }
+];
+
+const AI1_CHEAT = `<span class="kw">import</span> json, random, re, time
+
+<span class="c"># 1. Контроль Context Window: system + свежий хвост реплик + резерв ответа</span>
+ctx_msgs, in_tok = <span class="fn">fit_context</span>(messages, limit=<span class="num">4096</span>, reserve_out=<span class="num">512</span>)
+
+<span class="c"># 2. Надёжный вызов API: timeout + exponential backoff на 429 / 5xx</span>
+<span class="kw">for</span> attempt <span class="kw">in</span> <span class="fn">range</span>(max_retries + <span class="num">1</span>):
+    <span class="kw">try</span>:
+        resp = <span class="fn">post_llm</span>(ctx_msgs, temperature=<span class="num">0.0</span>, timeout=<span class="num">8.0</span>)
+        <span class="kw">break</span>
+    <span class="kw">except</span> APIError <span class="kw">as</span> err:
+        <span class="kw">if</span> err.status <span class="kw">not</span> <span class="kw">in</span> {<span class="num">429</span>, <span class="num">500</span>, <span class="num">502</span>, <span class="num">503</span>, <span class="num">504</span>} <span class="kw">or</span> attempt == max_retries:
+            <span class="kw">raise</span>
+        time.<span class="fn">sleep</span>(<span class="num">0.5</span> * (<span class="num">2</span> ** attempt) + random.<span class="fn">uniform</span>(<span class="num">0</span>, <span class="num">0.2</span>))
+
+<span class="c"># 3. Жёсткая проверка JSON кодом + лог без API-ключей и PII</span>
+ticket = <span class="fn">validate_ticket_json</span>(resp[<span class="c">'text'</span>])
+safe_note = re.<span class="fn">sub</span>(<span class="c">r'sk-[A-Za-z0-9_-]+'</span>, <span class="c">'[REDACTED]'</span>, debug_note)`;
+
+applyMeta(AI1_SCENES, AI1_META);
+AI_LESSONS.push({ short:'LLM и работа с API', title:'Основы LLM и работа с API',
+  intro:{ eyebrow:'Тема 01 · AI Engineering', title:'От вероятностей токенов к надёжному клиенту',
+          text:'Как LLM порождает ответ по токенам, из чего складывается бюджет Context Window, зачем API нужны четыре роли сообщений, как управлять Sampling и строить отказоустойчивый клиент с безопасными логами.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Надёжный контур LLM API', text:'LLM продолжает цепочку токенов без встроенной памяти и стопроцентных гарантий. Надёжность дают экономный бюджет Context Window, чёткие роли сообщений, низкая temperature с проверкой JSON в коде, ретраи с backoff и логи без секретов.',
+        rule:'Береги контекст, проверяй ответ кодом, ретрай сбои и не логируй секреты.' },
+  legend:[['#86A8F0', 'токены · system'], ['#F4A766', 'контекст · sampling'], ['#B7A1EC', 'messages · API'], ['#3A9E4F', 'код-чек · лог']],
+  cheat:AI1_CHEAT,
+  scenes:AI1_SCENES,
+  practice:[
+    { title:"Контроль Context Window: обрезка истории с сохранением system",
+      desc:"Дан список сообщений <code>messages</code>, функция оценки токенов <code>estimate_tokens(msg)</code> и параметры окна <code>WINDOW_LIMIT = 100</code>, <code>RESERVE_OUT = 25</code>. Реализуй <code>fit_context(messages, limit=100, reserve_out=25)</code>: 1) всегда сохраняй первое сообщение с <code>role == 'system'</code>; 2) двигаясь с конца остальных сообщений к началу, набирай самые свежие реплики, пока <code>tokens(system) + sum(tokens(selected)) + reserve_out &lt;= limit</code> (как только очередная старая реплика не помещается в бюджет, останавливай цикл <code>break</code>, чтобы не рвать диалог); 3) верни кортеж <code>(kept_messages, input_tokens)</code> в хронологическом порядке (<code>system</code>, затем старые &rarr; новые из отобранного хвоста; <code>input_tokens</code> — сумма токенов <code>kept_messages</code> без <code>reserve_out</code>). Сохрани результат вызова на тестовом списке в <code>kept_msgs, used_in_tokens</code>.",
+      vars:["WINDOW_LIMIT", "RESERVE_OUT", "messages", "estimate_tokens(msg)", "fit_context(messages, limit, reserve_out)", "kept_msgs", "used_in_tokens"],
+      pkgs:[],
+      starter:`WINDOW_LIMIT = 100
+RESERVE_OUT = 25
+
+messages = [
+    {'role': 'system', 'content': 'Ты помощник поддержки. Отвечай кратко по фактам.'},
+    {'role': 'user', 'content': 'Привет! У меня вчера не прошёл платёж по карте.'},
+    {'role': 'assistant', 'content': 'Здравствуйте! Подскажите номер вашего заказа для проверки.'},
+    {'role': 'user', 'content': 'Старый заказ был номер 19, но он уже закрыт.'},
+    {'role': 'assistant', 'content': 'Понял, заказ 19 архивный. Какой заказ проверить сейчас?'},
+    {'role': 'user', 'content': 'Проверь текущий заказ номер 42.'},
+    {'role': 'assistant', 'content': 'Вызываю инструмент проверки статуса заказа 42.'},
+]
+
+
+def estimate_tokens(msg):
+    return 4 + len(msg['content'].split()) * 2
+
+
+def fit_context(messages, limit=100, reserve_out=25):
+    # Сохрани первое system-сообщение и набери с конца максимум свежих реплик в бюджет
+    pass
+
+
+kept_msgs, used_in_tokens = fit_context(messages, WINDOW_LIMIT, RESERVE_OUT)
+print('Оставлено сообщений:', len(kept_msgs), '| input_tokens:', used_in_tokens)
+print('Роли:', [m['role'] for m in kept_msgs])`,
+      hint:"Найди индекс первого сообщения с <code>m['role'] == 'system'</code>, посчитай его токены <code>used = estimate_tokens(sys_msg)</code> и доступный бюджет под вход <code>max_in = limit - reserve_out</code>. Затем пройди по остальным репликам с конца <code>for msg in reversed(rest):</code>: если <code>used + t &lt;= max_in</code>, добавляй <code>tail.append(msg)</code> и увеличивай <code>used += t</code>, иначе делай <code>break</code>. В конце разверни хвост <code>tail.reverse()</code> и верни <code>([sys_msg] + tail, used)</code>.",
+      solution:`WINDOW_LIMIT = 100
+RESERVE_OUT = 25
+
+messages = [
+    {'role': 'system', 'content': 'Ты помощник поддержки. Отвечай кратко по фактам.'},
+    {'role': 'user', 'content': 'Привет! У меня вчера не прошёл платёж по карте.'},
+    {'role': 'assistant', 'content': 'Здравствуйте! Подскажите номер вашего заказа для проверки.'},
+    {'role': 'user', 'content': 'Старый заказ был номер 19, но он уже закрыт.'},
+    {'role': 'assistant', 'content': 'Понял, заказ 19 архивный. Какой заказ проверить сейчас?'},
+    {'role': 'user', 'content': 'Проверь текущий заказ номер 42.'},
+    {'role': 'assistant', 'content': 'Вызываю инструмент проверки статуса заказа 42.'},
+]
+
+
+def estimate_tokens(msg):
+    return 4 + len(msg['content'].split()) * 2
+
+
+def fit_context(messages, limit=100, reserve_out=25):
+    sys_idx = 0
+    for idx, msg in enumerate(messages):
+        if msg.get('role') == 'system':
+            sys_idx = idx
+            break
+    sys_msg = messages[sys_idx]
+    rest = [msg for idx, msg in enumerate(messages) if idx != sys_idx]
+    max_in = limit - reserve_out
+    used = estimate_tokens(sys_msg)
+    tail = []
+    for msg in reversed(rest):
+        tok = estimate_tokens(msg)
+        if used + tok <= max_in:
+            tail.append(msg)
+            used += tok
+        else:
+            break
+    tail.reverse()
+    return [sys_msg] + tail, used
+
+
+kept_msgs, used_in_tokens = fit_context(messages, WINDOW_LIMIT, RESERVE_OUT)
+print('Оставлено сообщений:', len(kept_msgs), '| input_tokens:', used_in_tokens)
+print('Роли:', [m['role'] for m in kept_msgs])`,
+      check:`assert callable(globals().get('fit_context')), 'Объяви функцию fit_context(messages, limit=100, reserve_out=25).'
+_res = fit_context(messages, 100, 25)
+assert isinstance(_res, tuple) and len(_res) == 2, 'Функция fit_context должна возвращать кортеж (kept_messages, input_tokens).'
+_km, _ut = _res
+assert isinstance(_km, list) and len(_km) >= 1, 'Первый элемент кортежа kept_messages должен быть непустым списком словарей.'
+assert _km[0] == messages[0], 'Первым в kept_messages всегда должно оставаться исходное сообщение с role == "system"!'
+_exp_km = [messages[0], messages[4], messages[5], messages[6]]
+_exp_tok = sum(estimate_tokens(_m) for _m in _exp_km)
+if _ut > 75:
+    raise AssertionError('Не забудь вычесть резерв ответа reserve_out из общего лимита окна limit (100 - 25 = 75 входных токенов)!')
+if _ut == _exp_tok + 25:
+    raise AssertionError('Во втором элементе input_tokens верни сумму токенов только входных kept_messages без прибавления reserve_out!')
+if _km[1:] == list(reversed(_exp_km[1:])):
+    raise AssertionError('Хвост диалога в kept_messages перевёрнут: разверни отобранные с конца реплики обратно в хронологический порядок!')
+assert _km == _exp_km and _ut == _exp_tok, f'Ожидалось 4 сообщения (system + 3 свежие реплики) и {_exp_tok} токенов, получено {len(_km)} сообщ. и {_ut} ток.'
+_short_m = [
+    {'role': 'system', 'content': 'Правило ответа'},
+    {'role': 'user', 'content': 'Старый длинный вопрос один два три четыре пять'},
+    {'role': 'user', 'content': 'Свежий вопрос'},
+]
+_km2, _ut2 = fit_context(_short_m, limit=40, reserve_out=12)
+assert _km2 == [_short_m[0], _short_m[2]] and _ut2 == 16, 'Проверь работу fit_context с произвольными значениями limit и reserve_out.'
+assert kept_msgs == _exp_km and used_in_tokens == _exp_tok, 'Сохрани результат вызова в переменные kept_msgs и used_in_tokens.'`,
+      okMsg:"Точно в бюджет: system-инструкция на месте, три самые свежие реплики (68 из 75 доступных токенов) сохранены в правильном хронологическом порядке!" },
+    { title:"Sampling с temperature и жёсткая кодовая валидация JSON-ответа",
+      desc:"Даны сырые логиты 5 токенов <code>logits</code> и список сырых ответов модели <code>raw_outputs</code>. 1) Реализуй <code>sample_probs(logits, temperature)</code>: при <code>temperature == 0</code> возвращает одномерный массив <code>float</code> с <code>1.0</code> на позиции <code>np.argmax(logits)</code> и нулями на остальных, а при <code>temperature &gt; 0</code> — численно устойчивый <code>Softmax(logits / temperature)</code> (с вычитанием максимума перед <code>np.exp</code>). 2) Реализуй <code>validate_ticket_json(raw_str)</code> (<code>import json</code>): парсит строку и возвращает словарь <code>data</code> только если это <code>dict</code> со строковым полем <code>'category'</code> из <code>{'billing', 'tech', 'other'}</code> и числовым (<code>int</code> или <code>float</code>, но <b>не</b> <code>bool</code>!) полем <code>'priority'</code> в диапазоне <code>1 &lt;= priority &lt;= 5</code>; при любой ошибке парсинга или схемы возвращает <code>None</code>.",
+      vars:["logits", "raw_outputs", "sample_probs(logits, temperature)", "validate_ticket_json(raw_str)", "probs_low", "valid_tickets"],
+      pkgs:["numpy"],
+      starter:`import json
+import numpy as np
+
+logits = np.array([2.4, 1.1, 0.3, -0.8, -1.5], dtype=np.float64)
+raw_outputs = [
+    '{"category": "tech", "priority": 2}',
+    'Ответ модели: {"category": "billing", "priority": 1} (уверен)',
+    '{"category": "sales", "priority": 3}',
+    '{"category": "billing", "priority": true}',
+    '{"category": "other", "priority": 5}',
+]
+
+
+def sample_probs(logits, temperature):
+    # При temperature == 0 верни one-hot на argmax, при > 0 — устойчивый Softmax(logits / temperature)
+    pass
+
+
+def validate_ticket_json(raw_str):
+    # Верни распарсенный dict только при строгом соблюдении схемы, иначе None
+    pass
+
+
+probs_low = sample_probs(logits, 0.2)
+valid_tickets = [
+    parsed for parsed in [validate_ticket_json(s) for s in raw_outputs]
+    if parsed is not None
+]
+print('probs (T=0.2):', np.round(probs_low, 4))
+print('Валидных тикетов:', len(valid_tickets), valid_tickets)`,
+      hint:"В <code>sample_probs</code> приведи вход через <code>arr = np.asarray(logits, dtype=np.float64)</code>. Если <code>temperature == 0</code>, создай <code>out = np.zeros_like(arr)</code>, поставь <code>out[int(np.argmax(arr))] = 1.0</code> и верни <code>out</code>; иначе посчитай <code>scaled = arr / temperature</code>, вычти <code>np.max(scaled)</code> и поделись на сумму экспонент. В <code>validate_ticket_json</code> оберни <code>json.loads(raw_str)</code> в <code>try / except Exception: return None</code> и не забудь отсечь булевы значения в Python: <code>isinstance(pr, (int, float)) and not isinstance(pr, bool)</code>.",
+      solution:`import json
+import numpy as np
+
+logits = np.array([2.4, 1.1, 0.3, -0.8, -1.5], dtype=np.float64)
+raw_outputs = [
+    '{"category": "tech", "priority": 2}',
+    'Ответ модели: {"category": "billing", "priority": 1} (уверен)',
+    '{"category": "sales", "priority": 3}',
+    '{"category": "billing", "priority": true}',
+    '{"category": "other", "priority": 5}',
+]
+
+
+def sample_probs(logits, temperature):
+    arr = np.asarray(logits, dtype=np.float64)
+    if temperature == 0:
+        out = np.zeros_like(arr)
+        out[int(np.argmax(arr))] = 1.0
+        return out
+    scaled = arr / float(temperature)
+    shifted = scaled - np.max(scaled)
+    exps = np.exp(shifted)
+    return exps / np.sum(exps)
+
+
+def validate_ticket_json(raw_str):
+    if not isinstance(raw_str, str):
+        return None
+    try:
+        data = json.loads(raw_str)
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    cat = data.get('category')
+    pr = data.get('priority')
+    if not isinstance(cat, str) or cat not in {'billing', 'tech', 'other'}:
+        return None
+    if isinstance(pr, bool) or not isinstance(pr, (int, float)):
+        return None
+    if not (1 <= pr <= 5):
+        return None
+    return data
+
+
+probs_low = sample_probs(logits, 0.2)
+valid_tickets = [
+    parsed for parsed in [validate_ticket_json(s) for s in raw_outputs]
+    if parsed is not None
+]
+print('probs (T=0.2):', np.round(probs_low, 4))
+print('Валидных тикетов:', len(valid_tickets), valid_tickets)`,
+      check:`import numpy as _np
+assert callable(globals().get('sample_probs')), 'Объяви функцию sample_probs(logits, temperature).'
+assert callable(globals().get('validate_ticket_json')), 'Объяви функцию validate_ticket_json(raw_str).'
+_p0 = _np.asarray(sample_probs(logits, 0), dtype=_np.float64)
+assert _p0.shape == (5,) and _np.allclose(_p0, [1.0, 0.0, 0.0, 0.0, 0.0]), f'При temperature == 0 ожидался one-hot [1, 0, 0, 0, 0], получено {_p0}.'
+_big = _np.asarray(sample_probs(_np.array([1000.0, 1001.0, 999.0]), 0.5), dtype=_np.float64)
+assert _np.all(_np.isfinite(_big)) and _np.isclose(_np.sum(_big), 1.0), 'Вычти максимум перед np.exp в Softmax, чтобы большие логиты не давали переполнение nan!'
+_sc = logits / 0.2
+_exp_p = _np.exp(_sc - _np.max(_sc))
+_exp_p = _exp_p / _np.sum(_exp_p)
+_got_p = _np.asarray(sample_probs(logits, 0.2), dtype=_np.float64)
+assert _np.allclose(_got_p, _exp_p, atol=1e-6), f'Неверный Softmax при temperature=0.2: ожидалось {_np.round(_exp_p, 4)}, получено {_got_p}.'
+if validate_ticket_json('{"category": "billing", "priority": true}') is not None:
+    raise AssertionError('В Python isinstance(True, int) равно True! Явно отфильтруй булевы значения: not isinstance(priority, bool).')
+assert validate_ticket_json('не JSON') is None, 'На битой строке validate_ticket_json должна перехватывать ошибку и возвращать None.'
+assert validate_ticket_json('[1, 2, 3]') is None, 'Если JSON распарсился в список, а не в dict, верни None.'
+assert validate_ticket_json('{"category": "sales", "priority": 2}') is None, 'Разрешены только категории billing, tech и other!'
+assert validate_ticket_json('{"category": "tech", "priority": 0}') is None and validate_ticket_json('{"category": "tech", "priority": 6}') is None, 'Поле priority должно лежать строго в границах 1 <= priority <= 5!'
+_ok1 = validate_ticket_json('{"category": "tech", "priority": 2.5}')
+assert isinstance(_ok1, dict) and _ok1['category'] == 'tech' and _ok1['priority'] == 2.5, 'Валидный JSON с числовым priority в [1, 5] должен возвращаться как dict.'
+assert isinstance(globals().get('valid_tickets'), list) and len(valid_tickets) == 2, 'В списке valid_tickets из raw_outputs должно остаться ровно 2 валидных тикета.'`,
+      okMsg:"Отлично: при T = 0,2 вероятность лучшего токена выросла до 0,9985, а жёсткий валидатор отсёк и текстовый мусор, и выдуманную категорию, и ловушку с priority: true!" },
+    { title:"Production API-клиент: Exponential Backoff + безопасный лог без утечки секретов",
+      desc:"Дан симулятор <code>unreliable_api(req)</code>, который бросает временные ошибки <code>APIError(429)</code> и <code>APIError(503)</code> перед успешным ответом, а на некорректный запрос бросает фатальную <code>APIError(400)</code>. 1) Реализуй <code>call_llm_resilient(api_fn, req, base_delay=0.5, max_retries=3)</code>: повторяет вызов только при <code>err.status in {429, 500, 502, 503, 504}</code> (не более <code>max_retries</code> повторов), добавляет каждую плановую паузу <code>base_delay * (2 ** attempt)</code> в список <code>waits</code> (без <code>time.sleep</code>!) и возвращает <code>(response, waits)</code>, а при <code>400 / 401</code> или исчерпании попыток сразу пробрасывает исключение. 2) Реализуй <code>make_telemetry_log(model, latency_ms, resp, debug_note)</code>: считает <code>cost_usd = round((resp['in_tok'] * 0.15 + resp['out_tok'] * 0.60) / 1_000_000, 6)</code>, заменяет в <code>debug_note</code> любые ключи <code>sk-[A-Za-z0-9_-]+</code> и email-адреса <code>[\\w.+-]+@[\\w-]+\\.[\\w.-]+</code> на <code>'[REDACTED]'</code> и возвращает словарь с ключами <code>'model', 'latency_ms', 'in_tok', 'out_tok', 'cost_usd', 'note'</code>.",
+      vars:["APIError", "unreliable_api(req)", "call_llm_resilient(api_fn, req, base_delay, max_retries)", "make_telemetry_log(model, latency_ms, resp, debug_note)", "api_resp", "retry_waits", "safe_log"],
+      pkgs:[],
+      starter:`import re
+
+
+class APIError(Exception):
+    def __init__(self, status, message=''):
+        self.status = status
+        super().__init__(message or f'HTTP {status}')
+
+
+_SIM_STATE = {'calls': 0}
+
+
+def unreliable_api(req):
+    if req.get('bad_schema'):
+        raise APIError(400, 'Bad Request')
+    _SIM_STATE['calls'] = _SIM_STATE['calls'] + 1
+    step = _SIM_STATE['calls']
+    if step == 1:
+        raise APIError(429, 'Rate limit exceeded')
+    if step == 2:
+        raise APIError(503, 'Service temporarily unavailable')
+    return {'answer': 'OK', 'in_tok': 1200, 'out_tok': 300}
+
+
+def call_llm_resilient(api_fn, req, base_delay=0.5, max_retries=3):
+    # Ретрай только 429/500/502/503/504 без time.sleep, собирая паузы в список waits
+    pass
+
+
+def make_telemetry_log(model, latency_ms, resp, debug_note):
+    # Посчитай cost_usd и замаскируй sk-... и email в debug_note строкой '[REDACTED]'
+    pass
+
+
+_SIM_STATE['calls'] = 0
+api_resp, retry_waits = call_llm_resilient(unreliable_api, {'prompt': 'ping'})
+raw_note = 'client=ivan.petrov@company.ru auth=sk-live_98AbC_secret77 ok'
+safe_log = make_telemetry_log('gpt-4o-mini', 420, api_resp, raw_note)
+print('waits:', retry_waits)
+print('safe_log:', safe_log)`,
+      hint:"В <code>call_llm_resilient</code> крути цикл <code>for attempt in range(max_retries + 1):</code>. В блоке <code>except APIError as err:</code> проверяй: если <code>err.status not in {429, 500, 502, 503, 504} or attempt == max_retries</code> — делай <code>raise</code>, иначе <code>waits.append(base_delay * (2 ** attempt))</code>. В <code>make_telemetry_log</code> последовательно примени два вызова <code>re.sub(..., '[REDACTED]', note)</code> для шаблонов ключа <code>r'sk-[A-Za-z0-9_-]+'</code> и почты <code>r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+'</code>.",
+      solution:`import re
+
+RETRYABLE = {429, 500, 502, 503, 504}
+
+
+class APIError(Exception):
+    def __init__(self, status, message=''):
+        self.status = status
+        super().__init__(message or f'HTTP {status}')
+
+
+_SIM_STATE = {'calls': 0}
+
+
+def unreliable_api(req):
+    if req.get('bad_schema'):
+        raise APIError(400, 'Bad Request')
+    _SIM_STATE['calls'] = _SIM_STATE['calls'] + 1
+    step = _SIM_STATE['calls']
+    if step == 1:
+        raise APIError(429, 'Rate limit exceeded')
+    if step == 2:
+        raise APIError(503, 'Service temporarily unavailable')
+    return {'answer': 'OK', 'in_tok': 1200, 'out_tok': 300}
+
+
+def call_llm_resilient(api_fn, req, base_delay=0.5, max_retries=3):
+    waits = []
+    for attempt in range(max_retries + 1):
+        try:
+            resp = api_fn(req)
+            return resp, waits
+        except APIError as err:
+            if err.status not in RETRYABLE or attempt == max_retries:
+                raise
+            waits.append(base_delay * (2 ** attempt))
+    return None, waits
+
+
+def make_telemetry_log(model, latency_ms, resp, debug_note):
+    cost_usd = round((resp['in_tok'] * 0.15 + resp['out_tok'] * 0.60) / 1_000_000, 6)
+    clean_note = re.sub(r'sk-[A-Za-z0-9_-]+', '[REDACTED]', str(debug_note))
+    clean_note = re.sub(r'[\\w.+-]+@[\\w-]+\\.[\\w.-]+', '[REDACTED]', clean_note)
+    return {
+        'model': model,
+        'latency_ms': latency_ms,
+        'in_tok': resp['in_tok'],
+        'out_tok': resp['out_tok'],
+        'cost_usd': cost_usd,
+        'note': clean_note,
+    }
+
+
+_SIM_STATE['calls'] = 0
+api_resp, retry_waits = call_llm_resilient(unreliable_api, {'prompt': 'ping'})
+raw_note = 'client=ivan.petrov@company.ru auth=sk-live_98AbC_secret77 ok'
+safe_log = make_telemetry_log('gpt-4o-mini', 420, api_resp, raw_note)
+print('waits:', retry_waits)
+print('safe_log:', safe_log)`,
+      check:`assert callable(globals().get('call_llm_resilient')), 'Объяви функцию call_llm_resilient(api_fn, req, base_delay=0.5, max_retries=3).'
+assert callable(globals().get('make_telemetry_log')), 'Объяви функцию make_telemetry_log(model, latency_ms, resp, debug_note).'
+_SIM_STATE['calls'] = 0
+_r_ok, _w_ok = call_llm_resilient(unreliable_api, {'prompt': 'test'}, base_delay=0.5, max_retries=3)
+assert _r_ok == {'answer': 'OK', 'in_tok': 1200, 'out_tok': 300}, f'Ожидался успешный ответ симулятора на 3-й попытке, получено {_r_ok}.'
+assert _w_ok == [0.5, 1.0], f'После ошибок 429 и 503 плановые паузы должны быть [0.5, 1.0], получено {_w_ok}.'
+_bad_calls = {'n': 0}
+def _fatal_400(_req):
+    _bad_calls['n'] += 1
+    raise APIError(400, 'Bad Request')
+try:
+    call_llm_resilient(_fatal_400, {}, base_delay=0.5, max_retries=3)
+    raise AssertionError('При фатальной ошибке APIError(400) функция обязана пробросить исключение!')
+except APIError as _e400:
+    if _bad_calls['n'] > 1:
+        raise AssertionError('Фатальные ошибки клиента 400 и 401 ретраить нельзя — сразу пробрасывай исключение на 1-й попытке!')
+    assert _e400.status == 400
+_always_503 = {'n': 0}
+def _fail_503(_req):
+    _always_503['n'] += 1
+    raise APIError(503, 'Overloaded')
+try:
+    call_llm_resilient(_fail_503, {}, base_delay=0.25, max_retries=2)
+    raise AssertionError('Если все max_retries попыток исчерпаны, пробрось последнюю ошибку APIError!')
+except APIError as _e503:
+    assert _e503.status == 503 and _always_503['n'] == 3, f'При max_retries=2 должно быть ровно 3 вызова (1 + 2 повтора), выполнено {_always_503["n"]}.'
+_log = make_telemetry_log('gpt-4o-mini', 310, {'in_tok': 1200, 'out_tok': 300}, 'key=sk-proj_Abc123-XYZ user=alice+ai@sub.domain.org')
+assert isinstance(_log, dict), 'make_telemetry_log должна возвращать словарь dict.'
+assert _log.get('cost_usd') == 0.00036, f'Проверь формулу cost_usd: для 1200 in и 300 out ожидалось 0.00036 $, получено {_log.get("cost_usd")}.'
+_dumped = str(_log)
+if 'sk-proj' in _dumped or 'Abc123' in _dumped:
+    raise AssertionError('Утечка секрета в лог! Замаскируй все ключи sk-[A-Za-z0-9_-]+ строкой [REDACTED].')
+if 'alice+ai@' in _dumped or 'domain.org' in _dumped:
+    raise AssertionError('Утечка PII в лог! Замаскируй все email-адреса строкой [REDACTED].')
+assert _dumped.count('[REDACTED]') >= 2, 'И API-ключ, и email в поле лога должны быть заменены на [REDACTED].'
+for _k in ('model', 'latency_ms', 'in_tok', 'out_tok', 'cost_usd'):
+    assert _k in _log, f'Добавь поле {_k!r} в словарь телеметрии.'`,
+      okMsg:"Готово для продакшена: клиент пережил 429 и 503 с паузами [0.5, 1.0] с, мгновенно останавливается на 400, точно считает $0.00036 и вычищает sk-ключи и email!" }
+  ] });
+
+const AI_UPCOMING = [
+  [2, 'Prompt Engineering и Structured Output'],
+  [3, 'Embeddings и Vector Search'],
+  [4, 'RAG-системы'],
+  [5, 'LangChain: tools и memory'],
+  [6, 'Агентные системы с нуля'],
+  [7, 'LangGraph: stateful workflows'],
+  [8, 'MCP и внешние интеграции'],
+  [9, 'Evaluation, Observability и безопасность'],
+  [10, 'Итоговый AI Engineering проект']
+];
+/* END_AI_MODULE */
+
+
+
 const UPCOMING = [];
 const MODULES = [
   { name:'Math', hash:'math', lessons:MATH_LESSONS, upcoming:MATH_UPCOMING },
@@ -22243,7 +23032,8 @@ const MODULES = [
   { name:'Matplotlib', hash:'mpl', lessons:MPL_LESSONS, upcoming:MPL_UPCOMING },
   { name:'ML', hash:'ml', lessons:ML_LESSONS, upcoming:ML_UPCOMING },
   { name:'DL', hash:'dl', lessons:DL_LESSONS, upcoming:DL_UPCOMING },
-  { name:'NLP', hash:'nlp', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING }
+  { name:'NLP', hash:'nlp', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING },
+  { name:'AI', hash:'ai', lessons:AI_LESSONS, upcoming:AI_UPCOMING }
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
@@ -24623,7 +25413,8 @@ const DESC = {
   mpl:'Графики, которые объясняют данные: от линии до визуальной истории.',
   ml:'Классические модели: регрессии, соседи, деревья, кластеризация и PCA.',
   dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.',
-  nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.'
+  nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.',
+  ai:'AI Engineering: работа с LLM API, промптинг, RAG, агенты, LangGraph, MCP и оценка в продакшене.'
 };
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + ' ' + (d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c); };
 const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
