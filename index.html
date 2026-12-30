@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{if(localStorage.getItem('mlnp-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0E131F;color:#E6ECF8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>ML на пальцах</title>
-<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, SQL, машинное обучение, Deep Learning, NLP и AI Engineering (LLM, RAG, агенты) с нуля.">
+<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, SQL, Git, машинное обучение, Deep Learning, NLP и AI Engineering (LLM, RAG, агенты) с нуля.">
 <meta property="og:title" content="ML на пальцах">
-<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики, Python и SQL до машинного обучения, Deep Learning, NLP и AI Engineering (LLM и RAG). С нуля, прямо в браузере.">
+<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики, Python, SQL и Git до машинного обучения, Deep Learning, NLP и AI Engineering (LLM и RAG). С нуля, прямо в браузере.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -337,7 +337,7 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .theme-btn .ic-sun{display:none}
 html[data-theme="dark"] .theme-btn .ic-sun{display:block}
 html[data-theme="dark"] .theme-btn .ic-moon{display:none}
-@media (max-width:920px){.brand{order:1}.theme-btn{order:2}.modules{order:3}}
+@media (max-width:1040px){.brand{order:1}.theme-btn{order:2}.modules{order:3}}
 
 html[data-theme="dark"]{
   --bg:#0E131F; --panel:#171E2E; --ink:#E6ECF8; --muted:#94A1B8; --line:#28334A; --stage:#131A29;
@@ -432,7 +432,7 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
     <div class="h-hero">
       <span class="h-eyebrow">Курс с нуля</span>
       <h1 class="h-title">ML на пальцах</h1>
-      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики, Python и SQL до машинного обучения, Deep Learning, NLP и AI Engineering.</p>
+      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики, Python, SQL и Git до машинного обучения, Deep Learning, NLP и AI Engineering.</p>
       <p class="h-for">Для тех, кто начинает с нуля. Ничего не нужно устанавливать — достаточно браузера.</p>
       <div class="h-stats" id="h-stats"></div>
       <div class="h-cta" id="h-cta"></div>
@@ -28979,6 +28979,364 @@ SQL_LESSONS.push({ short:'SQL из Python', title:'SQL из Python и сборк
 const SQL_UPCOMING = [];
 /* END_SQL_MODULE */
 
+/* BEGIN_GIT_MODULE */
+/* =========================================================================
+   GIT — Module: Git и GitHub для работы с заданиями
+   (#git0 Intro + #git1 + GIT_UPCOMING 2..4)
+   ========================================================================= */
+const gitCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.28, w:7.75, h:7.4 });
+function gitIntroMap(D, t, items, lit, o = {}){
+  const wd = pd6Wide(), SX = wd ? 3.56 : 2.96, cw = wd ? 3.24 : 2.78, ch = wd ? .88 : .80;
+  items.forEach(([nm, sub], i) => {
+    const r = Math.floor(i / 2), c = i % 2;
+    const x = (c - .5) * SX, y = 2.92 - r * 1.02;
+    const p = seg(t, .25 + i * .09, .70 + i * .09, backOut); if (p <= .003) return;
+    const pp = clamp01(p), L = clamp01(lit(i)), zc = .24 * hop(L);
+    D.box({ x, y, z:zc, w:cw * pp, h:ch * pp, d:.14, color:mixHex(0xE1E5EC, o.color ?? 0xC9EBD5, L), shadow:false, round:.36, glow:.10 * L });
+    D.text({ x, y:y + .17, z:zc + .14, text:(i + 1) + '. ' + nm, size:wd ? 11.5 : 11, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:pp });
+    D.text({ x, y:y - .19, z:zc + .14, text:sub, size:11, mono:true, weight:600, color:L > .5 ? BLUE_INK : M_MUTED, alpha:pp });
+  });
+}
+
+const GIT0_SCENES = [
+{ title:'Зачем ML-инженеру Git', dur:18.5, poster:15.6,
+  beats:[
+    { t:.3, text:'В ML-проекте код постоянно меняется: мы пробуем новые признаки, меняем параметры и чистим пайплайн данных.', code:'# новые фичи -> параметры -> тест' },
+    { t:6.2, text:'Копировать файлы вроде model_v2.py и model_final_v4.py опасно: легко запутаться и стереть лучший эксперимент.', code:'model_v2.py  model_final_v4.py  # ✗', hold:3.8 },
+    { t:12.2, text:'Git ведёт точную историю одного чистого проекта: в любой момент можно сравнить версии и вернуться к рабочей!', code:'git log --oneline   # чистая история' }],
+  hud:t => t < 6.2 ? [['ML-работа', 'десятки правок кода']] : t < 12.2 ? [['копии файлов', 'хаос final_v4.py ✗', 'i']] : [['с Git', '1 проект + история ✓', 'f']],
+  frame:t => gitCam(t, 18.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2, xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.28 : 2.06) * s;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Эксперименты в ML: код и признаки меняются на каждом шаге' : 'ML-код меняется на каждом шаге', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      [['1 · База', 'f1 = 0.74', 0xBFD3F7], ['2 · + Фичи', 'f1 = 0.81', 0xFBD9B5], ['3 · Тюнинг', 'f1 = ?', 0xDCCDF5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .25, .9 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.50, .06], b:[xs[i] - cw / 2 - .06, 2.50, .06], color:'#7D869B', alpha:kp });
+      });
+      mtChip(D, 0, 1.24, wd ? 'каждый эксперимент меняет функции очистки, признаки и параметры' : 'каждый запуск меняет код и признаки', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ручные копии файлов быстро превращаются в неуправляемый хаос' : 'Ручные копии файлов → хаос ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const rw = wd ? 6.20 : 5.15;
+      dl8Tag(D, 0, 3.00, rw, wd ? 'model_v2_old.py   · где здесь были лучшие признаки?' : 'model_v2_old.py · где фичи?', p1, { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      dl8Tag(D, 0, 2.48, rw, wd ? 'model_final.py    · случайно перезаписан вчера ✗' : 'model_final.py · затёрт ✗', p1 * seg(t, 6.5, 7.0), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 1.96, rw, wd ? 'model_final_v4.py · код сломан, отката назад нет ✗' : 'model_final_v4.py · сломан ✗', p1 * seg(t, 6.8, 7.3), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.24, wd ? 'по именам клонов не понять, что менялось и какая версия дала f1 = 0.81 ✗' : 'легко потерять лучший рабочий код ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Git: один чистый train.py и упорядоченная лента снимков' : 'Git: 1 проект и лента снимков ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [['a1b2 · база', 'f1 = 0.74', 0xBFD3F7], ['c3d4 · фичи', 'f1 = 0.81 ★', 0xC9EBD5], ['e5f6 · тест', 'откат 1 сек', 0xFBD9B5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.2 + i * .25, 12.8 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:600, color:i === 1 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.50, .06], b:[xs[i] - cw / 2 - .06, 2.50, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.24, wd ? 'любой рабочий шаг сохранён в истории — ни один эксперимент не потерян ✓' : 'откат к любой рабочей точке за секунду ✓', p2 * seg(t, 12.9, 13.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Код, история и портфолио', dur:18.5, poster:15.6,
+  beats:[
+    { t:.3, text:'На ноутбуке Git хранит полную историю проекта — ты спокойно фиксируешь рабочие шаги даже без интернета.', code:'git commit -m "Add baseline model"' },
+    { t:6.2, text:'Перед отправкой фильтр .gitignore отсекает сырые датасеты, кэш Python и файлы .env с секретными ключами.', code:'.gitignore  # без .env, data/, кэша', hold:3.8 },
+    { t:12.2, text:'В облако GitHub уезжает только чистый код: это резервная копия, сдача заданий по ссылке и твоё портфолио!', code:'git push -> github.com/user/ml-hw' }],
+  hud:t => t < 6.2 ? [['локально', 'Git · история на ПК']] : t < 12.2 ? [['фильтр', '.gitignore без .env', 'i']] : [['в облаке', 'GitHub · сдача и ревью ✓', 'f']],
+  frame:t => gitCam(t, 18.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Связка локального Git, фильтра .gitignore и облака GitHub' : 'От ноутбука до чистого GitHub', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs = [-2.78 * s, 0, 2.78 * s], cw = (wd ? 2.30 : 2.06) * s, yM = 2.64;
+    [[wd ? 'Локальный Git' : 'Git на ПК', 'код + коммиты', 0xBFD3F7, .3], ['.gitignore', 'фильтр мусора', 0xFBD9B5, 6.2], [wd ? 'Облако GitHub' : 'GitHub', 'чистое репо ✓', 0xC9EBD5, 12.2]].forEach(([hd, sb, col], i) => {
+      const kp = seg(t, i === 0 ? .3 : i === 1 ? 6.2 : 12.2, (i === 0 ? .3 : i === 1 ? 6.2 : 12.2) + .6); if (kp < .01) return;
+      D.box({ x:xs[i], y:yM, z:0, w:cw, h:.88, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+      D.text({ x:xs[i], y:yM + .20, z:.14, text:hd, size:11.5, mono:i === 1, weight:700, color:C.ink, alpha:kp });
+      D.text({ x:xs[i], y:yM - .20, z:.14, text:sb, size:11, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, yM, .06], b:[xs[i] - cw / 2 - .06, yM, .06], color:i === 2 ? '#3A9E4F' : '#7D869B', alpha:kp });
+    });
+    if (k1 > .01){
+      dl8Tag(D, 0, 1.82, wd ? 4.60 : 4.30, wd ? '✗ отсечено: .env · data/*.csv · __pycache__' : '✗ .env · *.csv · __pycache__', k1, { mono:true, size:11, fill:0xFAD4D0, h:.38 });
+    }
+    const msg = k2 > .5 ? (wd ? 'преподаватель и коллеги открывают аккуратный проект по одной ссылке ✓' : 'чистый код в облаке и сдача по ссылке ✓')
+              : k1 > .5 ? (wd ? 'ключи API, пароли и гигабайты сырых CSV никогда не попадают в Git' : 'секреты .env и тяжёлые CSV не едут в Git')
+              : (wd ? 'локальный репозиторий мгновенно сохраняет каждый осмысленный шаг' : 'история шагов пишется локально на ПК');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Карта 4 тем Git', dur:17.5, poster:15.0,
+  beats:[
+    { t:.3, text:'В модуле 4 практические темы: начнём с устройства репозитория, снимков commit и разницы между Git и GitHub.', code:'# Тема 1: Git, репозиторий и commit' },
+    { t:5.8, text:'Во второй теме освоим ежедневный цикл команд Git, а в третьей научимся аккуратно сдавать задания на проверку.', code:'# Темы 2-3: рабочий цикл и сдача ДЗ', hold:3.6 },
+    { t:11.6, text:'В четвёртой теме настроим .gitignore, чтобы в репозиторий никогда не попадали датасеты, веса и секреты!', code:'# Тема 4: чистый репо и .gitignore' }],
+  hud:() => [['тем в модуле', '4', 'i'], ['путь', 'основы → цикл → сдача']],
+  frame:t => mtCam(t, 17.5, pd6Wide() ? {} : { y:2.28, w:6.3, h:7.5 }),
+  draw(t, D){
+    const wd = pd6Wide(), T0 = [.5, 5.8, 7.0, 11.6];
+    D.text({ x:0, y:3.56, z:.1, text:wd ? 'Карта модуля Git: 4 темы для уверенной работы с кодом' : '4 темы модуля Git и GitHub', size:11.5, weight:700, color:C.ink, alpha:seg(t, .2, .8) });
+    gitIntroMap(D, t, [
+      ['Git и GitHub', 'репозиторий · commit'],
+      ['Базовый рабочий цикл', 'status · add · push'],
+      ['Как сдавать задания', 'ветки · PR · ревью'],
+      ['.gitignore', 'без .env и датасетов']
+    ], i => seg(t, T0[i], T0[i] + .6), { color:0xC9EBD5 });
+  } }
+];
+const GIT0_META = [
+  { intro:'Как экспериментировать с кодом и признаками без потери рабочих версий.',
+    key:'В ML код меняется десятки раз в день: Git хранит историю одного чистого проекта вместо хаоса файлов final_v4.py.',
+    keySay:'Главное. В машинном обучении код и признаки меняются десятки раз в день: Гит хранит точную историю одного чистого проекта вместо хаоса файлов с приставкой файнал.',
+    says:['Добро пожаловать в модуль по Гит и ГитХаб. В проектах машинного обучения код никогда не пишется один раз начисто: мы пробуем новые признаки, меняем очистку пропусков и перебираем параметры модели.',
+          'Если сохранять удачные попытки копированием файлов вроде модел вэ два точка пай и модел файнал вэ четыре точка пай, уже через пару часов невозможно вспомнить, какая версия дала лучшую метрику, а рабочий код легко случайно затереть.',
+          'Гит решает эту проблему системно: в папке лежит один чистый проект, а все проверенные шаги аккуратно записаны в ленту истории, по которой можно сравнить отличия и вернуться назад за одну секунду!'],
+    terms:[['Контроль версий', 'точная летопись изменений кода'], ['Хаос копий', 'ручные клоны final_v4.py без истории'], ['Откат к шагу', 'возврат любой сохранённой точки']] },
+  { intro:'Связка локальной истории на ноутбуке, фильтра .gitignore и облачного GitHub.',
+    key:'Git ведёт историю локально, .gitignore отсекает секреты и тяжёлые данные, а GitHub хранит чистый код в облаке.',
+    keySay:'Главное. Гит ведёт историю локально на компьютере, файл гит-игнор отсекает секреты и тяжёлые датасеты, а ГитХаб хранит чистый код в облаке для сдачи работ и портфолио.',
+    says:['На твоём ноутбуке Гит работает полностью автономно: ты можешь фиксировать осмысленные шаги работы над заданием даже в дороге без интернета.',
+          'При этом в ML-проектах рядом с кодом всегда появляются гигабайты сырых таблиц, кэш Питона и файл точка энв с секретными ключами. Специальный список гит-игнор надёжно оставляет весь этот мусор и секреты за бортом.',
+          'В итоге в облачный репозиторий на ГитХаб уезжает только лёгкий и безопасный код — это твоя резервная копия, удобная сдача домашних заданий по ссылке и будущее инженерное портфолио!'],
+    terms:[['Локальная история', 'снимки проекта прямо на твоём ПК'], ['.gitignore', 'фильтр против мусора, данных и .env'], ['Портфолио GitHub', 'чистый облачный репозиторий по ссылке']] },
+  { intro:'План четырёх компактных тем модуля Git и GitHub.',
+    key:'За 4 темы разберём устройство Git и commit, ежедневный рабочий цикл, сдачу заданий на ревью и правила .gitignore.',
+    keySay:'Главное. За четыре темы модуля мы разберём устройство репозитория и коммитов, освоим базовый рабочий цикл, научимся сдавать задания на проверку и настроим гит-игнор.',
+    says:['Модуль состоит из четырёх коротких практических тем. В первом уроке разберёмся, что делает обычную папку репозиторием, как устроен снимок коммит и в чём разница между локальным Гит и облачным ГитХаб.',
+          'Во второй теме доведём до автоматизма ежедневный цикл команд статус, эдд, коммит, пуш и пулл, а в третьей посмотрим, как аккуратно оформлять и отправлять домашние задания на ревью.',
+          'А в четвёртой теме детально настроим гит-игнор для проектов на Питоне и Юпитер-ноутбуков, чтобы в историю никогда не попадали датасеты, веса моделей и ключи доступа!'],
+    terms:[['Тема 1', 'репозиторий, commit, Git и GitHub'], ['Темы 2–3', 'рабочий цикл команд и сдача заданий'], ['Тема 4', 'гигиена проекта и файл .gitignore']] }
+];
+
+const GIT0_CHEAT = `<span class="c"># Маршрут модуля Git: от локального снимка до чистого GitHub</span>
+<span class="kw">git</span> --version                          <span class="c"># Тема 1: локальный инструмент Git</span>
+<span class="kw">git</span> <span class="fn">status</span>                             <span class="c"># Тема 2: что изменилось в рабочей папке</span>
+<span class="kw">git</span> <span class="fn">add</span> train.py && <span class="kw">git</span> <span class="fn">commit</span> -m <span class="str">"Add baseline model"</span>
+<span class="kw">git</span> <span class="fn">push</span> -u origin main                <span class="c"># Тема 3: отправка решения на GitHub</span>
+<span class="c"># Тема 4: в .gitignore исключаем .env, data/, *.ckpt и __pycache__/</span>`;
+
+const GIT_LESSONS = [];
+applyMeta(GIT0_SCENES, GIT0_META);
+GIT_LESSONS.push({ short:'Введение', title:'Введение в Git и GitHub', isIntro:true,
+  intro:{ eyebrow:'Введение · Git и GitHub', title:'История экспериментов без хаоса папок',
+          text:'Зачем ML-инженеру контроль версий, как связаны локальная история коммитов, фильтр .gitignore и портфолио на GitHub, и карта 4 тем модуля.',
+          meta:'3 сцены · около 2 минут в спокойном темпе' },
+  end:{ title:'Чистая история проекта', text:'В ML-проектах код и признаки меняются десятки раз в день. Git бережно хранит каждый рабочий шаг на ноутбуке, .gitignore отсекает тяжёлые данные и секреты, а GitHub служит облачным зеркалом для сдачи работ и портфолио.',
+        rule:'Храни одну чистую папку проекта — историю версий оставь Git и GitHub.' },
+  legend:[['#86A8F0', 'локальный Git'], ['#F4A766', '.gitignore · фильтр'], ['#B7A1EC', 'эксперименты'], ['#3A9E4F', 'чистый GitHub']],
+  cheat:GIT0_CHEAT,
+  scenes:GIT0_SCENES });
+
+const GIT1_SCENES = [
+{ title:'Проблема хаоса версий', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Без контроля версий приходится копировать папки вручную: hw_v1, hw_v2, hw_final и hw_final_2 на каждый шаг.', code:'hw_v1/  hw_v2/  hw_final/  hw_final_2/' },
+    { t:6.4, text:'На второй же правке копии расходятся: непонятно, какие строки менялись, и легко отправить сломанный вариант.', code:'# чем hw_final отличается от hw_v2? ✗', hold:3.8 },
+    { t:12.6, text:'Git решает задачу системно: рабочая папка проекта всегда одна, а все шаги сложены в упорядоченную ленту!', code:'ml-hw/  ->  шаг 1 -> шаг 2 -> шаг 3' }],
+  hud:t => t < 6.4 ? [['без Git', '4 папки-клона']] : t < 12.6 ? [['проблема', 'нет разницы и отката ✗', 'i']] : [['решение Git', '1 папка + лента шагов ✓', 'f']],
+  frame:t => gitCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ручное копирование папок: хаос уже на втором исправлении' : 'Копии папок ломаются на 2-й правке', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const cw = (wd ? 3.10 : 2.64) * s;
+      [['hw_v1/', wd ? 'базовый ноутбук' : 'база ДЗ', 0xE9ECF2, .3],
+       ['hw_v2/', wd ? 'новые признаки' : '+ признаки', 0xBFD3F7, .6],
+       ['hw_final/', k1 > .5 ? (wd ? 'что внутри? ✗' : 'где правки? ✗') : (wd ? 'перед сдачей' : 'к сдаче'), k1 > .5 ? 0xFAD4D0 : 0xFBD9B5, .9],
+       ['hw_final_2/', k1 > .5 ? (wd ? 'сломан импорт! ✗' : 'сломан код! ✗') : (wd ? 'срочный фикс' : 'фикс'), 0xFAD4D0, 1.2]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p01 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        const x = (i % 2 ? 1.76 : -1.76) * s, y = i < 2 ? 2.86 : 1.98;
+        D.box({ x, y, z:0, w:cw, h:.68, d:.10, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x, y:y + .15, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, weight:600, color:k1 > .5 && i >= 2 ? '#B4573A' : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, k1 > .5 ? (wd ? 'не видно, какие строки менялись, и легко сдать сломанную папку ✗' : 'не видно отличий между копиями ✗') : (wd ? 'каждая копия дублирует все файлы проекта и быстро устаревает' : 'клоны папок мгновенно расходятся'), p01, { mono:false, size:11, color:k1 > .5 ? '#B4573A' : BLUE_INK, bg:k1 > .5 ? PILL_BAD : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Подход Git: одна рабочая папка ml-hw/ и чистая лента изменений' : 'Git: одна папка и лента изменений', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.04, wd ? 6.00 : 5.10, wd ? 'Одна рабочая папка проекта: ml-hw/ (без папок-клонов)' : 'Одна папка проекта: ml-hw/', p2, { size:11, fill:0xBFD3F7, h:.42 });
+      const xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.28 : 2.06) * s;
+      [['Шаг 1', wd ? 'база решения' : 'база', 0xE9ECF2], ['Шаг 2', wd ? 'чистка NaN' : 'чистка NaN', 0xBFD3F7], ['Шаг 3 · HEAD', wd ? 'готово к сдаче ✓' : 'готово ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.6 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.16, z:0, w:cw, h:.84, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.35, z:.14, text:hd, size:11, mono:i === 2, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:1.97, z:.14, text:sb, size:11, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.16, .06], b:[xs[i] - cw / 2 - .06, 2.16, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'Git помнит точные отличия каждого шага и возвращает любую версию ✓' : 'точная разница шагов и быстрый откат ✓', p2 * seg(t, 13.3, 13.9), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+{ title:'Репозиторий и Commit', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Локальный репозиторий — это обычная папка проекта плюс скрытый каталог .git, где живёт вся база истории.', code:'git init   # создаёт скрытую папку .git' },
+    { t:6.4, text:'Commit — сохранённый снимок состояния файлов. Удалишь папку .git — файлы останутся, но вся история исчезнет.', code:'ml-hw/ + .git/ = локальный репозиторий', hold:3.8 },
+    { t:12.6, text:'У каждого коммита есть уникальный хеш, автор, дата, понятное сообщение и ссылка parent на предыдущий шаг!', code:'commit a3f9c12 -> parent 7b21e04' }],
+  hud:t => t < 6.4 ? [['репозиторий', 'папка + .git/']] : t < 12.6 ? [['.git/', 'база всех снимков', 'i']] : [['commit', 'хеш · автор · parent ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Устройство локального репозитория внутри папки проекта' : 'Что делает папку репозиторием', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xL = -2.05 * s, xR = 2.05 * s, cw = (wd ? 2.82 : 2.34) * s;
+      D.box({ x:xL, y:2.52, z:0, w:cw, h:1.14, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p01 });
+      D.text({ x:xL, y:2.84, z:.14, text:wd ? 'Рабочие файлы' : 'Файлы', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xL, y:2.52, z:.14, text:wd ? 'train.py · hw.ipynb' : 'train.py', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p01 });
+      D.text({ x:xL, y:2.20, z:.14, text:wd ? 'видишь в редакторе' : 'в редакторе', size:11, color:M_MUTED, alpha:p01 });
+      D.text({ x:0, y:2.52, z:.14, text:'+', size:15, weight:700, color:C.ink, alpha:p01 });
+      D.box({ x:xR, y:2.52, z:0, w:cw, h:1.14, d:.12, round:.34, shadow:false, color:k1 > .5 ? 0xFBD9B5 : 0xDCCDF5, alpha:p01 });
+      D.text({ x:xR, y:2.84, z:.14, text:wd ? 'Скрытая папка .git/' : '.git/', size:11.5, mono:!wd, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xR, y:2.52, z:.14, text:wd ? 'вся база снимков' : 'база шагов', size:11, weight:600, color:BLUE_INK, alpha:p01 });
+      D.text({ x:xR, y:2.20, z:.14, text:k1 > .5 ? (wd ? 'удалишь → нет истории!' : 'береги её!') : (wd ? 'создаётся git init' : 'git init'), size:11, mono:!wd && k1 <= .5, weight:600, color:k1 > .5 ? '#B4573A' : M_MUTED, alpha:p01 });
+      mtChip(D, 0, 1.22, k1 > .5 ? (wd ? 'внутри .git/ сжато лежат все прошлые состояния файлов без сети ✓' : 'без .git/ папка теряет всю историю!') : (wd ? 'обычная папка становится репозиторием, когда в ней появляется .git/' : 'папка проекта + .git/ = репозиторий'), p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Анатомия снимка Commit и ссылка parent на прошлый шаг' : 'Что хранится внутри каждого Commit', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xP = -2.58 * s, wP = (wd ? 1.92 : 1.66) * s, xC = 1.06 * s, wC = (wd ? 4.18 : 3.44) * s;
+      D.box({ x:xP, y:2.48, z:0, w:wP, h:1.22, d:.10, round:.34, shadow:false, color:0xE9ECF2, alpha:p2 });
+      D.text({ x:xP, y:2.82, z:.14, text:'Прошлый', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xP, y:2.48, z:.14, text:'7b21e04', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xP, y:2.14, z:.14, text:'Init', size:11, mono:true, color:M_MUTED, alpha:p2 });
+      D.box({ x:xC, y:2.48, z:0, w:wC, h:1.38, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xC9EBD5, .62), alpha:p2 });
+      D.text({ x:xC, y:2.94, z:.14, text:'Commit a3f9c12', size:11.5, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xC, y:2.62, z:.14, text:wd ? 'Автор и дата: Rafael · 2026-12-30' : 'Rafael · 30.12.26', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xC, y:2.30, z:.14, text:wd ? 'Сообщение: "Clean NaN in age"' : '"Clean NaN in age"', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xC, y:1.98, z:.14, text:wd ? 'parent → 7b21e04 + снимок файлов' : 'parent → 7b21e04', size:11, mono:true, weight:600, color:M_MUTED, alpha:p2 });
+      D.arrow({ a:[xC - wC / 2 - .08, 2.48, .08], b:[xP + wP / 2 + .08, 2.48, .08], color:'#3A9E4F', alpha:p2 });
+      mtChip(D, 0, 1.20, wd ? 'ссылки parent сшивают отдельные снимки в неразрывную цепочку истории ✓' : 'ссылки parent сшивают снимки в цепочку ✓', p2 * seg(t, 13.1, 13.7), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Git против GitHub', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Git и GitHub часто путают, но роли у них разные: Git — локальная программа прямо на твоём компьютере.', code:'git --version   # утилита на ноутбуке' },
+    { t:6.2, text:'Git работает полностью офлайн: создавать репозитории, делать коммиты и листать историю можно без интернета.', code:'# коммиты и лог работают 100% офлайн', hold:3.8 },
+    { t:12.4, text:'А GitHub — сервер в интернете: он хранит удалённую копию remote (обычно origin) и даёт ссылку на твою работу!', code:'origin -> github.com/user/ml-hw.git' }],
+  hud:t => t < 6.2 ? [['Git', 'программа на твоём ПК']] : t < 12.4 ? [['режим Git', '100% офлайн без сети', 'i']] : [['GitHub', 'облако · remote origin ✓', 'f']],
+  frame:t => gitCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.4, 13.1);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Разделение ролей: локальный инструмент Git и облачный GitHub' : 'Git на ноутбуке vs GitHub в облаке', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xL = -2.12 * s, xR = 2.12 * s, cw = (wd ? 2.84 : 2.36) * s;
+    D.box({ x:xL, y:2.52, z:0, w:cw, h:1.40, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xBFD3F7, .62), alpha:a0 });
+    D.text({ x:xL, y:2.98, z:.14, text:wd ? 'Git (инструмент)' : 'Git (на ПК)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    D.text({ x:xL, y:2.66, z:.14, text:wd ? 'живёт на ноутбуке' : 'на ноутбуке', size:11, weight:600, color:BLUE_INK, alpha:a0 });
+    D.text({ x:xL, y:2.34, z:.14, text:wd ? 'история в папке .git/' : 'база .git/', size:11, color:C.ink, alpha:a0 });
+    D.text({ x:xL, y:2.02, z:.14, text:wd ? 'работает 100% офлайн ✓' : '100% офлайн ✓', size:11, weight:700, color:k1 > .5 ? GREEN_INK : M_MUTED, alpha:a0 });
+    if (k2 > .01){
+      D.box({ x:xR, y:2.52, z:0, w:cw * k2, h:1.40 * k2, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xC9EBD5, .62), alpha:k2 });
+      const ta = clamp01((k2 - .45) / .55);
+      D.text({ x:xR, y:2.98, z:.14, text:wd ? 'GitHub (облако)' : 'GitHub', size:11.5, weight:700, color:C.ink, alpha:ta });
+      D.text({ x:xR, y:2.66, z:.14, text:wd ? 'remote: origin' : 'origin', size:11, mono:true, weight:700, color:BLUE_INK, alpha:ta });
+      D.text({ x:xR, y:2.34, z:.14, text:wd ? 'копия в интернете' : 'копия в сети', size:11, color:C.ink, alpha:ta });
+      D.text({ x:xR, y:2.02, z:.14, text:wd ? 'сдача ДЗ по ссылке ✓' : 'по ссылке ✓', size:11, weight:700, color:GREEN_INK, alpha:ta });
+      D.arrow({ a:[xL + cw / 2 + .08, 2.64, .08], b:[xR - cw / 2 - .08, 2.64, .08], color:'#3A9E4F', alpha:ta });
+      D.arrow({ a:[xR - cw / 2 - .08, 2.38, .08], b:[xL + cw / 2 + .08, 2.38, .08], color:'#4F73DD', alpha:ta });
+    }
+    const msg = k2 > .5 ? (wd ? 'псевдоним origin хранит адрес облачной копии проекта на GitHub ✓' : 'origin — адрес облачной копии на GitHub ✓')
+              : k1 > .5 ? (wd ? 'интернет не нужен, чтобы создавать коммиты и проверять историю' : 'коммиты создаются локально без сети')
+              : (wd ? 'Git — сам движок контроля версий, а GitHub — веб-хостинг для него' : 'Git — движок версий, GitHub — хостинг');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Три опоры старта', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Перед рабочим циклом свяжем три понятия. Первая опора — локальный repository с базой .git и именем в config.', code:'git config --global user.name "Rafael"' },
+    { t:6.4, text:'Вторая опора — цепочка commits: каждый снимок подписан автором, имеет хеш и ссылается на прошлый шаг.', code:'7b21e04 <- a3f9c12 <- f804d19 (HEAD)', hold:3.8 },
+    { t:12.6, text:'Третья опора — облачный remote origin на GitHub: надёжное зеркало истории для бэкапа и сдачи заданий!', code:'git remote -v   # связь с GitHub' }],
+  hud:t => t < 6.4 ? [['опора 1', 'локальный repository']] : t < 12.6 ? [['опора 2', 'цепочка commits', 'i']] : [['опора 3', 'remote origin ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .96, xs = [-2.78 * s, 0, 2.78 * s], cw = wd ? 2.38 : 2.16, cy = 2.48;
+    const a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Три опоры старта: Repository → Commits → Remote (GitHub)' : 'Три опоры перед первыми командами', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const COLS = [
+      ['1 · Репо', wd ? 'папка + .git/' : 'папка + .git', wd ? 'user.name / email' : 'git config', wd ? 'живёт на ПК' : 'на ноутбуке', 0xBFD3F7, .3],
+      ['2 · Commits', wd ? 'хеш + сообщение' : 'хеш + текст', wd ? 'parent → прошлый' : 'цепь parent', wd ? 'лента шагов' : 'лента шагов', 0xFBD9B5, 6.4],
+      ['3 · Remote', wd ? 'origin на GitHub' : 'origin URL', wd ? 'облачное зеркало' : 'в GitHub', wd ? 'бэкап и сдача ✓' : 'для сдачи ✓', 0xC9EBD5, 12.6]
+    ];
+    COLS.forEach(([hd, l1, l2, l3, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      const ta = clamp01((p - .45) / .55);
+      D.box({ x:xs[i], y:cy, z:-.08, w:cw * p, h:1.72 * p, d:.10, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .58), alpha:p, layer:0 });
+      D.text({ x:xs[i], y:cy + .54, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:ta });
+      D.text({ x:xs[i], y:cy + .16, z:.12, text:l1, size:11, mono:true, weight:700, color:BLUE_INK, alpha:ta });
+      D.text({ x:xs[i], y:cy - .20, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:ta });
+      D.text({ x:xs[i], y:cy - .54, z:.12, text:l3, size:11, weight:600, color:i === 2 ? GREEN_INK : M_MUTED, alpha:ta });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .05, cy, .06], b:[xs[i] - cw / 2 - .05, cy, .06], color:i === 2 ? '#3A9E4F' : '#7D869B', alpha:ta });
+    });
+    const msg = k2 > .5 ? (wd ? 'локальный .git хранит цепочку коммитов, а origin зеркалирует её в облаке ✓' : 'локальная база + цепочка + облако ✓')
+              : k1 > .5 ? (wd ? 'каждый новый снимок опирается на предыдущий и фиксирует чистый шаг' : 'снимки складываются в надёжную цепь')
+              : (wd ? 'один раз задай имя и почту в git config — ими подпишутся твои коммиты' : 'имя из git config подписывает снимки');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } }
+];
+const GIT1_META = [
+  { intro:'Почему копирование папок ломается и как Git хранит историю одного проекта.',
+    key:'Ручные копии папок быстро расходятся и теряют суть правок; Git хранит одну папку и упорядоченную ленту шагов.',
+    keySay:'Главное. Ручные копии папок быстро расходятся и скрывают суть правок, а Гит держит одну рабочую папку и аккуратную ленту всех шагов.',
+    says:['Представь знакомую картину: ты делаешь домашнее задание и на всякий случай копируешь всю папку целиком — версия один, версия два, затем файнал и файнал два.',
+          'Но стоит внести второе исправление, как копии мгновенно расходятся. Уже на следующий день невозможно глазами проверить, какие именно строки поменялись между папками, и очень легко по ошибке отправить на проверку сломанный вариант.',
+          'Гит решает эту боль элегантно: рабочая папка проекта на диске всегда остаётся строго одной, а каждое осмысленное состояние кода бережно укладывается в упорядоченную ленту версий!'],
+    terms:[['Хаос папок', 'ручные клоны hw_final_2 без связи'], ['Лента версий', 'упорядоченная история одного проекта'], ['HEAD', 'указатель на текущий активный шаг']] },
+  { intro:'Из чего состоит локальный репозиторий и что хранит снимок commit.',
+    key:'Папка проекта + скрытый каталог .git = репозиторий; commit хранит снимок файлов, хеш, автора, дату, сообщение и parent.',
+    keySay:'Главное. Папка проекта вместе со скрытым каталогом точка гит образует локальный репозиторий, а каждый коммит фиксирует снимок файлов, хеш, автора, сообщение и ссылку на предыдущий шаг.',
+    says:['Что превращает обычную папку на компьютере в локальный репозиторий? Команда гит инит создаёт внутри неё скрытый служебный каталог точка гит — именно там живёт вся база истории.',
+          'Зафиксированная точка истории называется коммит — это снимок состояния всех отслеживаемых файлов проекта. Важно помнить: если случайно удалить папку точка гит, текущие файлы в редакторе останутся, но вся летопись прошлых версий исчезнет.',
+          'У каждого коммита есть строгий паспорт: уникальный хеш-идентификатор, имя и почта автора, точное время, короткое понятное сообщение о сути правки и ссылка пэрент на предыдущий снимок!'],
+    terms:[['.git/', 'скрытая папка со всей базой истории'], ['commit', 'сохранённый снимок состояния проекта'], ['хеш и parent', 'уникальный код снимка и связь с прошлым']] },
+  { intro:'Разница между локальной программой Git и облачным сервисом GitHub.',
+    key:'Git — консольный инструмент на твоём ПК (работает офлайн), а GitHub — веб-сервер для удалённой копии remote (origin).',
+    keySay:'Главное. Гит — это локальный инструмент на твоём компьютере, работающий полностью офлайн, а ГитХаб — облачный сервис в интернете, где хранится удалённая копия проекта ориджин.',
+    says:['На старте очень важно не путать Гит и ГитХаб. Гит — это программа, которая ставится прямо на твой ноутбук и управляет историей файлов в локальной папке точка гит.',
+          'Для работы самого Гита интернет вообще не нужен: ты можешь создавать репозитории, делать десятки коммитов, читать историю и откатывать код хоть в поезде или самолёте.',
+          'А ГитХаб — это веб-сервис в интернете, облачный дом для репозиториев. На нём хранится удалённая копия проекта — ремоут, которую по традиции называют ориджин, чтобы код не пропал при поломке ноутбука и им можно было поделиться по одной ссылке!'],
+    terms:[['Git', 'локальная программа контроля версий'], ['GitHub', 'облачный хостинг репозиториев в сети'], ['remote (origin)', 'адрес удалённой копии проекта в облаке']] },
+  { intro:'Как связаны локальный repository, цепочка commits и облачный remote.',
+    key:'Три опоры старта: локальный repository (.git + config), цепочка снимков commits и облачное зеркало remote origin.',
+    keySay:'Главное. Перед первыми командами запомни три опоры: локальный репозиторий с твоим именем в конфиге, цепочку коммитов и облачный адрес ориджин на ГитХабе.',
+    says:['Соберём всю картину перед переходом к ежедневному рабочему циклу. Первая опора — локальный репозиторий на компьютере и однократная настройка твоего имени и почты через гит конфиг.',
+          'Вторая опора — непрерывная цепочка коммитов: каждый новый снимок подписывается твоим именем, получает хеш и ссылается на предыдущий шаг, формируя честную историю решения.',
+          'И третья опора — привязанный облачный адрес ремоут ориджин на ГитХабе, куда ты в следующей теме научишься отправлять свои коммиты для надёжного бэкапа и сдачи домашних заданий!'],
+    terms:[['git config', 'настройка имени и почты автора снимков'], ['Цепочка commits', 'связанная история осмысленных шагов'], ['git remote -v', 'проверка привязанного адреса на GitHub']] }
+];
+
+const GIT1_CHEAT = `<span class="c"># 1. Проверить установку и один раз представиться Git</span>
+<span class="kw">git</span> --version
+<span class="kw">git</span> <span class="fn">config</span> --global user.name <span class="str">"Rafael"</span>
+<span class="kw">git</span> <span class="fn">config</span> --global user.email <span class="str">"rafael@example.com"</span>
+<span class="kw">git</span> <span class="fn">config</span> --list --show-origin
+
+<span class="c"># 2. Создать локальный репозиторий с нуля ИЛИ скачать готовый с GitHub</span>
+<span class="kw">git</span> <span class="fn">init</span>                                           <span class="c"># создаёт скрытую папку .git/</span>
+<span class="kw">git</span> <span class="fn">clone</span> <span class="str">https://github.com/user/ml-homework.git</span>  <span class="c"># копия проекта + история</span>
+
+<span class="c"># 3. Посмотреть цепочку снимков (commits) и адрес облачного remote</span>
+<span class="kw">git</span> <span class="fn">log</span> --oneline -n <span class="num">5</span>                             <span class="c"># короткий хеш + сообщение</span>
+<span class="kw">git</span> <span class="fn">remote</span> -v                                      <span class="c"># origin -> URL на GitHub</span>`;
+
+applyMeta(GIT1_SCENES, GIT1_META);
+GIT_LESSONS.push({ short:'Git и GitHub', title:'Git и GitHub: что это и зачем',
+  intro:{ eyebrow:'Тема 01 из 04 · Git и GitHub', title:'Локальная история и облачное зеркало',
+          text:'Почему копии папок hw_final_2 ломаются на второй правке, как устроены каталог .git и снимок commit, чем Git отличается от GitHub и три опоры старта.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'Три опоры контроля версий', text:'Локальный репозиторий — это папка проекта со скрытой базой .git, где цепочка снимков commit хранит кто, когда и зачем менял код. Git работает офлайн на твоём компьютере, а GitHub хранит удалённую копию origin для бэкапа и сдачи работ.',
+        rule:'Git ведёт историю снимков в .git офлайн, а GitHub хранит её облачную копию.' },
+  legend:[['#86A8F0', 'репозиторий · Git'], ['#F4A766', 'копии · предупреждения'], ['#B7A1EC', 'каталог .git'], ['#3A9E4F', 'commit · GitHub origin']],
+  cheat:GIT1_CHEAT,
+  scenes:GIT1_SCENES });
+
+const GIT_UPCOMING = [
+  [2, 'Базовый рабочий цикл'],
+  [3, 'Как сдавать задания'],
+  [4, '.gitignore']
+];
+/* END_GIT_MODULE */
+
 const UPCOMING = [];
 const MODULES = [
   { name:'Math', hash:'math', lessons:MATH_LESSONS, upcoming:MATH_UPCOMING },
@@ -28987,6 +29345,7 @@ const MODULES = [
   { name:'Pandas', hash:'pd', lessons:PD_LESSONS, upcoming:PD_UPCOMING },
   { name:'Matplotlib', hash:'mpl', lessons:MPL_LESSONS, upcoming:MPL_UPCOMING },
   { name:'SQL', hash:'sql', lessons:SQL_LESSONS, upcoming:SQL_UPCOMING },
+  { name:'Git', hash:'git', lessons:GIT_LESSONS, upcoming:GIT_UPCOMING },
   { name:'ML', hash:'ml', lessons:ML_LESSONS, upcoming:ML_UPCOMING },
   { name:'DL', hash:'dl', lessons:DL_LESSONS, upcoming:DL_UPCOMING },
   { name:'NLP', hash:'nlp', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING },
@@ -31371,6 +31730,7 @@ const DESC = {
   pd:'Таблицы с данными: загрузка, фильтры, очистка, группировки и сводные.',
   mpl:'Графики, которые объясняют данные: от линии до визуальной истории.',
   sql:'PostgreSQL, аналитические запросы и работа с данными из Python.',
+  git:'Git и GitHub для работы с заданиями: история версий, коммиты, сдача кода и .gitignore.',
   ml:'Классические модели: регрессии, соседи, деревья, кластеризация и PCA.',
   dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.',
   nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.',
