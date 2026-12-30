@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1 PostgreSQL, таблицы и базовые запросы + SQL_UPCOMING 2..8)
+   (#sql0 Intro + #sql1..#sql2 + SQL_UPCOMING 3..8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -26647,8 +26647,279 @@ SQL_LESSONS.push({ short:'Таблицы и SELECT', title:'PostgreSQL, табл
   cheat:SQL1_CHEAT,
   scenes:SQL1_SCENES });
 
+const SQL2_SCENES = [
+{ title:'NULL и COALESCE', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'В SQL логика трёхзначная (TRUE, FALSE, UNKNOWN): NULL означает неизвестное значение, а не 0.', code:'-- NULL: неизвестно (не 0 и не пусто)' },
+    { t:5.2, text:'Проверки = NULL, <> NULL и NOT IN (1, NULL) дают UNKNOWN, а WHERE тихо съедает такие строки!', code:'WHERE id NOT IN (1, NULL)  -- 0 строк!' },
+    { t:10.2, text:"Проверяй пропуски через IS NULL / IS NOT NULL, а пустые строки чисти функцией NULLIF(s, '').", code:"WHERE NULLIF(phone, '') IS NOT NULL" },
+    { t:15.1, text:'COALESCE ставит дефолт, но меняй NULL на 0 лишь по смыслу — иначе исказишь признак для ML!', code:'COALESCE(discount, 0) -- где 0 уместен' }],
+  hud:t => t < 5.2 ? [['логика SQL', 'TRUE · FALSE · UNKNOWN']] : t < 10.2 ? [['= NULL / NOT IN', 'UNKNOWN → 0 строк ✗', 'i']] : t < 15.1 ? [['проверка', 'NULLIF + IS NOT NULL', 'i']] : [['COALESCE', 'дефолт по смыслу ✓', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 5.2, 5.9), k2 = seg(t, 10.2, 10.9), k3 = seg(t, 15.1, 15.8);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Трёхзначная логика SQL: NULL — неизвестно (не 0 и не "")' : 'Логика SQL: TRUE · FALSE · UNKNOWN', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.28 : 2.04) * s;
+      [['TRUE', wd ? 'WHERE оставляет ✓' : 'проходит ✓', 0xC9EBD5, GREEN_INK],
+       ['FALSE', wd ? 'WHERE отбрасывает' : 'отсечено', 0xE9ECF2, M_MUTED],
+       ['UNKNOWN', wd ? 'ответ с участием NULL' : 'даёт NULL', 0xFBD9B5, '#B4573A']].forEach(([hd, sb, col, tc], i) => {
+        const kp = p0 * seg(t, .3 + i * .22, .9 + i * .22); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:600, color:tc, alpha:kp });
+      });
+      mtChip(D, 0, 1.24, wd ? 'NULL не равен 0, не равен "" и даже NULL = NULL даёт UNKNOWN' : 'NULL ≠ 0 и NULL = NULL → UNKNOWN', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ловушка WHERE: = NULL и NOT IN (…, NULL) дают UNKNOWN' : '= NULL и NOT IN с NULL съедают строки', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const rw = wd ? 6.20 : 5.06;
+      dl8Tag(D, 0, 3.02, rw, wd ? 'phone = NULL            → UNKNOWN (строка пропала ✗)' : 'phone = NULL → UNKNOWN ✗', p1, { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 2.50, rw, wd ? 'phone <> NULL           → UNKNOWN (строка пропала ✗)' : 'phone <> NULL → UNKNOWN ✗', p1 * seg(t, 5.5, 6.0), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 1.98, rw, wd ? 'id NOT IN (1, 2, NULL)  → UNKNOWN (0 строк вообще ✗)' : 'id NOT IN (1, NULL) → 0 строк ✗', p1 * seg(t, 5.8, 6.3), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.24, wd ? 'WHERE пропускает только TRUE — любой UNKNOWN тихо исчезает ✗' : 'WHERE режет UNKNOWN так же, как FALSE ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k3 > .5 ? (wd ? 'COALESCE: подставляй дефолт только по бизнес-смыслу' : 'COALESCE: дефолт без искажения данных') : (wd ? 'Правильная работа с пропусками: IS NULL и NULLIF' : 'Проверка пропусков: IS NULL и NULLIF'), size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -1.76 : -1.40, xR = wd ? 1.76 : 1.40, bw = wd ? 3.16 : 2.62;
+      D.box({ x:xL, y:2.88, z:0, w:bw, h:.72, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:3.05, z:.12, text:wd ? 'IS NULL / IS NOT NULL' : 'IS [NOT] NULL', size:11, mono:true, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.71, z:.12, text:wd ? 'честная проверка пропуска ✓' : 'честная проверка ✓', size:11, weight:600, color:BLUE_INK, alpha:p2 });
+      D.box({ x:xR, y:2.88, z:0, w:bw, h:.72, d:.1, round:.32, shadow:false, color:0xDCCDF5, alpha:p2 });
+      D.text({ x:xR, y:3.05, z:.12, text:"NULLIF(s, '')", size:11, mono:true, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.71, z:.12, text:wd ? 'пустую "" превращает в NULL' : '"" → честный NULL', size:11, weight:600, color:BLUE_INK, alpha:p2 });
+      const kb = p2 * seg(t, 15.1, 15.7);
+      if (kb > .01){
+        D.box({ x:xL, y:1.98, z:0, w:bw, h:.72, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:kb });
+        D.text({ x:xL, y:2.15, z:.12, text:wd ? 'COALESCE(disc, 0) ✓' : 'COALESCE(d, 0) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kb });
+        D.text({ x:xL, y:1.81, z:.12, text:wd ? 'нет скидки = реально 0 ₽' : 'скидки нет = 0 ₽', size:11, weight:600, color:C.ink, alpha:kb });
+        D.box({ x:xR, y:1.98, z:0, w:bw, h:.72, d:.1, round:.32, shadow:false, color:0xFAD4D0, alpha:kb });
+        D.text({ x:xR, y:2.15, z:.12, text:wd ? 'COALESCE(age, 0) ✗' : 'COALESCE(a, 0) ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:kb });
+        D.text({ x:xR, y:1.81, z:.12, text:wd ? 'возраст 0 ломает признак!' : 'возраст 0 — ложь!', size:11, weight:600, color:C.ink, alpha:kb });
+      }
+      mtChip(D, 0, 1.20, k3 > .5 ? (wd ? 'ложные нули вместо неизвестного возраста сдвинут распределение в ML ✗' : 'ложный 0 в признаке исказит модель ✗') : (wd ? 'сначала очисти "" через NULLIF, затем фильтруй через IS NOT NULL ✓' : 'NULLIF убирает "", IS NULL ловит пропуск ✓'), p2, { mono:false, size:11, color:k3 > .5 ? '#B4573A' : GREEN_INK, bg:k3 > .5 ? PILL_BAD : PILL_OK });
+    }
+  } },
+
+{ title:'Приоритет AND и OR', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Операторы IN, BETWEEN и LIKE с регистронезависимым ILIKE компактно проверяют списки, диапазоны и маски.', code:"status IN ('paid','shipped') AND amt>0" },
+    { t:6.4, text:'Логическое И (AND) имеет приоритет выше ИЛИ (OR): без скобок A OR B AND C склеит B с C и пустит лишнее!', code:'vip OR paid AND amt > 1000  -- баг!', hold:3.8 },
+    { t:12.6, text:'При смешении И и ИЛИ всегда оборачивай ветку OR в явные скобки: (A OR B) AND C отсечёт мусор без ошибок.', code:'(vip OR paid) AND amt > 1000  -- ок!' }],
+  hud:t => t < 6.4 ? [['операторы', 'IN · BETWEEN · ILIKE']] : t < 12.6 ? [['без скобок', 'A OR (B AND C) ✗', 'i']] : [['со скобками', '(A OR B) AND C ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Компактные предикаты фильтрации строк в WHERE' : 'Операторы фильтрации в WHERE', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = [-2.78 * s, 0, 2.78 * s], cw = (wd ? 2.30 : 2.04) * s;
+      [['IN (…)', wd ? "('paid', 'shipped')" : 'список значений', 0xBFD3F7],
+       [wd ? 'BETWEEN a AND b' : 'BETWEEN a..b', wd ? 'включая обе границы' : 'границы [a, b]', 0xFBD9B5],
+       ['LIKE / ILIKE', wd ? "'%@corp.ru' без регистра" : 'шаблон % и _', 0xDCCDF5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .22, .9 + i * .22); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.24, wd ? 'ILIKE в PostgreSQL ищет подстроку по маске без учёта регистра букв' : 'ILIKE ищет шаблон без учёта регистра', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Приоритет AND выше OR: без скобок фильтр пропускает мусор' : 'Ошибка без скобок: AND раньше OR', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const rw = wd ? 6.46 : 5.14;
+      dl8Tag(D, 0, 3.02, rw, wd ? 'vip OR paid AND amt > 1000  →  vip OR (paid AND …)' : 'vip OR (paid AND amt > 1000)', p1, { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      dl8Tag(D, 0, 2.50, rw, wd ? '#1 · vip=false, paid=true, amt=2500 → TRUE (крупный ✓)' : '#1 · paid, amt=2500 → TRUE ✓', p1 * seg(t, 6.7, 7.2), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, 0, 1.98, rw, wd ? '#2 · vip=true, paid=false, amt=50 → TRUE! (пролез ✗)' : '#2 · vip, amt=50 → пролез ✗', p1 * seg(t, 7.0, 7.5), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.24, wd ? 'левая ветка is_vip сработала в обход проверки amount > 1000 ✗' : 'ветка vip обошла фильтр amount > 1000 ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Явные скобки вокруг OR задают точный порядок проверки' : 'Решение: скобки (A OR B) AND C', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const rw = wd ? 6.46 : 5.14;
+      dl8Tag(D, 0, 3.02, rw, wd ? '(is_vip OR is_paid) AND amount > 1000' : '(vip OR paid) AND amt > 1000', p2, { mono:true, size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, 0, 2.50, rw, wd ? '#1 · (false OR true) AND 2500 > 1000 → TRUE (в срезе ✓)' : '#1 · amt=2500 → оставлен ✓', p2 * seg(t, 12.9, 13.4), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, 0, 1.98, rw, wd ? '#2 · (true OR false) AND 50 > 1000 → FALSE (отсечён ✓)' : '#2 · amt=50 → отсечён ✓', p2 * seg(t, 13.2, 13.7), { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.24, wd ? 'правило: смешал AND и OR в одном WHERE — всегда бери OR в скобки ✓' : 'смешал AND и OR — всегда ставь скобки ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'CASE и каст типов', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'CASE WHEN проверяет условия строго сверху вниз и отдаёт ответ первой же сработавшей ветки.', code:"CASE WHEN amt >= 5000 THEN 'vip' … END" },
+    { t:5.2, text:'Всегда пиши явный ELSE: без него неучтённые строки молча получат NULL и дадут пропуски!', code:"WHEN amt >= 1000 THEN 'mid' ELSE 'low'" },
+    { t:10.2, text:'Тип меняют через стандартный CAST(x AS numeric) или короткий оператор :: в PostgreSQL.', code:'raw_amt::numeric(12,2)  -- CAST в PG' },
+    { t:15.1, text:'Каст грязной строки "N/A" уронит весь запрос — сначала проверь формат регуляркой в CASE!', code:"WHEN s ~ '^[0-9]+$' THEN s::int" }],
+  hud:t => t < 5.2 ? [['CASE WHEN', 'сверху вниз до 1-го']] : t < 10.2 ? [['блок ELSE', 'без ELSE → NULL!', 'i']] : t < 15.1 ? [['приведение', 'CAST(x AS t) · x::t', 'i']] : [['защита каста', 'проверка → x::int ✓', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 5.2, 5.9), k2 = seg(t, 10.2, 10.9), k3 = seg(t, 15.1, 15.8);
+    const p01 = a0 * (1 - k2), p23 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'Явный ELSE закрывает все остальные строки без скрытых NULL' : 'Всегда закрывай CASE веткой ELSE') : (wd ? 'CASE WHEN: проверка сверху вниз до первого совпадения' : 'CASE WHEN: сверху вниз по веткам'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const rw = wd ? 6.46 : 5.14;
+      dl8Tag(D, 0, 3.02, rw, wd ? "1 · WHEN amount >= 5000 THEN 'vip'  (старший порог)" : "1 · WHEN amt >= 5000 → 'vip'", p01, { mono:true, size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, 0, 2.50, rw, wd ? "2 · WHEN amount >= 1000 THEN 'mid'  (суммы < 5000)" : "2 · WHEN amt >= 1000 → 'mid'", p01 * seg(t, .6, 1.2), { mono:true, size:11, fill:0xDCCDF5, h:.42 });
+      dl8Tag(D, 0, 1.98, rw, k1 > .5 ? (wd ? "3 · ELSE 'low' END                  (0 скрытых NULL ✓)" : "3 · ELSE 'low' END (без NULL ✓)") : (wd ? '3 · нет ELSE → при amount = 300 вернётся NULL ✗' : '3 · без ELSE → вернёт NULL ✗'), p01 * seg(t, .9, 1.5), { mono:true, size:11, fill:k1 > .5 ? 0xC9EBD5 : 0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.24, k1 > .5 ? (wd ? 'явный ELSE гарантирует заполненную категорию для каждой строки ✓' : 'явный ELSE страхует от скрытых NULL ✓') : (wd ? 'узкое и старшее условие всегда ставь выше более общего порога' : 'старший порог всегда ставь выше общего'), p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p23 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k3 > .5 ? (wd ? 'Грязная строка роняет ::int — проверяй формат до каста' : 'Защита каста: проверка формата в CASE') : (wd ? 'Приведение типов: стандартный CAST и оператор :: в Postgres' : 'Приведение типов: CAST и ::'), size:11.5, weight:700, color:C.ink, alpha:p23 });
+      dl8Tag(D, 0, 3.00, wd ? 6.18 : 5.06, wd ? 'CAST(val AS numeric(12,2))   ≡   val::numeric(12,2)' : 'CAST(x AS int)  ≡  x::int', p23, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.14 : 2.68) * s;
+      D.box({ x:xL, y:2.12, z:0, w:bw, h:.80, d:.1, round:.32, shadow:false, color:0xFAD4D0, alpha:p23 });
+      D.text({ x:xL, y:2.30, z:.12, text:"'N/A'::int ✗", size:11, mono:true, weight:700, color:'#B4573A', alpha:p23 });
+      D.text({ x:xL, y:1.94, z:.12, text:wd ? 'ERROR: invalid input' : 'падение запроса!', size:11, weight:600, color:C.ink, alpha:p23 });
+      D.box({ x:xR, y:2.12, z:0, w:bw, h:.80, d:.1, round:.32, shadow:false, color:k3 > .5 ? 0xC9EBD5 : 0xE9ECF2, alpha:p23 });
+      D.text({ x:xR, y:2.30, z:.12, text:k3 > .5 ? (wd ? 'CASE + Regex → s::int ✓' : 'Regex → s::int ✓') : (wd ? "'1490.50'::numeric ✓" : "'1490'::numeric ✓"), size:11, mono:true, weight:700, color:k3 > .5 ? GREEN_INK : BLUE_INK, alpha:p23 });
+      D.text({ x:xR, y:1.94, z:.12, text:k3 > .5 ? (wd ? 'мусор → NULL без сбоя' : 'мусор → NULL ✓') : (wd ? 'чистая строка → число' : 'строка → число'), size:11, weight:600, color:C.ink, alpha:p23 });
+      mtChip(D, 0, 1.22, k3 > .5 ? (wd ? 'проверка шаблона ~ перед ::int спасает пайплайн от падения на мусоре ✓' : 'проверка ~ перед ::int спасает запрос ✓') : (wd ? 'числовой или датовый тип нужен для арифметики, сортировки и ML' : 'чистый тип нужен для расчётов и ML'), p23, { mono:false, size:11, color:k3 > .5 ? GREEN_INK : BLUE_INK, bg:k3 > .5 ? PILL_OK : TAG });
+    }
+  } },
+
+{ title:'Строки и Regex', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Пользовательский ввод всегда грязен: связка lower(trim(email)) срезает пробелы по краям и выравнивает регистр.', code:'lower(trim(email)) AS clean_email' },
+    { t:5.1, text:'Скобки и дефисы в телефонах чистят через replace, а regexp_replace одним шаблоном удаляет всё, кроме цифр.', code:"regexp_replace(tel, '[^0-9]', '', 'g')" },
+    { t:9.9, text:'Функция split_part режет строку по разделителю и сразу достаёт нужный признак — например, домен почты после @.', code:"split_part(email, '@', 2) AS domain" },
+    { t:14.7, text:'Оператор ~ проверяет строку регулярным выражением в WHERE или CASE, отсекая битые коды и кривые адреса!', code:"WHERE code ~ '^[A-Z]{2}-[0-9]{4}$'" }],
+  hud:t => t < 5.1 ? [['нормализация', 'lower(trim(s))']] : t < 9.9 ? [['очистка кода', 'replace · regexp_replace', 'i']] : t < 14.7 ? [['токен строки', "split_part(s, '@', 2)", 'i']] : [['шаблон Regex', "s ~ '^[0-9]+$' ✓", 'f']],
+  frame:t => mlCardCam(t, 19.5),
+  draw(t, D){
+    mlCards(D, t, [
+      ['1. Нормализация', 'lower(trim(s))', ["' Ann@IO '", "→ 'ann@io'"], 0xBFD3F7, .3],
+      ['2. Чистка знаков', 'regexp_replace', ["'+7 (999) 12'", "→ '799912'"], 0xFBD9B5, 5.1],
+      ['3. Токен строки', 'split_part', ["'ann@shop.io'", "→ 'shop.io'"], 0xDCCDF5, 9.9],
+      ['4. Проверка ~', 's ~ regex', ['Фильтр формата', 'до каста в тип'], 0xC9EBD5, 14.7]
+    ]);
+  } },
+
+{ title:'Даты и timestamptz', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'timestamp не хранит пояс, а timestamptz держит единый момент UTC — бери его для событий!', code:'created_at TIMESTAMPTZ  -- момент UTC' },
+    { t:5.4, text:'date_trunc округляет время до начала дня или месяца, а EXTRACT достаёт час и день недели.', code:"date_trunc('day', ts) AS order_day" },
+    { t:10.5, text:'Сдвиг задают через INTERVAL, а BETWEEN по датам опасен: он обрезает сутки ровно в 00:00!', code:"ts >= now() - INTERVAL '30 days'" },
+    { t:15.5, text:'Режь периоды полуоткрытым окном ts >= start AND ts < next_day — без потери часов на краях!', code:"ts>='2026-05-01' AND ts<'2026-06-01'" }],
+  hud:t => t < 5.4 ? [['хранение', 'timestamptz (UTC)']] : t < 10.5 ? [['сетка и части', 'date_trunc · EXTRACT', 'i']] : t < 15.5 ? [['BETWEEN дат', 'теряет день после 00:00 ✗', 'i']] : [['полуоткрытое', 'ts >= a AND ts < b ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 5.4, 6.1), k2 = seg(t, 10.5, 11.2), k3 = seg(t, 15.5, 16.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Хранение момента события: timestamp против timestamptz' : 'Время в БД: timestamp vs timestamptz', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = -2.10 * s, xR = 2.10 * s, cw = (wd ? 2.68 : 2.22) * s;
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.70, z:.14, text:'TIMESTAMP ✗', size:11.5, mono:true, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.30, z:.14, text:wd ? 'без пояса → путаница часов' : 'без часового пояса', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.70, z:.14, text:'TIMESTAMPTZ ✓', size:11.5, mono:true, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:xR, y:2.30, z:.14, text:wd ? 'единая ось UTC на диске' : 'единый момент UTC ✓', size:11, weight:600, color:C.ink, alpha:p0 });
+      mtChip(D, 0, 1.24, wd ? 'сервисы в разных часовых поясах пишут в timestamptz без сдвига часов ✓' : 'timestamptz приводит все пояса к UTC ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Округление сетки времени, признаки и арифметика INTERVAL' : 'Функции времени: сетка и признаки', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.78 * s, 0, 2.78 * s], cw = (wd ? 2.30 : 2.04) * s;
+      [['date_trunc', wd ? "'day' / 'month' → сетка" : 'начало дня/месяца', 0xBFD3F7],
+       ['EXTRACT', wd ? 'HOUR, DOW → признаки' : 'час · день недели', 0xDCCDF5],
+       ['INTERVAL', wd ? "ts - INTERVAL '30 days'" : "сдвиг '30 days'", 0xFBD9B5]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 5.4 + i * .22, 6.0 + i * .22); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.24, wd ? 'date_trunc выравнивает события по сетке, а EXTRACT даёт сезонность' : 'date_trunc строит сетку, EXTRACT — признаки', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k3 > .5 ? (wd ? 'Полуоткрытый интервал [start, next) берёт сутки целиком' : 'Полуоткрытое окно [start, next) ✓') : (wd ? 'Ловушка BETWEEN по датам для столбца timestamptz' : 'Ловушка BETWEEN по меткам времени'), size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const rw = wd ? 6.48 : 5.20;
+      dl8Tag(D, 0, 3.02, rw, wd ? "✗ ts BETWEEN '05-01' AND '05-31' (режет 31 мая в 00:00!)" : '✗ BETWEEN 05-01..05-31 (00:00!)', p2, { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 2.50, rw, k3 > .5 ? (wd ? "заказ 2026-05-31 14:25 < '2026-06-01' (в выборке ✓)" : '31 мая 14:25 < 06-01 → учтён ✓') : (wd ? 'заказ 2026-05-31 14:25 → позже 31 мая 00:00 (потерян ✗)' : '31 мая 14:25 > 00:00 → потерян ✗'), p2 * seg(t, 10.8, 11.3), { mono:true, size:11, fill:k3 > .5 ? 0xC9EBD5 : 0xFBD9B5, h:.42 });
+      if (k3 > .01){
+        dl8Tag(D, 0, 1.98, rw, wd ? "✓ ts >= '2026-05-01' AND ts < '2026-06-01' (окно [a, b))" : "✓ ts >= '05-01' AND ts < '06-01'", k3, { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      }
+      mtChip(D, 0, 1.24, k3 > .5 ? (wd ? 'соседние окна [05-01, 06-01) и [06-01, 07-01) стыкуются без дыр и дублей ✓' : 'окна [a, b) стыкуются без дыр и дублей ✓') : (wd ? "дата '2026-05-31' равна полуночи 00:00:00 — весь день 31 мая пропал ✗" : "'2026-05-31' = 00:00 — весь день пропал ✗"), p2, { mono:false, size:11, color:k3 > .5 ? GREEN_INK : '#B4573A', bg:k3 > .5 ? PILL_OK : PILL_BAD });
+    }
+  } }
+];
+
+const SQL2_META = [
+  { intro:'Трёхзначная логика SQL, ловушки = NULL / NOT IN и правило COALESCE.',
+    key:'NULL даёт UNKNOWN в = и NOT IN: пиши IS [NOT] NULL с NULLIF, а COALESCE — только по смыслу.',
+    keySay:'Главное. Налл — это неизвестное значение: сравнения через равно и нот ин с налл дают ан-ноун и тихо съедают строки. Проверяй пропуски через из налл после нулл-иф, а дефолт в коалес подставляй только там, где он оправдан бизнесом.',
+    says:['В обычном коде условие бывает либо истинным, либо ложным, но в эс-кью-эл логика трёхзначная: появляется третье состояние — ан-ноун, неизвестно. Всё потому, что налл — это не ноль и не пустая строка, а отсутствие информации, которое не равно даже другому налл.',
+          'Если написать в фильтре вэа равно налл, не равно налл или нот ин со списком, куда случайно затесался хотя бы один налл, результатом станет ан-ноун. А блок вэа пропускает только строгий тру — и молча выбрасывает все такие строки из выборки!',
+          'Поэтому пропуски проверяют строго операторами из налл и из нот налл. А если фронтенд прислал пустую строку из кавычек вместо честного пропуска, её сначала превращают в налл функцией нулл-иф.',
+          'Функция коалес возвращает первый непустой аргумент, но не заменяй ею каждый налл на ноль механически! Нулевая скидка — это правда ноль рублей, а вот нулевой возраст вместо неизвестного сломает распределение признака и обманет модель!'],
+    terms:[['UNKNOWN', '3-е логическое значение от NULL'], ['IS NULL · NULLIF', 'честная проверка и чистка ""'], ['COALESCE(x, d)', 'подстановка дефолта по смыслу']] },
+  { intro:'Предикаты IN, BETWEEN, ILIKE и приоритет AND над OR в WHERE.',
+    key:'AND вычисляется раньше OR: при смешении условий в WHERE всегда оборачивай ветку OR в явные скобки.',
+    keySay:'Главное. Оператор энд имеет более высокий приоритет, чем ор. Если смешать их без скобок, левая ветка ор пройдёт фильтр в обход остальных ограничений — всегда бери альтернативы ор в скобки.',
+    says:['Для лаконичной фильтрации в эс-кью-эл есть удобные предикаты: ин проверяет вхождение в список, битвин задаёт замкнутый числовой отрезок, а лайк и регистронезависимый Постгрес-оператор ай-лайк ищут строки по маске.',
+          'Но главная ловушка сложных фильтров кроется в приоритете операций. Логическое умножение энд всегда связывает соседей раньше, чем логическое сложение ор. Без скобок запись вип ор пэйд энд эмаунт больше тысячи склеит только оплату с суммой — и пропустит в выборку копеечный неоплаченный заказ вип-клиента!',
+          'Инженерное правило простое: как только в одном блоке вэа встречаются и энд, и ор, обязательно оборачивай альтернативу ор в явные круглые скобки — так запрос читается однозначно и не пропускает мусор!'],
+    terms:[['IN · BETWEEN · ILIKE', 'список, отрезок и маска строки'], ['Приоритет AND > OR', 'AND склеивается раньше OR'], ['(A OR B) AND C', 'явные скобки против утечки строк']] },
+  { intro:'Построение признаков через CASE WHEN и безопасное приведение типов.',
+    key:'CASE идёт сверху вниз и требует явного ELSE; перед кастом ::int / ::numeric проверяй грязные строки.',
+    keySay:'Главное. Конструкция кейс вэн проверяет ветки сверху вниз до первого совпадения и требует явного блока элс против скрытых налл. А перед приведением типа через каст или двойное двоеточие сырую строку нужно проверить по формату.',
+    says:['Чтобы прямо в запросе собрать категориальный признак или бинарный флаг для витрины, используют конструкцию кейс вэн. Постгрес проверяет условия строго сверху вниз и выходит на первой же сработавшей ветке, поэтому старшие и узкие пороги всегда ставят выше общих.',
+          'Никогда не забывай закрывать конструкцию явной веткой элс! Если её опустить, любая строка, не попавшая ни в одно условие, молча получит налл — и в готовой витрине появятся неожиданные пропуски.',
+          'Когда данные пришли из сырого текста или джейсона, им меняют тип: по стандарту через каст эз нумерик, а в Постгресе — коротким оператором двойного двоеточия.',
+          'Но помни: если хотя бы в одной строке из миллиона вместо числа встретится текст эн-эй, прямой каст в инт мгновенно уронит весь запрос! Поэтому сырые строки сначала проверяют регулярным выражением внутри кейс и только валидные приводят к числу.'],
+    terms:[['CASE WHEN … ELSE', 'ветвление сверху вниз без NULL'], ['CAST(x AS t) · x::t', 'явное приведение типа в Postgres'], ['Безопасный каст', 'проверка формата до ::numeric']] },
+  { intro:'Нормализация и разбор грязных текстовых полей в PostgreSQL.',
+    key:'Связка lower(trim()), regexp_replace, split_part и оператора ~ превращает сырой ввод в чистые признаки.',
+    keySay:'Главное. Пользовательские строки нормализуют связкой лоуэр и трим, лишние символы вычищают через регексп-реплейс, части строки достают функцией сплит-парт, а формат проверяют регулярным оператором тильда.',
+    says:['Сырой пользовательский ввод почти всегда содержит мусор: случайные пробелы по краям и разный регистр букв. Связка лоуэр от трим приводит почту или логин к единому каноническому виду, чтобы дубли не прятались за заглавными буквами.',
+          'Форматирование телефонов и артикулов со скобками, плюсами и дефисами удобно чистить через реплейс, а функция регексп-реплейс с флагом джи одним махом стирает все символы, кроме цифр.',
+          'Когда из строки нужно выделить готовый признак — например, почтовый домен после собачки или префикс заказа до дефиса, — выручает функция сплит-парт, которая режет текст по разделителю и берёт нужный кусок.',
+          'А встроенный в Постгрес оператор тильда сопоставляет строку с полноценным регулярным выражением — это надёжный фильтр валидных кодов прямо в условии вэа или внутри кейс!'],
+    terms:[['lower(trim(s))', 'единый регистр без пробелов'], ['regexp_replace', 'удаление лишних знаков по маске'], ['split_part · ~', 'выделение токена и проверка Regex']] },
+  { intro:'Часовые пояса timestamptz, сетка date_trunc и полуоткрытые окна дат.',
+    key:'Храни события в timestamptz, округляй через date_trunc, а периоды фильтруй окном ts >= a AND ts < b.',
+    keySay:'Главное. События хранят в таймстэмп-ти-зи в единой шкале ю-ти-си, округляют функцией дэйт-транк, а временные срезы задают строго полуоткрытым интервалом от начала периода до следующего дня вместо опасного битвин.',
+    says:['Работа со временем — источник самых коварных багов в аналитике. Тип таймстэмп без пояса хранит просто картинку часов и путает события из разных регионов, тогда как таймстэмп-ти-зи приводит любой ввод к единой оси ю-ти-си.',
+          'Чтобы сгруппировать события по дням или месяцам, функцию дэйт-транк применяют как шаг сетки времени, обнуляя младшие разряды. А оператор экстракт вытаскивает отдельные числовые признаки сезонности — час суток или день недели.',
+          'Для сдвигов назад и вперёд в Постгресе прибавляют и вычитают типизированный интервал, например тридцать дней. Но никогда не режь столбец таймстэмп-ти-зи оператором битвин по двум датам: строка тридцать первое мая означает ровно ноль часов ноль минут, и все дневные заказы тридцать первого числа бесследно пропадут!',
+          'Инженерный стандарт для любых временных окон — полуоткрытый интервал: больше либо равно начала периода и строго меньше начала следующего дня или месяца. Такие окна берут все микросекунды суток и стыкуются друг с другом без дыр и двойного учёта!'],
+    terms:[['timestamptz', 'единый момент времени в UTC'], ['date_trunc · EXTRACT', 'округление сетки и части даты'], ['[start, next_day)', 'полуоткрытое окно без потери суток']] }
+];
+
+const SQL2_CHEAT = `<span class="c">-- Подготовка чистой витрины заказов: NULL, скобки OR/AND, CASE, строки и полуоткрытое окно дат</span>
+<span class="kw">SELECT</span>
+    id                                                          <span class="kw">AS</span> order_id,
+    <span class="fn">lower</span>(<span class="fn">trim</span>(customer_email))                                 <span class="kw">AS</span> email_clean,
+    <span class="fn">split_part</span>(<span class="fn">lower</span>(<span class="fn">trim</span>(customer_email)), <span class="str">'@'</span>, <span class="num">2</span>)            <span class="kw">AS</span> email_domain,
+    <span class="fn">NULLIF</span>(<span class="fn">regexp_replace</span>(phone, <span class="str">'[^0-9]'</span>, <span class="str">''</span>, <span class="str">'g'</span>), <span class="str">''</span>)       <span class="kw">AS</span> phone_digits,
+    <span class="fn">COALESCE</span>(discount_rub, <span class="num">0</span>::<span class="fn">numeric</span>)                         <span class="kw">AS</span> discount_rub,   <span class="c">-- нет скидки = 0 ₽</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> raw_bonus ~ <span class="str">'^[0-9]+(\\.[0-9]+)?$'</span> <span class="kw">THEN</span> raw_bonus::<span class="fn">numeric</span>(<span class="num">12</span>, <span class="num">2</span>)
+        <span class="kw">ELSE</span> <span class="kw">NULL</span>                                                                 <span class="c">-- мусор не роняет каст</span>
+    <span class="kw">END</span>                                                         <span class="kw">AS</span> bonus_rub,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> amount >= <span class="num">5000</span> <span class="kw">THEN</span> <span class="str">'vip'</span>
+        <span class="kw">WHEN</span> amount >= <span class="num">1000</span> <span class="kw">THEN</span> <span class="str">'mid'</span>
+        <span class="kw">ELSE</span> <span class="str">'low'</span>
+    <span class="kw">END</span>                                                         <span class="kw">AS</span> check_tier,
+    <span class="fn">date_trunc</span>(<span class="str">'day'</span>, created_at)                               <span class="kw">AS</span> order_day,
+    created_at >= <span class="fn">now</span>() - <span class="kw">INTERVAL</span> <span class="str">'30 days'</span>                    <span class="kw">AS</span> is_last_30d
+<span class="kw">FROM</span> orders_raw
+<span class="kw">WHERE</span> (status = <span class="str">'paid'</span> <span class="kw">OR</span> is_vip = <span class="kw">TRUE</span>)                        <span class="c">-- скобки вокруг OR обязательны!</span>
+  <span class="kw">AND</span> <span class="fn">NULLIF</span>(<span class="fn">trim</span>(customer_email), <span class="str">''</span>) <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>
+  <span class="kw">AND</span> created_at >= <span class="str">'2026-05-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>       <span class="c">-- полуоткрытый интервал [a, b)</span>
+  <span class="kw">AND</span> created_at &lt;  <span class="str">'2026-06-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> created_at <span class="kw">DESC</span>, id <span class="kw">DESC</span>;`;
+
+applyMeta(SQL2_SCENES, SQL2_META);
+SQL_LESSONS.push({ short:'NULL, CASE и даты', title:'Фильтрация, NULL, CASE, строки и даты',
+  intro:{ eyebrow:'Тема 02 · SQL и PostgreSQL', title:'Фильтры, NULL, CASE, строки и время',
+          text:'Трёхзначная логика NULL и правило COALESCE, приоритет AND над OR, признаки через CASE и безопасный каст типов, очистка грязных строк и полуоткрытые интервалы по timestamptz.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Чистый срез без ловушек', text:'Проверяй пропуски через IS NULL с NULLIF и не подставляй ложные нули в COALESCE. Оборачивай OR в скобки, закрывай CASE веткой ELSE, чисти строки до каста и режь время полуоткрытым окном.',
+        rule:'Пиши IS NULL, бери OR в скобки, а даты режь полуоткрытым окном [a, b).' },
+  legend:[['#86A8F0', 'IS NULL · CASE · сетка'], ['#F4A766', 'UNKNOWN · OR · INTERVAL'], ['#B7A1EC', 'NULLIF · split · EXTRACT'], ['#3A9E4F', 'скобки · ::тип · [a, b)']],
+  cheat:SQL2_CHEAT,
+  scenes:SQL2_SCENES });
+
 const SQL_UPCOMING = [
-  [2, 'NULL, CASE и даты'],
   [3, 'GROUP BY'],
   [4, 'Связи и JOIN'],
   [5, 'Подзапросы и CTE'],
