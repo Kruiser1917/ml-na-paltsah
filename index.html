@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1..#sql5 + SQL_UPCOMING 6..8)
+   (#sql0 Intro + #sql1..#sql6 + SQL_UPCOMING 7..8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -27960,8 +27960,346 @@ SQL_LESSONS.push({ short:'Подзапросы и CTE', title:'Подзапро�
   cheat:SQL5_CHEAT,
   scenes:SQL5_SCENES });
 
+const SQL6_SCENES = [
+{ title:'OVER vs GROUP BY', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Агрегат с GROUP BY схлопывает все заказы клиента в одну итоговую строку, стирая даты и суммы покупок.', code:'SELECT cid, SUM(amt) … GROUP BY cid' },
+    { t:6.8, text:'Оконная функция с OVER сохраняет каждую исходную строку и ставит рядом метрику по её окну наблюдений.', code:'SUM(amt) OVER (PARTITION BY cid)', hold:3.8 },
+    { t:13.4, text:'Внутри OVER секция PARTITION BY режет таблицу на группы, а ORDER BY задаёт порядок строк внутри окна!', code:'OVER (PARTITION BY cid ORDER BY dt, id)' }],
+  hud:t => t < 6.8 ? [['GROUP BY', '3 строки → 1']] : t < 13.4 ? [['окно OVER', '3 строки → 3 ✓', 'i']] : [['устройство OVER', 'PARTITION + ORDER', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'GROUP BY схлопывает детали: 3 заказа → 1 строка клиента' : 'GROUP BY сжимает 3 строки в одну', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const axL = wd ? -1.94 : -1.88, axR = wd ? 1.94 : 1.88, cw2 = wd ? 2.86 : 2.74;
+      [[3.02, wd ? '#101 · Анна · 1 000 ₽' : '#101 · Анна · 1000'],
+       [2.52, wd ? '#105 · Анна · 2 000 ₽' : '#105 · Анна · 2000'],
+       [2.02, wd ? '#112 · Анна · 3 000 ₽' : '#112 · Анна · 3000']].forEach(([yy, lb], i) => {
+        dl8Tag(D, axL, yy, cw2, lb, p0 * seg(t, .25 + i * .15, .7 + i * .15), { mono:true, size:11, fill:0xBFD3F7, h:.38 });
+      });
+      const ka = p0 * seg(t, .7, 1.2);
+      D.arrow({ a:[axL + cw2 / 2 + .06, 2.52, .06], b:[axR - cw2 / 2 - .06, 2.52, .06], color:'#B4573A', alpha:ka });
+      D.box({ x:axR, y:2.52, z:0, w:cw2, h:1.06, d:.1, round:.34, shadow:false, color:0xFBD9B5, alpha:ka });
+      D.text({ x:axR, y:2.83, z:.12, text:'GROUP BY cid', size:11, mono:true, weight:700, color:C.ink, alpha:ka });
+      D.text({ x:axR, y:2.50, z:.12, text:wd ? 'Анна · SUM = 6 000 ₽' : 'Анна · 6 000 ₽', size:11, weight:700, color:BLUE_INK, alpha:ka });
+      D.text({ x:axR, y:2.17, z:.12, text:wd ? 'отдельные чеки стёрты!' : 'детали стёрты!', size:11, weight:600, color:'#B4573A', alpha:ka });
+      mtChip(D, 0, 1.22, wd ? 'посчитать долю каждого заказа в итоге клиента здесь уже нельзя' : 'отдельные чеки исчезли при сжатии', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Окно OVER сохраняет все строки и ставит метрику секции рядом' : 'OVER: строки целы + итог рядом ✓', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '#101 · Анна · 1 000 ₽  │  user_sum = 6 000 ₽  (доля 16.7%)' : '#101 · 1000 ₽ │ sum=6000 (16.7%)', p1, { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '#105 · Анна · 2 000 ₽  │  user_sum = 6 000 ₽  (доля 33.3%)' : '#105 · 2000 ₽ │ sum=6000 (33.3%)', p1 * seg(t, 7.1, 7.6), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '#112 · Анна · 3 000 ₽  │  user_sum = 6 000 ₽  (доля 50.0%)' : '#112 · 3000 ₽ │ sum=6000 (50.0%)', p1 * seg(t, 7.4, 7.9), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'зерно «1 заказ» сохранено: чек строки и итог окна стоят рядом ✓' : 'зерно сохранено: чек и итог рядом ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Устройство OVER: нарезка секций PARTITION BY и порядок ORDER BY' : 'Анатомия OVER: секция и порядок', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['PARTITION BY', wd ? 'границы секции' : 'секция окна', wd ? 'по клиенту cid' : 'по cid', 0xBFD3F7, BLUE_INK],
+       ['ORDER BY', wd ? 'ось внутри окна' : 'ось порядка', wd ? 'dt ASC, id ASC' : 'dt, id', 0xDCCDF5, BLUE_INK],
+       ['OVER ()', wd ? 'без PARTITION' : 'общее окно', wd ? 'вся выборка ✓' : 'вся таблица', 0xC9EBD5, GREEN_INK]].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p2 * seg(t, 13.4 + i * .20, 13.95 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw3, h:1.06, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.83, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.12, text:l1, size:11, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.18, z:.12, text:l2, size:11, mono:i === 1, weight:700, color:ic, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'секции клиентов изолированы друг от друга без схлопывания строк ✓' : 'изоляция секций без сжатия строк ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Ранги и дубли', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'ROW_NUMBER выдаёт уникальные номера 1, 2, 3, 4 даже на равных суммах — добавляй id для детерминизма!', code:'ROW_NUMBER() OVER(ORDER BY amt DESC,id)' },
+    { t:6.8, text:'RANK ставит дублям общее место 2, но пропускает тройку и сразу прыгает на 4 — как на пьедестале спорта.', code:'RANK() OVER (ORDER BY amt DESC)', hold:3.8 },
+    { t:13.4, text:'DENSE_RANK тоже делит второе место между дублями, но нумерует уровни плотно без дыр: 1, 2, 2 и сразу 3!', code:'DENSE_RANK() OVER (ORDER BY amt DESC)' }],
+  hud:t => t < 6.8 ? [['ROW_NUMBER', '1, 2, 3, 4 (+ id)']] : t < 13.4 ? [['RANK (с дырой)', '1, 2, 2, 4', 'i']] : [['DENSE_RANK', '1, 2, 2, 3 ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p12 = k1;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'ROW_NUMBER (1, 2, 3, 4): зачем дописывать id при равных суммах' : 'ROW_NUMBER: дописывай id на дублях', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.74, z:0, w:bw, h:.80, d:.1, round:.32, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.92, z:.12, text:'ORDER BY amt DESC ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.56, z:.12, text:wd ? 'два чека 3000 → порядок плывёт' : 'ties 3000: порядок случаен', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.box({ x:xR, y:2.74, z:0, w:bw, h:.80, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.92, z:.12, text:wd ? 'ORDER BY amt DESC, id ASC ✓' : 'ORDER BY amt DESC, id ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:xR, y:2.56, z:.12, text:wd ? '#12 → rn=2, #15 → rn=3 строго' : '#12→2, #15→3 стабильно', size:11, weight:600, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '#10 (5000)→1 · #12 (3000)→2 · #15 (3000)→3 · #18 (1000)→4' : '5000→1 · #12(3k)→2 · #15(3k)→3 · 1000→4', p0 * seg(t, .7, 1.2), { mono:true, size:11, fill:0xBFD3F7, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'уникальный ключ id в конце ORDER BY делает нумерацию воспроизводимой ✓' : 'ключ id фиксирует порядок на дублях ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p12 > .01){
+      const dOn = k2 > .5;
+      D.text({ x:0, y:3.58, z:.1, text:dOn ? (wd ? 'Сравнение на дублях: ROW_NUMBER (1..4) · RANK (дыра) · DENSE_RANK' : 'RN (1..4) · RANK (1,2,2,4) · DENSE ✓') : (wd ? 'RANK на равных суммах (ties): делит 2-е место и пропускает тройку' : 'RANK на дублях: 1, 2, 2 и прыжок на 4'), size:11.5, weight:700, color:C.ink, alpha:p12 });
+      const rows = dOn ? [
+        [3.10, 0xE9ECF2, wd ? '#10 · 5 000 ₽ │ ROW_NUMBER = 1 · RANK = 1 · DENSE = 1' : '5000 ₽ │ RN=1 · RANK=1 · DENSE=1'],
+        [2.66, 0xBFD3F7, wd ? '#12 · 3 000 ₽ │ ROW_NUMBER = 2 · RANK = 2 · DENSE = 2' : '3000 ₽ │ RN=2 · RANK=2 · DENSE=2'],
+        [2.22, 0xBFD3F7, wd ? '#15 · 3 000 ₽ │ ROW_NUMBER = 3 · RANK = 2 · DENSE = 2' : '3000 ₽ │ RN=3 · RANK=2 · DENSE=2'],
+        [1.78, 0xC9EBD5, wd ? '#18 · 1 000 ₽ │ ROW_NUMBER = 4 · RANK = 4 · DENSE = 3 ✓' : '1000 ₽ │ RN=4 · RANK=4 · DENSE=3 ✓']
+      ] : [
+        [3.10, 0xE9ECF2, wd ? '#10 · 5 000 ₽  │  ROW_NUMBER = 1  │  RANK = 1  (лидер)' : '#10 · 5000 ₽ │ RN = 1 │ RANK = 1'],
+        [2.66, 0xFBD9B5, wd ? '#12 · 3 000 ₽  │  ROW_NUMBER = 2  │  RANK = 2  (ничья)' : '#12 · 3000 ₽ │ RN = 2 │ RANK = 2'],
+        [2.22, 0xFBD9B5, wd ? '#15 · 3 000 ₽  │  ROW_NUMBER = 3  │  RANK = 2  (ничья)' : '#15 · 3000 ₽ │ RN = 3 │ RANK = 2'],
+        [1.78, 0xFAD4D0, wd ? '#18 · 1 000 ₽  │  ROW_NUMBER = 4  │  RANK = 4  (нет 3!)' : '#18 · 1000 ₽ │ RN = 4 │ RANK = 4 !']
+      ];
+      rows.forEach(([yy, col, lb], i) => {
+        dl8Tag(D, 0, yy, rw, lb, p12 * seg(t, 6.8 + i * .16, 7.3 + i * .16), { mono:true, size:11, fill:col, h:.34 });
+      });
+      mtChip(D, 0, 1.20, dOn ? (wd ? 'ROW_NUMBER — ровно N строк, RANK — места с дырой, DENSE — ступени ✓' : 'RN — N строк · DENSE — уровни без дыр ✓') : (wd ? 'после двух 2-х мест RANK пропускает 3-е место и ставит сразу 4' : 'после двух двоек RANK прыгает сразу на 4'), p12, { mono:false, size:11, color:dOn ? GREEN_INK : BLUE_INK, bg:dOn ? PILL_OK : TAG });
+    }
+  } },
+
+{ title:'Соседи LAG и LEAD', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Функция LAG берёт значение из предыдущей строки секции без самоджойна — с шагом и дефолтом вместо NULL.', code:'LAG(amt, 1) OVER (PARTITION BY cid …)' },
+    { t:6.8, text:'Так считают паузу с прошлого заказа dt − LAG(dt), а функция LEAD заглядывает вперёд к следующему событию.', code:'dt - LAG(dt) OVER (PARTITION BY cid …)', hold:3.8 },
+    { t:13.4, text:'В ML-признаках X бери только прошлые строки через LAG, а LEAD используй строго для разметки таргета y!', code:'-- фичи X: только LAG! LEAD = только y' }],
+  hud:t => t < 6.8 ? [['LAG(col, 1)', 'шаг назад в окне']] : t < 13.4 ? [['LAG vs LEAD', 'прошлое ↔ будущее', 'i']] : [['гигиена ML', 'X ← LAG · y ← LEAD ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'LAG(amt, 1): прошлый чек клиента в той же строке без Self-Join' : 'LAG(amt, 1): шаг к прошлому заказу', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '01 мая · 1 200 ₽  │  LAG(amt) = NULL    (1-я строка)' : '01 мая · 1200 │ LAG = NULL (старт)', p0, { mono:true, size:11, fill:0xE9ECF2, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '10 мая · 1 900 ₽  │  LAG(amt) = 1 200 ₽  (Δ = +700 ₽)' : '10 мая · 1900 │ LAG = 1200 (+700)', p0 * seg(t, .6, 1.1), { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '25 мая · 1 500 ₽  │  LAG(amt) = 1 900 ₽  (Δ = −400 ₽)' : '25 мая · 1500 │ LAG = 1900 (−400)', p0 * seg(t, .9, 1.4), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.22, wd ? '3-й аргумент LAG(amt, 1, 0) подставит дефолт 0 вместо стартового NULL' : 'LAG(amt, 1, 0) заменит первый NULL на 0', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ось времени секции: интервал прошлого LAG(dt) и взгляд вперёд LEAD(dt)' : 'Ось времени: ← LAG(dt) и LEAD(dt) →', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['LAG (t − 1)', '01 мая · 1200', 0xBFD3F7],
+       [wd ? 'Текущий (t)' : 'Строка (t)', '10 мая · 1900', 0xFBD9B5],
+       ['LEAD (t + 1)', '25 мая · 1500', 0xDCCDF5]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 6.8 + i * .18, 7.35 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.74, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.92, z:.12, text:hd, size:11, mono:i !== 1, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.56, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      const ka = p1 * seg(t, 7.2, 7.7);
+      D.arrow({ a:[xs[0] + cw3 / 2 + .05, 2.74, .06], b:[xs[1] - cw3 / 2 - .05, 2.74, .06], color:'#3B6FD4', alpha:ka });
+      D.arrow({ a:[xs[2] - cw3 / 2 - .05, 2.74, .06], b:[xs[1] + cw3 / 2 + .05, 2.74, .06], color:'#7D5CC6', alpha:ka });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'dt − LAG(dt) = 9 дн. паузы  │  LEAD(dt) − dt = 15 дн.' : 'dt − LAG = 9 дн. │ LEAD − dt = 15 дн.', ka, { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'у последней строки секции будущего заказа ещё нет → LEAD вернёт NULL' : 'на конце секции LEAD возвращает NULL', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Гигиена признаков во времени: защита модели от утечки будущего' : 'Защита ML-признаков от утечки будущего', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Признаки X ← LAG ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'паузы и дельты прошлого ≤ t' : 'только история ≤ t', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'честно доступно в онлайне ✓' : 'честно в продакшене ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:wd ? 'LEAD в фичах X — утечка ✗' : 'LEAD в X — утечка ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'читает событие из будущего' : 'подглядывает в t + 1', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'разрешён строго для метки y!' : 'только для таргета y!', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'в момент прогноза будущее неизвестно: фичи X — назад, таргет y — вперёд ✓' : 'фичи X смотрят назад, метка y — вперёд ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Рамка ROWS BETWEEN', dur:21.0, poster:18.0,
+  beats:[
+    { t:.3, text:'При ORDER BY дефолтная рамка RANGE склеивает дубли дат в один шаг и обрезает LAST_VALUE текущей строкой!', code:'-- дефолт: RANGE … AND CURRENT ROW' },
+    { t:7.0, text:'Явная рамка ROWS считает физические строки: от UNBOUNDED PRECEDING до CURRENT ROW идёт честный итог!', code:'ROWS BETWEEN UNBOUNDED PRECEDING AND …', hold:3.8 },
+    { t:14.0, text:'Для скользящего окна задай фиксированный хвост: например 2 PRECEDING AND CURRENT ROW для 3 последних чеков.', code:'ROWS BETWEEN 2 PRECEDING AND CURRENT ROW' }],
+  hud:t => t < 7.0 ? [['дефолт RANGE', 'ловушка дублей ✗']] : t < 14.0 ? [['накопление', 'ROWS UNBOUNDED..CUR', 'i']] : [['скользящее окно', 'ROWS N PRECEDING ✓', 'f']],
+  frame:t => mtCam(t, 21.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 7.0, 7.7), k2 = seg(t, 14.0, 14.7);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ловушка дефолтной рамки при ORDER BY: RANGE … AND CURRENT ROW' : 'Ловушка дефолта RANGE … CURRENT ROW', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.82, z:.14, text:wd ? 'Дубли дат в RANGE ✗' : 'Дубли в RANGE ✗', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'два чека по 100 за 10 мая' : 'два чека 100 в 1 день', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'SUM склеит оба: 200 и 200!' : 'скачок сразу 200, 200!', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xR, y:2.82, z:.14, text:'LAST_VALUE(amt) ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'рамка обрезана CURRENT ROW' : 'стоп на CURRENT ROW', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'даст текущую строку, не конец!' : 'вернёт текущую строку!', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      mtChip(D, 0, 1.22, wd ? 'FIRST_VALUE видит старт окна, а LAST_VALUE обрезан текущей строкой ✗' : 'дефолтная рамка обрезает хвост окна ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Честное накопление: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW' : 'Накопление: ROWS UNBOUNDED .. CURRENT ✓', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '10 мая (id=1) · 100 ₽  │  рамка [1..1]  →  sum = 100 ₽' : 'стр.1 (10 мая) · 100 │ sum = 100', p1, { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '10 мая (id=2) · 100 ₽  │  рамка [1..2]  →  sum = 200 ₽' : 'стр.2 (10 мая) · 100 │ sum = 200', p1 * seg(t, 7.3, 7.8), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '12 мая (id=3) · 300 ₽  │  рамка [1..3]  →  sum = 500 ₽' : 'стр.3 (12 мая) · 300 │ sum = 500', p1 * seg(t, 7.6, 8.1), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'для LAST_VALUE по всей секции открой хвост до UNBOUNDED FOLLOWING ✓' : 'для LAST_VALUE: UNBOUNDED FOLLOWING ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Скользящее окно 3 заказов: ROWS BETWEEN 2 PRECEDING AND CURRENT ROW' : 'Скользящее окно: 2 PRECEDING .. CUR ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs5 = wd ? [-2.60, -1.30, 0, 1.30, 2.60] : [-2.48, -1.24, 0, 1.24, 2.48], cw5 = wd ? 1.14 : 1.06;
+      [['#1', '100', 0xE9ECF2, M_MUTED], ['#2', '200', 0xE9ECF2, M_MUTED], ['−2', '300', 0xBFD3F7, BLUE_INK], ['−1', '600', 0xBFD3F7, BLUE_INK], ['CUR', '300', 0xC9EBD5, GREEN_INK]].forEach(([hd, val, col, vc], i) => {
+        const kp = p2 * seg(t, 14.0 + i * .10, 14.45 + i * .10); if (kp < .01) return;
+        D.box({ x:xs5[i], y:2.74, z:0, w:cw5, h:.78, d:.1, round:.30, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs5[i], y:2.92, z:.12, text:hd, size:11, mono:true, weight:700, color:i < 2 ? M_MUTED : C.ink, alpha:kp });
+        D.text({ x:xs5[i], y:2.56, z:.12, text:val, size:11, mono:true, weight:700, color:vc, alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Рамка [300, 600, 300] → AVG = 400 ₽  (#1, #2 вне окна)' : 'Рамка [300, 600, 300] → AVG = 400 ₽ ✓', p2 * seg(t, 14.5, 15.0), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'инженерное правило: всегда прописывай границы ROWS BETWEEN явно ✓' : 'всегда пиши рамку ROWS BETWEEN явно ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Конвейер и Top-N', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Оконные функции вычисляются на шаге SELECT — уже после WHERE, GROUP BY и HAVING, но строго до ORDER BY.', code:'-- WHERE -> GROUP -> HAVING -> OVER()' },
+    { t:6.8, text:'Поэтому фильтровать по ROW_NUMBER в том же WHERE нельзя — на шаге WHERE оконный столбец ещё не создан!', code:'WHERE ROW_NUMBER() OVER (…) <= 3  -- ✗', hold:3.8 },
+    { t:13.4, text:'Оберни окно в CTE и снаружи отбери WHERE rn <= 3 для Top-N в группе или rn = 1 для чистой дедупликации!', code:'SELECT * FROM ranked WHERE rn <= 3' }],
+  hud:t => t < 6.8 ? [['этап расчёта', 'после WHERE и GROUP']] : t < 13.4 ? [['окно в WHERE', 'ошибка конвейера ✗', 'i']] : [['CTE + rn <= N', 'Top-N и дедуп ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Логический конвейер SQL: окна считаются в SELECT после WHERE и GROUP BY' : 'Конвейер SQL: окна на шаге SELECT', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], tw = wd ? 2.16 : 2.02, yT = 2.94, yB = 1.94;
+      [[wd ? '1 · FROM + JOIN' : '1 · FROM/JOIN', 0xE9ECF2, .25],
+       [wd ? '2 · WHERE фильтр' : '2 · WHERE', 0xBFD3F7, .55],
+       [wd ? '3 · GROUP + HAVING' : '3 · GROUP BY', 0xBFD3F7, .85]].forEach(([lb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .45); if (kp < .01) return;
+        dl8Tag(D, xs[i], yT, tw, lb, kp, { mono:true, size:11, fill:col, h:.48 });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+      });
+      const bw2 = wd ? 3.16 : 3.20, s4 = p0 * seg(t, 1.15, 1.65), s5 = p0 * seg(t, 1.45, 1.95);
+      if (s4 > .01){
+        D.line({ a:[xs[2], yT - .26, .05], b:[xs[2], 2.44, .05], color:'#7D869B', width:.025, alpha:s4 });
+        D.line({ a:[xs[2], 2.44, .05], b:[xL, 2.44, .05], color:'#7D869B', width:.025, alpha:s4 });
+        D.arrow({ a:[xL, 2.44, .05], b:[xL, yB + .27, .05], color:'#7D869B', alpha:s4 });
+        dl8Tag(D, xL, yB, bw2, wd ? '4 · SELECT + окна OVER()' : '4 · SELECT + OVER()', s4, { mono:true, size:11, fill:0xDCCDF5, h:.48 });
+      }
+      if (s5 > .01){
+        D.arrow({ a:[xL + bw2 / 2 + .05, yB, .06], b:[xR - bw2 / 2 - .05, yB, .06], color:'#3A9E4F', alpha:s5 });
+        dl8Tag(D, xR, yB, bw2, wd ? '5 · ORDER BY → LIMIT' : '5 · ORDER + LIMIT', s5, { mono:true, size:11, fill:0xC9EBD5, h:.48 });
+      }
+      mtChip(D, 0, 1.22, wd ? 'WHERE отсекает сырые строки ДО того, как окно начнёт нумерацию' : 'WHERE фильтрует строки ДО расчёта окна', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Почему фильтр по окну запрещён в WHERE того же запроса' : 'Окно в WHERE → ошибка конвейера ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '✗ WHERE ROW_NUMBER() OVER (…) <= 3  →  ошибка в WHERE!' : '✗ WHERE ROW_NUMBER() <= 3 → ошибка!', p1, { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? 'На шаге 2 (WHERE) столбца rn из шага 4 (SELECT) ещё нет!' : 'На шаге WHERE столбца rn ещё нет!', p1 * seg(t, 7.1, 7.6), { mono:false, size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '✓ WITH ranked AS (…, ROW_NUMBER() AS rn) → WHERE rn<=3' : '✓ WITH ranked AS (…) → WHERE rn <= 3', p1 * seg(t, 7.4, 7.9), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'CTE завершает расчёт окна, а внешний запрос спокойно фильтрует rn ✓' : 'окно внутри CTE, фильтр rn — снаружи ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Два рабочих паттерна продакшена: Top-N в группе и дедупликация' : 'Паттерны в проде: Top-N и дедуп ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Top-N в каждой секции', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:'WHERE rn <= 3', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'топ-3 чека каждого клиента ✓' : 'топ-3 на клиента ✓', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Дедупликация событий', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:'WHERE rn = 1', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'свежая версия по updated_at ✓' : '1 свежая запись ✓', size:11, weight:600, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'LIMIT режет всю выборку целиком, а CTE + rn <= N берёт топ в группе ✓' : 'CTE + rn <= N берёт топ в каждой группе ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const SQL6_META = [
+  { intro:'Почему GROUP BY стирает детали строк, а окно OVER ставит метрику рядом.',
+    key:'GROUP BY схлопывает строки группы в одну, а OVER считает метрику по окну без потери исходных строк.',
+    keySay:'Главное. Группировка груп бай схлопывает строки группы в одну запись, а оконный вызов овер с партишн бай и ордер бай считает метрику по окну и оставляет каждую исходную строку на месте.',
+    says:['Когда мы пишем груп бай по клиенту, Постгрес сжимает все его покупки в одну итоговую строку. Общая сумма видна, но даты и чеки отдельных заказов исчезают — посчитать долю конкретной покупки в таком ответе уже нельзя.',
+          'Оконная функция с ключевым словом овер решает эту задачу без потери зерна: каждая строка заказа остаётся на своём месте, а рядом появляется новый столбец с суммой или средним по её окну наблюдений.',
+          'Внутри скобок овер блок партишн бай нарезает таблицу на независимые секции — например отдельно по каждому клиенту, а ордер бай выстраивает строки внутри секции по оси времени или сумме!'],
+    terms:[['OVER (…)', 'расчёт по окну без сжатия строк'], ['PARTITION BY', 'нарезка таблицы на секции-группы'], ['Пустой OVER ()', 'одно общее окно на всю выборку']] },
+  { intro:'Как ROW_NUMBER, RANK и DENSE_RANK нумеруют строки с одинаковым значением.',
+    key:'На дублях ROW_NUMBER даёт 1,2,3,4 (+ id в ORDER BY), RANK — 1,2,2,4 с дырой, DENSE_RANK — 1,2,2,3.',
+    keySay:'Главное. На равных значениях роу намбер выдаёт сквозные номера один, два, три, четыре и требует ай-ди в ордер бай, рэнк пропускает следующее место один, два, два, четыре, а денс рэнк нумерует уровни плотно без дыр.',
+    says:['Три функции ранжирования ведут себя по-разному на дублях тайс — строках с одинаковым значением в ключе сортировки. Функция роу намбер всегда раздаёт строго уникальные номера один, два, три, четыре, поэтому в конец ордер бай обязательно дописывают уникальный ай-ди, чтобы порядок ничьих не прыгал от запуска к запуску.',
+          'Функция рэнк работает как спортивный пьедестал: два заказа по три тысячи рублей делят второе место, но третье место остаётся пустым, и следующий заказ получает сразу четвёртый номер — один, два, два, четыре.',
+          'А функция денс рэнк нумерует ценовые ступени плотно без пропусков: после двух вторых мест следующая строка получает чистую тройку — один, два, два, три!'],
+    terms:[['ROW_NUMBER()', 'сквозные 1,2,3,4 (+ id для ties)'], ['RANK()', 'равный ранг с пропуском: 1,2,2,4'], ['DENSE_RANK()', 'плотные ступени без дыр: 1,2,2,3']] },
+  { intro:'Доступ к прошлому (LAG) и будущему (LEAD) событию клиента и защита ML от утечки.',
+    key:'LAG читает прошлую строку секции, LEAD — следующую; признаки X строим строго через LAG без утечки.',
+    keySay:'Главное. Функция лаг достаёт значение из предыдущей строки секции без самоджойна, а лид заглядывает в следующую. При сборке признаков для модели используй только прошлый лаг, а лид оставляй строго для целевой метки.',
+    says:['Чтобы сравнить текущий заказ клиента с его прошлой покупкой, не нужно городить тяжёлый селф-джойн таблицы самой с собой. Функция лаг за один проход по отсортированной секции берёт значение из предыдущей строки — можно задать шаг смещения и дефолт вместо налл на старте.',
+          'Вычитая из текущей даты лаг от даты, мы одной строкой получаем интервал между покупками клиента, а парная функция лид точно так же заглядывает вперёд — к следующему событию на оси времени.',
+          'При сборке обучающей выборки соблюдай железную гигиену времени: в признаки икс разрешено класть только прошлое через лаг, иначе модель подсмотрит в будущее, которого нет в онлайне. Функцию лид используй исключительно для разметки самого таргета игрек!'],
+    terms:[['LAG(col, k, def)', 'значение на k строк назад в окне'], ['LEAD(col, k)', 'взгляд вперёд (только для метки y)'], ['Data Leakage', 'утечка будущего при LEAD в фичах X']] },
+  { intro:'Ловушка дефолтного RANGE на дублях и явные границы рамки ROWS BETWEEN.',
+    key:'Дефолтный RANGE склеивает дубли и режет LAST_VALUE текущей строкой — пиши рамку ROWS BETWEEN явно.',
+    keySay:'Главное. При наличии ордер бай стандартная рамка рейндж склеивает дубли и обрезает ласт вэлью на текущей строке. Всегда указывай физические границы роуз битвин явно — и для накопительной суммы, и для скользящего окна.',
+    says:['Мало кто помнит опасный дефолт стандарта эс-кью-эл: как только в овер появляется ордер бай, база молча включает рамку рейндж от начала секции до каррент роу. На одинаковых датах рейндж склеивает суммы дублей одним скачком, а функция ласт вэлью видит концом окна текущую строку вместо финала секции!',
+          'Чтобы накопительный итог шагал строго строка за строкой даже на совпадающих датах, задавай физическую рамку явно: роуз битвин анбаундед пресидинг энд каррент роу. А если нужен настоящий ласт вэлью по всей группе — открой правую границу до анбаундед фоллоуинг.',
+          'Та же конструкция роуз битвин легко строит скользящие признаки: например границы два пресидинг энд каррент роу усредняют ровно три последних заказа клиента — текущий и два предыдущих!'],
+    terms:[['Дефолт RANGE', 'склейка дублей + стоп на CURRENT'], ['UNBOUNDED PRECEDING', 'накопительный итог от старта окна'], ['N PRECEDING', 'скользящая рамка ровно из N+1 строк']] },
+  { intro:'Почему окна нельзя ставить в WHERE и как отбирать Top-N в группе через CTE.',
+    key:'Окна считаются в SELECT после WHERE и GROUP BY: для Top-N оберни окно в CTE и фильтруй снаружи.',
+    keySay:'Главное. Оконные функции вычисляются на этапе селект — уже после вэа, груп бай и хэвинг. Чтобы отобрать топ эн записей в каждой группе или удалить дубли, посчитай роу намбер внутри си-ти-и и отфильтруй во внешнем вэа.',
+    says:['Посмотрим, где именно живут окна внутри логического конвейера эс-кью-эл. Движок вычисляет оконные функции на этапе селект — то есть уже после того, как отработали соединения джойн, строчный фильтр вэа, группировка груп бай и фильтр корзин хэвинг.',
+          'Из этого порядка следует главное ограничение: написать вэа роу намбер меньше или равно трём в том же самом запросе нельзя — Постгрес вернёт синтаксическую ошибку, потому что в момент работы вэа оконного столбца ещё не существует!',
+          'Решение стандартное и чистое: вычисляем роу намбер с партишн бай внутри именованного шага уиз, а во внешнем запросе пишем вэа эр-эн меньше или равно трём для отбора топ-эн в каждой группе, либо эр-эн равно единице для надёжной дедупликации логов!'],
+    terms:[['Этап расчёта', 'в SELECT после WHERE/GROUP/HAVING'], ['Top-N в группе', 'CTE с ROW_NUMBER + WHERE rn <= N'], ['Дедупликация', 'WHERE rn = 1 по свежему updated_at']] }
+];
+
+const SQL6_CHEAT = `<span class="c">-- Оконные признаки по клиенту (LAG, накопление, скользящее окно) и отбор Top-3 заказов через CTE</span>
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        id                                          <span class="kw">AS</span> order_id,
+        customer_id,
+        created_at,
+        amount,
+        <span class="c">-- 1. Детерминированный номер по убыванию чека (+ id против случайного порядка на ties)</span>
+        <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (
+            <span class="kw">PARTITION</span> <span class="kw">BY</span> customer_id
+            <span class="kw">ORDER</span> <span class="kw">BY</span> amount <span class="kw">DESC</span>, id <span class="kw">ASC</span>
+        )                                           <span class="kw">AS</span> rn,
+        <span class="c">-- 2. Предыдущий чек и пауза с прошлого заказа (строго прошлое — без утечки из будущего!)</span>
+        <span class="fn">LAG</span>(amount, <span class="num">1</span>) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION</span> <span class="kw">BY</span> customer_id
+            <span class="kw">ORDER</span> <span class="kw">BY</span> created_at <span class="kw">ASC</span>, id <span class="kw">ASC</span>
+        )                                           <span class="kw">AS</span> prev_amount,
+        created_at - <span class="fn">LAG</span>(created_at, <span class="num">1</span>) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION</span> <span class="kw">BY</span> customer_id
+            <span class="kw">ORDER</span> <span class="kw">BY</span> created_at <span class="kw">ASC</span>, id <span class="kw">ASC</span>
+        )                                           <span class="kw">AS</span> gap_since_prev,
+        <span class="c">-- 3. Накопительная сумма и скользящее среднее по 3 заказам через явный ROWS BETWEEN</span>
+        <span class="fn">SUM</span>(amount) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION</span> <span class="kw">BY</span> customer_id
+            <span class="kw">ORDER</span> <span class="kw">BY</span> created_at <span class="kw">ASC</span>, id <span class="kw">ASC</span>
+            <span class="kw">ROWS</span> <span class="kw">BETWEEN</span> <span class="kw">UNBOUNDED</span> <span class="kw">PRECEDING</span> <span class="kw">AND</span> <span class="kw">CURRENT</span> <span class="kw">ROW</span>
+        )                                           <span class="kw">AS</span> running_rub,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(amount) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION</span> <span class="kw">BY</span> customer_id
+            <span class="kw">ORDER</span> <span class="kw">BY</span> created_at <span class="kw">ASC</span>, id <span class="kw">ASC</span>
+            <span class="kw">ROWS</span> <span class="kw">BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING</span> <span class="kw">AND</span> <span class="kw">CURRENT</span> <span class="kw">ROW</span>
+        ), <span class="num">2</span>)                                       <span class="kw">AS</span> rolling_avg_3
+    <span class="kw">FROM</span> orders
+    <span class="kw">WHERE</span> status = <span class="str">'paid'</span>
+)
+<span class="kw">SELECT</span>
+    customer_id,
+    order_id,
+    created_at,
+    amount,
+    prev_amount,
+    gap_since_prev,
+    running_rub,
+    rolling_avg_3
+<span class="kw">FROM</span> ranked
+<span class="kw">WHERE</span> rn &lt;= <span class="num">3</span>                                       <span class="c">-- фильтрация по окну строго снаружи CTE!</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> customer_id <span class="kw">ASC</span>, rn <span class="kw">ASC</span>;`;
+
+applyMeta(SQL6_SCENES, SQL6_META);
+SQL_LESSONS.push({ short:'Оконные функции', title:'Оконные функции',
+  intro:{ eyebrow:'Тема 06 · SQL и PostgreSQL', title:'Окна OVER, ранги, LAG и скользящие рамки',
+          text:'Отличие OVER от GROUP BY, ранжирование ROW_NUMBER, RANK и DENSE_RANK на дублях, соседние события LAG и LEAD без утечки будущего, границы рамки ROWS BETWEEN и отбор Top-N через CTE.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Метрики без потери зерна', text:'Окно OVER ставит агрегаты, ранги и соседей рядом с каждой строкой без схлопывания зерна. Дописывай id в ORDER BY против случайных ничьих, фичи времени собирай через прошлый LAG, задавай рамку ROWS явно и фильтруй ранги снаружи CTE.',
+        rule:'Фиксируй id в ORDER BY окна, пиши ROWS явно и режь Top-N через CTE.' },
+  legend:[['#86A8F0', 'PARTITION · LAG'], ['#F4A766', 'ties · рамка RANGE'], ['#B7A1EC', 'ORDER BY · CTE'], ['#3A9E4F', 'ROWS · Top-N · rn=1']],
+  cheat:SQL6_CHEAT,
+  scenes:SQL6_SCENES });
+
 const SQL_UPCOMING = [
-  [6, 'Оконные функции'],
   [7, 'Индексы и EXPLAIN'],
   [8, 'SQL из Python']
 ];
