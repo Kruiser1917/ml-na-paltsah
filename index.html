@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1..#sql2 + SQL_UPCOMING 3..8)
+   (#sql0 Intro + #sql1..#sql3 + SQL_UPCOMING 4..8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -26919,8 +26919,338 @@ SQL_LESSONS.push({ short:'NULL, CASE и даты', title:'Фильтрация, 
   cheat:SQL2_CHEAT,
   scenes:SQL2_SCENES });
 
+const SQL3_SCENES = [
+{ title:'Корзины GROUP BY', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'До запроса задай гранулярность ответа: одна строка — это клиент, день, категория × месяц или вся таблица.', code:'-- зерно: клиент | день | месяц×кат' },
+    { t:6.6, text:'GROUP BY раскладывает строки с одинаковым ключом по корзинам и сжимает каждую корзину в одну строку ответа.', code:'SELECT cat, SUM(amt) … GROUP BY cat', hold:3.8 },
+    { t:13.0, text:'В SELECT после GROUP BY допустимы только ключи группировки и агрегаты — одиночный столбец id вызовет ошибку!', code:'SELECT cat, id … GROUP BY cat -- ✗' }],
+  hud:t => t < 6.6 ? [['зерно ответа', '1 строка = ?']] : t < 13.0 ? [['GROUP BY', 'корзины по ключу', 'i']] : [['правило SELECT', 'ключ + агрегаты ✓', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.76 : -1.84, xR = wd ? 1.76 : 1.84, bw = wd ? 3.16 : 3.24;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Гранулярность результата: чему равна 1 строка ответа?' : 'Гранулярность: 1 строка ответа = ?', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      [[xL, 2.88, '1 строка = 1 клиент', wd ? 'GROUP BY customer_id' : 'ключ: customer_id', 0xBFD3F7, .3],
+       [xR, 2.88, '1 строка = 1 день', wd ? "date_trunc('day', ts)" : "date_trunc('day')", 0xDCCDF5, .5],
+       [xL, 1.98, wd ? 'категория × месяц' : 'кат. × месяц', wd ? 'GROUP BY month, cat' : 'пара ключей', 0xFBD9B5, .7],
+       [xR, 1.98, wd ? '1 строка = вся таблица' : 'вся таблица', wd ? 'агрегат без GROUP BY' : 'без GROUP BY', 0xC9EBD5, .9]].forEach(([cx, cy, hd, sb, col, t0]) => {
+        const kp = p0 * seg(t, t0, t0 + .55); if (kp < .01) return;
+        D.box({ x:cx, y:cy, z:0, w:bw, h:.72, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:cx, y:cy + .17, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:cx, y:cy - .17, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'ключи GROUP BY жёстко задают уровень детализации будущей витрины' : 'ключи GROUP BY задают зерно витрины', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'GROUP BY собирает сырые строки по ключу в корзины' : 'Сжатие строк в корзины GROUP BY', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const lx = wd ? -2.02 : -1.96, rx = wd ? 2.02 : 1.96, lw = wd ? 2.86 : 2.94;
+      [['#1 · books ·  500 ₽', '#1 · books · 500', 0xBFD3F7, 3.08],
+       ['#2 · tech  · 2000 ₽', '#2 · tech · 2000', 0xFBD9B5, 2.66],
+       ['#3 · books ·  700 ₽', '#3 · books · 700', 0xBFD3F7, 2.24],
+       ['#4 · tech  · 3000 ₽', '#4 · tech · 3000', 0xFBD9B5, 1.82]].forEach(([wTxt, mTxt, col, ry], i) => {
+        dl8Tag(D, lx, ry, lw, wd ? wTxt : mTxt, p1 * seg(t, 6.6 + i * .15, 7.1 + i * .15), { mono:true, size:11, fill:col, h:.35 });
+      });
+      const ka = p1 * seg(t, 7.2, 7.8);
+      if (ka > .01){
+        D.arrow({ a:[lx + lw / 2 + .08, 2.45, .06], b:[rx - lw / 2 - .08, 2.45, .06], color:'#3A9E4F', alpha:ka });
+        [[2.86, 'books', wd ? '2 шт · SUM = 1200 ₽' : '2 шт · 1200 ₽', 0xBFD3F7],
+         [2.02, 'tech', wd ? '2 шт · SUM = 5000 ₽' : '2 шт · 5000 ₽', 0xFBD9B5]].forEach(([ry, hd, sb, col]) => {
+          D.box({ x:rx, y:ry, z:0, w:lw, h:.72, d:.1, round:.32, shadow:false, color:col, alpha:ka });
+          D.text({ x:rx, y:ry + .17, z:.12, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:ka });
+          D.text({ x:rx, y:ry - .17, z:.12, text:sb, size:11, mono:true, weight:600, color:GREEN_INK, alpha:ka });
+        });
+      }
+      mtChip(D, 0, 1.22, wd ? '4 сырые строки заказов схлопнулись в 2 итоговые строки по категориям ✓' : '4 строки сжались в 2 корзины по ключу ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Правило SELECT: только ключи GROUP BY и агрегатные функции' : 'Что допустимо в SELECT с GROUP BY', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.48, z:0, w:bw, h:1.12, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.80, z:.14, text:'SELECT cat, id ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.46, z:.14, text:wd ? 'в корзине books два id:' : 'два id: #1 и #3', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.14, z:.14, text:wd ? '#1 или #3? → ERROR!' : 'неоднозначно ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.48, z:0, w:bw, h:1.12, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.80, z:.14, text:wd ? 'SELECT cat, SUM(amt) ✓' : 'cat, SUM(amt) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.46, z:.14, text:wd ? 'ключ группы + агрегат' : 'ключ + агрегат', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.14, z:.14, text:wd ? 'одно число на корзину ✓' : 'один ответ ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'PostgreSQL отклонит любой неагрегированный столбец вне списка GROUP BY ✓' : 'столбец вне GROUP BY требует агрегата ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Агрегаты и NULL', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Пять агрегатов сжимают столбец корзины в одно число: COUNT считает, SUM и AVG суммируют, MIN и MAX ищут края.', code:'COUNT(*), SUM(x), AVG(x), MIN, MAX' },
+    { t:5.3, text:'COUNT(*) считает все строки группы, а COUNT(col) пропускает NULL — их разность сразу покажет число пропусков!', code:'COUNT(*) - COUNT(bonus) AS null_cnt' },
+    { t:10.4, text:'SUM и AVG тоже игнорируют NULL: на ряду [10, 20, NULL] функция AVG делит 30 на 2, а не на 3 — выйдет 15, не 10!', code:'AVG(bonus) -- [10, 20, NULL] -> 15' },
+    { t:15.4, text:'COUNT(DISTINCT user_id) считает уникальных клиентов, но не маскируй им размноженные строки и битое зерно!', code:'COUNT(DISTINCT customer_id) AS cnt' }],
+  hud:t => t < 5.3 ? [['5 агрегатов', 'COUNT·SUM·AVG·MIN·MAX']] : t < 10.4 ? [['COUNT и NULL', 'COUNT(*) vs COUNT(col)', 'i']] : t < 15.4 ? [['ловушка AVG', '[10, 20, NULL] → 15!', 'i']] : [['DISTINCT', 'уникальные, не костыль ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 5.3, 6.0), k2 = seg(t, 10.4, 11.1), k3 = seg(t, 15.4, 16.1);
+    const p0 = a0 * (1 - k1), p1a = k1 * (1 - k2), p1b = k2 * (1 - k3), p2 = k3;
+    const xL = wd ? -1.76 : -1.84, xR = wd ? 1.76 : 1.84, bw = wd ? 3.16 : 3.24, rw = wd ? 6.40 : 6.32;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Пять базовых агрегатных функций PostgreSQL' : 'Базовые агрегатные функции', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.78, 0, 2.78] : [-2.68, 0, 2.68], cw = wd ? 2.30 : 2.28;
+      [['COUNT', wd ? 'число строк / ячеек' : 'число строк', 0xBFD3F7],
+       ['SUM', wd ? 'сумма чисел группы' : 'сумма чисел', 0xC9EBD5],
+       ['AVG', wd ? 'среднее не-NULL' : 'среднее', 0xFBD9B5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .18, .85 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.88, z:0, w:cw, h:.74, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:3.06, z:.12, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      const kb = p0 * seg(t, .75, 1.3);
+      if (kb > .01){
+        [[xL, 'MIN', wd ? 'минимум (число / дата)' : 'минимум группы'],
+         [xR, 'MAX', wd ? 'максимум (число / дата)' : 'максимум группы']].forEach(([cx, hd, sb]) => {
+          D.box({ x:cx, y:1.98, z:0, w:bw, h:.74, d:.1, round:.32, shadow:false, color:0xDCCDF5, alpha:kb });
+          D.text({ x:cx, y:2.16, z:.12, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:kb });
+          D.text({ x:cx, y:1.80, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kb });
+        });
+      }
+      mtChip(D, 0, 1.22, wd ? 'каждая агрегатная функция сворачивает N строк корзины в одно число' : 'агрегат сжимает N строк группы в 1 число', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1a > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'COUNT(*) считает строки, а COUNT(столбец) пропускает NULL' : 'COUNT(*) против COUNT(bonus)', size:11.5, weight:700, color:C.ink, alpha:p1a });
+      dl8Tag(D, 0, 3.04, rw, wd ? 'Корзина из 3 заказов:   bonus = [ 10,  20,  NULL ]' : '3 строки: bonus = [10, 20, NULL]', p1a, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      D.box({ x:xL, y:2.14, z:0, w:bw, h:.84, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p1a });
+      D.text({ x:xL, y:2.33, z:.12, text:'COUNT(*) = 3', size:11.5, mono:true, weight:700, color:C.ink, alpha:p1a });
+      D.text({ x:xL, y:1.95, z:.12, text:wd ? 'считает все строки группы' : 'все строки = 3', size:11, weight:600, color:BLUE_INK, alpha:p1a });
+      D.box({ x:xR, y:2.14, z:0, w:bw, h:.84, d:.1, round:.32, shadow:false, color:0xFBD9B5, alpha:p1a });
+      D.text({ x:xR, y:2.33, z:.12, text:'COUNT(bonus) = 2', size:11.5, mono:true, weight:700, color:C.ink, alpha:p1a });
+      D.text({ x:xR, y:1.95, z:.12, text:wd ? 'пропускает ячейку с NULL!' : 'без NULL = 2', size:11, weight:600, color:'#B4573A', alpha:p1a });
+      mtChip(D, 0, 1.22, wd ? 'разность COUNT(*) − COUNT(col) мгновенно находит число NULL в столбце ✓' : 'COUNT(*) − COUNT(col) = число NULL ✓', p1a, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1b > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'AVG делит сумму только на не-NULL строки (30 / 2 = 15)' : 'Ловушка AVG с NULL: 30 / 2 = 15!', size:11.5, weight:700, color:C.ink, alpha:p1b });
+      dl8Tag(D, 0, 3.04, rw, wd ? 'Корзина из 3 заказов:   bonus = [ 10,  20,  NULL ]' : '3 строки: bonus = [10, 20, NULL]', p1b, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      D.box({ x:xL, y:2.14, z:0, w:bw, h:.84, d:.1, round:.32, shadow:false, color:0xFBD9B5, alpha:p1b });
+      D.text({ x:xL, y:2.33, z:.12, text:'AVG(bonus) = 15', size:11.5, mono:true, weight:700, color:'#B4573A', alpha:p1b });
+      D.text({ x:xL, y:1.95, z:.12, text:wd ? '(10 + 20) / 2 не-NULL строк' : 'делит 30 на 2!', size:11, weight:600, color:C.ink, alpha:p1b });
+      D.box({ x:xR, y:2.14, z:0, w:bw, h:.84, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p1b });
+      D.text({ x:xR, y:2.33, z:.12, text:wd ? 'AVG(COALESCE(b,0)) = 10' : 'с COALESCE → 10', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p1b });
+      D.text({ x:xR, y:1.95, z:.12, text:wd ? '(10 + 20 + 0) / 3 строки' : 'делит 30 на 3', size:11, weight:600, color:C.ink, alpha:p1b });
+      mtChip(D, 0, 1.22, wd ? 'помни: SUM и AVG по группе из одних NULL вернут NULL, а не 0!' : 'AVG игнорирует NULL в знаменателе!', p1b, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'COUNT(DISTINCT …): счёт уникальных, а не костыль от дублей' : 'Роль и опасность COUNT(DISTINCT …)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.04, rw, wd ? 'Заказы: user_id = [ 7, 7, 7, 12 ]  →  COUNT(*) = 4,  DISTINCT = 2' : 'user [7, 7, 7, 12] → COUNT 4, DISTINCT 2', p2, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      D.box({ x:xL, y:2.14, z:0, w:bw, h:.84, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xL, y:2.33, z:.12, text:wd ? 'Честная метрика ✓' : 'Уникальные ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xL, y:1.95, z:.12, text:wd ? '4 заказа → 2 покупателя' : '2 живых клиента', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.box({ x:xR, y:2.14, z:0, w:bw, h:.84, d:.1, round:.32, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xR, y:2.33, z:.12, text:wd ? 'Пластырь поверх бага ✗' : 'Костыль дублей ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xR, y:1.95, z:.12, text:wd ? 'прячет размножение строк!' : 'прячет битое зерно!', size:11, weight:600, color:C.ink, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'не маскируй DISTINCT-ом размноженные строки — сначала почини зерно!' : 'не маскируй DISTINCT-ом битое зерно!', p2, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+  } },
+
+{ title:'WHERE и HAVING', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'WHERE работает до GROUP BY: он проверяет сырые строки и рано отсекает тестовые и битые записи прямо у диска.', code:'WHERE is_test = FALSE AND amount > 0' },
+    { t:6.4, text:'Внутри WHERE нельзя писать COUNT(*) >= 5: корзины ещё не собраны! Готовые группы фильтрует HAVING после сжатия.', code:'GROUP BY user_id HAVING COUNT(*) >= 5', hold:3.8 },
+    { t:12.6, text:'Не тяни фильтр по дате или статусу из WHERE в HAVING: иначе Postgres зря сгруппирует миллионы лишних строк!', code:"WHERE ts >= '2026-01-01' GROUP BY …" }],
+  hud:t => t < 6.4 ? [['до группировки', 'WHERE → сырые строки']] : t < 12.6 ? [['после GROUP BY', 'HAVING COUNT(*) >= 5', 'i']] : [['производительность', 'режь мусор в WHERE ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.76 : -1.84, xR = wd ? 1.76 : 1.84, bw = wd ? 3.16 : 3.24;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'HAVING фильтрует уже собранные корзины по значению агрегата' : 'HAVING: фильтр готовых групп') : (wd ? 'WHERE фильтрует сырые строки до сборки корзин GROUP BY' : 'WHERE: ранний фильтр сырых строк'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xs = wd ? [-2.78, 0, 2.78] : [-2.68, 0, 2.68], cw = wd ? 2.32 : 2.28;
+      [['1 · WHERE', wd ? 'до GROUP BY (строки)' : 'сырые строки', 0xBFD3F7],
+       ['2 · GROUP BY', wd ? 'сборка корзин' : 'сжатие групп', 0xDCCDF5],
+       ['3 · HAVING', k1 > .5 ? 'COUNT(*) >= 5 ✓' : (wd ? 'после агрегации' : 'готовые группы'), k1 > .5 ? 0xC9EBD5 : 0xE9ECF2]].forEach(([hd, sb, col], i) => {
+        const kp = p01 * seg(t, .3 + i * .22, .85 + i * .22); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.86, z:0, w:cw, h:.76, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:3.04, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.68, z:.12, text:sb, size:11, mono:k1 > .5 && i === 2, weight:600, color:k1 > .5 && i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .05, 2.86, .06], b:[xs[i] - cw / 2 - .05, 2.86, .06], color:'#7D869B', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.98, wd ? 6.42 : 6.34, k1 > .5 ? (wd ? 'WHERE COUNT(*) >= 5 → ERROR ✗   |   HAVING COUNT(*) >= 5 → ОК ✓' : 'WHERE COUNT ✗  |  HAVING COUNT(*) >= 5 ✓') : (wd ? '10 млн заказов  →  WHERE status = paid  →  2 млн строк в GROUP BY' : '10 млн → WHERE paid → 2 млн в GROUP'), p01, { mono:true, size:11, fill:k1 > .5 ? 0xC9EBD5 : 0xBFD3F7, h:.46 });
+      mtChip(D, 0, 1.22, k1 > .5 ? (wd ? 'на шаге WHERE агрегатов ещё нет — условие на группу живёт в HAVING ✓' : 'условие на агрегат пишется в HAVING ✓') : (wd ? 'ранний отсев мусора в WHERE экономит CPU и память хеш-группировки' : 'WHERE экономит память до группировки'), p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Инженерное правило: всё, что известно по строке, режь в WHERE' : 'Почему фильтр нельзя тянуть в HAVING', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.48, z:0, w:bw, h:1.12, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.80, z:.14, text:wd ? 'HAVING year = 2026 ✗' : 'Фильтр в HAVING ✗', size:11, mono:wd, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.46, z:.14, text:wd ? 'группирует все 10 лет' : 'группирует всю БД', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.14, z:.14, text:wd ? 'раздутая хеш-таблица в RAM' : 'трата RAM и CPU ✗', size:11, weight:600, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.48, z:0, w:bw, h:1.12, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.80, z:.14, text:wd ? 'WHERE ts >= 2026-01-01 ✓' : 'Фильтр в WHERE ✓', size:11, mono:wd, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.46, z:.14, text:wd ? 'режет строки по индексу' : 'режет у индекса', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.14, z:.14, text:wd ? 'в HAVING — только агрегаты' : 'узкая хеш-таблица ✓', size:11, weight:600, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'связка: WHERE чистит строки на входе, HAVING отбирает группы на выходе ✓' : 'WHERE режет строки, HAVING режет группы ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Условные агрегаты', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Для витрины нужны разные срезы в одной строке: выручка оплат, число возвратов и доля отмен по каждому клиенту.', code:'-- paid_sum, refund_cnt, refund_rate' },
+    { t:5.3, text:'Писать отдельный запрос на каждый срез дорого: условная агрегация считает все метрики за один проход по таблице!', code:'-- 1 скан таблицы вместо 3 запросов' },
+    { t:10.4, text:'В PostgreSQL идиоматичен FILTER (WHERE …) после агрегата, а в общем SQL пишут CASE WHEN (без ELSE 0 в COUNT!).', code:"SUM(x) FILTER (WHERE status='paid')" },
+    { t:15.4, text:'В доле refund_rate приводи числитель к ::numeric и страхуй делитель через NULLIF(COUNT(*), 0) от сбоя / 0!', code:'ref_cnt::numeric / NULLIF(COUNT(*),0)' }],
+  hud:t => t < 5.3 ? [['витрина фич', 'срезы в одной строке']] : t < 10.4 ? [['один проход', '1 скан вместо 3 JOIN', 'i']] : t < 15.4 ? [['PostgreSQL', 'AGG(…) FILTER (WHERE …)', 'i']] : [['доля / rate', '::numeric / NULLIF(n,0) ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 5.3, 6.0), k2 = seg(t, 10.4, 11.1), k3 = seg(t, 15.4, 16.1);
+    const p0 = a0 * (1 - k2), p1 = k2 * (1 - k3), p2 = k3;
+    const xL = wd ? -1.76 : -1.84, xR = wd ? 1.76 : 1.84, bw = wd ? 3.16 : 3.24, rw = wd ? 6.46 : 6.38;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'Один проход по таблице вычисляет все сегменты клиента сразу' : 'Условная агрегация: 1 проход по БД') : (wd ? 'Задача витрины: разные сегменты заказов в одной строке клиента' : 'Несколько сегментов в одной строке'), size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.04, rw, wd ? '1 скан таблицы orders  →  3 признака в строке customer_id' : '1 скан orders → 3 признака клиента', p0, { mono:true, size:11, fill:k1 > .5 ? 0xC9EBD5 : 0xE9ECF2, h:.44 });
+      const xs = wd ? [-2.78, 0, 2.78] : [-2.68, 0, 2.68], cw = wd ? 2.30 : 2.28;
+      [['paid_sum', wd ? "status = 'paid'" : "только 'paid'", 0xC9EBD5],
+       ['refund_cnt', wd ? "status = 'refunded'" : "'refunded'", 0xFBD9B5],
+       ['refund_rate', wd ? 'доля возвратов [0..1]' : 'доля отмен', 0xDCCDF5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .4 + i * .2, .95 + i * .2); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.12, z:0, w:cw, h:.82, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:1.94, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, k1 > .5 ? (wd ? 'вместо 3 отдельных подзапросов — одно чтение страниц с диска ✓' : 'одно чтение таблицы вместо 3 запросов ✓') : (wd ? 'общий WHERE отрезал бы возвраты — фильтр нужен внутри агрегата' : 'общий WHERE срезал бы нужные сегменты'), p0, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Две записи условной агрегации: FILTER в Postgres и CASE' : 'FILTER (WHERE …) и стандартный CASE', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 2.98, rw, wd ? "PG ✓  SUM(amt) FILTER (WHERE status = 'paid')" : "PG ✓ SUM(x) FILTER (WHERE paid)", p1, { mono:true, size:11, fill:0xC9EBD5, h:.45 });
+      dl8Tag(D, 0, 2.42, rw, wd ? "SQL   SUM(CASE WHEN status = 'paid' THEN amt END)" : "SQL  SUM(CASE WHEN paid THEN x END)", p1 * seg(t, 10.7, 11.2), { mono:true, size:11, fill:0xBFD3F7, h:.45 });
+      dl8Tag(D, 0, 1.86, rw, wd ? 'Ловушка: COUNT(CASE … ELSE 0 END) считает и нули — не пиши ELSE 0!' : 'В COUNT(CASE …) нельзя писать ELSE 0 ✗', p1 * seg(t, 11.0, 11.5), { mono:false, size:11, fill:0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.20, wd ? 'FILTER (WHERE …) короче, нагляднее и страхует от бага COUNT с ELSE 0 ✓' : 'FILTER в Postgres чище и безопаснее CASE ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Безопасный расчёт конверсии и доли возвратов refund_rate' : 'Безопасная формула доли (rate)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.76, z:0, w:bw, h:.78, d:.1, round:.32, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.94, z:.12, text:'1 / 4 = 0   и   x / 0 ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.58, z:.12, text:wd ? 'целочисленный 0 и сбой / 0' : 'int даёт 0 · сбой / 0', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.box({ x:xR, y:2.76, z:0, w:bw, h:.78, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.94, z:.12, text:'::numeric / NULLIF ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.58, z:.12, text:wd ? '1::numeric / 4 = 0.25' : '0.25 · при 0 → NULL', size:11, weight:600, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'COUNT(*) FILTER (WHERE is_ref)::numeric / NULLIF(COUNT(*), 0)' : 'ref_cnt::numeric / NULLIF(COUNT(*), 0)', p2 * seg(t, 15.8, 16.3), { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      mtChip(D, 0, 1.20, wd ? '::numeric сохраняет дробную часть, а NULLIF(n, 0) спасает от деления на 0 ✓' : '::numeric хранит дробь, NULLIF спасает от /0 ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Конвейер GROUP BY', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'Конвейер идёт так: FROM берёт таблицу, WHERE чистит строки, GROUP BY собирает корзины, а HAVING отбирает группы.', code:'-- FROM -> WHERE -> GROUP -> HAVING' },
+    { t:6.6, text:'Лишь на 5-м шаге SELECT считает агрегаты и даёт им имена AS — поэтому алиас из SELECT не виден в WHERE и HAVING!', code:'HAVING rev > 1000 -- ERROR: нет AS!', hold:3.8 },
+    { t:13.0, text:'Шаги 6 и 7 — ORDER BY и LIMIT — идут уже после SELECT: там псевдоним AS виден и отдаёт стабильный топ групп!', code:'SELECT SUM(x) AS rev ORDER BY rev' }],
+  hud:t => t < 6.6 ? [['шаги 1–4', 'FROM→WHERE→GROUP→HAVING']] : t < 13.0 ? [['шаг 5 · SELECT', 'рождение алиаса AS', 'i']] : [['шаги 6–7', 'ORDER BY алиас → LIMIT ✓', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Логический порядок: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER → LIMIT' : '7 шагов выполнения запроса с GROUP BY', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs4 = wd ? [-3.30, -1.10, 1.10, 3.30] : [-3.24, -1.08, 1.08, 3.24], tw4 = wd ? 2.00 : 1.90, yT = 2.94, yB = 1.96;
+    [[wd ? '1 · FROM' : '1·FROM', 0xE9ECF2, .3],
+     [wd ? '2 · WHERE' : '2·WHERE', 0xBFD3F7, .7],
+     [wd ? '3 · GROUP BY' : '3·GROUP', 0xBFD3F7, 1.1],
+     [wd ? '4 · HAVING' : '4·HAVING', 0xFBD9B5, 1.5]].forEach(([lb, col, t0], i) => {
+      const kp = seg(t, t0, t0 + .55); if (kp < .01) return;
+      dl8Tag(D, xs4[i], yT, tw4, lb, kp, { mono:true, size:11, fill:col, h:.48 });
+      if (i > 0) D.arrow({ a:[xs4[i - 1] + tw4 / 2 + .03, yT, .06], b:[xs4[i] - tw4 / 2 - .03, yT, .06], color:'#7D869B', alpha:kp });
+    });
+    const xs3 = wd ? [-2.78, 0, 2.78] : [-2.68, 0, 2.68], tw3 = wd ? 2.38 : 2.26;
+    const k5 = seg(t, 6.6, 7.2), k6 = seg(t, 13.0, 13.6), k7 = seg(t, 13.5, 14.1);
+    if (k5 > .01){
+      D.line({ a:[xs4[3], yT - .26, .05], b:[xs4[3], 2.45, .05], color:'#7D869B', width:.025, alpha:k5 });
+      D.line({ a:[xs4[3], 2.45, .05], b:[xs3[0], 2.45, .05], color:'#7D869B', width:.025, alpha:k5 });
+      D.arrow({ a:[xs3[0], 2.45, .05], b:[xs3[0], yB + .28, .05], color:'#7D869B', alpha:k5 });
+      dl8Tag(D, xs3[0], yB, tw3, wd ? '5 · SELECT (AS)' : '5·SELECT AS', k5, { mono:true, size:11, fill:0xDCCDF5, h:.50 });
+    }
+    if (k6 > .01){
+      D.arrow({ a:[xs3[0] + tw3 / 2 + .05, yB, .06], b:[xs3[1] - tw3 / 2 - .05, yB, .06], color:'#3A9E4F', alpha:k6 });
+      dl8Tag(D, xs3[1], yB, tw3, wd ? '6 · ORDER BY AS' : '6·ORDER BY', k6, { mono:true, size:11, fill:0xC9EBD5, h:.50 });
+    }
+    if (k7 > .01){
+      D.arrow({ a:[xs3[1] + tw3 / 2 + .05, yB, .06], b:[xs3[2] - tw3 / 2 - .05, yB, .06], color:'#3A9E4F', alpha:k7 });
+      dl8Tag(D, xs3[2], yB, tw3, wd ? '7 · LIMIT N (топ)' : '7·LIMIT N', k7, { mono:true, size:11, fill:0xC9EBD5, h:.50 });
+    }
+    const msg = k2 > .5 ? (wd ? 'шаги 6–7 идут после SELECT — в ORDER BY псевдоним AS уже работает ✓' : 'в ORDER BY псевдоним AS уже работает ✓')
+              : k1 > .5 ? (wd ? 'алиас AS рождается на шаге 5 — в WHERE и HAVING его ещё не существует ✗' : 'алиас AS ещё не существует в HAVING ✗')
+              : (wd ? 'шаги 1–4 готовят и режут корзины ещё до вычисления списка SELECT' : 'шаги 1–4 идут до вычисления SELECT');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : k1 > .5 ? '#B4573A' : BLUE_INK, bg:k2 > .5 ? PILL_OK : k1 > .5 ? PILL_BAD : TAG });
+  } }
+];
+
+const SQL3_META = [
+  { intro:'Выбор гранулярности ответа, корзины GROUP BY и правило столбцов SELECT.',
+    key:'Задай зерно строки до запроса: в SELECT с GROUP BY допустимы только ключи группировки и агрегаты.',
+    keySay:'Главное. Перед написанием запроса определи гранулярность одной строки ответа. После сжатия в груп бай внутри селект могут остаться только ключи группировки и агрегатные функции.',
+    says:['Любой аналитический запрос начинается не с кода, а с вопроса о гранулярности: чему равна ровно одна строка результата? Это может быть один клиент, один день, пара категория на месяц или сводка по всей таблице целиком.',
+          'Оператор груп бай берёт сырые строки с одинаковым значением ключа, раскладывает их по корзинам и схлопывает каждую корзину в одну итоговую строку витрины.',
+          'Именно поэтому после груп бай список селект строго ограничен: в нём допустимы только сами ключи корзины и агрегатные функции. Одиночный столбец ай-ди заказа внутри группы неоднозначен, и Постгрес сразу остановит запрос с ошибкой!'],
+    terms:[['Гранулярность', 'смысл 1 строки результата'], ['GROUP BY', 'сжатие строк в корзины по ключу'], ['Правило SELECT', 'только ключи группы и агрегаты']] },
+  { intro:'Пятёрка агрегатов, игнорирование NULL в COUNT и AVG и роль COUNT(DISTINCT).',
+    key:'COUNT(*) считает строки, COUNT(col) и AVG пропускают NULL; DISTINCT не должен прятать битое зерно.',
+    keySay:'Главное. Каунт звёздочка считает все строки, а каунт по столбцу и среднее эй-ви-джи игнорируют налл. Используй каунт дистинкт для счёта уникальных объектов, но не маскируй им размноженные строки.',
+    says:['Пять базовых агрегатов сворачивают столбец корзины в одно число: каунт считает количество, сам и эй-ви-джи находят сумму и среднее, а мин и макс показывают границы значений или дат.',
+          'Обрати внимание на пропуски: каунт со звёздочкой считает вообще все строки группы, а каунт по имени столбца молча пропускает налл. Их разность мгновенно покажет число пустых ячеек!',
+          'Сумма и среднее тоже игнорируют налл — и в этом кроется ловушка эй-ви-джи. Для чисел десять, двадцать и налл сумма тридцать делится на две непустые строки, а не на три — получится пятнадцать вместо десяти!',
+          'Конструкция каунт дистинкт честно считает уникальных покупателей внутри группы. Но никогда не лечи дистинктом внезапно размноженные строки после кривого соединения — сначала найди и почини сломанную гранулярность!'],
+    terms:[['COUNT(*) vs COUNT(x)', 'все строки против не-NULL ячеек'], ['Ловушка AVG(x)', 'делит сумму только на не-NULL'], ['COUNT(DISTINCT x)', 'уникальные значения, не костыль']] },
+  { intro:'Разница между ранним фильтром строк WHERE и фильтром готовых групп HAVING.',
+    key:'WHERE режет сырые строки до группировки и экономит RAM, а HAVING фильтрует уже собранные корзины.',
+    keySay:'Главное. Блок вэа отсекает сырые строки ещё до группировки и бережёт память, а блок хэвинг проверяет условия на готовые агрегаты уже после сборки корзин.',
+    says:['В одном запросе часто встречаются сразу два фильтра — вэа и хэвинг. Блок вэа срабатывает до группировки: он проверяет каждую сырую строку и отбрасывает тестовые или битые записи прямо у диска.',
+          'Написать условие каунт больше пяти внутри вэа нельзя, потому что корзин ещё не существует! Готовые группы по значению агрегата отбирает шаг хэвинг уже после сжатия груп бай.',
+          'Инженерное правило производительности: никогда не переноси обычный фильтр по дате или статусу из вэа в хэвинг. Иначе Постгрес впустую прогонит миллионы лишних строк через хеш-таблицу в оперативной памяти!'],
+    terms:[['WHERE', 'фильтр сырых строк до GROUP BY'], ['HAVING', 'фильтр корзин по агрегатам'], ['Ранний отсев', 'меньше строк в памяти группировки']] },
+  { intro:'Расчёт сегментов и конверсий за один проход через FILTER (WHERE …) и CASE.',
+    key:'FILTER (WHERE …) считает разные срезы за один скан таблицы, а доли защищают связкой ::numeric / NULLIF.',
+    keySay:'Главное. Условная агрегация через фильтер вэа считает десятки сегментов за один проход по таблице, а при расчёте долей каст в нумерик и нулл-иф страхуют от целочисленного нуля и деления на ноль.',
+    says:['В реальной витрине признаков по каждому клиенту или месяцу нужны десятки срезов одновременно: выручка оплаченных заказов, число возвратов и доля отмен в одной итоговой строке.',
+          'Писать отдельный подзапрос на каждый сегмент — значит сканировать тяжёлую таблицу снова и снова. Условная агрегация вычисляет все нужные метрики за один-единственный проход по данным!',
+          'В Постгресе для этого есть выразительная конструкция фильтер вэа сразу после агрегата, а в переносимом стандарте пишут кейс вэн внутри функции сам или каунт — строго без ветки элс ноль внутри каунт!',
+          'Когда считаешь конверсию или долю возвратов рефанд рэйт, обязательно приводи числитель к типу нумерик, чтобы целое деление один на четыре не дало ноль, и оборачивай знаменатель в нулл-иф против ошибки деления на ноль!'],
+    terms:[['FILTER (WHERE …)', 'идиоматичный срез агрегата в PG'], ['1 проход (Single Scan)', 'все сегменты без лишних чтений'], ['::numeric / NULLIF', 'точная дробь без падения на / 0']] },
+  { intro:'Полный логический порядок выполнения запроса из 7 шагов и видимость алиасов.',
+    key:'Конвейер: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT; алиас рождается только в SELECT.',
+    keySay:'Главное. Запрос проходит семь шагов: фром, вэа, груп бай, хэвинг, селект, ордер бай и лимит. Псевдоним столбца рождается только на пятом шаге селект, поэтому он недоступен в вэа и хэвинг, но работает в ордер бай.',
+    says:['Соберём всю картину в единый логический конвейер из семи шагов. Сначала фром читает таблицу, затем вэа отсекает сырой мусор, груп бай складывает строки в корзины, а хэвинг отбирает нужные группы.',
+          'Обрати внимание: шаг селект выполняется только пятым по счёту! Именно здесь вычисляются итоговые выражения и рождаются псевдонимы эз — вот почему сослаться на алиас из селект внутри вэа или хэвинг невозможно.',
+          'Зато шестой и седьмой шаги — сортировка ордер бай и срез верхушки лимит — работают уже поверх готовой таблицы селект. Там псевдонимы полностью видны и позволяют отдать чистый, отсортированный топ групп!'],
+    terms:[['Шаги 1–4', 'FROM → WHERE → GROUP → HAVING'], ['Шаг 5 · SELECT', 'вычисление агрегатов и алиасов AS'], ['Шаги 6–7', 'ORDER BY алиас → срез LIMIT']] }
+];
+
+const SQL3_CHEAT = `<span class="c">-- Агрегированная витрина: зерно «месяц × категория», FILTER и безопасная доля</span>
+<span class="kw">SELECT</span>
+    <span class="fn">date_trunc</span>(<span class="str">'month'</span>, created_at)                             <span class="kw">AS</span> order_month,
+    category,
+    <span class="fn">COUNT</span>(*)                                                    <span class="kw">AS</span> orders_cnt,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> customer_id)                                 <span class="kw">AS</span> unique_buyers,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(amount) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> status = <span class="str">'paid'</span>), <span class="num">0</span>)     <span class="kw">AS</span> paid_revenue,
+    <span class="fn">AVG</span>(amount) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> status = <span class="str">'paid'</span>)                  <span class="kw">AS</span> avg_paid_check,
+    <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> status = <span class="str">'refunded'</span>)                 <span class="kw">AS</span> refunded_cnt,
+    <span class="fn">ROUND</span>(
+        <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> status = <span class="str">'refunded'</span>)::<span class="fn">numeric</span>
+        / <span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(*), <span class="num">0</span>),
+        <span class="num">4</span>
+    )                                                           <span class="kw">AS</span> refund_rate
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> is_test = <span class="kw">FALSE</span>                                           <span class="c">-- ранний отсев сырых строк до GROUP BY</span>
+  <span class="kw">AND</span> created_at >= <span class="str">'2026-01-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>
+  <span class="kw">AND</span> created_at &lt;  <span class="str">'2026-07-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>
+<span class="kw">GROUP</span> <span class="kw">BY</span> <span class="fn">date_trunc</span>(<span class="str">'month'</span>, created_at), category
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) >= <span class="num">5</span>                                            <span class="c">-- фильтр уже собранных корзин</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> order_month <span class="kw">DESC</span>, paid_revenue <span class="kw">DESC</span>, category <span class="kw">ASC</span>      <span class="c">-- алиасы SELECT уже доступны</span>
+<span class="kw">LIMIT</span> <span class="num">50</span>;`;
+
+applyMeta(SQL3_SCENES, SQL3_META);
+SQL_LESSONS.push({ short:'GROUP BY', title:'Агрегации и GROUP BY',
+  intro:{ eyebrow:'Тема 03 · SQL и PostgreSQL', title:'Гранулярность, агрегаты и GROUP BY',
+          text:'Выбор гранулярности ответа и корзины GROUP BY, поведение агрегатных функций с NULL и DISTINCT, разница между WHERE и HAVING, условная агрегация FILTER и полный конвейер запроса.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Гранулярность и агрегаты', text:'Любая агрегация начинается с гранулярности строки ответа. Режь сырой мусор рано в WHERE, помни про игнор NULL в COUNT(col) и AVG, фильтруй готовые корзины в HAVING и считай сегменты за один проход через FILTER.',
+        rule:'Сначала гранулярность и WHERE, затем GROUP BY, FILTER и HAVING.' },
+  legend:[['#86A8F0', 'GROUP BY · корзины'], ['#F4A766', 'COUNT · AVG · NULL'], ['#B7A1EC', 'FILTER · CASE · доли'], ['#3A9E4F', 'WHERE → HAVING · итог']],
+  cheat:SQL3_CHEAT,
+  scenes:SQL3_SCENES });
+
 const SQL_UPCOMING = [
-  [3, 'GROUP BY'],
   [4, 'Связи и JOIN'],
   [5, 'Подзапросы и CTE'],
   [6, 'Оконные функции'],
