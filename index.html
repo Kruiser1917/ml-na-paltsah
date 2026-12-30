@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1..#sql6 + SQL_UPCOMING 7..8)
+   (#sql0 Intro + #sql1..#sql7 + SQL_UPCOMING 8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -28299,8 +28299,335 @@ SQL_LESSONS.push({ short:'Оконные функции', title:'Оконные 
   cheat:SQL6_CHEAT,
   scenes:SQL6_SCENES });
 
+const SQL7_SCENES = [
+{ title:'Seq vs Index Scan', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Планировщик Postgres выбирает маршрут по селективности: для горстки строк из миллионов быстр Index Scan.', code:'WHERE customer_id = 42  -- 0.01% строк' },
+    { t:6.8, text:'Но на малой таблице или при отборе >25% строк сплошной Seq Scan быстрее случайных прыжков по страницам!', code:"WHERE status = 'paid'  -- 70% таблицы", hold:3.8 },
+    { t:13.4, text:'У каждого индекса есть цена: место на диске и в RAM плюс замедление INSERT, UPDATE и DELETE — сперва замер!', code:'-- лишние индексы тормозят запись DML!' }],
+  hud:t => t < 6.8 ? [['отбор < 1%', 'Index Scan ✓']] : t < 13.4 ? [['>25% / малая', 'Seq Scan быстрее', 'i']] : [['цена индекса', 'RAM + налог на DML', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Выбор планировщика по селективности: точечный отбор < 1% строк' : 'Точечный отбор (<1%): Index Scan ✓', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const axL = wd ? -1.96 : -1.90, axR = wd ? 1.96 : 1.90, cw2 = wd ? 2.76 : 2.70;
+      D.box({ x:axL, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:axL, y:2.92, z:.12, text:'Статистика PG', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:axL, y:2.56, z:.12, text:wd ? '5 из 10 000 000 строк' : '5 из 10 млн строк', size:11, weight:600, color:BLUE_INK, alpha:p0 });
+      D.arrow({ a:[axL + cw2 / 2 + .08, 2.74, .06], b:[axR - cw2 / 2 - .08, 2.74, .06], color:'#3A9E4F', alpha:p0 });
+      D.box({ x:axR, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:axR, y:2.92, z:.12, text:'Index Scan ✓', size:11.5, mono:true, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:axR, y:2.56, z:.12, text:wd ? '3–4 прыжка по страницам' : '3–4 чтения диска', size:11, weight:600, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'ANALYZE обновляет гистограммы частот для точной оценки доли строк' : 'ANALYZE хранит статистику частот полей', p0 * seg(t, .7, 1.2), { mono:false, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'высокая селективность (мало строк) — индекс экономит тысячи чтений ✓' : 'мало строк (<1%) → быстрый Index Scan ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Малая таблица или отбор > 25% строк: почему побеждает Seq Scan' : 'Отбор > 25% строк: Seq Scan быстрее ✓', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p1 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Index Scan (>25%) ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p1 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'прыжки индекс ↔ таблица' : 'случайные прыжки I/O', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'читаем блок по 10 раз ✗' : 'повтор чтения блоков', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p1 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Seq Scan (>25%) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p1 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'сплошное чтение подряд' : 'чтение страниц подряд', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? '1 проход без прыжков ✓' : 'быстрее на малых БД ✓', size:11, weight:700, color:GREEN_INK, alpha:p1 });
+      mtChip(D, 0, 1.22, wd ? 'Seq Scan в плане — не ошибка, когда запрос читает треть таблицы ✓' : 'для >25% строк сплошной скан быстрее ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Обратная сторона индексов: расход памяти и налог на каждую запись' : 'Цена индекса: память и тормоз записи', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['Диск и RAM', wd ? '+30..50% места' : '+место диска', wd ? 'вытесняет кэш' : 'давит на кэш', 0xFBD9B5, '#B4573A'],
+       ['INSERT / DEL', wd ? 'перестройка N' : 'правка всех N', wd ? 'деревьев сразу' : 'индексов ✗', 0xFAD4D0, '#B4573A'],
+       ['Инженерно', wd ? 'сначала замер' : 'сперва замер', 'EXPLAIN → idx ✓', 0xC9EBD5, GREEN_INK]].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p2 * seg(t, 13.4 + i * .20, 13.95 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw3, h:1.06, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.83, z:.12, text:hd, size:11, mono:i === 1, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.12, text:l1, size:11, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.18, z:.12, text:l2, size:11, mono:i === 2, weight:700, color:ic, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'индексируй узкие места по замеру, а не каждый столбец таблицы ✓' : 'сперва замер запроса, а потом индекс ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'B-Tree и префикс', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Стандартный индекс B-Tree держит ключи отсортированными: он ускоряет равенство =, диапазоны и ORDER BY.', code:'CREATE INDEX ON orders (created_at)' },
+    { t:6.8, text:'Функция над столбцом или шаблон LIKE "%abc" с процентом слева ломают B-Tree — пиши диапазон или индекс по функции!', code:"WHERE email LIKE '%@mail.ru' -- скан!", hold:3.8 },
+    { t:13.4, text:'В составном индексе (customer_id, created_at) работает левый префикс: поиск по первому полю и паре, но не по второму!', code:'INDEX (customer_id, created_at) -- 1→2' }],
+  hud:t => t < 6.8 ? [['B-Tree', '= · диапазон · ORDER']] : t < 13.4 ? [['ломает индекс', "fn(col) · LIKE '%x'", 'i']] : [['левый префикс', '(cid, dt): 1 и 1+2 ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Отсортированное дерево B-Tree: поиск за O(log N) и готовый порядок' : 'Индекс B-Tree: поиск за O(log N)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['Равенство =', 'id = 42', 0xBFD3F7],
+       ['Диапазоны', wd ? '< · >= · BETWEEN' : '< · BETWEEN', 0xDCCDF5],
+       ['Сортировка', wd ? 'ORDER BY + LIMIT' : 'ORDER + LIMIT', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .18, .85 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.74, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.92, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.56, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Корень → ветви → отсортированные листья (3–4 шага на 10 млн строк)' : 'Корень → ветви → листья за 3–4 шага ✓', p0 * seg(t, .8, 1.3), { mono:false, size:11, fill:0xC9EBD5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'B-Tree создаётся по умолчанию для PRIMARY KEY, UNIQUE и CREATE INDEX' : 'B-Tree — базовый индекс PostgreSQL ✓', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Что ломает обычный B-Tree и как сохранить поиск по индексу' : 'Что ломает поиск по B-Tree ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p1 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Ломает B-Tree ✗', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'LOWER(email) · YEAR(dt)' : 'LOWER(col) · YEAR(dt)', size:11, mono:true, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:2.15, z:.14, text:"LIKE '%abc' (% слева)", size:11, mono:true, weight:700, color:'#B4573A', alpha:p1 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p1 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Работает индекс ✓', size:11, weight:700, color:GREEN_INK, alpha:p1 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'dt >= a AND dt < b' : 'диапазон [a, b) по dt', size:11, mono:wd, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'INDEX ON (LOWER(email))' : 'индекс (LOWER(col)) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p1 });
+      mtChip(D, 0, 1.22, wd ? 'не оборачивай индексируемый столбец в функции слева от знака = ✓' : 'голый столбец слева сохраняет B-Tree ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Правило левого префикса в индексе (customer_id, created_at)' : 'Левый префикс: (customer_id, dt)', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '✓ WHERE customer_id = 42  (левый префикс работает)' : '✓ WHERE customer_id = 42  (1-е поле ✓)', p2, { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? "✓ WHERE customer_id = 42 AND created_at >= '2026-05-01'" : '✓ customer_id = 42 AND dt >= … (1+2 ✓)', p2 * seg(t, 13.7, 14.2), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? "✗ WHERE created_at >= '2026-05-01'  (нет 1-го поля!)" : '✗ только created_at >= … (нет 1-го ✗)', p2 * seg(t, 14.0, 14.5), { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'ставь первым поле точного равенства (=), а вторым — диапазон дат ✓' : '1-м ставь поле =, а 2-м — диапазон ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'EXPLAIN и ANALYZE', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Обычный EXPLAIN не выполняет запрос: он показывает прогноз cost, число rows и тип соединения таблиц.', code:'EXPLAIN SELECT * FROM orders JOIN …' },
+    { t:6.8, text:'EXPLAIN (ANALYZE, BUFFERS) реально выполняет запрос: сравни прогноз rows с фактом и чтения кэша shared hit vs read!', code:'EXPLAIN (ANALYZE, BUFFERS) SELECT …', hold:3.8 },
+    { t:13.4, text:'Внимание: на UPDATE и DELETE команда EXPLAIN ANALYZE реально меняет строки — оборачивай её в BEGIN и ROLLBACK!', code:'BEGIN; EXPLAIN ANALYZE …; ROLLBACK;' }],
+  hud:t => t < 6.8 ? [['EXPLAIN', 'прогноз cost и JOIN']] : t < 13.4 ? [['ANALYZE, BUFFERS', 'actual time + hit/read', 'i']] : [['на DML (UPDATE)', 'BEGIN … ROLLBACK ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Прогноз EXPLAIN (без запуска): cost, оценка rows и алгоритм JOIN' : 'Прогноз EXPLAIN: cost, rows и JOIN', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.04, rw, wd ? 'cost=0.43..84.20 rows=120 width=48  (прогноз по статистике)' : 'cost=0.43..84.20 rows=120 (прогноз PG)', p0, { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['Nested Loop', wd ? 'малая × индекс' : 'мало × индекс', 0xC9EBD5],
+       ['Hash Join', wd ? 'хэш в памяти' : 'хэш-таблица', 0xDCCDF5],
+       ['Merge Join', wd ? 'два сорт. потока' : 'слияние сорт.', 0xFBD9B5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .5 + i * .18, 1.0 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.22, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.40, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.04, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'обычный EXPLAIN безопасен всегда — он вообще не трогает строки БД' : 'EXPLAIN строит прогноз без запуска кода', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Реальный запуск EXPLAIN (ANALYZE, BUFFERS): время, строки и кэш' : 'EXPLAIN (ANALYZE, BUFFERS): факт', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? 'actual time=0.04..1.85 ms  │  реальное время узла в мс' : 'actual time=0.04..1.85 ms (факт мс)', p1, { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? 'est rows=10 vs actual=95 000 → устарела статистика (ANALYZE!)' : 'rows=10 vs act=95000 → нужен ANALYZE', p1 * seg(t, 7.1, 7.6), { mono:true, size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Buffers: shared hit=420 (из RAM ✓) · read=8 (с диска SSD)' : 'Buffers: hit=420 (RAM) · read=8 (диск)', p1 * seg(t, 7.4, 7.9), { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'расхождение оценки и факта rows в десятки раз ломает выбор JOIN ✓' : 'сверяй прогноз rows с фактом и кэшем ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Правило безопасности для мутирующих INSERT / UPDATE / DELETE' : 'Безопасный ANALYZE для UPDATE/DELETE', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:wd ? 'Голый EXPLAIN ANALYZE ✗' : 'ANALYZE без блока ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'DELETE / UPDATE в проде' : 'на DELETE / UPDATE', size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'удалит данные навсегда!' : 'реально сотрёт строки!', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'BEGIN … ROLLBACK ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'замер плана + откат БД' : 'замер плана + откат', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'или запуск на стейджинге' : '0 изменений в таблице ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'ANALYZE реально исполняет запрос — мутации проверяй под ROLLBACK ✓' : 'мутации в ANALYZE всегда откатывай ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'COMMIT и ROLLBACK', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Оформление покупки меняет сразу три таблицы: без общей транзакции сбой на середине оставит битые данные!', code:'-- заказ ✓, склад ✓, оплата ✗ (сбой!)' },
+    { t:6.8, text:'Блок BEGIN … COMMIT склеивает шаги в атомарную транзакцию ACID: либо применятся все три, либо ни один!', code:'BEGIN; INSERT …; UPDATE …; COMMIT;', hold:3.8 },
+    { t:13.4, text:'Если любой шаг упал с ошибкой CHECK или сбоем сети, ROLLBACK мгновенно возвращает базу к точке до BEGIN!', code:'ROLLBACK; -- полный откат всех шагов' }],
+  hud:t => t < 6.8 ? [['без BEGIN', 'частичная запись ✗']] : t < 13.4 ? [['BEGIN … COMMIT', 'всё или ничего (ACID)', 'i']] : [['ошибка шага', 'полный ROLLBACK ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Опасность автокоммита: сбой посередине ломает согласованность БД' : 'Без транзакции: сбой ломает баланс ✗', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [[wd ? '1 · INSERT заказ' : '1 · Заказ', 'сохранён ✓', 0xC9EBD5],
+       [wd ? '2 · Склад −1 шт.' : '2 · Склад −1', 'списано ✓', 0xC9EBD5],
+       ['3 · Платёж', 'ОШИБКА ✗', 0xFAD4D0]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .20, .85 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.76, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.94, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.58, z:.12, text:sb, size:11, weight:700, color:i < 2 ? GREEN_INK : '#B4573A', alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw3 / 2 + .05, 2.76, .06], b:[xs[i] - cw3 / 2 - .05, 2.76, .06], color:i === 2 ? '#D9534A' : '#7D869B', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Итог без BEGIN: товар со склада исчез, заказ висит, а оплаты нет ✗' : 'Товар списан, заказ создан, денег нет ✗', p0 * seg(t, .9, 1.4), { mono:false, size:11, fill:0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'отдельные запросы фиксируются поштучно — половина операции утекла ✗' : 'половина шагов сохранилась при сбое ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Атомарность (Atomicity): все шаги единым неделимым блоком' : 'Атомарный блок BEGIN … COMMIT ✓', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? 'BEGIN → 1. INSERT orders → 2. UPDATE stock → 3. INSERT pay' : 'BEGIN → 1.заказ → 2.склад → 3.оплата', p1, { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? 'До COMMIT изменения видны только нашей сессии и пишутся в журнал WAL' : 'До COMMIT правки скрыты + журнал WAL', p1 * seg(t, 7.1, 7.6), { mono:false, size:11, fill:0xDCCDF5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'COMMIT;  →  все 3 таблицы мгновенно становятся видны всем клиентам ✓' : 'COMMIT → все 3 шага сохранены разом ✓', p1 * seg(t, 7.4, 7.9), { mono:false, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'принцип «всё или ничего» гарантирует целостность остатков и денег ✓' : 'атомарность ACID: всё или ничего ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Аварийный откат ROLLBACK: чистый возврат к исходному состоянию' : 'Ошибка шага → чистый откат ROLLBACK', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFBD9B5, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Сбой на шаге 3', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'CHECK (stock >= 0) / сеть' : 'ошибка CHECK / сети', size:11, mono:wd, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'транзакция прервана' : 'блок помечен aborted', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'ROLLBACK ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:'отмена шагов 1 и 2', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'склад и заказы целы ✓' : 'баланс БД сохранён ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'в PostgreSQL после любой ошибки внутри BEGIN обязателен ROLLBACK ✓' : 'после сбоя в блоке выполняй ROLLBACK ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Изоляция и MVCC', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Движок MVCC хранит версии строк: пишущий UPDATE создаёт новую версию, не блокируя параллельных читателей!', code:'-- MVCC: читатели не ждут писателей' },
+    { t:6.8, text:'По умолчанию Read Committed берёт свежий снимок на каждый запрос, а Repeatable Read держит единый срез отчёта!', code:'BEGIN ISOLATION LEVEL REPEATABLE READ;', hold:3.8 },
+    { t:13.4, text:'А чтобы два воркера одновременно не списали последний товар в минус, захвати строку через SELECT … FOR UPDATE!', code:'SELECT * FROM sku WHERE id=7 FOR UPDATE' }],
+  hud:t => t < 6.8 ? [['MVCC', 'чтение ≠ блок записи']] : t < 13.4 ? [['изоляция', 'Read Commit · Repeatable', 'i']] : [['гонка списания', 'SELECT … FOR UPDATE ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Многоверсионность MVCC: чтение не блокирует запись и наоборот' : 'MVCC: чтение и запись без ожидания', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Читатель (SELECT)', size:11, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'видит снимок версии v1' : 'читает снимок v1', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'balance = 1 000 ₽ (0 мс)' : '1 000 ₽ без очереди ✓', size:11, mono:wd, weight:700, color:BLUE_INK, alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Писатель (UPDATE)', size:11, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'создаёт рядом версию v2' : 'пишет новую версию v2', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'balance = 800 ₽ (до COMMIT)' : '800 ₽ параллельно ✓', size:11, mono:wd, weight:700, color:GREEN_INK, alpha:p0 });
+      mtChip(D, 0, 1.22, wd ? 'аналитическая выгрузка витрины не тормозит живые заказы клиентов ✓' : 'чтение витрины не тормозит запись БД ✓', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Уровни изоляции транзакций PostgreSQL под разные задачи' : 'Три уровня изоляции в PostgreSQL', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['Read Commit.', wd ? 'дефолт Postgres' : 'дефолт СУБД', wd ? 'снимок на запрос' : 'снимок/запрос', 0xBFD3F7, BLUE_INK],
+       ['Repeatable', wd ? '1 снимок на блок' : 'единый срез', wd ? 'для ML / отчётов' : 'для отчётов ✓', 0xC9EBD5, GREEN_INK],
+       ['Serializable', wd ? 'строго как по 1' : 'строгая очередь', wd ? 'retry при сбое' : 'нужен retry', 0xDCCDF5, BLUE_INK]].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p1 * seg(t, 6.8 + i * .20, 7.35 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw3, h:1.06, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.83, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.12, text:l1, size:11, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.18, z:.12, text:l2, size:11, weight:700, color:ic, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'для выгрузки нескольких связанных таблиц в ML бери Repeatable Read ✓' : 'для стабильного среза: Repeatable Read', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Конкурентное списание остатка: защита от гонки через FOR UPDATE' : 'Защита списания: SELECT … FOR UPDATE', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '✗ Без лока: T1 и T2 читают stock=1 и оба списывают → остаток −1!' : '✗ Без лока: оба видят 1 → остаток −1!', p2, { mono:false, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '✓ T1: SELECT stock … WHERE id = 7 FOR UPDATE  (строка заперта)' : '✓ T1: SELECT … FOR UPDATE (лок строки)', p2 * seg(t, 13.7, 14.2), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '✓ T2 ждёт COMMIT T1, видит актуальный stock = 0 и не уходит в минус' : '✓ T2 ждёт COMMIT T1 и видит stock = 0', p2 * seg(t, 14.0, 14.5), { mono:false, size:11, fill:0xBFD3F7, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'FOR UPDATE сериализует изменение одной спорной строки без лока БД ✓' : 'FOR UPDATE запирает только 1 строку ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const SQL7_META = [
+  { intro:'Как планировщик выбирает между Index Scan и Seq Scan и сколько стоит индекс.',
+    key:'Index Scan быстр на малом проценте строк; на >25% быстрее Seq Scan, а лишние индексы тормозят запись.',
+    keySay:'Главное. Индекс скан выигрывает при точечном отборе малого процента строк. На маленьких таблицах или при чтении больше четверти строк сплошной сек скан быстрее, а лишние индексы съедают память и замедляют каждую запись.',
+    says:['Когда приходит запрос, оптимизатор Постгрес смотрит в статистику селективности и считает стоимость маршрутов. Если фильтр отбирает пяток заказов клиента из десяти миллионов, индекс скан за три-четыре прыжка находит нужные страницы диска.',
+          'Но увидеть в плане сек скан — вовсе не всегда ошибка! На маленькой таблице или когда условие отбирает больше четверти всех строк, базе гораздо выгоднее прочитать блоки диска подряд, чем тысячи раз прыгать вразнобой между деревом индекса и таблицей.',
+          'Помни и об обратной стороне: каждый индекс занимает гигабайты на диске и в кэше памяти, а главное — заставляет базу перестраивать деревья при каждом инсёрт, апдейт и делит. Поэтому оптимизация всегда начинается с замера, а не с индексов на все столбцы подряд!'],
+    terms:[['Селективность', 'доля отбираемых строк таблицы'], ['Seq vs Index Scan', 'сплошное чтение vs прыжки по ключу'], ['Цена индекса', 'место в RAM/диске + налог на DML']] },
+  { intro:'Где работает индекс B-Tree, что его ломает и правило левого префикса.',
+    key:'B-Tree ускоряет =, диапазоны и ORDER BY; функции и LIKE "%x" его ломают, а в паре (A, B) важен левый префикс.',
+    keySay:'Главное. Дерево би-три ускоряет равенство, диапазоны и ордер бай, но ломается от функции над столбцом или процента слева в лайк. В составном индексе работает правило левого префикса: поиск идёт по первому полю и по паре, но не только по второму.',
+    says:['Стандартный индекс Постгре-эс-кью-эл — сбалансированное дерево би-три, где ключи лежат строго по порядку. Оно мгновенно решает три задачи: поиск точного равенства, срез по диапазону меньше или битвин и выдачу готовой сортировки для ордер бай с лимит.',
+          'Однако обычный би-три слепнет, если обернуть столбец в функцию вроде лоуэр или поставить процент в начало шаблона лайк: дерево отсортировано по исходной строке слева направо! Переписывай даты на чистый диапазон к голому столбцу или создавай функциональный индекс.',
+          'В составном индексе порядок полей критичен — как в телефонной книге по фамилии и имени. Индекс по кастомер ай-ди и дате ускорит фильтр по одному клиенту и по клиенту с датой, но окажется бесполезен, если искать только по дате без первого поля!'],
+    terms:[['B-Tree', 'дерево для =, диапазонов и ORDER'], ['Ломает индекс', "fn(col) без индекса и LIKE '%abc'"], ['Левый префикс', 'индекс (A, B) работает для A и A+B']] },
+  { intro:'Чтение прогнозного EXPLAIN, реального EXPLAIN (ANALYZE, BUFFERS) и защита DML.',
+    key:'EXPLAIN даёт прогноз cost и JOIN, ANALYZE с BUFFERS — реальное время и кэш; мутации меряй внутри ROLLBACK.',
+    keySay:'Главное. Обычный эксплейн показывает прогноз стоимости и алгоритм джойна без запуска, а эксплейн эналайз бафферс реально выполняет запрос, сверяет строки и чтения кэша. На апдейт и делит запускай его строго внутри бигин и роллбэк!',
+    says:['Команда эксплейн без параметров запрос не запускает: она показывает оценку стоимости кост в условных единицах, прогноз числа строк роуз и выбранный способ соединения — нестед луп по индексу, хэш джойн в памяти или слияние мёрдж джойн.',
+          'Чтобы увидеть реальную картину, пиши эксплейн эналайз бафферс. База выполнит запрос и покажет фактическое время узлов в миллисекундах, расхождение прогноза строк с реальностью из-за старой статистики и счётчик бафферс — сколько страниц взято из кэша хит, а сколько с диска рид.',
+          'Железное правило безопасности: поскольку эналайз по-настоящему исполняет код, запуск его на инсёрт, апдейт или делит реально изменит данные! Проверяй мутирующие запросы либо на тестовой копии, либо строго внутри транзакции бигин с немедленным откатом роллбэк!'],
+    terms:[['EXPLAIN', 'прогноз cost, rows и типа JOIN'], ['ANALYZE, BUFFERS', 'факт мс, actual rows и hit/read'], ['BEGIN … ROLLBACK', 'безопасный замер плана на DML']] },
+  { intro:'Атомарная транзакция BEGIN … COMMIT и полный откат при сбое через ROLLBACK.',
+    key:'Транзакция объединяет связанные шаги по принципу «всё или ничего»: COMMIT фиксирует все, ROLLBACK откатывает.',
+    keySay:'Главное. Транзакция бигин коммит связывает несколько операций в неделимый атомарный блок по принципу всё или ничего: при любой ошибке на середине роллбэк полностью возвращает согласованное состояние базы.',
+    says:['Представь оплату заказа: нужно создать запись покупки, списать единицу товара со склада и зафиксировать платёж. Если выполнять эти три команды по отдельности и на платеже моргнёт сеть, товар со склада пропадёт, заказ повиснет, а деньги так и не спишутся!',
+          'Транзакция решает проблему атомарностью из набора гарантий эйсид. Мы открываем блок командой бигин, выполняем все три изменения внутри одной неделимой единицы работы и только в финале подаём коммит — после чего правки разом фиксируются в журнале уол и становятся видны всем.',
+          'Если же на любом шаге сработал защитный чек остатка или упало соединение, команда роллбэк мгновенно отменяет все предыдущие шаги блока, оставляя склад, заказы и баланс в идеально чистом исходном состоянии!'],
+    terms:[['Атомарность (A)', 'принцип ACID «всё или ничего»'], ['BEGIN … COMMIT', 'фиксация всех шагов одним блоком'], ['ROLLBACK', 'полный откат изменений при сбое']] },
+  { intro:'Многоверсионность MVCC, уровни изоляции снимков и блокировка строки FOR UPDATE.',
+    key:'MVCC разделяет чтение и запись; Repeatable Read держит срез отчёта, а FOR UPDATE защищает строку от гонки.',
+    keySay:'Главное. Версионность эм-ви-си-си позволяет читать данные без блокировки параллельной записи. Для стабильного аналитического среза включай рипитабл рид, а конкурентное списание остатка защищай строчной блокировкой фо апдейт.',
+    says:['Как Постгре-эс-кью-эл обслуживает сотни сервисов и аналитиков одновременно? Секрет в движке многоверсионности эм-ви-си-си: при обновлении база не затирает строку на месте, а пишет рядом новую версию. Поэтому тяжёлый селект спокойно читает свой снимок и не тормозит живую запись!',
+          'Видимостью управляет уровень изоляции. Дефолтный рид коммитед видит свежие коммиты перед каждым отдельным запросом, рипитабл рид замораживает единый согласованный снимок на всю транзакцию для витрин и отчётов, а самый строгий сериалайзабл проверяет полную независимость потоков.',
+          'Но когда два воркера одновременно проверяют последний товар на складе и списывают его, обычного чтения мало — оба увидят единицу и уведут остаток в минус! Захватывай спорную строку через селект фо апдейт: второй поток подождёт коммита первого и увидит честный ноль!'],
+    terms:[['MVCC', 'версии строк: чтение не ждёт запись'], ['Repeatable Read', 'единый стабильный снимок на блок'], ['FOR UPDATE', 'лок строки при конкурентном списании']] }
+];
+
+const SQL7_CHEAT = `<span class="c cm">-- 1. Составной + частичный B-Tree без блокировки записи таблицы в проде</span>
+<span class="kw">CREATE</span> <span class="kw">INDEX</span> <span class="kw">CONCURRENTLY</span> <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> idx_orders_cid_created_paid
+    <span class="kw">ON</span> orders (customer_id, created_at <span class="kw">DESC</span>)
+    <span class="kw">WHERE</span> status = <span class="str">'paid'</span>;
+
+<span class="c cm">-- 2. Реальный план, время узлов и попадания в кэш RAM (shared hit vs read)</span>
+<span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, <span class="kw">BUFFERS</span>)
+<span class="kw">SELECT</span> id, customer_id, amount, created_at
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> customer_id = <span class="num">42</span>
+  <span class="kw">AND</span> status = <span class="str">'paid'</span>
+  <span class="kw">AND</span> created_at &gt;= <span class="str">'2026-01-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> created_at <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;
+
+<span class="c cm">-- 3. Безопасная проверка плана мутирующего запроса строго под ROLLBACK</span>
+<span class="kw">BEGIN</span>;
+<span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, <span class="kw">BUFFERS</span>)
+<span class="kw">DELETE</span> <span class="kw">FROM</span> sessions
+<span class="kw">WHERE</span> expires_at &lt; <span class="str">'2026-01-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>;
+<span class="kw">ROLLBACK</span>;
+
+<span class="c cm">-- 4. Атомарная транзакция заказа с защитой строки остатка через FOR UPDATE</span>
+<span class="kw">BEGIN</span>;
+
+<span class="kw">SELECT</span> stock
+<span class="kw">FROM</span> products
+<span class="kw">WHERE</span> id = <span class="num">105</span>
+<span class="kw">FOR</span> <span class="kw">UPDATE</span>;                                         <span class="c cm">-- запираем строку товара от гонки</span>
+
+<span class="kw">UPDATE</span> products
+<span class="kw">SET</span> stock = stock - <span class="num">1</span>
+<span class="kw">WHERE</span> id = <span class="num">105</span>
+  <span class="kw">AND</span> stock &gt;= <span class="num">1</span>;
+
+<span class="kw">INSERT</span> <span class="kw">INTO</span> orders (customer_id, status, amount)
+<span class="kw">VALUES</span> (<span class="num">42</span>, <span class="str">'paid'</span>, <span class="num">2490.00</span>);
+
+<span class="kw">COMMIT</span>;                                             <span class="c cm">-- при ошибке на любом шаге: ROLLBACK;</span>`;
+
+applyMeta(SQL7_SCENES, SQL7_META);
+SQL_LESSONS.push({ short:'Индексы и EXPLAIN', title:'Индексы, EXPLAIN и транзакции',
+  intro:{ eyebrow:'Тема 07 · SQL и PostgreSQL', title:'Индексы B-Tree, планы EXPLAIN и ACID',
+          text:'Выбор между Seq Scan и Index Scan по селективности и цена индекса при записи, правило левого префикса B-Tree, чтение EXPLAIN (ANALYZE, BUFFERS), атомарность COMMIT/ROLLBACK и изоляция MVCC с FOR UPDATE.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Замер, индекс и ACID', text:'Ускоряй запросы от реального плана EXPLAIN (ANALYZE, BUFFERS), а не от догадок. Соблюдай левый префикс в составном B-Tree, проверяй мутации внутри ROLLBACK, а связанные списания закрывай транзакцией с FOR UPDATE.',
+        rule:'Сначала EXPLAIN ANALYZE, затем точечный B-Tree и транзакция с FOR UPDATE.' },
+  legend:[['#86A8F0', 'B-Tree · MVCC'], ['#F4A766', 'Seq Scan · цена'], ['#B7A1EC', 'EXPLAIN · буферы'], ['#3A9E4F', 'Index · COMMIT']],
+  cheat:SQL7_CHEAT,
+  scenes:SQL7_SCENES });
+
 const SQL_UPCOMING = [
-  [7, 'Индексы и EXPLAIN'],
   [8, 'SQL из Python']
 ];
 /* END_SQL_MODULE */
