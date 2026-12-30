@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1..#sql4 + SQL_UPCOMING 5..8)
+   (#sql0 Intro + #sql1..#sql5 + SQL_UPCOMING 6..8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -27516,7 +27516,7 @@ const SQL4_SCENES = [
 
 const SQL4_META = [
   { intro:'Роль PK и FK, связи 1:1, 1:N и таблица-связка order_items для M:N.',
-    key:'Кардинальность связи (1:1, 1:N, M:N через таблицу-связку) определяет ожидаемое число строк ещё до запуска JOIN.',
+    key:'Кардинальность связи (1:1, 1:N, M:N через связку) задаёт ожидаемое число строк до запуска JOIN.',
     keySay:'Главное. Кардинальность связи между первичным и внешним ключом — один к одному, один ко многим или многие ко многим через таблицу-связку — задаёт ожидаемое число строк ответа ещё до запуска джойна.',
     says:['Нормализованные таблицы связываются парой ключей: уникальным паспортом праймари ки на одной стороне и ссылочным форин ки на другой. При связи один к одному, когда внешний ключ тоже уникален, к строке пользователя приклеится максимум один профиль — число строк не вырастет.',
           'Гораздо чаще встречается связь один ко многим: у одного клиента может быть три заказа. После джойна карточка Анны повторится напротив каждого её заказа, и результат перейдёт на гранулярность более детальной таблицы ордерс.',
@@ -27524,7 +27524,7 @@ const SQL4_META = [
           'Привычка инженера: ещё до запуска запроса оцени кардинальность обеих сторон. Если ждёшь связь один к одному, а строк внезапно стало вдвое больше — значит, в правом ключе спрятались неучтённые дубли!'],
     terms:[['PK ↔ FK', 'паспорт объекта и ссылка на него'], ['1:1 и 1:N', 'сохранение зерна или уход в детали'], ['Связка M:N', 'таблица order_items с двумя FK']] },
   { intro:'Механика сопоставления ключей в INNER, LEFT, FULL и CROSS JOIN.',
-    key:'INNER берёт пересечение, LEFT бережёт левую основу с NULL справа, FULL сверяет оба края, CROSS строит сетку N × M.',
+    key:'INNER берёт пересечение, LEFT хранит левую основу с NULL, FULL сверяет края, CROSS строит N×M.',
     keySay:'Главное. Иннер джойн оставляет только пересечение, лефт джойн сохраняет всю левую таблицу с налл справа, фулл джойн показывает расхождения с обоих краёв, а кросс джойн строит сетку всех пар эн на эм.',
     says:['Разберём четыре типа соединений на одних и тех же ключах. Иннер джойн работает как строгое пересечение: в ответ попадёт только Анна с ай-ди один, а Борис без покупок и безымянный заказ номер девяносто девять молча исчезнут.',
           'При сборке витрины признаков терять клиентов нельзя, поэтому здесь главный инструмент — лефт джойн. Он гарантированно сохранит все строки левой таблицы, а там, где пары справа не нашлось, аккуратно заполнит правые столбцы значением налл.',
@@ -27532,7 +27532,7 @@ const SQL4_META = [
           'Наконец, кросс джойн перемножает каждую строку с каждой, рождая сетку эн на эм. Он удобен для малого каркаса вроде тридцати дней на десять магазинов, но забытое условие связи на стотысячных таблицах породит десять миллиардов пар и уронит память!'],
     terms:[['INNER / LEFT JOIN', 'пересечение против сохранения основы'], ['FULL JOIN', 'двусторонняя сверка расхождений'], ['CROSS JOIN (N × M)', 'сетка всех пар малых справочников']] },
   { intro:'Почему условие по правой таблице в WHERE ломает LEFT JOIN и должно жить в ON.',
-    key:'Фильтр правой таблицы в WHERE отсекает NULL и превращает LEFT JOIN в INNER; ставь такое условие внутрь ON.',
+    key:'Фильтр правой таблицы в WHERE съедает NULL и ломает LEFT JOIN — ставь его внутрь ON.',
     keySay:'Главное. Условие на правую таблицу внутри блока вэа съедает строки с налл и молча превращает лефт джойн в иннер джойн. Фильтры присоединяемой таблицы нужно ставить прямо в условие он.',
     says:['Перед нами классическая ловушка, на которой регулярно теряют данные в продакшене. Сразу после лефт джойна у Веры, не сделавшей ни одной покупки, все столбцы правой таблицы заказов заполнены значением налл.',
           'Допустим, мы хотим учесть только оплаченные заказы и по привычке пишем внизу вэа статус равен пэйд. Но шаг вэа идёт уже после склейки! Проверка налл равно пэйд возвращает анноун, Вера вылетает из ответа, и наш лефт джойн молча превращается в иннер джойн!',
@@ -27599,8 +27599,368 @@ SQL_LESSONS.push({ short:'Связи и JOIN', title:'Связи между та
   cheat:SQL4_CHEAT,
   scenes:SQL4_SCENES });
 
+const SQL5_SCENES = [
+{ title:'Матрёшка vs шаги', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'Сложная витрина меняет зерно ступенями: позиции сжимаем в чек заказа, а заказы — в LTV клиента и сегмент.', code:'-- позиции -> заказ -> LTV -> сегмент' },
+    { t:6.6, text:'Вложенные подзапросы строят «матрёшку» скобок: код читается изнутри наружу, а баг в зерне трудно найти.', code:'SELECT … FROM (SELECT … FROM (…)) s', hold:3.8 },
+    { t:13.0, text:'Конвейер именованных шагов читается сверху вниз: каждую ступень легко проверить отдельно до сборки финала!', code:'WITH order_sum AS (…), user_ltv AS (…)' }],
+  hud:t => t < 6.6 ? [['смена зерна', '4 ступени сжатия']] : t < 13.0 ? [['матрёшка скобок', 'чтение изнутри ✗', 'i']] : [['конвейер шагов', 'сверху вниз ✓', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.82, xR = wd ? 1.78 : 1.82, bw = wd ? 3.16 : 3.20, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ступенчатая смена гранулярности: от позиций чека к сегменту' : 'Смена зерна в 4 шага: чек → сегмент', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const yT = 2.94, yB = 1.94;
+      dl8Tag(D, xL, yT, bw, wd ? '1 · order_items (позиции)' : '1 · Позиции чека', p0, { mono:false, size:11, fill:0xE9ECF2, h:.48 });
+      const s2 = p0 * seg(t, .6, 1.1), s3 = p0 * seg(t, 1.0, 1.5), s4 = p0 * seg(t, 1.4, 1.9);
+      if (s2 > .01){
+        D.arrow({ a:[xL + bw / 2 + .05, yT, .06], b:[xR - bw / 2 - .05, yT, .06], color:'#7D869B', alpha:s2 });
+        dl8Tag(D, xR, yT, bw, wd ? '2 · Чеки заказов (1 заказ)' : '2 · Сумма заказа', s2, { mono:false, size:11, fill:0xBFD3F7, h:.48 });
+      }
+      if (s3 > .01){
+        D.line({ a:[xR, yT - .26, .05], b:[xR, 2.44, .05], color:'#7D869B', width:.025, alpha:s3 });
+        D.line({ a:[xR, 2.44, .05], b:[xL, 2.44, .05], color:'#7D869B', width:.025, alpha:s3 });
+        D.arrow({ a:[xL, 2.44, .05], b:[xL, yB + .27, .05], color:'#7D869B', alpha:s3 });
+        dl8Tag(D, xL, yB, bw, wd ? '3 · Метрики LTV (1 клиент)' : '3 · LTV клиента', s3, { mono:false, size:11, fill:0xDCCDF5, h:.48 });
+      }
+      if (s4 > .01){
+        D.arrow({ a:[xL + bw / 2 + .05, yB, .06], b:[xR - bw / 2 - .05, yB, .06], color:'#3A9E4F', alpha:s4 });
+        dl8Tag(D, xR, yB, bw, wd ? '4 · Сегмент VIP / Churn' : '4 · Сегмент VIP', s4, { mono:false, size:11, fill:0xC9EBD5, h:.48 });
+      }
+      mtChip(D, 0, 1.22, wd ? 'один GROUP BY не перепрыгнет 3 уровня зерна без промежуточных шагов' : 'каждый шаг меняет гранулярность строки', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Антипаттерн «Матрёшка»: чтение запроса изнутри наружу' : '«Матрёшка» скобок: чтение изнутри ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.04, rw, wd ? '3 · Снаружи: SELECT seg, COUNT(*) FROM ( … ) AS u' : '3 · Снаружи: SELECT seg FROM ( … )', p1, { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 2.48, wd ? 5.76 : 5.66, wd ? '2 · Внутри:  SELECT cid, AVG(chk) FROM ( … ) AS o' : '2 · Внутри: SELECT cid, AVG FROM (…)', p1 * seg(t, 6.9, 7.4), { mono:true, size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 1.92, 4.96, wd ? '1 · Глубина: SELECT oid, SUM(amt) FROM items' : '1 · Дно: SELECT oid, SUM(amt) !', p1 * seg(t, 7.2, 7.7), { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'глаз ищет самое дно скобок, а проверить средний шаг отдельно трудно ✗' : 'читается с конца, трудно тестировать ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Инженерный конвейер: линейные шаги сверху вниз' : 'Конвейер шагов: чтение сверху вниз ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [[wd ? '1 · order_sum' : '1·order_sum', wd ? 'зерно: 1 заказ' : '1 заказ', wd ? 'SUM(qty*price)' : 'SUM(amt)', 0xBFD3F7, BLUE_INK],
+       [wd ? '2 · user_ltv' : '2·user_ltv', wd ? 'зерно: 1 клиент' : '1 клиент', 'COUNT · AVG', 0xDCCDF5, BLUE_INK],
+       ['3 · SELECT', wd ? 'финал: сегмент' : 'сегмент', wd ? 'чистая витрина ✓' : 'витрина ✓', 0xC9EBD5, GREEN_INK]].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p2 * seg(t, 13.0 + i * .20, 13.55 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw3, h:1.06, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.83, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.12, text:l1, size:11, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.18, z:.12, text:l2, size:11, mono:i < 2, weight:700, color:ic, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw3 / 2 + .05, 2.52, .06], b:[xs[i] - cw3 / 2 - .05, 2.52, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'каждый блок имеет имя, понятное зерно и легко проверяется отдельно ✓' : 'имя + чистое зерно на каждом шаге ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Виды подзапросов', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Скалярный подзапрос возвращает ровно одну ячейку 1×1 — например средний чек для фильтра в WHERE или SELECT.', code:'WHERE amt > (SELECT AVG(amt) FROM ord)' },
+    { t:6.8, text:'При двух строках в скаляре Postgres упадёт с more than one row, а для списка N×1 нужен предикат IN!', code:'WHERE cid IN (SELECT id FROM vip_usr)', hold:3.8 },
+    { t:13.4, text:'Подзапрос N×M во FROM или JOIN работает как таблица: в PostgreSQL ему обязательно дают псевдоним AS sub!', code:'FROM (SELECT cid, SUM(x) …) AS sub' }],
+  hud:t => t < 6.8 ? [['скаляр 1 × 1', 'одно число / дата']] : t < 13.4 ? [['>1 строки → сбой', 'список N×1 → IN', 'i']] : [['таблица N × M', 'FROM (…) AS sub ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Скалярный подзапрос (1 × 1): одно глобальное число в условии' : 'Скалярный подзапрос: ячейка 1 × 1', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const axL = wd ? -1.96 : -1.90, axR = wd ? 1.96 : 1.90, cw2 = wd ? 2.76 : 2.70;
+      D.box({ x:axL, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:axL, y:2.92, z:.12, text:wd ? 'SELECT AVG(amt)' : 'SELECT AVG(x)', size:11, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:axL, y:2.56, z:.12, text:wd ? 'ячейка 1×1: 2 450 ₽' : '1×1 → 2 450 ₽', size:11, weight:600, color:BLUE_INK, alpha:p0 });
+      D.arrow({ a:[axL + cw2 / 2 + .08, 2.74, .06], b:[axR - cw2 / 2 - .08, 2.74, .06], color:'#3A9E4F', alpha:p0 });
+      D.box({ x:axR, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:axR, y:2.92, z:.12, text:wd ? 'WHERE amt > 2450' : 'amt > 2 450', size:11, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:axR, y:2.56, z:.12, text:wd ? 'сравнение с порогом ✓' : 'фильтр порога ✓', size:11, weight:600, color:GREEN_INK, alpha:p0 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Если скалярный подзапрос вернул 0 строк — его результатом станет NULL' : '0 строк в скаляре → подставится NULL', p0 * seg(t, .7, 1.2), { mono:false, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'агрегат без GROUP BY гарантирует ровно 1 строку и 1 столбец ответа' : 'агрегат без GROUP BY всегда даёт 1×1', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ошибка more than one row против списка N × 1 в предикате IN' : '>1 строки в скаляре ✗ vs список IN ✓', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p1 });
+      D.text({ x:xL, y:2.82, z:.14, text:'amt = (SELECT …) ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p1 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'вернулось 2+ строки' : 'ответ: 2+ строки', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'more than one row!' : 'more than 1 row ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p1 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p1 });
+      D.text({ x:xR, y:2.82, z:.14, text:wd ? 'cid IN (SELECT id …) ✓' : 'id IN (SELECT …) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p1 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'столбец N × 1 значений' : 'столбец N × 1', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'проверка по набору ✓' : 'фильтр списка ✓', size:11, weight:700, color:GREEN_INK, alpha:p1 });
+      mtChip(D, 0, 1.22, wd ? 'для оператора = нужна 1 строка (агрегат / LIMIT 1), для списка — IN ✓' : 'для = нужна 1 строка, для списка — IN ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Табличный подзапрос (N × M) во FROM: обязательный алиас AS' : 'Таблица N × M во FROM (…) AS sub ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '✗ FROM (SELECT cid, SUM(amt) FROM orders GROUP BY cid)  -- нет AS!' : '✗ FROM (SELECT … GROUP BY cid) -- нет AS', p2, { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '✓ FROM (SELECT cid, SUM(amt) AS s FROM orders GROUP BY cid) AS sub' : '✓ FROM (SELECT … GROUP BY cid) AS sub', p2 * seg(t, 13.7, 14.2), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Снаружи обращаемся по псевдониму таблицы: SELECT sub.cid, sub.s' : 'Снаружи читаем поля: sub.cid, sub.s', p2 * seg(t, 14.0, 14.5), { mono:false, size:11, fill:0xBFD3F7, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'в PostgreSQL любой подзапрос во FROM или JOIN обязан иметь имя AS ✓' : 'подзапрос во FROM всегда требует AS имя ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'EXISTS vs COUNT', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Независимый подзапрос считается один раз, а коррелированный читает поле внешней строки — например c.id клиента.', code:'WHERE o.cid = c.id  -- связь наружу' },
+    { t:6.8, text:'Условие (SELECT COUNT(*) …) > 0 расточительно: у активного клиента база пересчитает тысячи заказов до конца!', code:'WHERE (SELECT COUNT(*) …) > 0  -- ✗', hold:3.8 },
+    { t:13.4, text:'Предикат EXISTS (SELECT 1 …) останавливается на первом же совпадении и даёт быстрый план Semi-Join!', code:'WHERE EXISTS (SELECT 1 FROM orders …)' }],
+  hud:t => t < 6.8 ? [['корреляция', 'ссылка на внешний c.id']] : t < 13.4 ? [['COUNT(*) > 0', 'считает все 5000 строк ✗', 'i']] : [['EXISTS (SELECT 1)', 'стоп на 1-й строке ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Независимый подзапрос (1 раз) против коррелированного (по c.id)' : 'Независимый vs коррелированный запрос', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.74, z:0, w:bw, h:.80, d:.1, round:.32, shadow:false, color:0xE9ECF2, alpha:p0 });
+      D.text({ x:xL, y:2.92, z:.12, text:'Независимый', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.56, z:.12, text:wd ? 'без внешних полей (1 раз)' : 'без внешних полей', size:11, weight:600, color:M_MUTED, alpha:p0 });
+      D.box({ x:xR, y:2.74, z:0, w:bw, h:.80, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xR, y:2.92, z:.12, text:'Коррелированный', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.56, z:.12, text:wd ? 'WHERE o.cid = c.id (по c)' : 'WHERE o.cid = c.id', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p0 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Внутренний запрос читает поле c.id текущей строки внешнего запроса' : 'Видит поле c.id текущей внешней строки', p0 * seg(t, .7, 1.2), { mono:false, size:11, fill:0xDCCDF5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'пример: найти заказы клиента c дороже его собственного среднего чека' : 'условие вычисляется адресно под объект c', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Антипаттерн COUNT(*) > 0: полный пересчёт всех совпадений' : 'Антипаттерн COUNT(*) > 0: лишний скан ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '1 · заказ #101 (cid=7, 6500 ₽) → совпал! но COUNT идёт дальше…' : '1 · #101 (6500 ₽) → COUNT идёт дальше', p1, { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '2 · заказ #240 (cid=7, 8200 ₽) → снова читаем и прибавляем +1…' : '2 · #240 (8200 ₽) → лишнее чтение +1', p1 * seg(t, 7.1, 7.6), { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '… сканирует все 5 000 заказов клиента → 5000 > 0 (лишний I/O ✗)' : '… считает все 5000 строк до конца ✗', p1 * seg(t, 7.4, 7.9), { mono:false, size:11, fill:0xFAD4D0, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'ради ответа ДА / НЕТ база впустую пересчитала все 5000 совпадений ✗' : 'ради ответа ДА/НЕТ прочитаны все строки ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'EXISTS (SELECT 1 …): мгновенный стоп на первом совпадении' : 'EXISTS (SELECT 1 …): стоп на 1-й паре ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '1 · заказ #101 (cid=7, 6500 ₽) → СТОП! сразу возвращаем TRUE ✓' : '1 · #101 (6500 ₽) → СТОП! сразу TRUE ✓', p2, { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '2 · остальные 4 999 заказов клиента пропускаются без чтения' : '2 · остальные 4999 строк пропускаются', p2 * seg(t, 13.7, 14.2), { mono:false, size:11, fill:0xE9ECF2, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Планировщик строит Semi-Join (SELECT 1 не тянет данные столбцов)' : 'План PG: быстрый Semi-Join по индексу ✓', p2 * seg(t, 14.0, 14.5), { mono:false, size:11, fill:0xBFD3F7, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'правило продакшена: наличие записи проверяй через EXISTS, не COUNT ✓' : 'наличие записи проверяй через EXISTS ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'CTE и план СУБД', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Блок WITH строит цепочку именованных шагов CTE: второй шаг читает первый, и живут они только внутри запроса.', code:'WITH s1 AS (…), s2 AS (… FROM s1)' },
+    { t:6.8, text:'CTE сам по себе не ускоряет код: при одной ссылке Postgres обычно встраивает его в план с пробросом индексов.', code:'WITH s AS NOT MATERIALIZED (SELECT …)', hold:3.8 },
+    { t:13.4, text:'При двух ссылках или MATERIALIZED ответ пишется в буфер без индексов — пиши CTE для ясности и смотри EXPLAIN!', code:'EXPLAIN WITH s AS MATERIALIZED (…)' }],
+  hud:t => t < 6.8 ? [['цепочка WITH', 'step1 → step2 → SELECT']] : t < 13.4 ? [['1 ссылка: inline', 'NOT MATERIALIZED', 'i']] : [['буфер vs план', 'проверяй в EXPLAIN ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Цепочка CTE: модульный конвейер в рамках одного запроса' : 'Цепочка WITH: шаги одного запроса', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['WITH step_1', wd ? 'чистка и чек' : 'шаг 1: чек', 0xBFD3F7],
+       [', step_2 AS', wd ? 'FROM step_1' : 'из step_1', 0xDCCDF5],
+       ['SELECT …', wd ? 'FROM step_2;' : 'финал;', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .20, .85 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.76, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.94, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.58, z:.12, text:sb, size:11, mono:i > 0 && wd, weight:600, color:BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw3 / 2 + .05, 2.76, .06], b:[xs[i] - cw3 / 2 - .05, 2.76, .06], color:'#7D869B', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Область жизни CTE — один оператор до «;» (на диске таблиц не остаётся)' : 'CTE живёт только до «;» текущего запроса', p0 * seg(t, .8, 1.3), { mono:false, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'именованный шаг CTE можно переиспользовать без копипасты SQL-кода' : 'шаг WITH можно читать несколько раз', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Планировщик PostgreSQL (1 ссылка): встраивание Inline' : '1 ссылка на CTE: встраивание Inline', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const axL = wd ? -1.96 : -1.90, axR = wd ? 1.96 : 1.90, cw2 = wd ? 2.76 : 2.70;
+      D.box({ x:axL, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:axL, y:2.92, z:.12, text:'NOT MATERIALIZED', size:11, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:axL, y:2.56, z:.12, text:wd ? 'по умолчанию (1 ссылка)' : '1 ссылка (авто)', size:11, weight:600, color:BLUE_INK, alpha:p1 });
+      D.arrow({ a:[axL + cw2 / 2 + .08, 2.74, .06], b:[axR - cw2 / 2 - .08, 2.74, .06], color:'#3A9E4F', alpha:p1 });
+      D.box({ x:axR, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p1 });
+      D.text({ x:axR, y:2.92, z:.12, text:wd ? 'Pushdown внешнего WHERE' : 'Pushdown WHERE ✓', size:11, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:axR, y:2.56, z:.12, text:wd ? 'работают индексы таблицы' : 'индексы работают ✓', size:11, weight:600, color:GREEN_INK, alpha:p1 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Встроенный CTE даёт ровно тот же быстрый план, что и подзапрос во FROM ✓' : 'План идентичен подзапросу во FROM ✓', p1 * seg(t, 7.2, 7.7), { mono:false, size:11, fill:0xC9EBD5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'Postgres разворачивает одиночный CTE и отсекает строки прямо у индекса ✓' : 'одиночный CTE не мешает индексам БД ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Материализация CTE (2+ ссылки) и проверка в EXPLAIN' : 'MATERIALIZED vs проверка в EXPLAIN', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFBD9B5, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'MATERIALIZED', size:11, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'считается 1 раз в буфер' : '1 расчёт в буфер', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'у буфера нет индексов!' : 'нет индексов буфера', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'EXPLAIN (ANALYZE)', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'виден CTE Scan / Inline' : 'виден реальный план', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'факты вместо догадок ✓' : 'проверяй глазами ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'пиши CTE ради ясности и зерна, а реальный план всегда смотри в EXPLAIN ✓' : 'CTE — для ясности, скорость — в EXPLAIN ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Рекурсивный CTE', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Дерево категорий или оргструктуру с parent_id не обойти фиксированным числом JOIN — глубина веток неизвестна.', code:'-- дерево: id, parent_id (N уровней)' },
+    { t:6.8, text:'WITH RECURSIVE склеивает через UNION ALL корень Anchor и шаг JOIN к детям, пока новые строки не закончатся.', code:'WITH RECURSIVE t AS (root UNION ALL …)', hold:3.8 },
+    { t:13.4, text:'Защищайся от петель в графе лимитом depth < 10 или CYCLE, а для обычных линейных шагов рекурсия не нужна!', code:'WHERE t.depth < 10  -- стоп от петли' }],
+  hud:t => t < 6.8 ? [['иерархия parent_id', 'неизвестная глубина']] : t < 13.4 ? [['WITH RECURSIVE', 'Anchor + UNION ALL', 'i']] : [['защита от циклов', 'depth < max / CYCLE ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Иерархия в одной таблице: ссылка строки на родителя parent_id' : 'Дерево parent_id: глубина неизвестна', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.06, wd ? 3.50 : 2.96, wd ? 'id=1 · Электроника (parent NULL)' : 'id=1 · Корень (NULL)', p0, { mono:true, size:11, fill:0xBFD3F7, h:.40 });
+      const txL = wd ? -1.80 : -1.84, txR = wd ? 1.80 : 1.84, tw = wd ? 3.06 : 2.96;
+      const b1 = p0 * seg(t, .5, 1.0), b2 = p0 * seg(t, .9, 1.4);
+      if (b1 > .01){
+        D.arrow({ a:[-.55, 2.84, .06], b:[txL, 2.65, .06], color:'#7D869B', alpha:b1 });
+        D.arrow({ a:[.55, 2.84, .06], b:[txR, 2.65, .06], color:'#7D869B', alpha:b1 });
+        dl8Tag(D, txL, 2.44, tw, wd ? 'id=2 · Ноутбуки (parent=1)' : 'id=2 · Ноуты (p=1)', b1, { mono:true, size:11, fill:0xDCCDF5, h:.40 });
+        dl8Tag(D, txR, 2.44, tw, wd ? 'id=3 · Аудио (parent=1)' : 'id=3 · Аудио (p=1)', b1, { mono:true, size:11, fill:0xDCCDF5, h:.40 });
+      }
+      if (b2 > .01){
+        D.arrow({ a:[txL, 2.22, .06], b:[txL, 2.04, .06], color:'#3A9E4F', alpha:b2 });
+        dl8Tag(D, txL, 1.82, tw, wd ? 'id=5 · Игровые (parent=2)…' : 'id=5 · Игровые (p=2)', b2, { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+        dl8Tag(D, txR, 1.82, tw, wd ? 'глубина: от 1 до N уровней!' : 'глубина 1…N этажей', b2, { mono:false, size:11, fill:0xFBD9B5, h:.40 });
+      }
+      mtChip(D, 0, 1.20, wd ? 'один JOIN достанет только 1 уровень детей, а дерево ветвится вглубь' : 'один JOIN видит лишь 1 этаж дерева', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Механика WITH RECURSIVE: Anchor + UNION ALL + шаг к детям' : 'WITH RECURSIVE: корень + UNION ALL', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '1 · Anchor (старт): WHERE parent_id IS NULL  →  depth = 1' : '1 · Anchor: parent_id IS NULL (depth=1)', p1, { mono:true, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '2 · UNION ALL  (склеивает новый слой строк без лишней сортировки)' : '2 · UNION ALL (склейка слоёв итераций)', p1 * seg(t, 7.1, 7.6), { mono:true, size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '3 · Шаг: JOIN cat_tree t ON c.parent_id = t.id  →  t.depth + 1' : '3 · Шаг: JOIN tree ON parent_id = t.id', p1 * seg(t, 7.4, 7.9), { mono:true, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.20, wd ? 'итерации автоматически завершатся, когда очередной шаг вернёт 0 строк ✓' : 'остановка — когда новый слой пуст ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Защита от бесконечного цикла и границы применения рекурсии' : 'Защита от циклов и когда она нужна', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'depth < 10 / CYCLE', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'обрывает петлю A → B → A' : 'стоп на петле A↔B', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'защита CPU и памяти ✓' : 'без зависания БД ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:wd ? 'Обычный WITH (без REC)' : 'Обычный WITH', size:11, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'линейные шаги 1 → 2 → 3' : 'шаги витрины 1→2→3', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? '95% аналитических витрин' : '95% витрин без REC', size:11, weight:700, color:C.ink, alpha:p2 });
+      mtChip(D, 0, 1.20, wd ? 'RECURSIVE бери только для деревьев и графов, для конвейера — WITH ✓' : 'RECURSIVE — деревьям, WITH — витринам ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const SQL5_META = [
+  { intro:'Ступенчатая смена зерна: почему конвейер шагов лучше матрёшки скобок.',
+    key:'Декомпозируй смену гранулярности на линейные шаги сверху вниз вместо вложенных подзапросов.',
+    keySay:'Главное. Когда задача меняет гранулярность в несколько ступеней, разбивай запрос на линейные именованные шаги сверху вниз, вместо того чтобы прятать логику в глубокую матрёшку скобок.',
+    says:['Реальная аналитическая витрина редко собирается одним груп бай. Представь путь от сырых товарных позиций к сегментации: сначала позиции складываются в чек заказа, затем заказы сжимаются в метрики эл-ти-ви клиента, и только потом назначается сегмент.',
+          'Если вложить эти шаги друг в друга подзапросами во фром, получится трёхэтажная матрёшка из скобок. Такой код приходится расшифровывать задом наперёд — из самого глубокого уровня наружу, а поймать ошибку в промежуточном зерне крайне тяжело.',
+          'Инженерный подход — выстроить линейный конвейер именованных шагов сверху вниз. У каждого блока своё понятное имя и чёткая гранулярность, поэтому любую ступень легко запустить и проверить отдельно ещё до сборки финала!'],
+    terms:[['Смена зерна', 'переход позиции → чек → клиент'], ['«Матрёшка»', 'вложенные скобки изнутри наружу'], ['Декомпозиция', 'проверяемые шаги сверху вниз']] },
+  { intro:'Форма ответа подзапроса: скаляр 1×1, список N×1 для IN и таблица во FROM.',
+    key:'Скаляр 1×1 требует не более одной строки, список N×1 идёт в IN, а таблица во FROM обязана иметь AS.',
+    keySay:'Главное. Различай подзапросы по форме результата: скаляр один на один требует строго не более одной строки, столбец значений проверяется через ин, а табличный подзапрос во фром обязан иметь псевдоним эз.',
+    says:['Любой подзапрос в эс-кью-эл оценивают по размерности его ответа. Скалярный подзапрос возвращает ровно одну ячейку один на один — например глобальный средний чек эй-ви-джи, с которым удобно сравнить каждый заказ в условии вэа.',
+          'Но будь осторожен: если скалярный подзапрос без агрегата случайно вернёт две строки, Постгрес мгновенно аварийно остановит запрос с ошибкой мо зэн уан роу! Когда подзапрос возвращает столбец из многих значений, вместо знака равенства используй предикат ин.',
+          'Наконец, подзапрос из нескольких строк и столбцов внутри фром или джойн работает как полноценная временная таблица. В Постгре-эс-кью-эл такому блоку обязательно нужно дать псевдоним через эз, чтобы обращаться к его полям снаружи!'],
+    terms:[['Скаляр (1 × 1)', '1 число/дата; >1 строки → ошибка'], ['Список в IN', 'столбец N × 1 допустимых ключей'], ['FROM (…) AS sub', 'производная таблица с алиасом']] },
+  { intro:'Обращение к внешней строке и почему EXISTS быстрее COUNT(*) > 0.',
+    key:'Для проверки наличия хотя бы одной записи пиши EXISTS (SELECT 1 …): он тормозит на первом же совпадении.',
+    keySay:'Главное. Коррелированный подзапрос читает поле текущей внешней строки. Чтобы проверить наличие хотя бы одной записи, используй экзистс селект один вместо каунт больше нуля — поиск остановится на первом же совпадении.',
+    says:['Обычный независимый подзапрос вычисляется сам по себе один раз. А коррелированный подзапрос ссылается на поле текущей строки внешнего запроса — скажем, на ай-ди клиента си-точка-ай-ди, проверяя условие персонально для каждого покупателя.',
+          'Типичная ошибка при такой проверке — написать селект каунт звёздочка больше нуля, чтобы узнать, есть ли у клиента крупные покупки. У активного покупателя база честно найдёт и пересчитает все пять тысяч его заказов, хотя ответ был ясен уже на первом!',
+          'В продакшене наличие записи проверяют только через предикат экзистс селект один. Он работает по принципу короткого замыкания: останавливает чтение на первой же найденной строке, а планировщик превращает его в молниеносный семи-джойн по индексу!'],
+    terms:[['Корреляция', 'ссылка на поле внешней строки'], ['COUNT(*) > 0', 'лишний пересчёт всех совпадений'], ['EXISTS (SELECT 1)', 'стоп на 1-й строке (Semi-Join)']] },
+  { intro:'Конвейер WITH (CTE) и выбор планировщика между Inline и MATERIALIZED.',
+    key:'CTE даёт модульность, а не авто-ускорение: Postgres выбирает Inline или буфер MATERIALIZED — смотри EXPLAIN.',
+    keySay:'Главное. Выражения си-ти-и в блоке уиз нужны для ясности и модульности, а не для автоматического ускорения. Постгрес может встроить шаг в общий план или материализовать его в буфер — реальное поведение проверяй в эксплейн.',
+    says:['Оператор уиз оформляет декомпозицию в цепочку общих табличных выражений си-ти-и. Каждый следующий шаг может читать предыдущие по имени, при этом временные таблицы существуют только до точки с запятой текущего запроса и не мусорят на диске.',
+          'Важная инженерная правда: вынос кода в си-ти-и сам по себе запрос не ускоряет. В современном Постгресе одиночный шаг без побочных эффектов по умолчанию встраивается инлайн в основной запрос, чтобы внешние фильтры вэа свободно проходили к индексам.',
+          'Если же на си-ти-и ссылаются дважды или явно указано слово мэтириалайзд, результат один раз вычисляется во временный буфер — но у такого буфера уже нет индексов исходной таблицы. Поэтому пиши уиз ради чистой логики, а план всегда проверяй в эксплейн!'],
+    terms:[['WITH (CTE)', 'именованные шаги одного запроса'], ['NOT MATERIALIZED', 'встраивание в план + индексы'], ['MATERIALIZED', 'расчёт 1 раз в буфер без индекса']] },
+  { intro:'Обход деревьев и графов неизвестной глубины через WITH RECURSIVE.',
+    key:'WITH RECURSIVE (Anchor + UNION ALL + шаг с depth < max) нужен для иерархий, а не для обычных шагов.',
+    keySay:'Главное. Рекурсивный уиз рекёрсив со стартовым корнем анкор, склейкой юнион олл и защитой глубины депс обходит деревья и графы неизвестной высоты, а для обычных линейных витрин рекурсия не нужна.',
+    says:['Обычный джойн соединяет фиксированное число этажей, но в каталоге категорий или оргструктуре компании строка ссылается на родителя через пэрент ай-ди, и глубина ветки заранее неизвестна — от одного уровня до десятка.',
+          'Такие деревья обходит конструкция уиз рекёрсив. Она состоит из двух частей, склеенных через юнион олл: стартовый запрос анкор берёт корневые строки первого уровня, а рекурсивный шаг присоединяет к ним дочерние записи слой за слоем, пока приток новых строк не иссякнет.',
+          'В реальных данных встречаются битые замкнутые петли, поэтому всегда ограничивай спуск счётчиком глубины депс меньше максимума или директивой сайкл. И помни: для обычных последовательных шагов аналитической витрины слово рекёрсив не нужно — там работает простой уиз!'],
+    terms:[['Anchor (корень)', 'стартовый слой итераций дерева'], ['UNION ALL + шаг', 'послойный спуск к дочерним id'], ['depth < max / CYCLE', 'защита от бесконечной петли']] }
+];
+
+const SQL5_CHEAT = `<span class="c">-- 1. Многошаговый конвейер CTE + быстрая фильтрация через EXISTS (Semi-Join)</span>
+<span class="kw">WITH</span> order_totals <span class="kw">AS</span> (
+    <span class="c">-- Шаг 1: зерно «1 заказ = 1 строка» (сжимаем позиции чека)</span>
+    <span class="kw">SELECT</span>
+        order_id,
+        <span class="fn">SUM</span>(qty * unit_price) <span class="kw">AS</span> order_rub
+    <span class="kw">FROM</span> order_items
+    <span class="kw">GROUP</span> <span class="kw">BY</span> order_id
+),
+customer_ltv <span class="kw">AS</span> (
+    <span class="c">-- Шаг 2: зерно «1 клиент = 1 строка» (метрики оплаченных заказов)</span>
+    <span class="kw">SELECT</span>
+        o.customer_id,
+        <span class="fn">COUNT</span>(*)                  <span class="kw">AS</span> paid_orders_cnt,
+        <span class="fn">SUM</span>(ot.order_rub)         <span class="kw">AS</span> ltv_rub,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(ot.order_rub), <span class="num">2</span>) <span class="kw">AS</span> avg_check_rub
+    <span class="kw">FROM</span> orders <span class="kw">AS</span> o
+    <span class="kw">JOIN</span> order_totals <span class="kw">AS</span> ot <span class="kw">ON</span> ot.order_id = o.id
+    <span class="kw">WHERE</span> o.status = <span class="str">'paid'</span>
+    <span class="kw">GROUP</span> <span class="kw">BY</span> o.customer_id
+)
+<span class="kw">SELECT</span>
+    l.customer_id,
+    l.paid_orders_cnt,
+    l.ltv_rub,
+    l.avg_check_rub,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> l.ltv_rub >= <span class="num">50000</span> <span class="kw">THEN</span> <span class="str">'vip'</span>
+        <span class="kw">WHEN</span> l.ltv_rub >= <span class="num">15000</span> <span class="kw">THEN</span> <span class="str">'regular'</span>
+        <span class="kw">ELSE</span> <span class="str">'starter'</span>
+    <span class="kw">END</span> <span class="kw">AS</span> segment
+<span class="kw">FROM</span> customer_ltv <span class="kw">AS</span> l
+<span class="kw">WHERE</span> <span class="kw">EXISTS</span> (                                  <span class="c">-- стоп на 1-м совпадении (вместо COUNT(*) &gt; 0)</span>
+    <span class="kw">SELECT</span> <span class="num">1</span>
+    <span class="kw">FROM</span> orders <span class="kw">AS</span> r
+    <span class="kw">WHERE</span> r.customer_id = l.customer_id
+      <span class="kw">AND</span> r.status = <span class="str">'paid'</span>
+      <span class="kw">AND</span> r.created_at >= <span class="str">'2026-01-01 00:00:00+00'</span>::<span class="fn">timestamptz</span>
+)
+<span class="kw">ORDER</span> <span class="kw">BY</span> l.ltv_rub <span class="kw">DESC</span>, l.customer_id <span class="kw">ASC</span>;
+
+<span class="c">-- 2. Рекурсивный обход дерева категорий с контролем глубины depth</span>
+<span class="kw">WITH</span> <span class="kw">RECURSIVE</span> cat_tree <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        id,
+        parent_id,
+        name,
+        <span class="num">1</span>           <span class="kw">AS</span> depth,
+        name::<span class="fn">text</span>  <span class="kw">AS</span> full_path
+    <span class="kw">FROM</span> categories
+    <span class="kw">WHERE</span> parent_id <span class="kw">IS</span> <span class="kw">NULL</span>                     <span class="c">-- Anchor: корневые категории</span>
+
+    <span class="kw">UNION</span> <span class="kw">ALL</span>
+
+    <span class="kw">SELECT</span>
+        c.id,
+        c.parent_id,
+        c.name,
+        t.depth + <span class="num">1</span>                   <span class="kw">AS</span> depth,
+        t.full_path || <span class="str">' / '</span> || c.name <span class="kw">AS</span> full_path
+    <span class="kw">FROM</span> categories <span class="kw">AS</span> c
+    <span class="kw">JOIN</span> cat_tree <span class="kw">AS</span> t <span class="kw">ON</span> c.parent_id = t.id
+    <span class="kw">WHERE</span> t.depth &lt; <span class="num">10</span>                          <span class="c">-- защита от бесконечного цикла</span>
+)
+<span class="kw">SELECT</span> id, depth, full_path
+<span class="kw">FROM</span> cat_tree
+<span class="kw">ORDER</span> <span class="kw">BY</span> full_path <span class="kw">ASC</span>;`;
+
+applyMeta(SQL5_SCENES, SQL5_META);
+SQL_LESSONS.push({ short:'Подзапросы и CTE', title:'Подзапросы и CTE',
+  intro:{ eyebrow:'Тема 05 · SQL и PostgreSQL', title:'Декомпозиция запросов, EXISTS и CTE',
+          text:'Пошаговая смена гранулярности от матрёшки скобок к конвейеру, скалярные и табличные подзапросы, корреляция и EXISTS против COUNT(*), механика CTE в планировщике PostgreSQL и обход деревьев через WITH RECURSIVE.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Ясные шаги и быстрый план', text:'Разбивай смену гранулярности на шаги CTE вместо матрёшки скобок. Давай табличным подзапросам алиас AS, наличие записей проверяй через EXISTS вместо COUNT(*), смотри план в EXPLAIN и страхуй рекурсию от циклов.',
+        rule:'Строй конвейер в WITH, ищи наличие через EXISTS и проверяй EXPLAIN.' },
+  legend:[['#86A8F0', 'WITH · Anchor'], ['#F4A766', 'скаляр · буфер'], ['#B7A1EC', 'корреляция · граф'], ['#3A9E4F', 'EXISTS · Inline']],
+  cheat:SQL5_CHEAT,
+  scenes:SQL5_SCENES });
+
 const SQL_UPCOMING = [
-  [5, 'Подзапросы и CTE'],
   [6, 'Оконные функции'],
   [7, 'Индексы и EXPLAIN'],
   [8, 'SQL из Python']
