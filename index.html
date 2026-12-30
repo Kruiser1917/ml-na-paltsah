@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{if(localStorage.getItem('mlnp-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0E131F;color:#E6ECF8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>ML на пальцах</title>
-<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, машинное обучение, Deep Learning, NLP и AI Engineering (LLM, RAG, агенты) с нуля.">
+<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, SQL, машинное обучение, Deep Learning, NLP и AI Engineering (LLM, RAG, агенты) с нуля.">
 <meta property="og:title" content="ML на пальцах">
-<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning, NLP и AI Engineering (LLM и RAG). С нуля, прямо в браузере.">
+<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики, Python и SQL до машинного обучения, Deep Learning, NLP и AI Engineering (LLM и RAG). С нуля, прямо в браузере.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,6 +176,8 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .cheat .c{color:#8A93A6}
 .cheat .fn{color:var(--blue)}
 .cheat .kw{color:#B4573A}
+.cheat .str{color:#217A4B}
+.cheat .num{color:var(--orange)}
 
 .practice .p-badge{display:inline-flex;align-items:center;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);vertical-align:1px}
 .practice .p-badge.ok{background:#DDF3E6;color:#25804D}
@@ -372,6 +374,7 @@ html[data-theme="dark"] .n-key.on{box-shadow:0 0 0 2px #B86D35}
 html[data-theme="dark"] .legend i{box-shadow:0 0 0 1px rgba(255,255,255,.2)}
 html[data-theme="dark"] .cheat .c{color:#7E8CA6}
 html[data-theme="dark"] .cheat .kw{color:#F79A7E}
+html[data-theme="dark"] .cheat .str{color:#7CE8AF}
 html[data-theme="dark"] .p-desc code,html[data-theme="dark"] .p-box code,html[data-theme="dark"] .p-vars code{background:#222C42;color:#DCE6FA}
 html[data-theme="dark"] .p-codebox{background:#101624}
 html[data-theme="dark"] .p-codebox:focus-within{background:#131B2C}
@@ -429,7 +432,7 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
     <div class="h-hero">
       <span class="h-eyebrow">Курс с нуля</span>
       <h1 class="h-title">ML на пальцах</h1>
-      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики и Python до машинного обучения, Deep Learning, NLP и AI Engineering.</p>
+      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики, Python и SQL до машинного обучения, Deep Learning, NLP и AI Engineering.</p>
       <p class="h-for">Для тех, кто начинает с нуля. Ничего не нужно устанавливать — достаточно браузера.</p>
       <div class="h-stats" id="h-stats"></div>
       <div class="h-cta" id="h-cta"></div>
@@ -26213,7 +26216,447 @@ AI_LESSONS.push({ short:'AI-сервис в проде', title:'От прото�
 const AI_UPCOMING = [];
 /* END_AI_MODULE */
 
+/* BEGIN_SQL_MODULE */
+/* =========================================================================
+   SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
+   (#sql0 Intro + #sql1 PostgreSQL, таблицы и базовые запросы + SQL_UPCOMING 2..8)
+   ========================================================================= */
+function sqlIntroMap(D, t, names, lit, o = {}){
+  const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
+  names.forEach((nm, i) => {
+    const r = Math.floor(i / cols), c = i % cols;
+    const x = (c - (cols - 1) / 2) * SX, y = wd ? (2.96 - r * 1.24) : (3.36 - r * .68);
+    const p = seg(t, .25 + i * .07, .68 + i * .07, backOut); if (p <= .003) return;
+    const pp = clamp01(p), L = clamp01(lit(i)), zc = .26 * hop(L);
+    D.box({ x, y, z:zc, w:(wd ? 2.08 : 2.74) * pp, h:(wd ? .96 : .54) * pp, d:.16, color:mixHex(0xE1E5EC, o.color ?? 0xC9EBD5, L), shadow:false, round:wd ? .38 : .30, glow:.10 * L });
+    if (wd){
+      D.text({ x, y:y + .22, z:zc + .14, text:String(i + 1), size:11, mono:true, weight:700, color:'#FFFFFF', bg:L > .5 ? BLUE_INK : '#9DA6B8', alpha:pp });
+      D.text({ x, y:y - .18, z:zc + .14, text:nm, size:11, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:pp });
+    } else {
+      D.text({ x, y, z:zc + .14, text:(i + 1) + '. ' + nm, size:11, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:pp });
+    }
+  });
+}
 
+const SQL0_SCENES = [
+{ title:'Зачем нужен SQL', dur:18.5, poster:15.6,
+  beats:[
+    { t:.3, text:'В учебных ноутбуках данные лежат в CSV, а в продакшене миллионы событий живут в таблицах PostgreSQL.', code:'# прод: 50 ГБ в PostgreSQL, не CSV' },
+    { t:6.2, text:'Тянуть сырую таблицу целиком в Pandas опасно: десятки гигабайт забивают сеть и роняют Python по памяти.', code:"pd.read_sql('SELECT * FROM logs', db)", hold:3.8 },
+    { t:12.2, text:'SQL фильтрует и сжимает данные внутри самой СУБД: в Python по сети едут только нужные строки витрины!', code:'SELECT user_id, amt FROM orders WHERE …' }],
+  hud:t => t < 6.2 ? [['продакшен', 'PostgreSQL · 50 ГБ']] : t < 12.2 ? [['SELECT *', 'сеть + RAM OOM ✗', 'i']] : [['фильтр в СУБД', '50 ГБ → 12 МБ ✓', 'f']],
+  frame:t => mtCam(t, 18.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'Ошибка: тянуть все 50 ГБ сырых логов в память Python' : 'SELECT * → удар по сети и RAM') : (wd ? 'В продакшене данные живут на сервере PostgreSQL, а не в CSV' : 'Данные в продакшене: PostgreSQL'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xL = -2.25 * s, xR = 2.25 * s, cw = (wd ? 2.50 : 2.18) * s;
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p01 });
+      D.text({ x:xL, y:2.70, z:.14, text:'PostgreSQL', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xL, y:2.30, z:.14, text:wd ? '50 млн строк · 50 ГБ' : '50 млн · 50 ГБ', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p01 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:k1 > .5 ? 0xFAD4D0 : 0xE9ECF2, alpha:p01 });
+      D.text({ x:xR, y:2.70, z:.14, text:wd ? 'Воркер Python / Pandas' : 'Python · RAM', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xR, y:2.30, z:.14, text:k1 > .5 ? 'RAM 16 ГБ → OOM ✗' : (wd ? 'ждёт выборку' : '16 ГБ RAM'), size:11, mono:true, weight:600, color:k1 > .5 ? '#B4573A' : M_MUTED, alpha:p01 });
+      D.arrow({ a:[xL + cw / 2 + .08, 2.50, .06], b:[xR - cw / 2 - .08, 2.50, .06], color:k1 > .5 ? '#D9534A' : '#7D869B', alpha:p01 });
+      mtChip(D, 0, 1.26, k1 > .5 ? (wd ? 'сырой SELECT * перегружает сеть и роняет Python по памяти ✗' : 'SELECT * роняет воркер по памяти ✗') : (wd ? 'новые заказы и события пишутся в таблицы СУБД каждую секунду' : 'таблицы СУБД растут в реальном времени'), p01, { mono:false, size:11, color:k1 > .5 ? '#B4573A' : BLUE_INK, bg:k1 > .5 ? PILL_BAD : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Правильно: фильтрация и сборка на стороне PostgreSQL' : 'SQL фильтрует данные внутри СУБД', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = [-2.75 * s, 0, 2.75 * s], cw = (wd ? 2.26 : 2.08) * s;
+      [['PostgreSQL', wd ? '50 ГБ на диске' : '50 ГБ диск', 0xBFD3F7], [wd ? 'Фильтр SQL' : 'SQL в СУБД', 'WHERE + GROUP', 0xFBD9B5], [wd ? 'Pandas / ML' : 'Python · ML', '12 МБ в RAM ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.2 + i * .25, 12.8 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.50, .06], b:[xs[i] - cw / 2 - .06, 2.50, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.26, wd ? 'СУБД отсекает лишнее у диска — по сети едет компактная выборка ✓' : 'в Python едет только готовая выборка ✓', p2 * seg(t, 12.9, 13.5), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Гарантии Postgres', dur:19.0, poster:16.2,
+  beats:[
+    { t:.3, text:'PostgreSQL хранит таблицы на диске и ведёт журнал WAL, чтобы записи не пропадали при внезапном сбое.', code:'-- страницы диска + журнал WAL' },
+    { t:5.0, text:'СУБД строго проверяет схему, типы столбцов и ограничения, не пуская битые строки внутрь таблиц.', code:'amount NUMERIC(12,2) NOT NULL' },
+    { t:9.8, text:'Оптимизатор сам ищет быстрый план выполнения запроса и читает индексы вместо полного обхода диска.', code:'EXPLAIN SELECT * FROM orders WHERE …' },
+    { t:14.5, text:'Транзакции ACID и версионность MVCC дают сотням клиентов читать и писать параллельно без гонок!', code:'BEGIN; UPDATE …; COMMIT;  -- ACID' }],
+  hud:t => [['задачи СУБД', String(t < 5.0 ? 1 : t < 9.8 ? 2 : t < 14.5 ? 3 : 4) + ' из 4', 'i']],
+  frame:t => mlCardCam(t, 19.0),
+  draw(t, D){
+    mlCards(D, t, [
+      ['1. Диск и WAL', 'надёжность', ['Страницы и журнал', 'данные не пропадут'], 0xBFD3F7, .3],
+      ['2. Схема и типы', 'constraints', ['Строгие типы полей', 'защита от мусора'], 0xFBD9B5, 5.0],
+      ['3. Оптимизатор', 'план + индекс', ['Быстрый маршрут', 'индекс вместо скана'], 0xDCCDF5, 9.8],
+      ['4. Транзакции', 'ACID · MVCC', ['Параллельная запись', 'без гонок и сбоев'], 0xC9EBD5, 14.5]
+    ]);
+  } },
+
+{ title:'Путь к витрине', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Сырые события лежат в отдельных нормализованных таблицах: клиенты, заказы, платежи и каталог товаров.', code:'-- customers · orders · payments' },
+    { t:6.2, text:'Аналитический SQL связывает таблицы через JOIN, считает агрегаты GROUP BY и динамику в оконных функциях.', code:'JOIN orders … GROUP BY … OVER (…)', hold:3.8 },
+    { t:12.2, text:'На выходе готова компактная витрина признаков X и метки y — мы одним запросом загружаем её в Python!', code:'df = pd.read_sql(feature_sql, engine)' }],
+  hud:t => t < 6.2 ? [['источник', 'таблицы событий']] : t < 12.2 ? [['сборка SQL', 'JOIN · GROUP · OVER', 'i']] : [['результат', 'витрина (X, y) → ML', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Путь данных: от сырых таблиц к витрине признаков ML' : 'От сырых таблиц к витрине признаков', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs = [-2.85 * s, 0, 2.85 * s], tw = (wd ? 2.40 : 2.16) * s, yT = 2.92, yB = 1.92;
+    [[wd ? '1 · Сырые таблицы' : '1 · Таблицы', 0xE9ECF2, .3], [wd ? '2 · Связи JOIN' : '2 · JOIN', 0xBFD3F7, 6.2], [wd ? '3 · GROUP BY и окна' : '3 · GROUP · OVER', 0xDCCDF5, 7.1]].forEach(([lb, col, t0], i) => {
+      const kp = seg(t, t0, t0 + .6); if (kp < .01) return;
+      dl8Tag(D, xs[i], yT, tw, lb, kp, { size:11, fill:col, h:.52 });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+    });
+    const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.10 : 2.68) * s, k4 = seg(t, 12.2, 12.8), k5 = seg(t, 13.0, 13.6);
+    if (k4 > .01){
+      D.line({ a:[xs[2], yT - .28, .05], b:[xs[2], 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+      D.line({ a:[xs[2], 2.42, .05], b:[xL, 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+      D.arrow({ a:[xL, 2.42, .05], b:[xL, yB + .30, .05], color:'#7D869B', alpha:k4 });
+      dl8Tag(D, xL, yB, bw, wd ? '4 · Витрина признаков (X, y)' : '4 · Витрина (X, y)', k4, { size:11, fill:0xFBD9B5, h:.52 });
+    }
+    if (k5 > .01){
+      D.arrow({ a:[xL + bw / 2 + .06, yB, .06], b:[xR - bw / 2 - .06, yB, .06], color:'#3A9E4F', alpha:k5 });
+      dl8Tag(D, xR, yB, bw, wd ? '5 · Выгрузка в Python / ML' : '5 · В Python / ML', k5, { size:11, fill:0xC9EBD5, h:.52 });
+    }
+    mtChip(D, 0, 1.20, k2 > .5 ? (wd ? 'одна строка на клиента с готовыми признаками едет в модель ✓' : 'готовая матрица признаков в Python ✓') : k1 > .5 ? (wd ? 'тяжёлые соединения, суммы и скользящие окна считает сам Postgres' : 'JOIN, суммы и окна считает Postgres') : (wd ? 'нормализованные таблицы хранят факты бизнеса без дублирования' : 'факты бизнеса лежат без дублирования'), a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Карта 8 тем SQL', dur:18.5, poster:15.8,
+  beats:[
+    { t:.3, text:'В модуле 8 тем: начнём с таблиц PostgreSQL и конвейера SELECT, затем изучим логику NULL, CASE и даты.' },
+    { t:6.2, text:'В темах 3–6 освоим аналитическое ядро: группировки GROUP BY, связи JOIN, запросы CTE и оконные функции.', hold:3.8 },
+    { t:12.2, text:'В финале разберём индексы с планами EXPLAIN и научимся безопасно выгружать выборки из БД в Python!' }],
+  hud:() => [['тем в модуле', '8', 'i'], ['путь', 'SELECT → SQL в Python']],
+  frame:t => mtCam(t, 18.5, pd6Wide() ? {} : { y:2.38, w:6.1, h:7.62 }),
+  draw(t, D){
+    const T0 = [.5, 1.7, 6.0, 7.0, 8.0, 9.0, 12.0, 13.2];
+    const NAMES = ['Таблицы и SELECT', 'NULL, CASE и даты', 'GROUP BY', 'Связи и JOIN', 'Подзапросы и CTE', 'Оконные функции', 'Индексы и EXPLAIN', 'SQL из Python'];
+    sqlIntroMap(D, t, NAMES, i => seg(t, T0[i], T0[i] + .6), { color:0xC9EBD5 });
+  } }
+];
+
+const SQL0_META = [
+  { intro:'Почему данные фильтруют в PostgreSQL, а не тянут целиком из CSV.',
+    key:'В проде данные живут в PostgreSQL: фильтрация на стороне СУБД экономит сеть и гигабайты памяти Python.',
+    keySay:'Главное. В продакшене данные живут не в готовом си-эс-ви, а в таблицах Постгре-эс-кью-эл: фильтрация и сборка на сервере экономят сеть и гигабайты оперативной памяти.',
+    says:['Добро пожаловать в модуль эс-кью-эл. В учебных ноутбуках датасет обычно лежит в маленьком готовом файле си-эс-ви, но в реальном бизнесе миллионы заказов, кликов и платежей каждую секунду пишутся в таблицы Постгре-эс-кью-эл.',
+          'Если попытаться выгрузить сырую таблицу на пятьдесят гигабайт запросом селект звёздочка прямо в Пандас, вы забьёте сеть и уроните питон-воркер с ошибкой нехватки оперативной памяти.',
+          'Грамотный инженер переносит фильтрацию и сжатие внутрь самой базы данных: Постгрес отсекает лишнее прямо у диска, а по сети в Питон уезжают только нужные мегабайты готовой витрины!'],
+    terms:[['PostgreSQL', 'сервер реляционных таблиц'], ['SELECT *', 'опасное чтение всей таблицы'], ['Фильтр в СУБД', 'отбор строк до отправки в RAM']] },
+  { intro:'Четыре инженерные гарантии движка PostgreSQL.',
+    key:'PostgreSQL даёт надёжную запись с WAL, строгую схему и типы, оптимизатор с индексами и транзакции ACID.',
+    keySay:'Главное. Движок Постгре-эс-кью-эл берёт на себя четыре опоры: надёжную запись на диск с журналом уол, строгий контроль схемы и типов, оптимизатор с индексами и параллельные транзакции эйсид.',
+    says:['Зачем вообще нужен сервер Постгре-эс-кью-эл вместо набора файлов? Во-первых, он хранит данные страницами на диске и ведёт журнал предзаписи уол, поэтому зафиксированные данные не пропадут даже при внезапном сбое питания.',
+          'Во-вторых, база жёстко проверяет схему, типы столбцов и ограничения целостности, не пуская пустые или сломанные записи внутрь таблиц.',
+          'В-третьих, встроенный оптимизатор сам выбирает быстрый план выполнения запроса и находит строки по индексам за миллисекунды вместо полного чтения диска.',
+          'И в-четвёртых, транзакции эйсид и многоверсионность эм-ви-си-си позволяют сотням сервисов и аналитиков одновременно писать и читать данные без гонок и поломок!'],
+    terms:[['Диск и WAL', 'защита записи при сбоях'], ['Оптимизатор', 'быстрый план и поиск по индексу'], ['ACID · MVCC', 'параллельные транзакции без гонок']] },
+  { intro:'Путь от сырых таблиц событий к матрице признаков ML.',
+    key:'Конвейер в SQL: таблицы событий → JOIN → GROUP BY и оконные функции → готовая витрина (X, y) в Python.',
+    keySay:'Главное. Эс-кью-эл превращает сырые таблицы событий через связи джойн, группировки груп бай и оконные функции в чистую витрину признаков для модели в Питоне.',
+    says:['Посмотрим, как рождается обучающая выборка для модели машинного обучения. Исходные события никогда не лежат одной готовой строкой на клиента — они разложены по отдельным таблицам клиентов, заказов и оплат.',
+          'Аналитический запрос связывает эти таблицы по ключам через джойн, схлопывает историю покупок агрегатами груп бай и считает тренды во времени с помощью оконных функций.',
+          'В результате на стороне базы собирается чистая витрина признаков икс и целевой переменной игрек — нам остаётся одним запросом прочитать её в Пандас и подать в модель!'],
+    terms:[['Нормализация', 'раздельные таблицы сущностей'], ['JOIN · GROUP · OVER', 'связи, агрегаты и динамика'], ['Витрина признаков', 'готовая выборка объектов для ML']] },
+  { intro:'План восьми практических тем модуля SQL.',
+    key:'За 8 тем пройдём путь от таблиц, NULL и GROUP BY до JOIN, CTE, оконных функций, EXPLAIN и SQL в Python.',
+    keySay:'Главное. За восемь тем модуля мы пройдём полный путь от схемы таблиц и селект до группировок, джойнов, си-ти-и, оконных функций, индексов с эксплейн и безопасной работы с базой из Питона.',
+    says:['В модуле восемь последовательных тем. В первых двух уроках разберём устройство таблиц, ключи, смысловые типы Постгрес и конвейер селект, а затем трёхзначную логику налл, условия кейс и работу с датами.',
+          'С третьей по шестую тему освоим аналитическое ядро языка: группировки груп бай, соединение таблиц джойн, декомпозицию сложных запросов через си-ти-и и мощные оконные функции.',
+          'А в седьмой и восьмой темах научимся ускорять запросы индексами по плану эксплейн и безопасно подключать Постгре-эс-кью-эл к приложениям и пайплайнам на Питоне!'],
+    terms:[['Темы 1–3', 'таблицы, NULL, CASE и GROUP BY'], ['Темы 4–6', 'связи JOIN, CTE и окна OVER'], ['Темы 7–8', 'индексы, EXPLAIN и Python']] }
+];
+
+const SQL0_CHEAT = `<span class="c">-- Сборка компактной витрины признаков на стороне PostgreSQL</span>
+<span class="kw">SELECT</span>
+    customer_id,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> paid_orders_cnt,
+    <span class="fn">SUM</span>(amount) <span class="kw">AS</span> total_spent_rub
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> is_paid = <span class="kw">TRUE</span>
+  <span class="kw">AND</span> created_at >= <span class="str">'2026-01-01'</span>
+<span class="kw">GROUP</span> <span class="kw">BY</span> customer_id
+<span class="kw">ORDER</span> <span class="kw">BY</span> total_spent_rub <span class="kw">DESC</span>, customer_id <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> <span class="num">1000</span>;`;
+
+const SQL_LESSONS = [];
+applyMeta(SQL0_SCENES, SQL0_META);
+SQL_LESSONS.push({ short:'Введение', title:'Введение в SQL и PostgreSQL', isIntro:true,
+  intro:{ eyebrow:'Введение · SQL и PostgreSQL', title:'Где живут данные и как собрать витрину',
+          text:'Зачем ML и Data-инженеру SQL, какие гарантии даёт движок PostgreSQL, как из сырых таблиц событий собирается витрина признаков и карта 8 тем модуля.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'Данные живут в СУБД', text:'В продакшене данные живут не в готовых CSV, а в таблицах PostgreSQL. СУБД гарантирует типы, целостность и транзакции, а SQL собирает витрину признаков прямо на сервере без перегрузки сети и памяти.',
+        rule:'Фильтруй гигабайты в PostgreSQL — в Python вези готовую витрину.' },
+  legend:[['#86A8F0', 'PostgreSQL · таблицы'], ['#F4A766', 'фильтр · витрина'], ['#B7A1EC', 'оптимизатор · окна'], ['#3A9E4F', 'транзакции · Python']],
+  cheat:SQL0_CHEAT,
+  scenes:SQL0_SCENES });
+
+const SQL1_SCENES = [
+{ title:'Реляционная модель', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'SQL — декларативный язык: мы пишем, какие данные нужны, а движок PostgreSQL сам решает, как их достать.', code:'SELECT email FROM customers WHERE id=7' },
+    { t:6.2, text:'В реляционной модели таблица хранит строго одну сущность: строка — один объект, а столбец — его атрибут.', code:'-- customers · orders · products', hold:3.8 },
+    { t:12.2, text:'Если смешать клиента и его заказы в одной плоской таблице, email дублируется и при смене даёт рассинхрон!', code:'-- плоская таблица -> дубли и аномалии' }],
+  hud:t => t < 6.2 ? [['SQL vs СУБД', 'ЧТО vs КАК']] : t < 12.2 ? [['таблица', '1 сущность = 1 таблица', 'i']] : [['смешение', 'дубли и аномалии ✗', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.2, 13.0);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Декларативный язык SQL и исполнительный движок PostgreSQL' : 'Язык SQL и движок PostgreSQL', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = -2.10 * s, xR = 2.10 * s, cw = (wd ? 2.60 : 2.18) * s;
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xL, y:2.70, z:.14, text:'Запрос на SQL', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.30, z:.14, text:wd ? 'ЧТО хотим получить' : 'ЧТО получить', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.70, z:.14, text:wd ? 'Движок PostgreSQL' : 'PostgreSQL', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.30, z:.14, text:wd ? 'КАК прочитать диск' : 'КАК достать', size:11, mono:true, weight:600, color:GREEN_INK, alpha:p0 });
+      D.arrow({ a:[xL + cw / 2 + .08, 2.50, .06], b:[xR - cw / 2 - .08, 2.50, .06], color:'#7D869B', alpha:p0 });
+      mtChip(D, 0, 1.26, wd ? 'мы задаём условие результата, а план обхода строит оптимизатор СУБД' : 'SQL описывает результат, а не цикл обхода', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Реляционная модель: одна таблица — строго одна сущность' : '1 таблица = 1 сущность бизнеса', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.26 : 2.04) * s;
+      [['customers', wd ? 'строка = клиент' : 'клиенты', 0xBFD3F7], ['orders', wd ? 'строка = заказ' : 'заказы', 0xFBD9B5], ['products', wd ? 'строка = товар' : 'товары', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 6.2 + i * .25, 6.8 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.26, wd ? 'строка описывает один объект, а каждый столбец — один его атрибут ✓' : 'строка = объект · столбец = атрибут ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Плоская таблица (клиент + заказы): дубли и аномалия обновления' : 'Смешение сущностей → рассинхрон', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const rw = wd ? 6.25 : 5.10;
+      dl8Tag(D, 0, 3.02, rw, wd ? '#101 · Анна · anna_new@shop.io · 1 490 ₽ (обновили)' : '#101 · anna_new@io · 1 490 ₽', p2, { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, 0, 2.50, rw, wd ? '#102 · Анна · anna_old@shop.io ·   850 ₽ (старый дубль ✗)' : '#102 · anna_old@io · 850 ₽ ✗', p2 * seg(t, 12.5, 13.0), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 1.98, rw, wd ? '#103 · Анна · anna_old@shop.io · 2 100 ₽ (старый дубль ✗)' : '#103 · anna_old@io · 2 100 ₽ ✗', p2 * seg(t, 12.8, 13.3), { mono:true, size:11, fill:0xFAD4D0, h:.42 });
+      mtChip(D, 0, 1.26, wd ? 'у одного клиента два разных email — аномалия обновления из-за дублей ✗' : 'два разных email у одного клиента ✗', p2 * seg(t, 13.1, 13.6), { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+  } },
+
+{ title:'Ключи и Constraints', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'PRIMARY KEY — главный паспорт строки: он уникален, не бывает NULL и однозначно отличает объект.', code:'id BIGINT GENERATED ALWAYS AS IDENTITY' },
+    { t:5.2, text:'NOT NULL запрещает пустые поля, а UNIQUE не позволит создать двух клиентов с одинаковым email.', code:'email TEXT NOT NULL UNIQUE' },
+    { t:10.0, text:'CHECK проверяет бизнес-правило при записи — например, что сумма заказа не меньше нуля (>= 0).', code:'amount NUMERIC(12,2) CHECK (amount>=0)' },
+    { t:14.8, text:'FOREIGN KEY не даст создать заказ без живого клиента — БД страхует данные даже при баге в коде!', code:'customer_id BIGINT REFERENCES customers' }],
+  hud:t => t < 5.2 ? [['ключ строки', 'PRIMARY KEY']] : t < 10.0 ? [['барьеры 1–2', 'NOT NULL · UNIQUE', 'i']] : t < 14.8 ? [['барьер 3', 'CHECK (amount >= 0)', 'i']] : [['барьер 4', 'FOREIGN KEY ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 5.2, 5.8), k2 = seg(t, 10.0, 10.6), k3 = seg(t, 14.8, 15.4);
+    dl8Tag(D, 0, 3.46, wd ? 6.30 : 5.15, wd ? 'PRIMARY KEY (id BIGINT) — уникальный паспорт каждой строки' : 'PRIMARY KEY (id) — паспорт строки', a0, { size:11, fill:0xFBD9B5, h:.46 });
+    const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.20 : 2.68) * s;
+    dl8Tag(D, xL, 2.62, bw, wd ? '1 · NOT NULL (без пустот)' : '1 · NOT NULL', seg(t, 5.2, 5.8), { size:11, fill:0xBFD3F7, h:.50 });
+    dl8Tag(D, xR, 2.62, bw, wd ? '2 · UNIQUE (без дублей email)' : '2 · UNIQUE email', seg(t, 5.6, 6.2), { size:11, fill:0xBFD3F7, h:.50 });
+    dl8Tag(D, xL, 1.94, bw, wd ? '3 · CHECK (amount >= 0)' : '3 · CHECK >= 0', seg(t, 10.0, 10.6), { size:11, fill:0xDCCDF5, h:.50 });
+    dl8Tag(D, xR, 1.94, bw, wd ? '4 · FOREIGN KEY → customers' : '4 · FOREIGN KEY', seg(t, 14.8, 15.4), { size:11, fill:0xC9EBD5, h:.50 });
+    const msg = k3 > .5 ? (wd ? '4 барьера внутри самой СУБД защищают данные независимо от багов кода ✓' : 'БД страхует данные даже при баге кода ✓')
+              : k2 > .5 ? (wd ? 'отрицательная сумма −500 ₽ мгновенно отклоняется правилом CHECK' : 'сумма −500 ₽ блокируется в БД')
+              : k1 > .5 ? (wd ? 'пустой или повторный email не попадёт в таблицу ни из одного сервиса' : 'пустоты и дубли email блокируются')
+              : (wd ? 'первичный ключ сочетает UNIQUE + NOT NULL и генерируется самой базой' : 'PK = UNIQUE + NOT NULL от самой БД');
+    mtChip(D, 0, 1.22, msg, a0, { mono:false, size:11, color:k3 > .5 ? GREEN_INK : BLUE_INK, bg:k3 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Типы данных Postgres', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Деньги не хранят во float из-за двоичной погрешности 0,1 + 0,2: для сумм берут точный numeric(12, 2).', code:'amount NUMERIC(12, 2)  -- не float!' },
+    { t:6.4, text:'Момент события пишут в timestamptz с часовым поясом, день без времени — в date, а флаг — в boolean.', code:'created_at TIMESTAMPTZ, is_paid BOOLEAN', hold:3.8 },
+    { t:12.6, text:'Индексы, телефоны и коды вроде "0042" хранят в text: их не складывают, а int съест ведущие нули!', code:"zip_code TEXT  -- '0042', а не 42!" }],
+  hud:t => t < 6.4 ? [['деньги', 'numeric(12, 2)']] : t < 12.6 ? [['время и флаг', 'timestamptz · date · bool', 'i']] : [['коды из цифр', "'0042' → text ✓", 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Деньги в БД: почему float теряет копейки, а numeric точен' : 'Деньги: float против numeric(12,2)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = -2.10 * s, xR = 2.10 * s, cw = (wd ? 2.68 : 2.22) * s;
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.70, z:.14, text:'FLOAT / DOUBLE ✗', size:11.5, mono:true, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.30, z:.14, text:wd ? '0.1 + 0.2 = 0.30000004' : 'ошибка округления', size:11, mono:true, weight:600, color:C.ink, alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.70, z:.14, text:'NUMERIC(12, 2) ✓', size:11.5, mono:true, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:xR, y:2.30, z:.14, text:wd ? '1490.50 — точно до копейки' : '1490.50 — точно ✓', size:11, weight:600, color:C.ink, alpha:p0 });
+      mtChip(D, 0, 1.24, wd ? '12 цифр всего и ровно 2 знака после запятой — без двоичной погрешности' : 'точная десятичная арифметика для денег', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Пять смысловых типов столбцов PostgreSQL' : 'Смысловые типы PostgreSQL', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = [-2.78 * s, 0, 2.78 * s], cw = (wd ? 2.30 : 2.02) * s;
+      [['numeric(12,2)', wd ? 'деньги: 1490.50' : 'деньги ₽', 0xC9EBD5], ['timestamptz', wd ? 'момент + пояс' : 'момент UTC', 0xBFD3F7], ['date', wd ? 'день без времени' : '2026-05-12', 0xBFD3F7]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 6.4 + i * .22, 7.0 + i * .22); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.92, z:0, w:cw, h:.76, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:3.10, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.74, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      const xL = -1.75 * s, xR = 1.75 * s, bw = (wd ? 3.12 : 2.66) * s, kb = p1 * seg(t, 7.0, 7.6);
+      D.box({ x:xL, y:1.98, z:0, w:bw, h:.76, d:.1, round:.32, shadow:false, color:0xDCCDF5, alpha:kb });
+      D.text({ x:xL, y:2.16, z:.12, text:'boolean', size:11, mono:true, weight:700, color:C.ink, alpha:kb });
+      D.text({ x:xL, y:1.80, z:.12, text:wd ? 'флаг true / false' : 'true / false', size:11, weight:600, color:BLUE_INK, alpha:kb });
+      D.box({ x:xR, y:1.98, z:0, w:bw, h:.76, d:.1, round:.32, shadow:false, color:k2 > .5 ? 0xFBD9B5 : 0xE9ECF2, alpha:kb });
+      D.text({ x:xR, y:2.16, z:.12, text:"text ('0042')", size:11, mono:true, weight:700, color:C.ink, alpha:kb });
+      D.text({ x:xR, y:1.80, z:.12, text:k2 > .5 ? (wd ? 'нули целы! (в int → 42 ✗)' : "'0042' ≠ int 42 ✗") : (wd ? 'коды, индексы, телефоны' : 'коды · телефоны'), size:11, weight:600, color:k2 > .5 ? GREEN_INK : M_MUTED, alpha:kb });
+      mtChip(D, 0, 1.20, k2 > .5 ? (wd ? 'телефоны и коды не складывают — тип text бережёт ведущие нули ✓' : 'в text ведущие нули не теряются ✓') : (wd ? 'осмысленный тип столбца сам отсекает неверные форматы дат и флагов' : 'тип столбца защищает формат данных'), p1, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+    }
+  } },
+
+{ title:'DDL, DML и чтение', dur:19.0, poster:16.0,
+  beats:[
+    { t:.3, text:'Команды DDL строят и меняют саму схему таблиц: CREATE создаёт, ALTER правит столбцы, DROP удаляет.', code:'CREATE TABLE orders (…);  -- это DDL' },
+    { t:6.2, text:'DML меняет строки: INSERT вставляет, а UPDATE и DELETE опасны без WHERE — пострадает вся таблица!', code:"UPDATE orders SET status='paid' WHERE …", hold:3.8 },
+    { t:12.4, text:'Запрос SELECT только читает и вычисляет срез данных, не меняя таблицы на диске — безопасно для ML!', code:'SELECT id, amount FROM orders;  -- DQL' }],
+  hud:t => t < 6.2 ? [['схема БД', 'DDL: CREATE · ALTER']] : t < 12.4 ? [['мутация строк', 'DML: всегда с WHERE!', 'i']] : [['чтение', 'SELECT без мутаций ✓', 'f']],
+  frame:t => mtCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .96, xs = [-2.78 * s, 0, 2.78 * s], cw = wd ? 2.38 : 2.42, cy = 2.48;
+    const a0 = seg(t, .2, .8), k1 = seg(t, 6.2, 7.0), k2 = seg(t, 12.4, 13.2);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Три зоны ответственности команд SQL' : 'Разделение команд SQL', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const COLS = [
+      ['1 · DDL', wd ? 'CREATE · ALTER' : 'CREATE·ALTER', 'DROP TABLE', 'строит схему', 0xBFD3F7, .3],
+      ['2 · DML', wd ? 'INSERT · UPDATE' : 'INSERT·UPDATE', wd ? 'DELETE + WHERE!' : 'DELETE+WHERE', 'меняет строки', 0xFBD9B5, 6.2],
+      ['3 · SELECT', wd ? 'SELECT … FROM' : 'SELECT·FROM', 'чтение среза', '0 мутаций ✓', 0xC9EBD5, 12.4]
+    ];
+    COLS.forEach(([hd, l1, l2, l3, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      D.box({ x:xs[i], y:cy, z:-.08, w:cw * p, h:1.78 * p, d:.1, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .55), alpha:p, layer:0 });
+      D.text({ x:xs[i], y:cy + .56, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy + .16, z:.12, text:l1, size:11, mono:true, weight:700, color:BLUE_INK, alpha:p });
+      D.text({ x:xs[i], y:cy - .20, z:.12, text:l2, size:11, mono:i === 1, weight:700, color:i === 1 ? '#B4573A' : C.ink, alpha:p });
+      D.text({ x:xs[i], y:cy - .56, z:.12, text:l3, size:11, weight:600, color:i === 2 ? GREEN_INK : M_MUTED, alpha:p });
+    });
+    const msg = k2 > .5 ? (wd ? 'SELECT не меняет данные на диске — безопасное чтение для аналитики ✓' : 'SELECT читает данные без мутации ✓')
+              : k1 > .5 ? (wd ? 'правило безопасности: никогда не запускай UPDATE / DELETE без WHERE ✗' : 'UPDATE и DELETE без WHERE опасны ✗')
+              : (wd ? 'DDL задаёт каркас таблиц, типов и ключей в миграциях схемы' : 'DDL создаёт и меняет каркас таблиц');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : k1 > .5 ? '#B4573A' : BLUE_INK, bg:k2 > .5 ? PILL_OK : k1 > .5 ? PILL_BAD : TAG });
+  } },
+
+{ title:'Конвейер SELECT', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Слово SELECT пишется первым, но Postgres начинает с FROM и сразу отсекает лишние строки в WHERE.', code:"FROM orders WHERE status = 'paid'" },
+    { t:6.4, text:'Для оставшихся строк шаг SELECT считает столбцы, после чего ORDER BY сортирует готовую выборку.', code:'SELECT id, amount … ORDER BY amount DESC', hold:3.8 },
+    { t:12.6, text:'В финале LIMIT берёт верхушку, но помни: без явного ORDER BY порядок строк в SQL не гарантирован!', code:'ORDER BY amount DESC, id LIMIT 20' }],
+  hud:t => t < 6.4 ? [['шаги 1–2', 'FROM → WHERE']] : t < 12.6 ? [['шаги 3–4', 'SELECT → ORDER BY', 'i']] : [['шаг 5', 'ORDER BY + LIMIT ✓', 'f']],
+  frame:t => mtCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Реальный порядок выполнения SELECT: FROM → WHERE → SELECT → ORDER BY → LIMIT' : 'Логический конвейер SELECT (5 шагов)', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs = [-2.85 * s, 0, 2.85 * s], tw = (wd ? 2.40 : 2.16) * s, yT = 2.92, yB = 1.92;
+    [[wd ? '1 · FROM orders' : '1 · FROM', 0xE9ECF2, .3], [wd ? '2 · WHERE is_paid' : '2 · WHERE', 0xBFD3F7, 1.4], [wd ? '3 · SELECT поля' : '3 · SELECT', 0xDCCDF5, 6.4]].forEach(([lb, col, t0], i) => {
+      const kp = seg(t, t0, t0 + .6); if (kp < .01) return;
+      dl8Tag(D, xs[i], yT, tw, lb, kp, { mono:true, size:11, fill:col, h:.52 });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+    });
+    const xL = -1.76 * s, xR = 1.76 * s, bw = (wd ? 3.10 : 2.68) * s, k4 = seg(t, 7.4, 8.0), k5 = seg(t, 12.6, 13.2);
+    if (k4 > .01){
+      D.line({ a:[xs[2], yT - .28, .05], b:[xs[2], 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+      D.line({ a:[xs[2], 2.42, .05], b:[xL, 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+      D.arrow({ a:[xL, 2.42, .05], b:[xL, yB + .30, .05], color:'#7D869B', alpha:k4 });
+      dl8Tag(D, xL, yB, bw, wd ? '4 · ORDER BY amount DESC' : '4 · ORDER BY', k4, { mono:true, size:11, fill:0xFBD9B5, h:.52 });
+    }
+    if (k5 > .01){
+      D.arrow({ a:[xL + bw / 2 + .06, yB, .06], b:[xR - bw / 2 - .06, yB, .06], color:'#3A9E4F', alpha:k5 });
+      dl8Tag(D, xR, yB, bw, wd ? '5 · LIMIT 20 (топ выборки)' : '5 · LIMIT 20', k5, { mono:true, size:11, fill:0xC9EBD5, h:.52 });
+    }
+    const msg = k2 > .5 ? (wd ? 'LIMIT без ORDER BY вернёт произвольные строки — сортируй явно ✓' : 'LIMIT всегда используй с ORDER BY ✓')
+              : k1 > .5 ? (wd ? 'алиас столбца рождается в SELECT, поэтому виден в ORDER BY, но не в WHERE' : 'алиас SELECT виден только в ORDER BY')
+              : (wd ? 'ранняя фильтрация в WHERE отбрасывает миллионы лишних строк до вычислений' : 'WHERE сразу отсекает лишние строки');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } }
+];
+
+const SQL1_META = [
+  { intro:'Разница между языком SQL и движком PostgreSQL, таблицы сущностей.',
+    key:'SQL описывает ЧТО нужно, PostgreSQL решает КАК; одна таблица хранит одну сущность без дублей.',
+    keySay:'Главное. Эс-кью-эл описывает, что мы хотим получить, а Постгрес решает, как это достать. Каждая таблица хранит строго одну сущность — иначе возникают дубли и аномалии обновления.',
+    says:['Разделим два понятия, которые новички часто путают. Эс-кью-эл — это декларативный язык запросов: на нём мы формулируем, какие строки и столбцы хотим увидеть, не прописывая циклы вручную. А Постгре-эс-кью-эл — это сам серверный движок, который хранит файлы и строит быстрый план чтения.',
+          'В реляционной модели каждая таблица отвечает строго за одну сущность бизнеса: отдельно клиенты кастомерс, отдельно заказы ордерс и отдельно товары продактс. Каждая строка — это конкретный объект, а каждый столбец — его атрибут.',
+          'Если свалить клиента и все его покупки в одну плоскую таблицу, адрес электронной почты повторится в десятках строк. Стоит обновить почту только в одном заказе — и данные развалятся на противоречивые копии!'],
+    terms:[['Декларативность', 'описываем ЧТО, а не цикл КАК'], ['Сущность', '1 таблица = 1 тип объектов'], ['Аномалия обновления', 'рассинхрон копий при дублях']] },
+  { intro:'Первичный ключ и 4 барьера консистентности внутри самой БД.',
+    key:'PRIMARY KEY идентифицирует строку, а NOT NULL, UNIQUE, CHECK и FOREIGN KEY страхуют данные в БД.',
+    keySay:'Главное. Праймари ки даёт строке уникальный паспорт, а четыре ограничения — нот налл, юник, чек и форин ки — охраняют чистоту данных прямо внутри базы.',
+    says:['Чтобы в таблицы никогда не просочился мусор, правила проверяет сама база данных. У каждой таблицы должен быть первичный ключ — праймари ки: уникальный и всегда заполненный числовой паспорт строки, который генерирует сама СУБД.',
+          'Поверх него работают четыре барьера консистентности. Ограничение нот налл не пропустит пустое обязательное поле, а юник запретит создать двух разных клиентов с одинаковым адресом имейл.',
+          'Ограничение чек проверяет бизнес-логику прямо в момент записи — например, что сумма заказа не может быть отрицательной.',
+          'А внешний ключ форин ки проверяет связь между таблицами и не даст записать заказ на несуществующего клиента, даже если в коде бэкенда случился баг!'],
+    terms:[['PRIMARY KEY', 'уникальный паспорт строки'], ['NOT NULL · UNIQUE · CHECK', 'барьеры пустот, дублей и сумм'], ['FOREIGN KEY', 'проверка связи между таблицами']] },
+  { intro:'Выбор смысловых типов PostgreSQL без потери копеек и нулей.',
+    key:'Деньги — numeric(12, 2), момент — timestamptz, день — date, флаг — boolean, коды "0042" — text.',
+    keySay:'Главное. Для денег берём точный тип нумерик без погрешности флоат, для событий — таймстэмп-ти-зи, для флагов — булеан, а коды и индексы с ведущими нулями храним в текст.',
+    says:['Выбор типа столбца в Постгресе всегда опирается на физический смысл данных. Денежные суммы никогда не хранят в типах с плавающей точкой флоат: из-за двоичного округления копейки неизбежно разойдутся. Для денег используют точный десятичный тип нумерик двенадцать два.',
+          'Точный момент события во времени всегда пишут в таймстэмп-ти-зи с привязкой к часовому поясу, чистую календарную дату без часов — в тип дэйт, а логические признаки да или нет — в булеан.',
+          'А вот телефоны, почтовые индексы и промокоды вроде ноль-ноль-сорок-два, хотя и состоят из цифр, в арифметике не участвуют. В целом типе инт ведущие нули исчезнут и останется просто сорок два, поэтому такие коды хранят строго в типе текст!'],
+    terms:[['numeric(12, 2)', 'точная десятичная сумма денег'], ['timestamptz · date', 'момент с поясом и дата дня'], ["text для '0042'", 'ведущие нули кода не теряются']] },
+  { intro:'Разделение команд схемы DDL, изменения строк DML и чтения SELECT.',
+    key:'DDL строит схему, DML меняет строки (UPDATE/DELETE строго с WHERE), а SELECT читает без мутаций.',
+    keySay:'Главное. Команды ди-ди-эл меняют схему таблиц, команды ди-эм-эл меняют строки — где апдейт и делит требуют обязательного фильтра вэа, — а селект безопасно читает данные.',
+    says:['Все команды эс-кью-эл делятся по уровню ответственности. Первая группа — ди-ди-эл, язык описания схемы: команды криэйт, альтер и дроп создают таблицы, добавляют столбцы и навешивают ограничения в миграциях.',
+          'Вторая группа — ди-эм-эл, команды изменения самих строк: инсёрт вставляет записи, апдейт обновляет, а делит удаляет. Здесь действует железное инженерное правило: никогда не запускай апдейт или делит без проверенного условия вэа, иначе одним нажатием перезапишешь всю таблицу!',
+          'И третья зона — запрос селект. Он только читает страницы и вычисляет результирующую выборку, не меняя ни единого байта в хранимых таблицах, — это наш главный и безопасный инструмент аналитики!'],
+    terms:[['DDL (CREATE / ALTER)', 'создание и правка схемы таблиц'], ['DML (INSERT / UPDATE)', 'запись строк — строго с WHERE!'], ['SELECT', 'безопасное чтение без мутации']] },
+  { intro:'Логический порядок шагов SELECT и правило связки ORDER BY + LIMIT.',
+    key:'Конвейер SELECT: FROM → WHERE → SELECT → ORDER BY → LIMIT; без ORDER BY порядок в LIMIT случаен.',
+    keySay:'Главное. Постгрес выполняет запрос в порядке фром, вэа, селект, ордер бай и только в конце лимит. Без явного ордер бай оператор лимит вернёт непредсказуемый набор строк.',
+    says:['В тексте запроса слово селект стоит самым первым, но внутри Постгреса конвейер работает иначе. Сначала шаг фром берёт таблицу-источник, и тут же шаг вэа отбрасывает все строки, не прошедшие фильтр.',
+          'Только для оставшихся строк третий шаг селект вычисляет выражения и псевдонимы столбцов — вот почему алиас из селект ещё не виден внутри вэа! Затем четвёртый шаг ордер бай выстраивает строки в нужном порядке.',
+          'И лишь в самом финале шаг лимит отрезает верхние эн записей. Запомните важное правило: таблицы на диске не имеют естественного порядка, поэтому лимит без явного ордер бай при каждом запуске может возвращать разные строки!'],
+    terms:[['FROM → WHERE → SELECT', 'источник и фильтр раньше полей'], ['ORDER BY → LIMIT', 'сортировка до отсечения топа'], ['Стабильный LIMIT', 'всегда задавай явный ORDER BY']] }
+];
+
+const SQL1_CHEAT = `<span class="c">-- 1. DDL: строгая схема customers и orders с ключами и Constraints</span>
+<span class="kw">CREATE</span> <span class="kw">TABLE</span> customers (
+    id         <span class="fn">BIGINT</span> <span class="kw">GENERATED</span> <span class="kw">ALWAYS</span> <span class="kw">AS</span> <span class="kw">IDENTITY</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,
+    email      <span class="fn">TEXT</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,
+    zip_code   <span class="fn">TEXT</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,                       <span class="c">-- '0042': ведущие нули целы</span>
+    created_at <span class="fn">TIMESTAMPTZ</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>()
+);
+
+<span class="kw">CREATE</span> <span class="kw">TABLE</span> orders (
+    id          <span class="fn">BIGINT</span> <span class="kw">GENERATED</span> <span class="kw">ALWAYS</span> <span class="kw">AS</span> <span class="kw">IDENTITY</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,
+    customer_id <span class="fn">BIGINT</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,
+    amount      <span class="fn">NUMERIC</span>(<span class="num">12</span>, <span class="num">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (amount >= <span class="num">0</span>),
+    is_paid     <span class="fn">BOOLEAN</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="kw">FALSE</span>,
+    created_at  <span class="fn">TIMESTAMPTZ</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">CONSTRAINT</span> orders_customer_fk
+        <span class="kw">FOREIGN</span> <span class="kw">KEY</span> (customer_id) <span class="kw">REFERENCES</span> customers (id)
+);
+
+<span class="c">-- 2. DML: вставка строк и безопасное обновление строго с WHERE</span>
+<span class="kw">INSERT</span> <span class="kw">INTO</span> customers (email, zip_code) <span class="kw">VALUES</span> (<span class="str">'alice@shop.io'</span>, <span class="str">'0042'</span>);
+<span class="kw">INSERT</span> <span class="kw">INTO</span> orders (customer_id, amount) <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">1490.50</span>);
+
+<span class="kw">UPDATE</span> orders
+<span class="kw">SET</span> is_paid = <span class="kw">TRUE</span>
+<span class="kw">WHERE</span> id = <span class="num">1</span> <span class="kw">AND</span> is_paid = <span class="kw">FALSE</span>;  <span class="c">-- никогда не запускай UPDATE без WHERE!</span>
+
+<span class="c">-- 3. Конвейер чтения: FROM -> WHERE -> SELECT -> ORDER BY -> LIMIT</span>
+<span class="kw">SELECT</span> id, customer_id, amount, created_at
+<span class="kw">FROM</span> orders
+<span class="kw">WHERE</span> is_paid = <span class="kw">TRUE</span> <span class="kw">AND</span> amount >= <span class="num">500.00</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> amount <span class="kw">DESC</span>, id <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;`;
+
+applyMeta(SQL1_SCENES, SQL1_META);
+SQL_LESSONS.push({ short:'Таблицы и SELECT', title:'PostgreSQL, таблицы и базовые запросы',
+  intro:{ eyebrow:'Тема 01 · SQL и PostgreSQL', title:'Таблицы, ограничения, типы и SELECT',
+          text:'Разница между языком SQL и движком PostgreSQL, реляционная модель без дублей, ключи и 4 барьера Constraints, смысловые типы данных, DDL/DML и порядок шагов SELECT.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Схема, типы и конвейер', text:'Таблица хранит одну сущность, а ключи и Constraints берегут базу от дублей и битых связей. Смысловые типы защищают копейки и ведущие нули, UPDATE требует WHERE, а SELECT идёт от FROM к ORDER BY и LIMIT.',
+        rule:'Строй схему в БД, пиши UPDATE с WHERE, а LIMIT — только с ORDER BY.' },
+  legend:[['#86A8F0', 'схема · DDL · WHERE'], ['#F4A766', 'ключи · DML · ORDER'], ['#B7A1EC', 'CHECK · SELECT'], ['#3A9E4F', 'FOREIGN KEY · LIMIT']],
+  cheat:SQL1_CHEAT,
+  scenes:SQL1_SCENES });
+
+const SQL_UPCOMING = [
+  [2, 'NULL, CASE и даты'],
+  [3, 'GROUP BY'],
+  [4, 'Связи и JOIN'],
+  [5, 'Подзапросы и CTE'],
+  [6, 'Оконные функции'],
+  [7, 'Индексы и EXPLAIN'],
+  [8, 'SQL из Python']
+];
+/* END_SQL_MODULE */
 
 const UPCOMING = [];
 const MODULES = [
@@ -26222,6 +26665,7 @@ const MODULES = [
   { name:'NumPy', hash:'l', lessons:LESSONS, upcoming:UPCOMING },
   { name:'Pandas', hash:'pd', lessons:PD_LESSONS, upcoming:PD_UPCOMING },
   { name:'Matplotlib', hash:'mpl', lessons:MPL_LESSONS, upcoming:MPL_UPCOMING },
+  { name:'SQL', hash:'sql', lessons:SQL_LESSONS, upcoming:SQL_UPCOMING },
   { name:'ML', hash:'ml', lessons:ML_LESSONS, upcoming:ML_UPCOMING },
   { name:'DL', hash:'dl', lessons:DL_LESSONS, upcoming:DL_UPCOMING },
   { name:'NLP', hash:'nlp', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING },
@@ -26411,6 +26855,8 @@ function renderModules(){
   const cur = homeOn ? -1 : mod;
   ui.modules.innerHTML = MODULES.map((M, i) => `<button class="mod${i === cur ? ' on' : ''}" data-m="${i}"${i === cur ? ' aria-current="page"' : ''}>${esc(M.name)}</button>`).join('');
   ui.modules.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (homeOn) location.hash = '#' + lkey(+b.dataset.m, 0); else if (+b.dataset.m !== mod) openLesson(0, true, +b.dataset.m); }));
+  const on = ui.modules.querySelector('.mod.on');
+  if (on && ui.modules.scrollWidth > ui.modules.clientWidth) ui.modules.scrollLeft = Math.max(0, on.offsetLeft - (ui.modules.clientWidth - on.offsetWidth) / 2);
 }
 function openLesson(li, scroll, m, quiet){
   setHome(false);
@@ -28603,6 +29049,7 @@ const DESC = {
   l:'Быстрые массивы: формы, срезы, broadcasting и агрегаты по осям.',
   pd:'Таблицы с данными: загрузка, фильтры, очистка, группировки и сводные.',
   mpl:'Графики, которые объясняют данные: от линии до визуальной истории.',
+  sql:'PostgreSQL, аналитические запросы и работа с данными из Python.',
   ml:'Классические модели: регрессии, соседи, деревья, кластеризация и PCA.',
   dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.',
   nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.',
