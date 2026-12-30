@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1..#sql3 + SQL_UPCOMING 4..8)
+   (#sql0 Intro + #sql1..#sql4 + SQL_UPCOMING 5..8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -27250,8 +27250,356 @@ SQL_LESSONS.push({ short:'GROUP BY', title:'Агрегации и GROUP BY',
   cheat:SQL3_CHEAT,
   scenes:SQL3_SCENES });
 
+const SQL4_SCENES = [
+{ title:'Связи 1:1, 1:N, M:N', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Связь строится от уникального PRIMARY KEY к ссылочному FOREIGN KEY: при 1:1 строке слева отвечает максимум одна.', code:'JOIN profiles p ON p.user_id = u.id' },
+    { t:5.3, text:'В связи 1:N одному клиенту отвечают N заказов: после JOIN строка клиента повторится для каждого его заказа.', code:'JOIN orders o ON o.customer_id = c.id' },
+    { t:10.4, text:'Связь M:N («заказы ↔ товары») в БД раскрывают через таблицу-связку order_items с парой внешних ключей 1:N и N:1.', code:'FROM orders JOIN order_items JOIN …' },
+    { t:15.4, text:'До запуска JOIN оцени кардинальность: 1:1 сохранит число строк, а 1:N и M:N расширят ответ до детальной таблицы!', code:'-- 1:1 -> <=N | 1:N -> K | M:N -> M' }],
+  hud:t => t < 5.3 ? [['PK ↔ FK', 'связь 1 : 1']] : t < 10.4 ? [['кардинальность', '1 : N (клиент → заказы)', 'i']] : t < 15.4 ? [['связка M : N', 'order_items (2 × FK)', 'i']] : [['до запроса', 'прогноз числа строк ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 5.3, 6.0), k2 = seg(t, 10.4, 11.1), k3 = seg(t, 15.4, 16.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2 * (1 - k3), p3 = k3;
+    const rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Связь PK ↔ FK и кардинальность 1:1 (паспорт ↔ профиль)' : 'PK ↔ FK и связь 1:1 (строки не растут)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const axL = wd ? -1.96 : -1.90, axR = wd ? 1.96 : 1.90, cw2 = wd ? 2.76 : 2.70;
+      D.box({ x:axL, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:axL, y:2.92, z:.12, text:'users (PK id)', size:11.5, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:axL, y:2.56, z:.12, text:wd ? '1 строка = 1 пользователь' : 'N строк слева', size:11, weight:600, color:BLUE_INK, alpha:p0 });
+      D.arrow({ a:[axL + cw2 / 2 + .08, 2.74, .06], b:[axR - cw2 / 2 - .08, 2.74, .06], color:'#3A9E4F', alpha:p0 });
+      D.box({ x:axR, y:2.74, z:0, w:cw2, h:.80, d:.1, round:.32, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:axR, y:2.92, z:.12, text:wd ? 'profiles (FK UNIQUE)' : 'profiles (UNIQUE)', size:11.5, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:axR, y:2.56, z:.12, text:wd ? 'максимум 1 строка справа' : 'макс. 1 профиль', size:11, weight:600, color:GREEN_INK, alpha:p0 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '1 : 1  →  users ⋈ profiles  →  ≤ N строк (без дублей)' : '1 : 1 → N строк дают ≤ N строк', p0 * seg(t, .7, 1.2), { mono:true, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'уникальный ключ справа гарантирует: JOIN не размножит левые строки ✓' : 'при 1:1 число строк слева не растёт ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Кардинальность 1:N — один клиент и несколько его заказов' : 'Связь 1:N: зерно уходит к заказам', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const lx = wd ? -2.02 : -1.96, lw = wd ? 2.66 : 2.60, rx = wd ? 1.96 : 1.90, rtw = wd ? 2.94 : 2.90;
+      D.box({ x:lx, y:2.52, z:0, w:lw, h:.84, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:lx, y:2.71, z:.12, text:'customers (PK)', size:11.5, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:lx, y:2.33, z:.12, text:'id = 7 · Анна', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p1 });
+      [[3.00, '#101 · cid=7 · 1500 ₽', '#101 · cid=7 · 1500'],
+       [2.52, '#102 · cid=7 ·  900 ₽', '#102 · cid=7 ·  900'],
+       [2.04, '#103 · cid=7 · 2400 ₽', '#103 · cid=7 · 2400']].forEach(([ry, wTxt, mTxt], i) => {
+        const kp = p1 * seg(t, 5.5 + i * .18, 6.0 + i * .18); if (kp < .01) return;
+        D.arrow({ a:[lx + lw / 2 + .06, 2.52, .06], b:[rx - rtw / 2 - .06, ry, .06], color:'#7D869B', alpha:kp });
+        dl8Tag(D, rx, ry, rtw, wd ? wTxt : mTxt, kp, { mono:true, size:11, fill:0xFBD9B5, h:.38 });
+      });
+      mtChip(D, 0, 1.22, wd ? 'при 1:N результат JOIN переходит на зерно детальной стороны (3 заказа)' : 'при 1:N зерно ответа = сторона N (заказы)', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Связь M:N через промежуточную таблицу-связку order_items' : 'M:N через таблицу-связку order_items', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.12 : 2.02;
+      [['orders', wd ? 'PK id (1)' : 'PK id', 0xBFD3F7],
+       ['order_items', wd ? 'order · prod' : '2 × FK', 0xFBD9B5],
+       ['products', wd ? 'PK id (1)' : 'PK id', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 10.4 + i * .18, 10.95 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.76, z:0, w:cw3, h:.76, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.94, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.58, z:.12, text:sb, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      const ka = p2 * seg(t, 10.9, 11.4);
+      if (ka > .01){
+        D.arrow({ a:[xs[0] + cw3 / 2 + .05, 2.76, .06], b:[xs[1] - cw3 / 2 - .05, 2.76, .06], color:'#7D869B', alpha:ka });
+        D.arrow({ a:[xs[2] - cw3 / 2 - .05, 2.76, .06], b:[xs[1] + cw3 / 2 + .05, 2.76, .06], color:'#7D869B', alpha:ka });
+      }
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Составной PK (order_id, product_id) — 1 позиция чека' : 'PK (order_id, product_id) — строка чека', p2 * seg(t, 11.0, 11.5), { mono:false, size:11, fill:0xDCCDF5, h:.43 });
+      mtChip(D, 0, 1.22, wd ? 'таблица-связка превращает M:N в две строгие и управляемые связи 1:N ✓' : 'связка order_items делит M:N на два 1:N ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p3 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Кардинальность предсказывает число строк ещё до запуска JOIN' : 'Оценка числа строк до запуска JOIN', size:11.5, weight:700, color:C.ink, alpha:p3 });
+      const xs = wd ? [-2.78, 0, 2.78] : [-2.68, 0, 2.68], cw = wd ? 2.30 : 2.26;
+      [['1 : 1', '≤ N строк', wd ? 'зерно не растёт' : 'зерно слева', 0xC9EBD5, GREEN_INK],
+       ['1 : N', wd ? 'по стороне N' : 'число заказов', wd ? 'зерно деталей' : 'сторона N', 0xBFD3F7, BLUE_INK],
+       ['M : N', '= order_items', wd ? 'зерно связки' : 'строки связки', 0xFBD9B5, '#B4573A']].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p3 * seg(t, 15.4 + i * .18, 16.0 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:1.08, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.82, z:.12, text:hd, size:12, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.48, z:.12, text:l1, size:11, mono:i === 2, weight:700, color:ic, alpha:kp });
+        D.text({ x:xs[i], y:2.16, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'если строк вышло больше прогноза — в ключе JOIN спрятались дубли ✓' : 'строк больше прогноза → ищи дубли в ключе ✓', p3, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Четыре типа JOIN', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'INNER JOIN оставляет только пересечение ключей: в ответ попадут лишь те строки, где нашлась пара с обеих сторон.', code:'FROM customers c INNER JOIN orders o' },
+    { t:5.3, text:'LEFT JOIN бережёт все строки левой таблицы витрины: если справа пары нет, её столбцы заполняются значением NULL.', code:'FROM customers c LEFT JOIN orders o' },
+    { t:10.4, text:'FULL JOIN сохраняет обе стороны и подсвечивает расхождения: где клиент без заказа, а где платёж без владельца.', code:'FROM crm_users u FULL JOIN billing b' },
+    { t:15.4, text:'CROSS JOIN строит декартово произведение N × M: полезен для сетки дат и витрин, но опасен при забытом условии ON!', code:'FROM calendar d CROSS JOIN stores s' }],
+  hud:t => t < 5.3 ? [['INNER JOIN', 'пересечение A ∩ B']] : t < 10.4 ? [['LEFT JOIN', 'все левые + NULL', 'i']] : t < 15.4 ? [['FULL JOIN', 'сверка расхождений', 'i']] : [['CROSS JOIN', 'сетка N × M ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 5.3, 6.0), k2 = seg(t, 10.4, 11.1), k3 = seg(t, 15.4, 16.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2 * (1 - k3), p3 = k3;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'INNER JOIN — строгое пересечение совпавших ключей' : 'INNER JOIN: только совпавшие ключи', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, xL, 3.04, bw, wd ? 'customers: 1 Анна, 2 Борис' : 'L: 1 Анна, 2 Борис', p0, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      dl8Tag(D, xR, 3.04, bw, wd ? 'orders: cid=1 #10, cid=9' : 'R: 1→#10, 9→#99', p0, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      dl8Tag(D, 0, 2.44, rw, wd ? 'Ответ INNER: id=1 Анна ⋈ cid=1 заказ #10 (1 строка ✓)' : 'Ответ: 1 Анна ⋈ cid=1 #10 ✓', p0 * seg(t, .6, 1.1), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'Отброшены: id=2 Борис (нет заказа) и cid=9 #99 (сирота)' : 'Отсечены: 2 Борис и cid=9 #99', p0 * seg(t, .9, 1.4), { mono:false, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'любая строка без встречного ключа молча исчезает из выборки' : 'строки без пары исчезают из результата', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'LEFT JOIN — все левые строки сохранены, пропуски дают NULL' : 'LEFT JOIN: все левые + NULL справа', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, xL, 3.04, bw, wd ? 'customers: 1 Анна, 2 Борис' : 'L: 1 Анна, 2 Борис', p1, { mono:true, size:11, fill:0xBFD3F7, h:.44 });
+      dl8Tag(D, xR, 3.04, bw, wd ? 'orders: cid=1 #10, cid=9' : 'R: 1→#10, 9→#99', p1, { mono:true, size:11, fill:0xE9ECF2, h:.44 });
+      dl8Tag(D, 0, 2.44, rw, wd ? '1 · id=1 Анна  ⋈  cid=1 заказ #10  (пара нашлась ✓)' : '1 · 1 Анна  ⋈  cid=1 #10 ✓', p1 * seg(t, 5.6, 6.1), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '2 · id=2 Борис ⋈  NULL · NULL      (клиент сохранён!)' : '2 · 2 Борис ⋈  NULL (сохранён!)', p1 * seg(t, 5.9, 6.4), { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'основа сборки ML-витрин: ни один объект обучающей выборки не потерян ✓' : 'все объекты выборки слева остаются в строе ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'FULL JOIN — двусторонняя сверка расхождений двух источников' : 'FULL JOIN: сверка обеих сторон', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.04, rw, wd ? '1 · id=1 Анна  ⋈  cid=1 #10  (сошлось в обеих БД ✓)' : '1 · 1 Анна  ⋈ cid=1 #10 (обе ✓)', p2, { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+      dl8Tag(D, 0, 2.48, rw, wd ? '2 · id=2 Борис ⋈  NULL       (только слева в CRM)' : '2 · 2 Борис ⋈ NULL (слева)', p2 * seg(t, 10.7, 11.2), { mono:true, size:11, fill:0xBFD3F7, h:.40 });
+      dl8Tag(D, 0, 1.92, rw, wd ? '3 · NULL       ⋈  cid=9 #99  (сирота в биллинге!)' : '3 · NULL    ⋈ cid=9 #99 (справа)', p2 * seg(t, 11.0, 11.5), { mono:true, size:11, fill:0xFBD9B5, h:.40 });
+      mtChip(D, 0, 1.22, wd ? 'инструмент сверки CRM и биллинга: сразу видны потери с каждого края ✓' : 'видны расхождения с обеих сторон сверки ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p3 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'CROSS JOIN (N × M): намеренная сетка против взрыва памяти' : 'CROSS JOIN: сетка N × M против взрыва', size:11.5, weight:700, color:C.ink, alpha:p3 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.10, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p3 });
+      D.text({ x:xL, y:2.82, z:.14, text:wd ? 'Намеренная сетка ✓' : 'Малая сетка ✓', size:11.5, weight:700, color:GREEN_INK, alpha:p3 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? '30 дней × 10 магазинов' : '30 дней × 10 точек', size:11, mono:true, weight:600, color:C.ink, alpha:p3 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? '= 300 строк каркаса' : '= 300 строк ✓', size:11, weight:700, color:GREEN_INK, alpha:p3 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.10, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p3 });
+      D.text({ x:xR, y:2.82, z:.14, text:wd ? 'Забыли условие ON ✗' : 'Пропустили ON ✗', size:11.5, weight:700, color:'#B4573A', alpha:p3 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? '100 000 × 100 000 строк' : '10⁵ × 10⁵ строк', size:11, mono:true, weight:600, color:C.ink, alpha:p3 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? '= 10 млрд пар → OOM!' : '= 10¹⁰ пар → сбой ✗', size:11, weight:700, color:'#B4573A', alpha:p3 });
+      mtChip(D, 0, 1.22, wd ? 'пиши CROSS JOIN явно только для малых справочников (календарь × филиал) ✓' : 'CROSS JOIN — только явно для малых сеток ✓', p3, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'LEFT JOIN: ON и WHERE', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'После LEFT JOIN у клиента без покупок все поля правой таблицы равны NULL — именно ради сохранения строки слева.', code:'LEFT JOIN orders o ON o.cid = c.id' },
+    { t:6.6, text:"Если написать WHERE o.status = 'paid', проверка NULL = 'paid' даст UNKNOWN — и LEFT JOIN молча станет INNER JOIN!", code:"WHERE o.status = 'paid'  -- ловушка", hold:3.8 },
+    { t:13.0, text:'Перенеси условие правой таблицы внутрь ON: фильтр сработает при поиске пары, а все клиенты слева останутся целы!', code:"ON o.cid = c.id AND o.status = 'paid'" }],
+  hud:t => t < 6.6 ? [['после LEFT JOIN', 'справа NULL у Веры']] : t < 13.0 ? [['фильтр в WHERE', 'LEFT → INNER ✗', 'i']] : [['фильтр в ON', 'все 3 клиента целы ✓', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Шаг 1: промежуточный результат сразу после LEFT JOIN' : 'После LEFT JOIN: у Веры справа NULL', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.04, rw, wd ? "1 · Анна  | o.id = 10   | status = 'paid'  (оплачен)" : "1 Анна  | o.id=10   | 'paid'", p0, { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+      dl8Tag(D, 0, 2.48, rw, wd ? "2 · Борис | o.id = 11   | status = 'draft' (черновик)" : "2 Борис | o.id=11   | 'draft'", p0 * seg(t, .5, 1.0), { mono:true, size:11, fill:0xBFD3F7, h:.40 });
+      dl8Tag(D, 0, 1.92, rw, wd ? '3 · Вера  | o.id = NULL | status = NULL    (0 заказов)' : '3 Вера  | o.id=NULL | NULL', p0 * seg(t, .8, 1.3), { mono:true, size:11, fill:0xFBD9B5, h:.40 });
+      mtChip(D, 0, 1.22, wd ? 'задача витрины: оставить всех 3 клиентов и учесть только paid-заказы' : 'цель: сохранить всех 3 клиентов витрины', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? "Ловушка: WHERE o.status = 'paid' уничтожает строки с NULL!" : "Ловушка WHERE o.status = 'paid' ✗", size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.04, rw, wd ? "1 · Анна  | 'paid' = 'paid'  → TRUE    (осталась ✓)" : "1 Анна  | 'paid' → TRUE ✓", p1, { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+      dl8Tag(D, 0, 2.48, rw, wd ? "2 · Борис | 'draft' = 'paid' → FALSE   (удалён ✗)" : "2 Борис | 'draft' → удалён ✗", p1 * seg(t, 6.9, 7.4), { mono:true, size:11, fill:0xFAD4D0, h:.40 });
+      dl8Tag(D, 0, 1.92, rw, wd ? "3 · Вера  | NULL = 'paid'    → UNKNOWN (потеряна ✗)" : '3 Вера  | NULL → потеряна ✗', p1 * seg(t, 7.2, 7.7), { mono:true, size:11, fill:0xFAD4D0, h:.40 });
+      mtChip(D, 0, 1.22, wd ? 'WHERE идёт после JOIN и съедает NULL — LEFT JOIN превратился в INNER ✗' : 'WHERE после JOIN превратил LEFT в INNER ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? "Правильно: условие AND o.status = 'paid' стоит внутри ON ✓" : 'Фильтр правой таблицы внутри ON ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.04, rw, wd ? "1 · Анна  | o.id = 10   | 'paid' (оплата склеена ✓)" : "1 Анна  | o.id=10 | 'paid' ✓", p2, { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+      dl8Tag(D, 0, 2.48, rw, wd ? '2 · Борис | o.id = NULL | NULL   (draft снят, цел ✓)' : '2 Борис | NULL    | клиент цел ✓', p2 * seg(t, 13.3, 13.8), { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+      dl8Tag(D, 0, 1.92, rw, wd ? '3 · Вера  | o.id = NULL | NULL   (0 покупок, цела ✓)' : '3 Вера  | NULL    | клиент цел ✓', p2 * seg(t, 13.6, 14.1), { mono:true, size:11, fill:0xC9EBD5, h:.40 });
+      mtChip(D, 0, 1.22, wd ? 'в ON фильтруем правую таблицу при склейке, в WHERE — саму левую основу ✓' : 'правую таблицу фильтруй в ON, левую — в WHERE ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Размножение Fan-out', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Если к заказу на 1000 ₽ присоединить 3 позиции чека (1:N), шапка заказа повторится трижды и SUM раздуется до 3000 ₽!', code:'SELECT SUM(o.amt) FROM orders JOIN …' },
+    { t:6.8, text:'Две ветки 1:N подряд в одном запросе (2 заказа и 3 тикета клиента) дают перекрёстный веер 2 × 3 = 6 ложных строк!', code:'-- customers + orders(2) + tickets(3)', hold:3.8 },
+    { t:13.4, text:'Правило инженера: проверь уникальность ключей и сожми детальную ветку через GROUP BY до уровня 1:1 перед самим JOIN!', code:'JOIN (SELECT cid, SUM(x) GROUP BY …)' }],
+  hud:t => t < 6.8 ? [['ловушка 1 : N', 'SUM 1000 → 3000 ₽ ✗']] : t < 13.4 ? [['две ветки 1 : N', 'веер 2 × 3 = 6 строк ✗', 'i']] : [['пред-агрегация', 'сжать до 1 : 1 ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ловушка Fan-out: сумма шапки заказа умножается на число позиций' : 'Fan-out: SUM(o.amt) умножается в 3 раза!', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const lx = wd ? -2.02 : -1.96, lw = wd ? 2.66 : 2.60, rx = wd ? 1.96 : 1.90, rtw = wd ? 2.94 : 2.90;
+      D.box({ x:lx, y:2.52, z:0, w:lw, h:.84, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:lx, y:2.71, z:.12, text:'order #10 (шапка)', size:11, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:lx, y:2.33, z:.12, text:'o.amt = 1000 ₽', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p0 });
+      [[3.00, 'item A · o.amt = 1000 ₽', 'item A · 1000 ₽'],
+       [2.52, 'item B · o.amt = 1000 ₽', 'item B · 1000 ₽'],
+       [2.04, 'item C · o.amt = 1000 ₽', 'item C · 1000 ₽']].forEach(([ry, wTxt, mTxt], i) => {
+        const kp = p0 * seg(t, .5 + i * .18, 1.0 + i * .18); if (kp < .01) return;
+        D.arrow({ a:[lx + lw / 2 + .06, 2.52, .06], b:[rx - rtw / 2 - .06, ry, .06], color:'#D9534A', alpha:kp });
+        dl8Tag(D, rx, ry, rtw, wd ? wTxt : mTxt, kp, { mono:true, size:11, fill:0xFAD4D0, h:.38 });
+      });
+      mtChip(D, 0, 1.22, wd ? 'SUM(o.amt) = 3000 ₽ вместо 1000 ₽ — выручка тихо завышена в 3 раза ✗' : 'SUM(o.amt) = 3000 ₽ вместо 1000 ₽ ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Две независимые ветки 1:N подряд рождают веер N × M' : 'Две ветки 1:N подряд → веер 2 × 3 = 6 ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.14 : 2.04;
+      [['orders (1:N)', '2 заказа', 0xBFD3F7],
+       ['customer #7', '1 клиент', 0xE9ECF2],
+       ['tickets (1:N)', '3 тикета', 0xFBD9B5]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 6.8 + i * .18, 7.35 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.82, z:0, w:cw3, h:.76, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:3.00, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.64, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      const ka = p1 * seg(t, 7.3, 7.8);
+      if (ka > .01){
+        D.arrow({ a:[xs[1] - cw3 / 2 - .05, 2.82, .06], b:[xs[0] + cw3 / 2 + .05, 2.82, .06], color:'#D9534A', alpha:ka });
+        D.arrow({ a:[xs[1] + cw3 / 2 + .05, 2.82, .06], b:[xs[2] - cw3 / 2 - .05, 2.82, .06], color:'#D9534A', alpha:ka });
+      }
+      dl8Tag(D, 0, 1.92, rw, wd ? '2 заказа × 3 тикета = 6 строк: и SUM, и COUNT врут ✗' : '2 × 3 = 6 строк: SUM и COUNT врут ✗', p1 * seg(t, 7.4, 7.9), { mono:false, size:11, fill:0xFAD4D0, h:.44 });
+      mtChip(D, 0, 1.22, wd ? 'SELECT DISTINCT не спасёт: пары (order_id, ticket_id) все уникальны ✗' : 'DISTINCT не спасёт: пары id уникальны ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Защита от Fan-out: агрегируй каждую ветку до 1:1 перед JOIN' : 'Решение: агрегация до 1:1 перед JOIN ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.78, z:0, w:bw, h:.76, d:.1, round:.32, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.96, z:.12, text:wd ? '1 · Сжать orders → 1:1' : '1 · orders → 1:1', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.60, z:.12, text:'GROUP BY customer_id', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p2 });
+      D.box({ x:xR, y:2.78, z:0, w:bw, h:.76, d:.1, round:.32, shadow:false, color:0xDCCDF5, alpha:p2 });
+      D.text({ x:xR, y:2.96, z:.12, text:wd ? '2 · Сжать tickets → 1:1' : '2 · tickets → 1:1', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.60, z:.12, text:'GROUP BY customer_id', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p2 });
+      dl8Tag(D, 0, 1.92, rw, wd ? 'customers (1) ⋈ orders_agg (1:1) ⋈ tickets_agg (1:1) ✓' : 'customers ⋈ orders_agg ⋈ tickets_agg ✓', p2 * seg(t, 13.8, 14.3), { mono:true, size:11, fill:0xC9EBD5, h:.44 });
+      mtChip(D, 0, 1.22, wd ? 'проверяй уникальность ключей и своди ветки на общем зерне до JOIN ✓' : 'своди ветки к зерну 1:1 до соединения ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Anti-Join и сироты', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'Anti-Join ищет строки слева, которым нет пары справа: клиентов без покупок, товары без продаж и битые FK-сироты.', code:'WHERE NOT EXISTS (SELECT 1 FROM …)' },
+    { t:6.6, text:'В PostgreSQL оба паттерна сводятся к быстрому Anti-Join: NOT EXISTS (SELECT 1 …) или LEFT JOIN с проверкой PK IS NULL.', code:'WHERE o.id IS NULL  -- Anti-Join', hold:3.8 },
+    { t:13.0, text:'Избегай NOT IN (SELECT …): один-единственный NULL в подзапросе обращает фильтр в UNKNOWN и возвращает ноль строк!', code:'WHERE id NOT IN (1, NULL) -- 0 строк' }],
+  hud:t => t < 6.6 ? [['задача Anti-Join', 'кто без пары справа?']] : t < 13.0 ? [['2 паттерна PG', 'NOT EXISTS · PK IS NULL', 'i']] : [['опасность NOT IN', 'NULL → 0 строк ✗', 'f']],
+  frame:t => mtCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Anti-Join: поиск строк, у которых нет пары во второй таблице' : 'Anti-Join: поиск отсутствующих связей', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.78, 0, 2.78] : [-2.68, 0, 2.68], cw = wd ? 2.30 : 2.26;
+      [[wd ? 'Клиенты без покупок' : 'Без покупок', wd ? 'отток · реактивация' : 'сегмент оттока', 0xBFD3F7],
+       [wd ? 'Товары без продаж' : 'Без продаж', wd ? 'неликвид на складе' : 'неликвид склада', 0xFBD9B5],
+       [wd ? 'Сиротские записи' : 'Сироты БД', wd ? 'вне справочника FK' : 'аудит качества', 0xDCCDF5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .35 + i * .18, .90 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.78, z:0, w:cw, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.96, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.60, z:.12, text:sb, size:11, weight:600, color:BLUE_INK, alpha:kp });
+      });
+      dl8Tag(D, 0, 1.92, rw, wd ? 'Оставляем только те строки слева, где поиск справа пуст ✓' : 'Отбираем левые строки без пары справа ✓', p0 * seg(t, .8, 1.3), { mono:false, size:11, fill:0xC9EBD5, h:.43 });
+      mtChip(D, 0, 1.22, wd ? 'обязательный шаг аудита целостности перед сборкой обучающей витрины' : 'базовый приём аудита данных и поиска оттока', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Два эквивалентных и быстрых способа записать Anti-Join' : 'Две надёжные записи Anti-Join в SQL', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 2.98, rw, wd ? '1 ✓ NOT EXISTS (SELECT 1 FROM orders WHERE cid = c.id)' : '1 ✓ WHERE NOT EXISTS (SELECT 1 …)', p1, { mono:true, size:11, fill:0xC9EBD5, h:.45 });
+      dl8Tag(D, 0, 2.42, rw, wd ? '2 ✓ LEFT JOIN orders o ON o.cid=c.id WHERE o.id IS NULL' : '2 ✓ LEFT JOIN … WHERE o.id IS NULL', p1 * seg(t, 6.9, 7.4), { mono:true, size:11, fill:0xBFD3F7, h:.45 });
+      dl8Tag(D, 0, 1.86, rw, wd ? 'Важно: в IS NULL проверяй именно PRIMARY KEY справа (o.id)!' : 'Проверяй именно PK правой таблицы!', p1 * seg(t, 7.2, 7.7), { mono:false, size:11, fill:0xFBD9B5, h:.42 });
+      mtChip(D, 0, 1.20, wd ? 'NOT EXISTS прекращает поиск на первой же паре и читается однозначно ✓' : 'NOT EXISTS останавливается на первой паре ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Почему NOT IN опасен на грязных данных, а NOT EXISTS надёжен' : 'Ловушка NOT IN с NULL против NOT EXISTS', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.10, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'NOT IN (1, NULL) ✗', size:11, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'id <> 1 AND id <> NULL' : 'id <> NULL → UNKNOWN', size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'результат: 0 строк (тихо!)' : 'ответ: 0 строк ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.10, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:wd ? 'NOT EXISTS (SELECT 1 …) ✓' : 'NOT EXISTS (…) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'булева проверка TRUE / FALSE' : 'строго TRUE / FALSE', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'NULL справа не ломает ответ ✓' : 'устойчив к NULL ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.20, wd ? 'золотой стандарт продакшена: для Anti-Join всегда выбирай NOT EXISTS ✓' : 'в продакшене для Anti-Join пиши NOT EXISTS ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const SQL4_META = [
+  { intro:'Роль PK и FK, связи 1:1, 1:N и таблица-связка order_items для M:N.',
+    key:'Кардинальность связи (1:1, 1:N, M:N через таблицу-связку) определяет ожидаемое число строк ещё до запуска JOIN.',
+    keySay:'Главное. Кардинальность связи между первичным и внешним ключом — один к одному, один ко многим или многие ко многим через таблицу-связку — задаёт ожидаемое число строк ответа ещё до запуска джойна.',
+    says:['Нормализованные таблицы связываются парой ключей: уникальным паспортом праймари ки на одной стороне и ссылочным форин ки на другой. При связи один к одному, когда внешний ключ тоже уникален, к строке пользователя приклеится максимум один профиль — число строк не вырастет.',
+          'Гораздо чаще встречается связь один ко многим: у одного клиента может быть три заказа. После джойна карточка Анны повторится напротив каждого её заказа, и результат перейдёт на гранулярность более детальной таблицы ордерс.',
+          'А связь многие ко многим — например, между заказами и товарами — в реляционной базе раскрывают через промежуточную таблицу-связку ордер айтемс с двумя внешними ключами. Каждая её строка описывает ровно одну позицию в чеке.',
+          'Привычка инженера: ещё до запуска запроса оцени кардинальность обеих сторон. Если ждёшь связь один к одному, а строк внезапно стало вдвое больше — значит, в правом ключе спрятались неучтённые дубли!'],
+    terms:[['PK ↔ FK', 'паспорт объекта и ссылка на него'], ['1:1 и 1:N', 'сохранение зерна или уход в детали'], ['Связка M:N', 'таблица order_items с двумя FK']] },
+  { intro:'Механика сопоставления ключей в INNER, LEFT, FULL и CROSS JOIN.',
+    key:'INNER берёт пересечение, LEFT бережёт левую основу с NULL справа, FULL сверяет оба края, CROSS строит сетку N × M.',
+    keySay:'Главное. Иннер джойн оставляет только пересечение, лефт джойн сохраняет всю левую таблицу с налл справа, фулл джойн показывает расхождения с обоих краёв, а кросс джойн строит сетку всех пар эн на эм.',
+    says:['Разберём четыре типа соединений на одних и тех же ключах. Иннер джойн работает как строгое пересечение: в ответ попадёт только Анна с ай-ди один, а Борис без покупок и безымянный заказ номер девяносто девять молча исчезнут.',
+          'При сборке витрины признаков терять клиентов нельзя, поэтому здесь главный инструмент — лефт джойн. Он гарантированно сохранит все строки левой таблицы, а там, где пары справа не нашлось, аккуратно заполнит правые столбцы значением налл.',
+          'Фулл джойн удерживает строки с обеих сторон сразу. Он незаменим при сверке двух систем — например, си-ар-эм и биллинга: в одной выборке видны и клиенты без оплат, и осиротевшие платежи без владельца.',
+          'Наконец, кросс джойн перемножает каждую строку с каждой, рождая сетку эн на эм. Он удобен для малого каркаса вроде тридцати дней на десять магазинов, но забытое условие связи на стотысячных таблицах породит десять миллиардов пар и уронит память!'],
+    terms:[['INNER / LEFT JOIN', 'пересечение против сохранения основы'], ['FULL JOIN', 'двусторонняя сверка расхождений'], ['CROSS JOIN (N × M)', 'сетка всех пар малых справочников']] },
+  { intro:'Почему условие по правой таблице в WHERE ломает LEFT JOIN и должно жить в ON.',
+    key:'Фильтр правой таблицы в WHERE отсекает NULL и превращает LEFT JOIN в INNER; ставь такое условие внутрь ON.',
+    keySay:'Главное. Условие на правую таблицу внутри блока вэа съедает строки с налл и молча превращает лефт джойн в иннер джойн. Фильтры присоединяемой таблицы нужно ставить прямо в условие он.',
+    says:['Перед нами классическая ловушка, на которой регулярно теряют данные в продакшене. Сразу после лефт джойна у Веры, не сделавшей ни одной покупки, все столбцы правой таблицы заказов заполнены значением налл.',
+          'Допустим, мы хотим учесть только оплаченные заказы и по привычке пишем внизу вэа статус равен пэйд. Но шаг вэа идёт уже после склейки! Проверка налл равно пэйд возвращает анноун, Вера вылетает из ответа, и наш лефт джойн молча превращается в иннер джойн!',
+          'Чтобы сохранить всех троих клиентов слева, перенеси условие статус равен пэйд внутрь секции он. Тогда фильтр сработает в момент поиска пары: черновик Бориса отсечётся до склейки, а сам Борис и Вера останутся в витрине с чистыми налл справа!'],
+    terms:[['WHERE по правой', 'убивает NULL и ломает LEFT JOIN'], ['Условие внутри ON', 'фильтрует пары до сохранения левых'], ['Правило разделения', 'правую режь в ON, левую — в WHERE']] },
+  { intro:'Почему при неуникальном ключе и двух ветках 1:N суммы кратно умножаются.',
+    key:'При fan-out суммы шапки умножаются на число деталей; проверяй уникальность ключей и агрегируй ветки до 1:1 перед JOIN.',
+    keySay:'Главное. При размножении строк фэн-аут суммы родительской таблицы кратно завышаются. Не замазывай дубли через дистинкт — сначала сожми каждую детальную ветку группировкой груп бай до уровня один к одному перед джойном.',
+    says:['Вторая тихая катастрофа аналитики — размножение строк, или фэн-аут. Представь заказ на тысячу рублей из трёх товарных позиций. После джойна с позициями чека шапка заказа повторится трижды, и функция сам насчитает три тысячи рублей выручки вместо одной!',
+          'Ещё опаснее прицепить к клиенту сразу две ветки один ко многим подряд — скажем, два его заказа и три обращения в поддержку. Они перемножатся крест-накрест в шесть строк, исказив и сумму покупок, и счётчик тикетов, причём дистинкт тут бессилен!',
+          'Инженерное лекарство одно: никогда не соединяй сырые детальные ветки напрямую. Сначала проверь уникальность ключей, сожми заказы и тикеты в отдельных подзапросах груп бай до зерна один клиент — одна строка, и только потом своди их один к одному!'],
+    terms:[['Fan-out (веер)', 'размножение строк и кратный рост SUM'], ['Две ветки 1:N', 'перекрёстный взрыв N × M внутри ключа'], ['Пред-агрегация', 'сжатие ветки до 1:1 перед JOIN']] },
+  { intro:'Поиск клиентов без заказов и сиротских записей через NOT EXISTS и IS NULL.',
+    key:'Ищи отсутствующие связи через NOT EXISTS или LEFT JOIN … WHERE pk IS NULL; избегай NOT IN из-за ловушки с NULL.',
+    keySay:'Главное. Для поиска отсутствующих связей и сиротских записей используй анти-джойн через нот экзистс или лефт джойн с проверкой первичного ключа на из налл, и никогда не полагайся на нот ин там, где возможен налл.',
+    says:['Часто аналитику нужно найти не совпадения, а наоборот — отсутствующие связи: клиентов без единой покупки, зависшие товары без продаж или сиротские записи с битым кодом справочника. В реляционной алгебре такая операция называется анти-джойн.',
+          'В Постгресе у неё две надёжные и быстрые записи: предикат нот экзистс с коррелированным подзапросом селект один, либо лефт джойн с фильтром вэа правый первичный ключ из налл. Оптимизатор сводит оба варианта к одному эффективному плану.',
+          'А вот конструкцию нот ин с подзапросом в продакшене лучше запретить. Стоит во втором столбце проскочить хотя бы одному налл — и всё сравнение схлопнется в анноун, вернув пустую таблицу без единой ошибки. Пиши нот экзистс — он устойчив к налл всегда!'],
+    terms:[['Anti-Join', 'отбор левых строк без пары справа'], ['NOT EXISTS', 'быстрый и безопасный к NULL предикат'], ['Ловушка NOT IN', 'один NULL справа даёт 0 строк ответа']] }
+];
+
+const SQL4_CHEAT = `<span class="c">-- 1. LEFT JOIN без потери клиентов + защита от fan-out при сведении заказов и позиций</span>
+<span class="kw">SELECT</span>
+    c.id                                    <span class="kw">AS</span> customer_id,
+    c.email,
+    <span class="fn">COUNT</span>(o.id)                             <span class="kw">AS</span> paid_orders_cnt,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(o.amount), <span class="num">0</span>)              <span class="kw">AS</span> paid_revenue_rub,
+    <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(oi.items_qty), <span class="num">0</span>)          <span class="kw">AS</span> paid_items_qty
+<span class="kw">FROM</span> customers <span class="kw">AS</span> c
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> orders <span class="kw">AS</span> o
+    <span class="kw">ON</span> o.customer_id = c.id
+   <span class="kw">AND</span> o.status = <span class="str">'paid'</span>                    <span class="c">-- фильтр правой таблицы строго в ON!</span>
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> (
+    <span class="kw">SELECT</span>
+        order_id,
+        <span class="fn">SUM</span>(qty) <span class="kw">AS</span> items_qty               <span class="c">-- сжимаем order_items до 1:1 перед JOIN</span>
+    <span class="kw">FROM</span> order_items
+    <span class="kw">GROUP</span> <span class="kw">BY</span> order_id
+) <span class="kw">AS</span> oi
+    <span class="kw">ON</span> oi.order_id = o.id
+<span class="kw">WHERE</span> c.is_active = <span class="kw">TRUE</span>                    <span class="c">-- в WHERE фильтруем только левую основу</span>
+<span class="kw">GROUP</span> <span class="kw">BY</span> c.id, c.email
+<span class="kw">ORDER</span> <span class="kw">BY</span> paid_revenue_rub <span class="kw">DESC</span>, c.id <span class="kw">ASC</span>;
+
+<span class="c">-- 2. Anti-Join через NOT EXISTS: активные клиенты без единого оплаченного заказа</span>
+<span class="kw">SELECT</span> c.id, c.email
+<span class="kw">FROM</span> customers <span class="kw">AS</span> c
+<span class="kw">WHERE</span> c.is_active = <span class="kw">TRUE</span>
+  <span class="kw">AND</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (
+      <span class="kw">SELECT</span> <span class="num">1</span>
+      <span class="kw">FROM</span> orders <span class="kw">AS</span> o
+      <span class="kw">WHERE</span> o.customer_id = c.id
+        <span class="kw">AND</span> o.status = <span class="str">'paid'</span>
+  );`;
+
+applyMeta(SQL4_SCENES, SQL4_META);
+SQL_LESSONS.push({ short:'Связи и JOIN', title:'Связи между таблицами и JOIN',
+  intro:{ eyebrow:'Тема 04 · SQL и PostgreSQL', title:'Связи таблиц, типы JOIN и защита зерна',
+          text:'Кардинальность связей 1:1, 1:N и M:N через таблицу-связку, механика INNER, LEFT, FULL и CROSS JOIN, ловушка фильтра WHERE после LEFT JOIN, защита от fan-out и поиск сирот через Anti-Join.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Связи без потери зерна', text:'Оценивай кардинальность 1:1, 1:N и M:N ещё до запуска JOIN. Ставь фильтры правой таблицы после LEFT JOIN внутрь ON, сжимай детальные ветки до 1:1 против fan-out, а отсутствующие связи ищи через NOT EXISTS.',
+        rule:'Проверяй ключи до JOIN, фильтруй правую таблицу в ON и пиши NOT EXISTS.' },
+  legend:[['#86A8F0', 'PK · LEFT JOIN · основа'], ['#F4A766', '1:N · связка · NULL'], ['#B7A1EC', 'пред-агрегация · сироты'], ['#3A9E4F', 'ON · 1:1 · NOT EXISTS']],
+  cheat:SQL4_CHEAT,
+  scenes:SQL4_SCENES });
+
 const SQL_UPCOMING = [
-  [4, 'Связи и JOIN'],
   [5, 'Подзапросы и CTE'],
   [6, 'Оконные функции'],
   [7, 'Индексы и EXPLAIN'],
