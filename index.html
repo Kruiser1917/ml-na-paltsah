@@ -26219,7 +26219,7 @@ const AI_UPCOMING = [];
 /* BEGIN_SQL_MODULE */
 /* =========================================================================
    SQL — Module: PostgreSQL, аналитические запросы и работа с данными из Python
-   (#sql0 Intro + #sql1..#sql7 + SQL_UPCOMING 8)
+   (#sql0 Intro + #sql1..#sql8)
    ========================================================================= */
 function sqlIntroMap(D, t, names, lit, o = {}){
   const wd = pd6Wide(), cols = wd ? 4 : 2, SX = wd ? 2.24 : 2.90;
@@ -28627,9 +28627,356 @@ SQL_LESSONS.push({ short:'Индексы и EXPLAIN', title:'Индексы, EXP
   cheat:SQL7_CHEAT,
   scenes:SQL7_SCENES });
 
-const SQL_UPCOMING = [
-  [8, 'SQL из Python']
+const SQL8_SCENES = [
+{ title:'Стек подключения', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'В Python стек делится на три слоя: драйвер psycopg держит сокет, Engine ведёт пул, а read_sql собирает DataFrame.', code:'create_engine(dsn, pool_pre_ping=True)' },
+    { t:6.8, text:'Брошенное без close() соединение висит в статусе idle in transaction, держит локи и быстро забивает пул базы!', code:'conn = engine.connect() # без close!', hold:3.8 },
+    { t:13.4, text:'Всегда открывай сессию через with: engine.connect() безопасно читает, а engine.begin() сам делает COMMIT и ROLLBACK!', code:'with engine.begin() as conn:  # ACID' }],
+  hud:t => t < 6.8 ? [['стек Python', 'psycopg · Engine · pd']] : t < 13.4 ? [['утечка сессии', 'idle in transaction ✗', 'i']] : [['менеджер with', 'connect() · begin() ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Три слоя подключения Python к серверу PostgreSQL' : 'Стек: psycopg · Engine · Pandas', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['psycopg 3', wd ? 'сокет + типы PG' : 'драйвер сокета', 0xBFD3F7],
+       ['Engine 2.0', wd ? 'пул соединений' : 'пул коннектов', 0xDCCDF5],
+       ['pd.read_sql', '→ DataFrame ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .18, .85 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.74, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.92, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.56, z:.12, text:sb, size:11, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw3 / 2 + .05, 2.74, .06], b:[xs[i] - cw3 / 2 - .05, 2.74, .06], color:'#3A9E4F', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'pool_pre_ping=True проверяет живой сокет перед выдачей из пула' : 'pool_pre_ping=True отсекает обрывы ✓', p0 * seg(t, .8, 1.3), { mono:false, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'Engine создаётся один раз на сервис и переиспользует коннекты ✓' : '1 Engine на процесс = быстрый пул ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Утечка соединения без контекстного менеджера with' : 'Забытый close() → утечка сессий ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p1 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Без блока with ✗', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'ошибка в коде до close()' : 'сбой до close()', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:2.15, z:.14, text:'коннект не вернулся ✗', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFBD9B5, alpha:p1 });
+      D.text({ x:xR, y:2.82, z:.14, text:'pg_stat_activity', size:11, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xR, y:2.48, z:.14, text:'idle in transaction', size:11, mono:true, weight:600, color:'#B4573A', alpha:p1 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'держит локи и пул БД!' : 'пул БД исчерпан ✗', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      mtChip(D, 0, 1.22, wd ? 'висящая транзакция тормозит VACUUM и блокирует соседние сервисы ✗' : 'idle in transaction вешает пул БД ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Контекстный менеджер with: безопасное чтение и запись' : 'Менеджер with: чтение vs запись ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'engine.connect()', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'чтение SELECT и витрин' : 'чтение SELECT', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'гарантирует возврат ✓' : 'возврат в пул ✓', size:11, weight:700, color:BLUE_INK, alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'engine.begin()', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'запись INSERT / UPDATE' : 'запись DML в БД', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:'COMMIT / ROLLBACK ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'при ошибке внутри with engine.begin() откат выполняется мгновенно ✓' : 'with сам откатит сбой и закроет пул ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Параметры и ENV', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:"Склеивать SQL через f-строки нельзя: фамилия O'Connor сломает кавычки, а злой ввод откроет SQL Injection!", code:'f"WHERE name = \'{user}\'"  # уязвимо!' },
+    { t:6.8, text:'Передавай данные отдельно от шаблона SQL: через :param в SQLAlchemy text() или %(param)s в драйвере psycopg!', code:'text("WHERE id = :cid"), {"cid": 42}', hold:3.8 },
+    { t:13.4, text:'Пароли и DATABASE_URL нельзя хардкодить в ноутбуке или Git: читай их из окружения os.environ, .env или Vault!', code:'dsn = os.environ["DATABASE_URL"]' }],
+  hud:t => t < 6.8 ? [['f-строка в SQL', 'SQL Injection ✗']] : t < 13.4 ? [['параметризация', ':param · %(param)s ✓', 'i']] : [['секреты БД', 'ENV / Vault, не Git ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Почему склейка f-строк ломает запрос и открывает SQL Injection' : 'f-строки в SQL: поломка и взлом ✗', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.02, rw, wd ? "✗ Фамилия O'Connor → синтаксический сбой непарной кавычки" : "✗ O'Connor → обрыв кавычки SQL", p0, { mono:false, size:11, fill:0xFBD9B5, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? "✗ Ввод ' OR '1'='1 → WHERE всегда TRUE (утечка всей таблицы!)" : "✗ ' OR '1'='1 → слив всей таблицы!", p0 * seg(t, .5, 1.0), { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? "✗ Ввод '; DROP TABLE orders;-- → выполнение чужой команды" : "✗ '; DROP TABLE … → SQL Injection!", p0 * seg(t, .8, 1.3), { mono:true, size:11, fill:0xFAD4D0, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'парсер СУБД не отличает вклеенный текст пользователя от команд SQL ✗' : 'склейка строк = дыра SQL Injection ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Параметризация: шаблон запроса и значения едут раздельно' : 'Параметры отдельно от шаблона SQL ✓', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:xL, y:2.82, z:.14, text:'SQLAlchemy text()', size:11, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:2.48, z:.14, text:'WHERE id = :cid', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p1 });
+      D.text({ x:xL, y:2.15, z:.14, text:'params={"cid": 42}', size:11, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p1 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Драйвер psycopg 3', size:11, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xR, y:2.48, z:.14, text:'WHERE id = %(cid)s', size:11, mono:true, weight:600, color:GREEN_INK, alpha:p1 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'данные ≠ код SQL ✓' : 'строго литерал ✓', size:11, weight:700, color:GREEN_INK, alpha:p1 });
+      mtChip(D, 0, 1.22, wd ? 'протокол Postgres принимает параметр как значение — взлом невозможен ✓' : 'параметр никогда не станет кодом ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Гигиена секретов: где хранить строку подключения DATABASE_URL' : 'Секреты подключения: только в ENV ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Хардкод в коде ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'пароль в .ipynb / .py' : 'пароль в .ipynb', size:11, mono:wd, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'утечка в историю Git!' : 'утечёт в Git ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'ENV / Vault ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:'os.environ["…"]', size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? '.env в .gitignore ✓' : '.env вне Git ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'в репозиторий коммить только пустой шаблон .env.example без паролей ✓' : 'в Git — только шаблон .env.example ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Чанки и батчи', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Выгружать десятки миллионов строк одним read_sql опасно для RAM: параметр chunksize читает выборку потоком чанков!', code:'pd.read_sql(q, conn, chunksize=50_000)' },
+    { t:6.8, text:'Записывать предсказания модели по одной строке в цикле for катастрофически медленно из-за тысяч сетевых ожиданий!', code:'for r in rows: conn.execute(q, r) # ✗', hold:3.8 },
+    { t:13.4, text:'Пиши пачками в одной транзакции: пакетный execute со списком словарей или COPY ускоряют запись в десятки раз!', code:'conn.execute(ins_sql, batch_dicts)' }],
+  hud:t => t < 6.8 ? [['крупное чтение', 'chunksize=50_000 ✓']] : t < 13.4 ? [['INSERT в цикле', '100k RTT по сети ✗', 'i']] : [['пакетная запись', 'executemany · COPY ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Потоковое чтение большой выборки константной памятью' : 'Чтение без OOM: chunksize ✓', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Разом в память ✗', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? '20 млн строк = 14 ГБ' : '20 млн → 14 ГБ RAM', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.15, z:.14, text:'воркер падает OOM ✗', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.82, z:.14, text:'chunksize=50_000', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'итератор по ~40 МБ' : 'поток по ~40 МБ', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.15, z:.14, text:'ровная полка RAM ✓', size:11, weight:700, color:GREEN_INK, alpha:p0 });
+      mtChip(D, 0, 1.22, wd ? 'вместе со stream_results=True чанки читаются с курсора сервера ✓' : 'обработал чанк → память свободна ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Антипаттерн записи: поштучный INSERT внутри цикла Python' : 'Поштучный INSERT в цикле for ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['100 000 строк', wd ? 'цикл for по 1' : 'цикл по 1 шт.', '100k запросов', 0xFBD9B5, '#B4573A'],
+       ['Сеть RTT', wd ? '100k × 1.5 мс' : '100k ожиданий', '~150 секунд ✗', 0xFAD4D0, '#B4573A'],
+       ['Оверхед БД', wd ? 'парсинг + WAL' : 'лишний парсинг', 'в 100× дольше', 0xFAD4D0, '#B4573A']].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p1 * seg(t, 6.8 + i * .20, 7.35 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw3, h:1.06, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.83, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.12, text:l1, size:11, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.18, z:.12, text:l2, size:11, weight:700, color:ic, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'время уходит не на диск СУБД, а на пинг-понг пакетов по сети ✗' : 'сетевой пинг-понг тормозит в 100× ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Пакетная запись предсказаний в базу: батчи и протокол COPY' : 'Пакетная запись: батчи и COPY ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'executemany / батч', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? 'execute(q, batch)' : 'пачки по 5 000', size:11, mono:wd, weight:600, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? '100k строк за ~1.5 с ✓' : '~1.5 с вместо 150 ✓', size:11, weight:700, color:BLUE_INK, alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Протокол COPY', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:'cursor.copy()', size:11, mono:true, weight:600, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? 'прямой поток в таблицу ✓' : 'миллионы строк/с ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'оборачивай пакетную запись скоров модели в единый engine.begin() ✓' : 'пачка в engine.begin() = атомарно ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Postgres vs Pandas', dur:20.5, poster:17.5,
+  beats:[
+    { t:.3, text:'Тяжёлую сборку делай в PostgreSQL рядом с диском и индексами: WHERE, JOIN, GROUP BY и окна сожмут миллионы событий!', code:'-- БД: 50 млн событий -> 80k клиентов' },
+    { t:6.8, text:'Компактную витрину забирает Python: в Pandas и scikit-learn удобны разведочный EDA, графики, Pipeline и обучение!', code:'pipe.fit(df[features], df["churn"])', hold:3.8 },
+    { t:13.4, text:'Не путай роли: джойнить сырые таблицы в Pandas — удар по RAM, а писать матричный ML внутри SQL — хрупкий тупик!', code:'# SQL = сборка зерна | Python = ML' }],
+  hud:t => t < 6.8 ? [['в PostgreSQL', '50 млн → 80k строк']] : t < 13.4 ? [['в Python', 'EDA · Pipeline · ML', 'i']] : [['граница ролей', 'SQL сжимает · Py учит ✓', 'f']],
+  frame:t => mtCam(t, 20.5),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.8, 7.5), k2 = seg(t, 13.4, 14.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Территория PostgreSQL: фильтрация и сжатие рядом с индексами' : 'На стороне PostgreSQL: сжатие в БД', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['50 млн логов', wd ? 'WHERE по индексу' : 'WHERE + индекс', 0xBFD3F7],
+       ['JOIN + GROUP', wd ? 'агрегаты и OVER' : 'суммы и OVER', 0xDCCDF5],
+       ['Витрина 80k', '15 МБ в сеть ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .18, .85 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.74, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.92, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.56, z:.12, text:sb, size:11, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw3 / 2 + .05, 2.74, .06], b:[xs[i] - cw3 / 2 - .05, 2.74, .06], color:'#3A9E4F', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'оптимизатор СУБД использует B-Tree и параллельные воркеры без сети' : 'СУБД режет гигабайты прямо у диска ✓', p0 * seg(t, .8, 1.3), { mono:false, size:11, fill:0xE9ECF2, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'вместо 50 млн сырых чеков по сети едут 80 000 готовых строк клиентов ✓' : '50 млн событий → 80k объектов ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Территория Python: аналитика, трансформеры и обучение модели' : 'На стороне Python: EDA, фичи и ML', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['EDA и графики', 'Pandas · MPL', wd ? 'выбросы и сдвиги' : 'анализ срезов', 0xBFD3F7, BLUE_INK],
+       ['ML Pipeline', 'Imputer · Scaler', wd ? 'фичи без утечек' : 'трансформеры', 0xDCCDF5, BLUE_INK],
+       ['Обучение и CV', 'fit · predict', wd ? 'метрики ROC-AUC ✓' : 'модель + скор ✓', 0xC9EBD5, GREEN_INK]].forEach(([hd, l1, l2, col, ic], i) => {
+        const kp = p1 * seg(t, 6.8 + i * .20, 7.35 + i * .20); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.52, z:0, w:cw3, h:1.06, d:.1, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.83, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.12, text:l1, size:11, mono:i > 0, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.18, z:.12, text:l2, size:11, weight:700, color:ic, alpha:kp });
+      });
+      mtChip(D, 0, 1.22, wd ? 'матричная математика, кросс-валидация и бустинги живут в Python ✓' : 'Pipeline и обучение модели — в Python ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Золотая граница ответственности в продакшен-пайплайне' : 'Чёткая граница: PostgreSQL ↔ Python', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:'В PostgreSQL ✓', size:11, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:'WHERE · JOIN · CTE', size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:'GROUP BY · OVER', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.82, z:.14, text:'В Python / ML ✓', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.48, z:.14, text:wd ? 'EDA · визуализация' : 'EDA · графики', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:2.15, z:.14, text:'Pipeline · fit/score', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.22, wd ? 'СУБД отдаёт одну чистую строку на объект, а Python строит прогноз ✓' : 'БД готовит объект → Python учит ML ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Валидация витрины', dur:21.0, poster:18.0,
+  beats:[
+    { t:.3, text:'Сразу после read_sql проверь зерно: df["customer_id"].is_unique мгновенно поймает скрытое размножение строк в JOIN!', code:'assert df["customer_id"].is_unique' },
+    { t:7.0, text:'Затем сверь объём выборки, границы дат среза, типы dtypes и долю NULL: внезапный всплеск пропусков выдаст сбой ETL!', code:'assert df.isna().mean().max() < 0.20', hold:3.8 },
+    { t:13.8, text:'Весь путь модуля SQL замкнулся: схема и фильтры → JOIN, CTE и окна → индексы с EXPLAIN → чистая витрина в Python!', code:'# PostgreSQL -> витрина -> ML -> прод' }],
+  hud:t => t < 7.0 ? [['зерно витрины', 'id.is_unique ✓']] : t < 13.8 ? [['контракт данных', 'объём · даты · NULL', 'i']] : [['финал модуля SQL', '8 из 8 тем освоено ✓', 'f']],
+  frame:t => mtCam(t, 21.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 7.0, 7.7), k2 = seg(t, 13.8, 14.5);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xL = wd ? -1.78 : -1.84, xR = wd ? 1.78 : 1.84, bw = wd ? 3.20 : 3.24, rw = wd ? 6.56 : 6.36;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Проверка №1 после read_sql: защита зерна от fan-out в JOIN' : 'Проверка №1: уникальность ключа ✓', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.82, z:.14, text:'Тихий fan-out ✗', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.48, z:.14, text:wd ? '1:N JOIN без агрегата' : 'дубли после JOIN', size:11, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'клиент в train и test!' : 'утечка и дубли ✗', size:11, weight:700, color:'#B4573A', alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:bw, h:1.08, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p0 });
+      D.text({ x:xR, y:2.82, z:.14, text:'Барьер в коде ✓', size:11, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:xR, y:2.48, z:.14, text:'id.is_unique', size:11, mono:true, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.15, z:.14, text:wd ? '1 строка = 1 клиент ✓' : 'зерно 1:1 чисто ✓', size:11, weight:700, color:GREEN_INK, alpha:p0 });
+      mtChip(D, 0, 1.22, wd ? 'один assert спасает от утечки дублей между train и test на старте ✓' : 'is_unique ловит размножение JOIN ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Контракт качества данных перед подачей витрины в Pipeline' : 'Sanity-checks: объём, даты и NULL', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.02, rw, wd ? '✓ Объём и срез дат: len(df) > 10_000 и max(dt) <= cutoff_date' : '✓ Объём len(df) и граница cutoff_date', p1, { mono:false, size:11, fill:0xBFD3F7, h:.41 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '✓ Доля пропусков: df.isna().mean() — нет обвала LEFT JOIN в NULL' : '✓ Доля NULL: df.isna().mean() в норме', p1 * seg(t, 7.3, 7.8), { mono:false, size:11, fill:0xDCCDF5, h:.41 });
+      dl8Tag(D, 0, 1.90, rw, wd ? '✓ Типы столбцов dtypes: суммы float64, флаги bool, даты datetime' : '✓ Типы dtypes: числа, bool и datetime', p1 * seg(t, 7.6, 8.1), { mono:false, size:11, fill:0xC9EBD5, h:.41 });
+      mtChip(D, 0, 1.22, wd ? 'упасть на проверке витрины за секунду лучше, чем катить битую модель ✓' : 'ранний assert бережёт прод от мусора ✓', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Полный конвейер модуля SQL: от сырых таблиц до ML в проде' : 'Конвейер модуля SQL: от БД до ML ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.66, 0, 2.66], cw3 = wd ? 2.16 : 2.02;
+      [['1 · Схема и SQL', wd ? 'WHERE · JOIN · OVER' : 'JOIN · CTE · OVER', 0xBFD3F7],
+       ['2 · Скорость БД', 'B-Tree · EXPLAIN', 0xDCCDF5],
+       ['3 · Мост Python', 'with · sanity · ML', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 13.8 + i * .18, 14.35 + i * .18); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.74, z:0, w:cw3, h:.78, d:.1, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.92, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.56, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw3 / 2 + .05, 2.74, .06], b:[xs[i] - cw3 / 2 - .05, 2.74, .06], color:'#3A9E4F', alpha:kp });
+      });
+      dl8Tag(D, 0, 1.90, rw, wd ? 'скоры модели возвращаются в PostgreSQL пакетной транзакцией engine.begin()' : 'скоры модели пишутся батчем назад в БД', p2 * seg(t, 14.3, 14.8), { mono:false, size:11, fill:0xC9EBD5, h:.42 });
+      mtChip(D, 0, 1.22, wd ? 'модуль SQL завершён: ты умеешь собирать быстрые и надёжные витрины ✓' : 'модуль SQL полностью пройден (8/8) ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
 ];
+
+const SQL8_META = [
+  { intro:'Стек psycopg 3, SQLAlchemy Engine и управление сессиями через with.',
+    key:'psycopg держит сокет, Engine ведёт пул соединений, а контекст with защищает базу от зависших транзакций.',
+    keySay:'Главное. Драйвер псайкопэгэ держит сетевой сокет, энджин эс-кью-эл-алхимии управляет пулом соединений, а контекстный менеджер уиз гарантирует возврат коннекта и защищает базу от зависших транзакций.',
+    says:['Финальный шаг модуля — надёжно соединить Постгре-эс-кью-эл с пайплайном на Питоне. В продакшене стек делится на три слоя: драйвер псайкопэгэ три общается с сервером по протоколу, объект энджин из эс-кью-эл-алхимии два ноль держит пул готовых соединений с проверкой пул-при-пинг, а пандас рид-эс-кью-эл превращает ответ в датафрейм.',
+          'Опасная ошибка новичка — открыть соединение вручную и забыть клоуз, или упасть с исключением до закрытия. Такой коннект остаётся висеть на сервере в статусе айдл ин транзакшн: он удерживает блокировки строк, мешает очистке старых версий и за минуты забивает весь пул базы!',
+          'Поэтому всегда работай строго через контекстный менеджер уиз: энджин коннект аккуратно прочитает витрину и вернёт сокет в пул, а энджин бигин откроет атомарную транзакцию на запись и сам выполнит коммит при успехе или мгновенный роллбэк при любой ошибке!'],
+    terms:[['psycopg 3', 'драйвер протокола PostgreSQL'], ['SQLAlchemy Engine', 'пул соединений с pool_pre_ping'], ['connect() / begin()', 'чтение и авто-транзакция в with']] },
+  { intro:'Защита от SQL Injection параметризацией и хранение DATABASE_URL в ENV.',
+    key:'Никогда не склеивай SQL через f-строки: передавай параметры отдельно от шаблона, а DATABASE_URL бери из ENV.',
+    keySay:'Главное. Никогда не склеивай эс-кью-эл через эф-строки: передавай параметры отдельно от шаблона запроса, а строку подключения с паролем читай из переменных окружения или Волта.',
+    says:['Никогда не подставляй переменные в эс-кью-эл запрос через эф-строки или плюсы! Даже безобидная ирландская фамилия О’Коннор с апострофом тут же обрушит запрос синтаксической ошибкой, а злоумышленник через кавычку пропишет условие или дроп тейбл и устроит эс-кью-эл инъекцию.',
+          'Инженерное решение — строгая параметризация. В шаблоне эс-кью-эл-алхимии текст мы ставим именованный маркер с двоеточием, а в псайкопэгэ — плейсхолдер со знаком процента, и передаём словарь значений отдельно. Сервер получает параметр исключительно как данные и никогда не исполнит его как команду!',
+          'Такая же дисциплина нужна для секретов подключения. Хардкодить дейтабейз-ю-эр-эл с логином и паролем внутри ноутбука или питон-файла нельзя — он навсегда утечёт в историю Гит. Храни секреты в переменных окружения о-эс энвайрон, локальном файле дот-энв вне Гита или в хранилище Волт!'],
+    terms:[['SQL Injection', 'взлом через склейку текста запроса'], [':param / %(p)s', 'отдельная передача параметров'], ['DATABASE_URL в ENV', 'секреты вне кода и истории Git']] },
+  { intro:'Потоковое чтение chunksize без OOM и пакетная запись вместо цикла for.',
+    key:'Читай гигабайтные выборки потоком через chunksize, а результаты модели пиши пачками executemany или COPY.',
+    keySay:'Главное. Крупные выборки читай потоком чанков через чанк-сайз с ровным расходом памяти, а предсказания модели записывай в базу пачками или через протокол копи вместо медленного цикла фор.',
+    says:['Что делать, если всё-таки нужно прокачать через Питон двадцать миллионов строк для скоринга? Обычный рид-эс-кью-эл попытается загрузить все четырнадцать гигабайт разом и уронит контейнер по нехватке оперативной памяти. Передай параметр чанк-сайз пятьдесят тысяч — и функция вернёт экономный поток небольших датафреймов!',
+          'Обратная ловушка поджидает при записи предсказаний модели обратно в базу. Если запускать отдельный инсёрт на каждую из ста тысяч строк в питоновском цикле фор, сервис застрянет на минуты — почти всё время уйдёт не на диск базы, а на сто тысяч сетевых ожиданий туда и обратно.',
+          'Собери строки в список словарей и передай их одним вызовом экзекьют внутри энджин бигин: драйвер отправит данные компактными батчами за полторы секунды! А для загрузки миллионов строк на максимальной скорости используй потоковый протокол копи в псайкопэгэ.'],
+    terms:[['chunksize', 'чтение выборки потоком батчей'], ['RTT в цикле for', 'тысячи сетевых задержек на INSERT'], ['executemany / COPY', 'быстрая пакетная запись в БД']] },
+  { intro:'Где проходит инженерная граница между PostgreSQL и Pandas.',
+    key:'В PostgreSQL сжимай миллионы событий через WHERE, JOIN, GROUP BY и окна; в Python делай EDA, Pipeline и ML.',
+    keySay:'Главное. На стороне Постгре-эс-кью-эл фильтруй и сжимай миллионы сырых событий в компактную витрину объектов, а на стороне Питона проводи разведочный анализ, строй пайплайн признаков и обучай модель.',
+    says:['Где провести границу между базой и Питоном? Всё, что режет и сжимает объём данных, выгодно делать внутри Постгре-эс-кью-эл прямо рядом с диском и индексами: уэр, джойн, груп бай и оконные функции за секунды превращают пятьдесят миллионов сырых чеков в восемьдесят тысяч строк клиентов.',
+          'Когда по сети приехала эта компактная пятнадцатимегабайтная витрина, вступает экосистема Питона. В Пандас и сайкит-лёрн гораздо удобнее строить графики и-ди-эй, заполнять пропуски и кодировать категории без утечек внутри пайплайна, крутить кросс-валидацию и обучать градиентный бустинг.',
+          'Путать эти две роли одинаково больно: попытка джойнить сырые гигабайтные таблицы в Пандас сжигает сеть и память, а попытка переписать матричную математику модели на голом эс-кью-эл превращает код в неподдерживаемый тупик!'],
+    terms:[['Роль PostgreSQL', 'фильтрация, JOIN, агрегаты и окна'], ['Роль Python', 'EDA, графики, Pipeline и обучение'], ['Сжатие у диска', '50 млн событий → компактная витрина']] },
+  { intro:'Обязательная валидация витрины перед обучением модели и итог модуля SQL.',
+    key:'После read_sql сразу проверь is_unique на ключе, объём, даты и долю NULL — и только потом подавай витрину в ML.',
+    keySay:'Главное. Сразу после рид-эс-кью-эл проверяй уникальность ключа объекта из-юник, объём выборки, границы дат и долю налл — эти быстрые проверки страхуют модель от тихого размножения строк и поломок пайплайна.',
+    says:['Даже если запрос отработал без ошибок, никогда не скармливай датафрейм в модель вслепую! Первым же ассертом после рид-эс-кью-эл проверь уникальность ключа клиента из-юник: эта одна строчка мгновенно ловит коварный фэн-аут джойна, из-за которого дубли одного клиента утекают одновременно в трейн и в тест.',
+          'Следом поставь три быстрых барьера контракта данных: убедись, что таблица не пуста и максимальная дата не заглядывает в будущее за точку среза, проверь ди-тайпс столбцов и долю пропусков налл — внезапный скачок пустых значений сразу вскроет ночную поломку и-ти-эл загрузки.',
+          'На этом все восемь тем модуля эс-кью-эл сложились в единый продакшен-конвейер: строгая схема таблиц, чистые фильтры с налл и датами, группировки, джойны, си-ти-и и оконные функции, ускорение индексами по плану эксплейн и безопасный мост в Питон. Поздравляю — модуль эс-кью-эл полностью освоен!'],
+    terms:[['id.is_unique', 'защита зерна от fan-out в JOIN'], ['Контракт витрины', 'контроль объёма, дат, NULL и dtypes'], ['Конвейер 8 тем', 'таблицы → SQL → EXPLAIN → Python']] }
+];
+
+const SQL8_CHEAT = `<span class="kw">import</span> os
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sqlalchemy <span class="kw">import</span> create_engine, text
+
+<span class="c"># 1. Пул соединений из ENV (без хардкода паролей в ноутбуке и Git)</span>
+engine = <span class="fn">create_engine</span>(os.environ[<span class="str">"DATABASE_URL"</span>], pool_pre_ping=<span class="kw">True</span>)
+
+<span class="c"># 2. Сборка витрины на стороне PostgreSQL с параметрами (:since, :min_orders)</span>
+feature_sql = <span class="fn">text</span>(<span class="str">"""
+    SELECT
+        c.id                       AS customer_id,
+        COUNT(o.id)                AS orders_cnt,
+        COALESCE(SUM(o.amount), 0) AS total_rub,
+        MAX(o.created_at)          AS last_order_at
+    FROM customers AS c
+    LEFT JOIN orders AS o
+        ON o.customer_id = c.id
+       AND o.status = 'paid'
+       AND o.created_at &gt;= :since
+    GROUP BY c.id
+    HAVING COUNT(o.id) &gt;= :min_orders
+"""</span>)
+
+<span class="kw">with</span> engine.<span class="fn">connect</span>() <span class="kw">as</span> conn:
+    df = pd.<span class="fn">read_sql</span>(
+        feature_sql,
+        conn,
+        params={<span class="str">"since"</span>: <span class="str">"2026-01-01T00:00:00Z"</span>, <span class="str">"min_orders"</span>: <span class="num">1</span>},
+    )
+
+<span class="c"># 3. Обязательные sanity-checks витрины перед подачей в ML-модель</span>
+<span class="kw">assert</span> <span class="kw">not</span> df.empty, <span class="str">"Пустая выборка витрины!"</span>
+<span class="kw">assert</span> df[<span class="str">"customer_id"</span>].is_unique, <span class="str">"Нарушено зерно (fan-out в JOIN)!"</span>
+<span class="kw">assert</span> df.<span class="fn">isna</span>().<span class="fn">mean</span>().<span class="fn">max</span>() &lt; <span class="num">0.20</span>, <span class="str">"Аномальная доля NULL в признаках!"</span>
+
+<span class="c"># 4. Пакетная запись предсказаний модели в одной атомарной транзакции</span>
+scores = [
+    {<span class="str">"cid"</span>: <span class="fn">int</span>(r.customer_id), <span class="str">"prob"</span>: <span class="fn">float</span>(p)}
+    <span class="kw">for</span> r, p <span class="kw">in</span> <span class="fn">zip</span>(df.<span class="fn">itertuples</span>(index=<span class="kw">False</span>), model.<span class="fn">predict_proba</span>(X)[:, <span class="num">1</span>])
+]
+upsert_sql = <span class="fn">text</span>(<span class="str">"""
+    INSERT INTO churn_scores (customer_id, churn_prob, scored_at)
+    VALUES (:cid, :prob, NOW())
+    ON CONFLICT (customer_id) DO UPDATE
+        SET churn_prob = EXCLUDED.churn_prob,
+            scored_at  = EXCLUDED.scored_at
+"""</span>)
+<span class="kw">with</span> engine.<span class="fn">begin</span>() <span class="kw">as</span> conn:
+    conn.<span class="fn">execute</span>(upsert_sql, scores)  <span class="c"># батч executemany + авто-COMMIT/ROLLBACK</span>`;
+
+applyMeta(SQL8_SCENES, SQL8_META);
+SQL_LESSONS.push({ short:'SQL из Python', title:'SQL из Python и сборка витрины',
+  intro:{ eyebrow:'Тема 08 · Финал модуля SQL и PostgreSQL', title:'Безопасный мост между СУБД и Python',
+          text:'Стек psycopg 3, SQLAlchemy 2.0 и read_sql, защита от SQL Injection и секреты в ENV, потоковое чтение chunksize и пакетная запись, граница между Postgres и Pandas и проверки витрины перед ML.',
+          meta:'5 сцен · около 3 минут в спокойном темпе' },
+  end:{ title:'Мост от СУБД к модели', text:'Мы прошли весь путь от таблиц, JOIN и окон до пайплайна в Python. Сжимай миллионы событий внутри PostgreSQL, закрывай сессии блоком with, передавай параметры отдельно от SQL и проверяй уникальность ключа витрины до обучения.',
+        rule:'Сжимай данные в БД, параметризуй SQL и проверяй зерно витрины перед ML.' },
+  legend:[['#86A8F0', 'psycopg · Postgres'], ['#F4A766', 'риски · инъекции'], ['#B7A1EC', 'Engine · чанки'], ['#3A9E4F', 'with · sanity · ML']],
+  cheat:SQL8_CHEAT,
+  scenes:SQL8_SCENES });
+
+const SQL_UPCOMING = [];
 /* END_SQL_MODULE */
 
 const UPCOMING = [];
