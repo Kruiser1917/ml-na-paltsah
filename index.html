@@ -28982,7 +28982,7 @@ const SQL_UPCOMING = [];
 /* BEGIN_GIT_MODULE */
 /* =========================================================================
    GIT — Module: Git и GitHub для работы с заданиями
-   (#git0 Intro + #git1 + GIT_UPCOMING 2..4)
+   (#git0 Intro + #git1..#git2 + GIT_UPCOMING 3..4)
    ========================================================================= */
 const gitCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.28, w:7.75, h:7.4 });
 function gitIntroMap(D, t, items, lit, o = {}){
@@ -29330,8 +29330,221 @@ GIT_LESSONS.push({ short:'Git и GitHub', title:'Git и GitHub: что это и
   cheat:GIT1_CHEAT,
   scenes:GIT1_SCENES });
 
+const GIT2_SCENES = [
+{ title:'Три зоны и status', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Любая правка проходит три зоны: рабочую папку Working Directory, сцену подготовки Staging Area и историю Local History.', code:'Working Dir -> Staging -> History' },
+    { t:6.4, text:'Команда git status работает как радар: новые untracked и изменённые modified файлы в папке подсвечены красным.', code:'git status  # красные: ещё вне сцены', hold:3.8 },
+    { t:12.6, text:'После переноса в Staging Area файл в git status горит зелёным staged — вызывай радар после каждого своего шага!', code:'git status  # зелёные: ждут commit' }],
+  hud:t => t < 6.4 ? [['три зоны', 'папка → сцена → .git']] : t < 12.6 ? [['красные', 'modified / untracked', 'i']] : [['зелёные', 'staged · к записи ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Три зоны Git и радар состояния файлов git status' : 'Три зоны файла и радар git status', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.28 : 2.06) * s, yZ = 2.82;
+    const ZONES = [
+      [wd ? '1 · Working Dir' : '1 · Папка', wd ? 'правки на диске' : 'на диске', k1 > .5 && k2 < .5 ? 0xFAD4D0 : 0xBFD3F7],
+      [wd ? '2 · Staging Area' : '2 · Staging', wd ? 'индекс к записи' : 'на сцене', k2 > .5 ? 0xC9EBD5 : 0xFBD9B5],
+      [wd ? '3 · Local History' : '3 · History', wd ? 'снимки в .git/' : 'база .git/', 0xDCCDF5]
+    ];
+    ZONES.forEach(([hd, sb, col], i) => {
+      const kp = seg(t, .3 + i * .22, .85 + i * .22); if (kp < .01) return;
+      D.box({ x:xs[i], y:yZ, z:0, w:cw, h:.80, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+      D.text({ x:xs[i], y:yZ + .18, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+      D.text({ x:xs[i], y:yZ - .18, z:.14, text:sb, size:11, weight:600, color:i === 1 && k2 > .5 ? GREEN_INK : BLUE_INK, alpha:kp });
+      if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, yZ, .06], b:[xs[i] - cw / 2 - .06, yZ, .06], color:i === 1 && k2 > .5 ? '#3A9E4F' : '#7D869B', alpha:kp });
+    });
+    if (k1 > .01){
+      const xL = -1.78 * s, xR = 1.78 * s, bw = (wd ? 3.12 : 2.62) * s, yR = 1.90, stg = k2 > .5;
+      D.box({ x:xL, y:yR, z:0, w:bw, h:.62, d:.10, round:.30, shadow:false, color:stg ? 0xC9EBD5 : 0xFAD4D0, alpha:k1 });
+      D.text({ x:xL, y:yR + .14, z:.12, text:stg ? (wd ? 'staged: train.py ✓' : 'staged: train.py') : (wd ? 'modified: train.py' : 'mod: train.py'), size:11, mono:true, weight:700, color:stg ? GREEN_INK : '#B4573A', alpha:k1 });
+      D.text({ x:xL, y:yR - .15, z:.12, text:stg ? (wd ? 'зелёный — готов к commit' : 'зелёный (сцена)') : (wd ? 'красный — ещё в папке' : 'красный (диск)'), size:11, weight:600, color:C.ink, alpha:k1 });
+      D.box({ x:xR, y:yR, z:0, w:bw, h:.62, d:.10, round:.30, shadow:false, color:0xFAD4D0, alpha:k1 });
+      D.text({ x:xR, y:yR + .14, z:.12, text:wd ? 'untracked: draft.txt' : 'new: draft.txt', size:11, mono:true, weight:700, color:'#B4573A', alpha:k1 });
+      D.text({ x:xR, y:yR - .15, z:.12, text:stg ? (wd ? 'красный — вне коммита' : 'вне коммита') : (wd ? 'новый файл вне индекса' : 'не в индексе'), size:11, weight:600, color:C.ink, alpha:k1 });
+    }
+    const msg = k2 > .5 ? (wd ? 'зелёный staged войдёт в коммит, красный останется на диске — всё видно ✓' : 'зелёный войдёт в commit, красный — нет ✓')
+              : k1 > .5 ? (wd ? 'красные строки в git status ещё не на сцене и в коммит не попадут' : 'красные файлы в status ещё вне индекса')
+              : (wd ? 'файл не пишется в историю напрямую — сперва он проходит Staging Area' : 'путь правки: папка → Staging → коммит');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'add и commit', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Команда git add переносит выбранные изменения на сцену Staging: запись «git add\u00A0.» берёт все правки текущей папки.', code:'git add .        # все правки папки' },
+    { t:6.4, text:'Если рядом лежат черновики или лишние логи, безопаснее указать файл точечно — git add hw.py не захватит мусор в индекс.', code:'git add hw.py    # только один файл', hold:3.8 },
+    { t:12.6, text:'Затем git commit -m записывает всё со сцены в историю одним снимком с коротким и понятным описанием сделанного шага!', code:'git commit -m "Add homework"' }],
+  hud:t => t < 6.4 ? [['git add .', 'все файлы папки']] : t < 12.6 ? [['git add hw.py', 'точечный отбор ✓', 'i']] : [['git commit -m', 'снимок в истории ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'Точечный git add hw.py: берём решение, черновик оставляем' : 'Точечный git add hw.py без мусора') : (wd ? 'Команда git add . переносит в индекс все правки папки' : 'git add . берёт все файлы папки'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xL = -2.14 * s, fw = (wd ? 2.52 : 2.16) * s, xR = 2.08 * s, rw = (wd ? 2.86 : 2.32) * s;
+      dl8Tag(D, xL, 2.96, fw, wd ? 'hw.py · решение' : 'hw.py', p01, { mono:true, size:11, fill:0xBFD3F7, h:.40 });
+      dl8Tag(D, xL, 2.48, fw, wd ? 'utils.py · модуль' : 'utils.py', p01, { mono:true, size:11, fill:k1 > .5 ? 0xE9ECF2 : 0xBFD3F7, h:.40 });
+      dl8Tag(D, xL, 2.00, fw, wd ? 'scratch.py · черновик' : 'scratch.py', p01, { mono:true, size:11, fill:0xFAD4D0, h:.40 });
+      D.box({ x:xR, y:2.48, z:0, w:rw, h:1.36, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, k1 > .5 ? 0xC9EBD5 : 0xFBD9B5, .64), alpha:p01 });
+      D.text({ x:xR, y:2.92, z:.14, text:wd ? 'Staging Area (сцена)' : 'Staging Area', size:11, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xR, y:2.52, z:.14, text:k1 > .5 ? '✓ hw.py' : (wd ? 'hw.py · utils.py' : 'hw + utils.py'), size:11, mono:true, weight:700, color:k1 > .5 ? GREEN_INK : BLUE_INK, alpha:p01 });
+      D.text({ x:xR, y:2.12, z:.14, text:k1 > .5 ? (wd ? 'черновик за бортом ✓' : 'без мусора ✓') : (wd ? '✗ + scratch.py (лишний!)' : '✗ + scratch.py!'), size:11, weight:600, color:k1 > .5 ? GREEN_INK : '#B4573A', alpha:p01 });
+      D.arrow({ a:[xL + fw / 2 + .08, 2.48, .06], b:[xR - rw / 2 - .08, 2.48, .06], color:k1 > .5 ? '#3A9E4F' : '#7D869B', alpha:p01 });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Фиксация снимка: git commit -m записывает сцену в .git/' : 'git commit -m записывает снимок', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = -2.26 * s, wL = (wd ? 2.32 : 1.92) * s, xR = 1.28 * s, wR = (wd ? 3.88 : 3.16) * s;
+      D.box({ x:xL, y:2.48, z:0, w:wL, h:1.24, d:.10, round:.34, shadow:false, color:0xE9ECF2, alpha:p2 });
+      D.text({ x:xL, y:2.82, z:.14, text:wd ? 'Staging Area' : 'Staging', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.48, z:.14, text:'hw.py', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.14, z:.14, text:wd ? 'сцена чиста ✓' : 'чисто ✓', size:11, weight:600, color:GREEN_INK, alpha:p2 });
+      D.box({ x:xR, y:2.48, z:0, w:wR, h:1.36, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xC9EBD5, .62), alpha:p2 });
+      D.text({ x:xR, y:2.90, z:.14, text:'Commit e4b81d0', size:11.5, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xR, y:2.50, z:.14, text:'"Add homework"', size:11.5, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.12, z:.14, text:wd ? '1 file changed · осмысленный шаг' : '1 file · в базе .git ✓', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.arrow({ a:[xL + wL / 2 + .08, 2.48, .08], b:[xR - wR / 2 - .08, 2.48, .08], color:'#3A9E4F', alpha:p2 });
+    }
+    const msg = k2 > .5 ? (wd ? 'пиши в -m ясную суть шага ("Add homework"), а не "fix" или "123" ✓' : 'сообщение -m коротко объясняет суть шага ✓')
+              : k1 > .5 ? (wd ? 'точечный git add hw.py собирает в коммит ровно один чистый шаг ✓' : 'точечный git add защищает от мусора ✓')
+              : (wd ? 'git add . удобен, когда в папке нет временных файлов и черновиков' : 'git add . берёт всё, что не в .gitignore');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'clone, pull и push', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Команда git clone нужна один раз на старте: она скачивает проект с GitHub вместе со всей историей и привязкой origin.', code:'git clone <url>  # скачать репо 1 раз' },
+    { t:6.4, text:'Когда папка уже есть на диске, перед работой вызывай git pull — он подтягивает свежие коммиты с сервера в твой проект.', code:'git pull         # забрать свежее', hold:3.8 },
+    { t:12.6, text:'А после локального коммита команда git push отправляет новые снимки обратно в origin, обновляя копию кода на GitHub!', code:'git push         # отправить в GitHub' }],
+  hud:t => t < 6.4 ? [['git clone', '1 раз · старт проекта']] : t < 12.6 ? [['git pull', 'origin → ноутбук', 'i']] : [['git push', 'ноутбук → origin ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1.02 : .96, xs = [-2.78 * s, 0, 2.78 * s], cw = wd ? 2.38 : 2.16, cy = 2.48;
+    const a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Три команды связи с облачным GitHub (remote origin)' : 'Обмен с GitHub: clone, pull, push', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const COLS = [
+      ['1 · git clone', wd ? 'GitHub → ноутбук' : 'GitHub → ПК', wd ? 'один раз на старте' : '1 раз на старте', wd ? 'папка + .git + origin' : 'папка + origin', 0xDCCDF5, .3],
+      ['2 · git pull', wd ? 'origin → ноутбук' : 'origin → ПК', wd ? 'перед началом работы' : 'перед работой', wd ? 'свежие коммиты' : 'свежие правки', 0xBFD3F7, 6.4],
+      ['3 · git push', wd ? 'ноутбук → origin' : 'ПК → origin', wd ? 'после git commit' : 'после commit', wd ? 'обновляет GitHub ✓' : 'код в GitHub ✓', 0xC9EBD5, 12.6]
+    ];
+    COLS.forEach(([hd, l1, l2, l3, col, t0], i) => {
+      const p = clamp01(seg(t, t0, t0 + .65, backOut)); if (p <= .003) return;
+      const ta = clamp01((p - .45) / .55);
+      D.box({ x:xs[i], y:cy, z:-.08, w:cw * p, h:1.72 * p, d:.10, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .58), alpha:p, layer:0 });
+      D.text({ x:xs[i], y:cy + .54, z:.12, text:hd, size:11.5, mono:true, weight:700, color:C.ink, alpha:ta });
+      D.text({ x:xs[i], y:cy + .16, z:.12, text:l1, size:11, weight:700, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:ta });
+      D.text({ x:xs[i], y:cy - .20, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:ta });
+      D.text({ x:xs[i], y:cy - .54, z:.12, text:l3, size:11, weight:600, color:i === 2 ? GREEN_INK : M_MUTED, alpha:ta });
+    });
+    const msg = k2 > .5 ? (wd ? 'git push выгружает все новые локальные коммиты на сервер GitHub ✓' : 'git push загружает коммиты на GitHub ✓')
+              : k1 > .5 ? (wd ? 'привычка начинать день с git pull избавляет от лишних расхождений' : 'начинай сессию с git pull перед правками')
+              : (wd ? 'повторно делать git clone не нужно — дальше работают pull и push' : 'clone нужен лишь раз, дальше pull и push');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Ежедневный цикл', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'Рабочую сессию начинаем с git pull: забираем свежую историю, пишем код задания и сверяемся с радаром git status.', code:'git pull -> правки кода -> git status' },
+    { t:6.6, text:'Готовим шаг через git add и повторно запускаем git status: проверяем, что зелёным на сцене горят только нужные файлы.', code:'git add hw.py -> git status  # staged', hold:3.8 },
+    { t:13.0, text:'Фиксируем снимок через git commit -m и отправляем в облако git push — вместо зубрёжки мы ведём файл по понятным зонам!', code:'git commit -m "Add hw" && git push' }],
+  hud:t => t < 6.6 ? [['шаги 1–3', 'pull → код → status']] : t < 13.0 ? [['шаги 4–5', 'add → status (зелёный)', 'i']] : [['шаги 6–7', 'commit -m → push ✓', 'f']],
+  frame:t => gitCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ежедневный маршрут: переходы состояния файла от pull до push' : 'Полный ежедневный цикл из 7 шагов', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs1 = wd ? [-3.18, -1.06, 1.06, 3.18] : [-2.64, -.88, .88, 2.64], cw1 = wd ? 1.88 : 1.60, y1 = 2.88;
+    const R1 = [
+      [wd ? '1 · git pull' : '1 · pull', wd ? 'свежее с origin' : 'с origin', 0xBFD3F7, .3],
+      [wd ? '2 · работа' : '2 · код', wd ? 'правки в папке' : 'правки', 0xE9ECF2, .7],
+      ['3 · status', wd ? 'красный · диск' : 'красный ●', 0xFAD4D0, 1.1],
+      [wd ? '4 · git add' : '4 · add', wd ? 'перенос в индекс' : 'на сцену', 0xFBD9B5, 6.6]
+    ];
+    R1.forEach(([hd, sb, col, t0], i) => {
+      const p = seg(t, t0, t0 + .55); if (p < .01) return;
+      D.box({ x:xs1[i], y:y1, z:0, w:cw1, h:.72, d:.10, round:.32, shadow:false, color:col, alpha:p });
+      D.text({ x:xs1[i], y:y1 + .16, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs1[i], y:y1 - .16, z:.12, text:sb, size:11, weight:600, color:i === 2 ? '#B4573A' : BLUE_INK, alpha:p });
+      if (i > 0 && wd) D.arrow({ a:[xs1[i - 1] + cw1 / 2 + .04, y1, .06], b:[xs1[i] - cw1 / 2 - .04, y1, .06], color:'#7D869B', alpha:p });
+    });
+    const xs2 = wd ? [-2.66, 0, 2.66] : [-2.34, 0, 2.34], cw2 = wd ? 2.24 : 2.02, y2 = 1.96;
+    const R2 = [
+      ['5 · status', wd ? 'зелёный · сцена ✓' : 'зелёный ✓', 0xC9EBD5, 7.1],
+      [wd ? '6 · commit -m' : '6 · commit', wd ? 'снимок в .git/' : 'в .git/', 0xC9EBD5, 13.0],
+      [wd ? '7 · git push' : '7 · push', wd ? 'в облако GitHub ✓' : 'в GitHub ✓', 0xBFD3F7, 13.5]
+    ];
+    R2.forEach(([hd, sb, col, t0], i) => {
+      const p = seg(t, t0, t0 + .55); if (p < .01) return;
+      D.box({ x:xs2[i], y:y2, z:0, w:cw2, h:.72, d:.10, round:.32, shadow:false, color:i === 2 ? mixHex(0xBFD3F7, 0xC9EBD5, .55) : col, alpha:p });
+      D.text({ x:xs2[i], y:y2 + .16, z:.12, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs2[i], y:y2 - .16, z:.12, text:sb, size:11, weight:600, color:GREEN_INK, alpha:p });
+      if (i > 0) D.arrow({ a:[xs2[i - 1] + cw2 / 2 + .05, y2, .06], b:[xs2[i] - cw2 / 2 - .05, y2, .06], color:'#3A9E4F', alpha:p });
+    });
+    const msg = k2 > .5 ? (wd ? 'осознанный цикл готов: локальная история чиста и синхронизирована с GitHub ✓' : 'чистая история локально и в облаке GitHub ✓')
+              : k1 > .5 ? (wd ? 'повторный git status перед коммитом спасает от случайных черновиков' : 'второй status проверяет сцену перед записью')
+              : (wd ? 'первый git status показывает все свежие правки в рабочей папке' : 'первый status показывает правки на диске');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } }
+];
+const GIT2_META = [
+  { intro:'Как файл переходит из рабочей папки в индекс и историю, и что показывает радар git status.',
+    key:'Правка проходит три зоны: Working Directory → Staging Area → Local History; git status подсвечивает красные и зелёные файлы.',
+    keySay:'Главное. Любая правка проходит три зоны: рабочую папку Воркинг Директори, сцену подготовки Стейджинг Эриа и локальную историю коммитов, а команда гит статус работает твоим радаром.',
+    says:['В Гит правки не записываются в историю напрямую с диска — файл последовательно проходит три зоны: рабочую папку Воркинг Директори, промежуточную сцену подготовки Стейджинг Эриа и локальную базу истории Локал Хистори.',
+          'Чтобы никогда не действовать вслепую, вызывай радар гит статус. Новые файлы антрэкт и свежие правки модифайд он подсвечивает красным: они лежат только в папке и в будущий снимок пока не попадут.',
+          'Как только файл перенесён на сцену подготовки, в выводе гит статус он загорается зелёным как стейджд — вызывай эту команду после каждого шага, чтобы точно видеть, что готово к записи!'],
+    terms:[['Working Directory', 'обычные файлы и правки на диске'], ['Staging Area', 'индекс (сцена) подготовки к коммиту'], ['git status', 'радар красных и зелёных файлов']] },
+  { intro:'Точечный и массовый перенос правок через git add и запись снимка git commit -m.',
+    key:'git add . берёт все правки папки, точечный git add file.py отсекает черновики, а git commit -m фиксирует чистый снимок.',
+    keySay:'Главное. Команда гит эдд с точкой добавляет все правки папки, точечный гит эдд с именем файла защищает от лишних черновиков, а гит коммит минус эм записывает осмысленный снимок.',
+    says:['Команда гит эдд перекладывает изменения из рабочей папки на сцену Стейджинг. Вариант с точкой — гит эдд точка — берёт сразу все текущие правки каталога, кроме тех, что закрыты фильтром гит-игнор.',
+          'Но если рядом с решением лежит временный черновик или отладочный скрипт, точка захватит и его. В таких случаях гораздо надёжнее указывать нужные файлы точечно, например гит эдд эйч-дабл-ю точка пай.',
+          'Когда сцена собрана и проверена, гит коммит минус эм превращает её в постоянный снимок в базе точка гит. Всегда пиши в кавычках короткую суть шага вместо бессмысленных слов вроде фикс или один два три!'],
+    terms:[['git add .', 'перенос всех правок папки на сцену'], ['git add file.py', 'точечный отбор только нужного файла'], ['git commit -m', 'запись снимка с понятным описанием']] },
+  { intro:'Когда вызывать git clone, git pull и git push при работе с удалённым GitHub.',
+    key:'git clone скачивает проект один раз на старте, git pull забирает свежие коммиты перед работой, а git push выгружает твои.',
+    keySay:'Главное. Гит клон скачивает репозиторий один раз на старте, гит пулл подтягивает свежие изменения перед началом работы, а гит пуш отправляет твои новые коммиты на ГитХаб.',
+    says:['Разберём три команды обмена с облачным сервером ориджин на ГитХабе. Первая — гит клон с адресом проекта: она нужна ровно один раз, чтобы впервые скачать чужой или свой репозиторий на ноутбук.',
+          'Когда локальная папка уже создана, клонировать её заново не нужно. Перед началом новой рабочей сессии вызывай гит пулл — он аккуратно подтянет свежие коммиты с сервера в твою папку.',
+          'А после того как ты записал локальные коммиты, команда гит пуш отправляет новые снимки обратно в ориджин, обновляя облачную копию проекта для бэкапа и проверки преподавателем!'],
+    terms:[['git clone <url>', 'первичное скачивание репо с историей'], ['git pull', 'загрузка свежих коммитов с сервера'], ['git push', 'отправка локальных коммитов в GitHub']] },
+  { intro:'Сквозной ежедневный маршрут из 7 шагов от утреннего git pull до вечернего git push.',
+    key:'Маршрут дня: git pull → работа → git status → git add → git status → git commit\u00A0\u2011m → git push без слепой зубрёжки.',
+    keySay:'Главное. Полный ежедневный цикл идёт по понятному маршруту: пулл, работа над кодом, статус, эдд, контрольный статус, коммит с сообщением и финальный пуш в облако.',
+    says:['Сведём все команды в единый ежедневный ритм. В начале сессии запускаем гит пулл, спокойно пишем код решения и открываем гит статус, чтобы увидеть список изменённых файлов красным цветом.',
+          'Дальше переносим нужные файлы на сцену через гит эдд и обязательно повторяем гит статус — убеждаемся глазами, что зелёным горят только чистые файлы задания без случайного мусора.',
+          'Остаётся зафиксировать шаг командой гит коммит минус эм и отправить результат в облако через гит пуш. Когда понимаешь переходы между тремя зонами, эти команды складываются естественно без всякой зубрёжки!'],
+    terms:[['Двойной status', 'проверка до и после команды git add'], ['Чистый шаг', 'один логический этап в одном коммите'], ['Синхронизация', 'локальная история совпадает с origin']] }
+];
+
+const GIT2_CHEAT = `<span class="c"># 1. Один раз скачать репозиторий ИЛИ подтянуть свежее перед работой</span>
+<span class="kw">git</span> <span class="fn">clone</span> <span class="str">https://github.com/user/ml-homework.git</span>  <span class="c"># 1 раз на старте проекта</span>
+<span class="kw">git</span> <span class="fn">pull</span>                                           <span class="c"># забрать свежее из origin</span>
+
+<span class="c"># 2. Проверить радар состояния и точные строчки изменений</span>
+<span class="kw">git</span> <span class="fn">status</span>                                         <span class="c"># красные (диск) vs зелёные (сцена)</span>
+<span class="kw">git</span> <span class="fn">diff</span>                                           <span class="c"># показать правки до git add</span>
+
+<span class="c"># 3. Собрать чистый шаг на сцене (Staging Area) или убрать лишний файл</span>
+<span class="kw">git</span> <span class="fn">add</span> hw.py                                      <span class="c"># точечно добавить нужный файл</span>
+<span class="kw">git</span> <span class="fn">add</span> .                                          <span class="c"># добавить все правки текущей папки</span>
+<span class="kw">git</span> <span class="fn">restore</span> --staged scratch.py                    <span class="c"># снять со сцены (файл на диске цел)</span>
+<span class="kw">git</span> <span class="fn">status</span>                                         <span class="c"># контрольная проверка перед записью</span>
+
+<span class="c"># 4. Записать снимок в историю и отправить на GitHub</span>
+<span class="kw">git</span> <span class="fn">commit</span> -m <span class="str">"Add homework solution"</span>              <span class="c"># зафиксировать снимок в .git/</span>
+<span class="kw">git</span> <span class="fn">push</span>                                           <span class="c"># выгрузить новые коммиты в origin</span>`;
+
+applyMeta(GIT2_SCENES, GIT2_META);
+GIT_LESSONS.push({ short:'Рабочий цикл', title:'Базовый рабочий цикл Git',
+  intro:{ eyebrow:'Тема 02 из 04 · Git и GitHub', title:'От правки файла до отправки в GitHub',
+          text:'Три зоны состояния файла и радар git status, подготовка и фиксация шага через git add и git commit -m, обмен с облаком clone/pull/push и полный ежедневный маршрут.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'Ритм осознанных шагов', text:'Рабочий цикл Git строится на переходах между тремя зонами, а не на зубрёжке: подтяни свежее через pull, сверяйся с радаром status, собери чистый шаг через add, запиши снимок commit и отправь его в GitHub через push.',
+        rule:'Не действуй вслепую: проверяй git status до и после каждого git add.' },
+  legend:[['#E06C65', 'красные · вне сцены'], ['#F4A766', 'Staging · подготовка'], ['#3A9E4F', 'зелёные · commit / push'], ['#86A8F0', 'облако · origin GitHub']],
+  cheat:GIT2_CHEAT,
+  scenes:GIT2_SCENES });
+
 const GIT_UPCOMING = [
-  [2, 'Базовый рабочий цикл'],
   [3, 'Как сдавать задания'],
   [4, '.gitignore']
 ];
