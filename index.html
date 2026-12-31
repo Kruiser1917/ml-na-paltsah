@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{if(localStorage.getItem('mlnp-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}html[data-theme="dark"]{color-scheme:dark}html[data-theme="dark"] body{background:#0E131F;color:#E6ECF8}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>ML на пальцах</title>
-<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, SQL, Git, машинное обучение, Deep Learning, NLP и AI Engineering (LLM, RAG, агенты) с нуля.">
+<meta name="description" content="Анимированные уроки с озвучкой и текстом: математика, Python, NumPy, Pandas, Matplotlib, SQL, Git, ML, Deep Learning, NLP, AI Engineering и MLOps с нуля.">
 <meta property="og:title" content="ML на пальцах">
-<meta property="og:description" content="Анимированные уроки с озвучкой и текстом: от математики, Python, SQL и Git до машинного обучения, Deep Learning, NLP и AI Engineering (LLM и RAG). С нуля, прямо в браузере.">
+<meta property="og:description" content="Анимированные уроки с озвучкой и текстом в 3 треках: База (Math, Python, SQL, Git, ML), Специализация (DL, NLP, AI Engineering) и Архитектура (MLOps). С нуля, прямо в браузере.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,10 +28,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .app{max-width:1680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px;display:flex;flex-direction:column;gap:14px}
 
 .top{display:flex;flex-direction:column;gap:10px}
-.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.brand{display:flex;align-items:center;gap:10px}
-.modules{display:inline-flex;background:#E2E6EE;border-radius:11px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.modules::-webkit-scrollbar{display:none}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+@media (min-width:1041px){.toprow{flex-wrap:nowrap}}
+.brand{flex:none;display:flex;align-items:center;gap:10px}
+.navstrip{position:relative;display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+.navstrip::-webkit-scrollbar{display:none}
+.tracks{flex:none;display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:2px;gap:2px}
+.trk{flex:none;border:0;background:transparent;border-radius:8px;padding:6px 11px;font-weight:600;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;white-space:nowrap}
+.trk:hover:not(.on){color:var(--ink)}
+.trk.on{background:var(--blue-soft);color:var(--blue)}
+.trk-s{display:none}
+.nav-sep{flex:none;width:1px;height:20px;background:var(--line)}
+.modules{flex:none;display:inline-flex;background:#E2E6EE;border-radius:11px;padding:3px;gap:2px}
 .mod{flex:none;border:0;background:transparent;border-radius:8px;padding:6px 14px;font-weight:600;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .mod.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .mod.soon{cursor:default}
@@ -42,7 +50,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .brand b{font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.01em}
 .brand span{color:var(--muted);font-size:14px}
 .topics{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-@media (max-width:640px){.mod{padding:6px 11px}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-inline:-16px;padding-inline:16px}.topics::-webkit-scrollbar{display:none}}
+@media (max-width:640px){.trk{padding:6px 9px}.trk-f{display:none}.trk-s{display:inline}.mod{padding:6px 11px}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-inline:-16px;padding-inline:16px}.topics::-webkit-scrollbar{display:none}}
 .topic{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;color:var(--muted);white-space:nowrap}
 .topic .num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-family:var(--f-mono);font-size:11px}
 .topic.on{border-color:var(--ink);color:var(--ink);font-weight:600}
@@ -309,7 +317,15 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .h-cta .go svg{flex:none}
 .h-cta .pill{text-decoration:none;color:var(--ink)}
 .h-sec{font-family:var(--f-display);font-weight:700;font-size:20px;margin:6px 0 -6px}
-.h-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.h-map{display:flex;flex-direction:column;gap:20px}
+.h-track{display:flex;flex-direction:column;gap:10px}
+.h-thead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.h-ttitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.h-thead h3{margin:0;font-family:var(--f-display);font-size:17px;font-weight:700;letter-spacing:-.01em}
+.h-tsub{font-size:13.5px;color:var(--muted)}
+.h-tcount{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.h-tcount.ok{background:#DDF3E6;border-color:#B5E0C7;color:#25804D}
+.h-tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
 .h-mod{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .h-mhead{display:flex;align-items:center;gap:10px}
 .h-mnum{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:13px;font-weight:600}
@@ -329,7 +345,7 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .h-ls em{font-style:normal;font-size:12px;margin-left:auto}
 .h-foot{margin:0;text-align:center}
 .h-reset{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:6px}
-@media (max-width:640px){.h-map{grid-template-columns:minmax(0,1fr)}.h-hero{border-radius:18px}}
+@media (max-width:640px){.h-tgrid{grid-template-columns:minmax(0,1fr)}.h-hero{border-radius:18px}}
 
 .theme-btn{flex:none;margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;padding:0}
 .theme-btn:hover{border-color:#B9C1CF}
@@ -337,13 +353,15 @@ select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(-
 .theme-btn .ic-sun{display:none}
 html[data-theme="dark"] .theme-btn .ic-sun{display:block}
 html[data-theme="dark"] .theme-btn .ic-moon{display:none}
-@media (max-width:1040px){.brand{order:1}.theme-btn{order:2}.modules{order:3}}
+@media (max-width:1040px){.brand{order:1}.theme-btn{order:2}.navstrip{order:3;flex-basis:100%}}
 
 html[data-theme="dark"]{
   --bg:#0E131F; --panel:#171E2E; --ink:#E6ECF8; --muted:#94A1B8; --line:#28334A; --stage:#131A29;
   --blue:#7AA2FF; --blue-soft:#1E2B4A; --orange:#F59E56; --orange-soft:#302218;
   color-scheme:dark;
 }
+html[data-theme="dark"] .tracks{background:#141B2B;border-color:var(--line)}
+html[data-theme="dark"] .h-tcount.ok{background:#163326;border-color:#23573C;color:#6EE7A8}
 html[data-theme="dark"] .modules,html[data-theme="dark"] .seg{background:#101624;box-shadow:inset 0 0 0 1px var(--line)}
 html[data-theme="dark"] .mod.on,html[data-theme="dark"] .seg button[aria-pressed="true"]{background:#222C42;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 html[data-theme="dark"] .mod em,html[data-theme="dark"] .topic em,html[data-theme="dark"] .h-ls .soon{color:#66758F}
@@ -419,7 +437,11 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
   <header class="top">
     <div class="toprow">
       <a class="brand" href="#home" title="На главную"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>ML на пальцах</b></a>
-      <nav class="modules" id="modules" aria-label="Модули"></nav>
+      <div class="navstrip" id="navstrip">
+        <nav class="tracks" id="tracks" aria-label="Треки курса"></nav>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <nav class="modules" id="modules" aria-label="Модули трека"></nav>
+      </div>
       <button type="button" class="theme-btn" id="theme-btn" aria-label="Переключить тему" aria-pressed="false" title="Переключить тему">
         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7"/></svg>
@@ -432,7 +454,7 @@ html[data-theme="dark"] .p-plots img{background:#F8FAFC;padding:6px;border-radiu
     <div class="h-hero">
       <span class="h-eyebrow">Курс с нуля</span>
       <h1 class="h-title">ML на пальцах</h1>
-      <p class="h-lead">Анимированные уроки с озвучкой и текстом: от математики, Python, SQL и Git до машинного обучения, Deep Learning, NLP и AI Engineering.</p>
+      <p class="h-lead">Анимированные уроки с озвучкой и текстом в трёх треках: от математики, Python, SQL, Git и ML до Deep Learning, NLP, AI Engineering и MLOps.</p>
       <p class="h-for">Для тех, кто начинает с нуля. Ничего не нужно устанавливать — достаточно браузера.</p>
       <div class="h-stats" id="h-stats"></div>
       <div class="h-cta" id="h-cta"></div>
@@ -29979,19 +30001,328 @@ GIT_LESSONS.push({ short:'.gitignore и ключи', title:'.gitignore и защ
 const GIT_UPCOMING = [];
 /* END_GIT_MODULE */
 
+/* BEGIN_MLOPS_MODULE */
+/* =========================================================================
+   MLOPS — Module 12 (Track 03 · Архитектура и интервью):
+   #mlops0 Intro (Тема 1 из 5) + MLOPS_UPCOMING (Темы 2–5)
+   ========================================================================= */
+const mlopsCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.35, w:6.35, h:7.6 });
+
+const MLOPS0_SCENES = [
+{ title:'Ноутбук — не прод', dur:18.8, poster:16.0,
+  beats:[
+    { t:.3, text:'В ноутбуке легко собрать первый прототип, но ячейки запускают вразнобой, правя параметры прямо на лету.', code:'# In [14] -> In [3] -> model_v2.pkl' },
+    { t:6.2, text:'Через месяц уже не восстановить, на каком срезе данных и с какими параметрами вышел лучший скор 0,86.', code:'# какой CSV и seed дали AUC 0.86? ✗', hold:3.8 },
+    { t:12.4, text:'А в продукте свежие данные приходят каждый день: нажимать Shift+Enter вручную по утрам — не конвейер!', code:'daily_orders -> Shift+Enter?    # ✗' }],
+  hud:t => t < 6.2 ? [['старт', 'Jupyter .ipynb']] : t < 12.4 ? [['через месяц', '3 потери контекста ✗', 'i']] : [['живые данные', 'ручной запуск не прод ✗', 'f']],
+  frame:t => mlopsCam(t, 18.8),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.2, 6.8), k2 = seg(t, 12.4, 13.0);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    const xs = wd ? [-2.76, 0, 2.76] : [-2.00, 0, 2.00], cw = wd ? 2.34 : 1.84;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Jupyter-ноутбук: быстрый прототип, но ячейки идут вразнобой' : 'Jupyter: ячейки запускают вразнобой', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      [[wd ? 'In [14] · Данные' : 'In [14]', wd ? 'df_oct.csv?' : 'данные?', 0xBFD3F7],
+       [wd ? 'In [3] · Параметры' : 'In [3]', wd ? 'depth=6 (затёрт)' : 'затёрт ✗', 0xFBD9B5],
+       [wd ? 'In [27] · Файл' : 'In [27]', wd ? 'final_v2.pkl' : 'v2.pkl', 0xDCCDF5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .3 + i * .25, .9 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, mono:true, weight:600, color:i === 1 ? '#B4573A' : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .05, 2.50, .06], b:[xs[i] - cw / 2 - .05, 2.50, .06], color:'#7D869B', alpha:kp });
+      });
+      mtChip(D, 0, 1.20, wd ? 'ячейки перезаписаны поверх старых — история прошлых запусков стёрта' : 'прошлые запуски стёрты перезаписью ячеек', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Что теряется в .ipynb уже через месяц работы' : 'Три потери в .ipynb через месяц', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const rw = wd ? 6.36 : 5.56;
+      dl8Tag(D, 0, 2.98, rw, wd ? '✗ Гиперпараметры: какие lr, depth и seed дали AUC 0,86?' : '✗ Гиперпараметры лучшего запуска стёрты', p1, { size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 2.46, rw, wd ? '✗ Версия выборки: на каком именно срезе данных учили модель?' : '✗ Версия выборки и фильтры потеряны', p1 * seg(t, 6.5, 7.0), { size:11, fill:0xFAD4D0, h:.42 });
+      dl8Tag(D, 0, 1.94, rw, wd ? '✗ Причина выбора: почему эта модель победила остальные?' : '✗ Причина выбора модели нигде не записана', p1 * seg(t, 6.8, 7.3), { size:11, fill:0xFBD9B5, h:.42 });
+      mtChip(D, 0, 1.20, wd ? 'без журнала экспериментов результат нельзя воспроизвести и защитить ✗' : 'результат нельзя честно воспроизвести ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Ежедневный поток данных ломает ручной запуск ноутбука' : 'Живые данные против ручного .ipynb', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [[wd ? 'Новые данные' : 'Данные', wd ? 'каждое утро 06:00' : '06:00 утра', 0xBFD3F7],
+       [wd ? 'Ручной .ipynb' : '.ipynb', wd ? 'ждёт человека ✗' : 'вручную ✗', 0xFAD4D0],
+       [wd ? 'Модель в проде' : 'В проде', wd ? 'стареет (drift) ✗' : 'drift ✗', 0xFBD9B5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.4 + i * .25, 13.0 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:600, color:i === 0 ? BLUE_INK : '#B4573A', alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .05, 2.50, .06], b:[xs[i] - cw / 2 - .05, 2.50, .06], color:'#D9534A', alpha:kp });
+      });
+      mtChip(D, 0, 1.20, wd ? 'продукту нужны автоматическая память запусков и расписание в коде →' : 'нужны память запусков и расписание в коде →', p2, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+  } },
+
+{ title:'MLflow и Airflow', dur:19.2, poster:16.4,
+  beats:[
+    { t:.3, text:'MLflow отвечает за память экспериментов: каждый запуск сохраняет параметры, метрики, графики и сам артефакт.', code:'mlflow.log_params(p) # память запуска' },
+    { t:6.3, text:'Airflow ведёт расписание и кодовый конвейер: загрузить данные, собрать признаки, обучить, проверить и в реестр.', code:'load >> feat >> train >> eval >> reg', hold:3.8 },
+    { t:12.5, text:'Инструменты не дублируют друг друга: Airflow дирижирует запуском по времени, а MLflow хранит опыт и версии моделей!', code:'# Airflow: КОГДА | MLflow: ЧТО и v4' }],
+  hud:t => t < 6.3 ? [['MLflow', 'память + реестр']] : t < 12.5 ? [['Airflow', '5 шагов DAG', 'i']] : [['связка', 'расписание + память ✓', 'f']],
+  frame:t => mlopsCam(t, 19.2),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .9), k1 = seg(t, 6.3, 6.9), k2 = seg(t, 12.5, 13.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'MLflow: полная память каждого запуска и единый реестр' : 'MLflow: память запусков и реестр', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const dx = wd ? 1.86 : 1.45, cw = wd ? 3.36 : 2.72;
+      [['1 · Параметры', wd ? 'lr · depth · версия среза' : 'lr · depth · seed', 0xBFD3F7, .3],
+       ['2 · Метрики', wd ? 'ROC-AUC = 0,874 · F1' : 'AUC = 0,874 · F1', 0xC9EBD5, .55],
+       ['3 · Артефакты', wd ? 'веса · скейлер · графики' : 'веса и графики', 0xFBD9B5, .8],
+       ['4 · Реестр и pyfunc', wd ? 'версии v1..v4 + контракт' : 'v1..v4 · pyfunc', 0xDCCDF5, 1.05]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .55); if (kp < .01) return;
+        const x = i % 2 ? dx : -dx, y = i < 2 ? 2.84 : 1.98;
+        D.box({ x, y, z:0, w:cw, h:.68, d:.10, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x, y:y + .15, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, mono:i === 1 || i === 3, weight:600, color:i === 1 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.20, wd ? 'единый контракт mlflow.pyfunc позволяет загружать любую модель одинаково' : 'единый формат загрузки модели в сервисе', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Airflow: расписание и кодовый конвейер (DAG) из 5 шагов' : 'Airflow: конвейер 5 шагов по расписанию', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.82, 0, 2.82] : [-2.00, 0, 2.00], tw = wd ? 2.36 : 1.84, yT = 2.90, yB = 1.94;
+      [[wd ? '1 · Загрузить' : '1 · Данные', 0xE9ECF2, 6.35],
+       [wd ? '2 · Признаки' : '2 · Фичи', 0xBFD3F7, 6.65],
+       [wd ? '3 · Обучить' : '3 · Обучить', 0xDCCDF5, 6.95]].forEach(([lb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        dl8Tag(D, xs[i], yT, tw, lb, kp, { size:11, fill:col, h:.48 });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + tw / 2 + .05, yT, .06], b:[xs[i] - tw / 2 - .05, yT, .06], color:'#7D869B', alpha:kp });
+      });
+      const xL = wd ? -1.72 : -1.44, xR = wd ? 1.72 : 1.44, bw = wd ? 3.04 : 2.70;
+      const k4 = p1 * seg(t, 7.25, 7.75), k5 = p1 * seg(t, 7.6, 8.1);
+      if (k4 > .01){
+        D.line({ a:[xs[2], yT - .26, .05], b:[xs[2], 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+        D.line({ a:[xs[2], 2.42, .05], b:[xL, 2.42, .05], color:'#7D869B', width:.025, alpha:k4 });
+        D.arrow({ a:[xL, 2.42, .05], b:[xL, yB + .26, .05], color:'#7D869B', alpha:k4 });
+        dl8Tag(D, xL, yB, bw, wd ? '4 · Проверить метрики' : '4 · Проверить', k4, { size:11, fill:0xFBD9B5, h:.48 });
+      }
+      if (k5 > .01){
+        D.arrow({ a:[xL + bw / 2 + .05, yB, .06], b:[xR - bw / 2 - .05, yB, .06], color:'#3A9E4F', alpha:k5 });
+        dl8Tag(D, xR, yB, bw, wd ? '5 · Зарегистрировать' : '5 · В реестр ✓', k5, { size:11, fill:0xC9EBD5, h:.48 });
+      }
+      mtChip(D, 0, 1.20, wd ? 'Airflow запускает граф по расписанию, следит за порядком и ретраями' : 'расписание, зависимости шагов и ретраи', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Чёткое разделение ответственности в ML-команде' : 'Разделение ролей: Airflow + MLflow', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.12 : -1.52, xR = wd ? 2.12 : 1.52, cw = wd ? 3.56 : 2.74, yM = 2.48;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:wd ? 'Airflow (Расписание)' : 'Airflow · DAG', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'КОГДА и ПОРЯДОК шагов' : 'когда и порядок', size:11, weight:600, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? '@daily · граф · ретраи' : '@daily · 5 шагов', size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+      D.arrow({ a:[xL + cw / 2 + .06, yM, .06], b:[xR - cw / 2 - .06, yM, .06], color:'#3A9E4F', alpha:p2 });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:yM + .34, z:.14, text:wd ? 'MLflow (Память)' : 'MLflow · Реестр', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'ЧТО вышло и КАКАЯ версия' : 'метрики и версии', size:11, weight:600, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'runs · v4 @champion ✓' : 'v4 @champion ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.20, wd ? 'Airflow крутит конвейер и пишет опыт в MLflow, а прод читает @champion ✓' : 'Airflow крутит шаги → MLflow отдаёт @champion ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Миграция на API v3', dur:19.0, poster:16.2,
+  beats:[
+    { t:.3, text:'Большинство статей в сети написаны под старые версии: в MLflow 3 жёсткие Stages заменили на гибкие Aliases.', code:'models:/churn@champion # вместо Stage' },
+    { t:6.3, text:'Алиасы @champion и @challenger легко перевешивать между версиями, а в Airflow 3 ключ schedule_interval устарел.', code:'@dag(schedule="@daily") # новый ключ', hold:3.8 },
+    { t:12.4, text:'Декораторы @dag и @task теперь импортируют из единого пакета airflow.sdk — этот чистый API мы и будем писать!', code:'from airflow.sdk import dag, task' }],
+  hud:t => t < 6.3 ? [['MLflow 3', '@champion / @challenger']] : t < 12.4 ? [['Airflow 3', 'schedule="@daily"', 'i']] : [['импорт SDK', 'airflow.sdk ✓', 'f']],
+  frame:t => mlopsCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Таблица миграции API: не копируй устаревший код из старых гайдов' : 'Старые гайды vs MLflow 3 и Airflow 3', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xL = wd ? -2.10 : -1.48, xR = wd ? 2.10 : 1.48, cw = wd ? 3.88 : 2.78;
+    dl8Tag(D, xL, 3.16, cw, wd ? 'Старые статьи (v1 / v2) ✗' : 'Устарело ✗', a0, { size:11, fill:0xFAD4D0, h:.36, color:'#B4573A' });
+    dl8Tag(D, xR, 3.16, cw, wd ? 'Актуально (MLflow 3 / Airflow 3) ✓' : 'Актуально v3 ✓', a0, { size:11, fill:0xC9EBD5, h:.36, color:GREEN_INK });
+    const rows = [
+      [2.68, .4, wd ? 'Stages: /Staging, /Production' : 'Stage /Production', wd ? 'Aliases: @champion, @challenger' : 'Alias @champion'],
+      [2.18, 6.3, wd ? 'schedule_interval="@daily"' : 'schedule_interval', wd ? 'schedule="@daily"' : 'schedule="@daily"'],
+      [1.68, 12.4, wd ? 'from airflow.decorators ...' : 'airflow.decorators', wd ? 'from airflow.sdk import dag, task' : 'airflow.sdk (@dag)']
+    ];
+    rows.forEach(([y, t0, oldS, newS]) => {
+      const kp = seg(t, t0, t0 + .6); if (kp < .01) return;
+      dl8Tag(D, xL, y, cw, oldS, kp, { mono:true, size:11, fill:0xF7E6E4, h:.42, color:'#B4573A' });
+      dl8Tag(D, xR, y, cw, newS, kp, { mono:true, size:11, fill:0xE1F4E8, h:.42, color:GREEN_INK });
+    });
+    const k2 = seg(t, 12.4, 13.0), k1 = seg(t, 6.3, 6.9);
+    const msg = k2 > .5 ? (wd ? 'в курсе пишем строго на актуальном API MLflow 3 и Airflow 3 ✓' : 'пишем только на чистом API v3 ✓')
+              : k1 > .5 ? (wd ? 'единый параметр schedule принимает cron-строку, @daily или расписание' : 'schedule заменил старый schedule_interval')
+              : (wd ? 'алиас @champion — это лёгкий указатель на нужную версию в реестре' : 'алиас @champion гибче жёстких Stages');
+    mtChip(D, 0, 1.18, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } },
+
+{ title:'Карта и интервью', dur:19.0, poster:16.2,
+  beats:[
+    { t:.3, text:'Впереди пять тем модуля: после обзора освоим MLflow Tracking, упаковку моделей и реестр версий с алиасами.', code:'# Темы 1-3: Обзор -> Tracking -> Рег.' },
+    { t:6.0, text:'Затем напишем пайплайны как код в Airflow 3 и соберём итоговый проект автоматического переобучения модели.', code:'# Темы 4-5: Airflow DAG -> Авторетрейн', hold:3.8 },
+    { t:11.8, text:'На ML System Design интервью этот стек закрывает три вопроса: автопереобучение, учёт версий и мгновенный откат!', code:'# @champion: v4 -> v3 (откат за 1 с)' }],
+  hud:t => t < 6.0 ? [['тем в модуле', '5', 'i']] : t < 11.8 ? [['финал модуля', 'автопереобучение', 'i']] : [['System Design', 'ретрейн · версии · откат ✓', 'f']],
+  frame:t => mlopsCam(t, 19.0),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k2 = seg(t, 11.8, 12.4);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Маршрут модуля MLOps: 5 тем от ноутбука до автоконвейера' : 'Карта 5 тем модуля MLOps', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const topics = [
+        ['1 · О модуле', wd ? 'контур MLOps v3' : 'контур v3', .35],
+        ['2 · MLflow Tracking', wd ? 'опыты и метрики' : 'метрики', 1.5],
+        ['3 · Model Registry', wd ? '@champion · pyfunc' : '@champion', 2.7],
+        ['4 · Airflow 3 DAG', wd ? 'airflow.sdk · код' : 'airflow.sdk', 6.0],
+        ['5 · Авторетрейн', wd ? 'итоговый проект' : 'проект', 7.2]
+      ];
+      topics.forEach(([hd, sb, t0], i) => {
+        const L = seg(t, t0, t0 + .6);
+        let x, y, cw, ch;
+        if (wd){
+          cw = 2.42; ch = .80;
+          x = i < 3 ? (i - 1) * 2.74 : (i - 3.5) * 2.74;
+          y = i < 3 ? 2.84 : 1.90;
+        } else {
+          cw = i < 4 ? 2.74 : 3.40; ch = .54;
+          x = i < 4 ? (i % 2 ? 1.46 : -1.46) : 0;
+          y = i < 2 ? 3.04 : i < 4 ? 2.38 : 1.72;
+        }
+        D.box({ x, y, z:.16 * hop(L), w:cw, h:ch, d:.12, round:.32, shadow:false, color:mixHex(0xE4E8F0, i === 4 ? 0xC9EBD5 : 0xBFD3F7, L), alpha:p01 });
+        if (wd){
+          D.text({ x, y:y + .17, z:.30, text:hd, size:11.5, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:p01 });
+          D.text({ x, y:y - .18, z:.30, text:sb, size:11, mono:true, weight:600, color:L > .5 ? (i === 4 ? GREEN_INK : BLUE_INK) : M_MUTED, alpha:p01 });
+        } else {
+          D.text({ x, y, z:.30, text:hd, size:11, weight:700, color:L > .5 ? C.ink : M_MUTED, alpha:p01 });
+        }
+      });
+      mtChip(D, 0, 1.18, wd ? 'путь модуля: память запусков → реестр моделей → DAG переобучения' : 'память запусков → реестр → DAG в Airflow', p01, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? '5 тем модуля → 3 главных ответа на ML System Design интервью' : 'Три ответа на ML System Design интервью', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      if (wd){
+        ['1·Обзор', '2·Tracking', '3·Registry', '4·Airflow', '5·Проект'].forEach((lb, i) => {
+          dl8Tag(D, (i - 2) * 1.66, 3.16, 1.54, lb, p2, { size:11, fill:0xE9ECF2, h:.34 });
+        });
+        const xs = [-2.76, 0, 2.76], cw = 2.44, yM = 2.16;
+        [['1 · Переобучение', 'Airflow @daily', 'свежие данные + чек', 0xBFD3F7],
+         ['2 · Версионирование', 'MLflow Registry', 'код + срез + веса v4', 0xDCCDF5],
+         ['3 · Быстрый откат', 'алиас @champion', 'v4 → v3 за 1 сек ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+          const kp = p2 * seg(t, 11.85 + i * .25, 12.4 + i * .25); if (kp < .01) return;
+          D.box({ x:xs[i], y:yM, z:0, w:cw, h:1.04, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+          D.text({ x:xs[i], y:yM + .31, z:.14, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+          D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:true, weight:700, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+          D.text({ x:xs[i], y:yM - .31, z:.14, text:l2, size:11, weight:600, color:C.ink, alpha:kp });
+        });
+      } else {
+        dl8Tag(D, 0, 3.16, 5.56, '5 тем: Обзор → Tracking → Registry → Airflow → Проект', p2, { size:11, fill:0xE9ECF2, h:.34 });
+        dl8Tag(D, 0, 2.66, 5.56, '1 · Автопереобучение → Airflow DAG + чек метрик', p2, { size:11, fill:0xBFD3F7, h:.40 });
+        dl8Tag(D, 0, 2.16, 5.56, '2 · Версионирование → MLflow Registry (v1..v4)', p2 * seg(t, 12.1, 12.6), { size:11, fill:0xDCCDF5, h:.40 });
+        dl8Tag(D, 0, 1.66, 5.56, '3 · Мгновенный откат → перенос @champion за 1 с ✓', p2 * seg(t, 12.35, 12.85), { size:11, fill:0xC9EBD5, h:.40 });
+      }
+      mtChip(D, 0, 1.18, wd ? 'перенос алиаса @champion откатывает модель в проде без редеплоя сервиса ✓' : 'откат модели за 1 сек без редеплоя сервиса ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const MLOPS0_META = [
+  { intro:'Почему ручной ноутбук теряет историю запусков и ломается на живых данных.',
+    key:'В .ipynb теряются параметры, срез данных и причина выбора модели, а поток данных требует конвейера.',
+    keySay:'Главное. В ручном ноутбуке быстро теряются параметры, версия выборки и причина выбора модели, а при ежедневном обновлении данных ручной запуск перестаёт работать.',
+    says:['Добро пожаловать в третий трек курса и модуль Эм-Эль-Опс. В Юпитер-ноутбуке удобно собрать первый прототип, но ячейки там часто запускают не по порядку, правя числа прямо на ходу.',
+          'Уже через месяц невозможно вспомнить, на каком именно срезе данных и при каких гиперпараметрах получился лучший рок-аук ноль восемьдесят шесть и почему отвергли соседние варианты.',
+          'А главное — в реальном сервисе свежие заказы и клики приходят каждый день. Открывать ноутбук по утрам и нажимать шифт-энтер вручную — это не продакшен!'],
+    terms:[['Дрейф данных', 'старение модели на новых данных'], ['Воспроизводимость', 'точный повтор опыта и метрик'], ['Хрупкий .ipynb', 'ручные ячейки без журнала опытов']] },
+  { intro:'Разделение ролей между памятью экспериментов и расписанием конвейера.',
+    key:'MLflow хранит память запусков и реестр версий, а Airflow крутит кодовый DAG по расписанию.',
+    keySay:'Главное. Эм-Эль-флоу отвечает за память экспериментов и реестр моделей, а Эйр-флоу задаёт расписание и крутит кодовый конвейер от загрузки данных до регистрации.',
+    says:['Чтобы навести инженерный порядок, обязанности делят между двумя инструментами. Первый — Эм-Эль-флоу: это память команды, куда каждый запуск записывает параметры, метрики, графики и упакованную модель с единым контрактом загрузки.',
+          'Второй инструмент — Эйр-флоу: это дирижёр расписания, где конвейер описан кодом как направленный граф даг из пяти шагов — загрузить данные, собрать признаки, обучить, проверить метрики и отправить в реестр.',
+          'Они идеально дополняют друг друга: Эйр-флоу знает, когда и в каком порядке запускать задачи, а Эм-Эль-флоу помнит, что получилось в каждом опыте и какая версия сейчас работает в проде!'],
+    terms:[['MLflow', 'память запусков и реестр версий'], ['Airflow DAG', 'граф шагов с расписанием в коде'], ['mlflow.pyfunc', 'единый контракт загрузки модели']] },
+  { intro:'Чем актуальный API MLflow 3 и Airflow 3 отличается от старых гайдов.',
+    key:'В MLflow 3 вместо Stages работают Aliases (@champion), а в Airflow 3 — schedule и airflow.sdk.',
+    keySay:'Главное. В Эм-Эль-флоу три жёсткие стейджи уступили место гибким алиасам вроде чемпион, а в Эйр-флоу три вместо скедьюл-интервал используют параметр скедьюл и импорт из эйр-флоу эс-ди-кей.',
+    says:['Осторожно со старыми статьями и видео в интернете: оба инструмента вышли в третьей мажорной версии. В Эм-Эль-флоу три устаревшие жёсткие стадии Стейджинг и Продакшен заменены на гибкие алиасы.',
+          'Алиасы чемпион и челленджер — это лёгкие метки-указатели, которые можно мгновенно перевешивать между версиями модели. А в Эйр-флоу три старый аргумент скедьюл-интервал заменён на лаконичный скедьюл.',
+          'Кроме того, декораторы даг и таск в Эйр-флоу три импортируют напрямую из чистого пакета эйр-флоу эс-ди-кей — именно на этом актуальном стеке построен весь наш модуль!'],
+    terms:[['Alias @champion', 'метка боевой версии в MLflow 3'], ['schedule="…"', 'ключ расписания в Airflow 3'], ['airflow.sdk', 'единый пакет декораторов @dag']] },
+  { intro:'Пять тем модуля MLOps и три вопроса собеседования ML System Design.',
+    key:'Стек модуля закрывает три вопроса интервью: авторетрейн, версионирование и откат за секунду.',
+    keySay:'Главное. За пять тем модуля мы соберём стек, который закрывает три главных вопроса системного дизайна: автоматическое переобучение, строгое версионирование и откат модели за секунду.',
+    says:['Наш модуль состоит из пяти тем: после сегодняшнего обзора мы детально разберём Эм-Эль-флоу Трэкинг, затем упаковку моделей и реестр версий с алиасами.',
+          'В четвёртой теме научимся строить надёжные пайплайны как код в Эйр-флоу три, а в пятой объединим оба инструмента в итоговом проекте автоматического переобучения модели.',
+          'Этот же контур даст тебе готовые инженерные ответы для собеседований по Эм-Эль Систем Дизайн: как модель регулярно переобучается без ручного труда, как версионируется вместе с данными и как откатывается за одну секунду переносом алиаса чемпион!'],
+    terms:[['Авторетрейн', 'DAG переобучения с чеком метрик'], ['Версионирование', 'связка модели, метрик и выборки'], ['Быстрый откат', 'перенос @champion на прошлую v']] }
+];
+
+const MLOPS0_CHEAT = `<span class="c"># Актуальный каркас MLflow 3 (Aliases) + Airflow 3 (airflow.sdk и schedule)</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+<span class="kw">import</span> mlflow
+<span class="kw">from</span> mlflow <span class="kw">import</span> MlflowClient
+<span class="kw">from</span> airflow.sdk <span class="kw">import</span> dag, task          <span class="c"># Airflow 3: вместо airflow.decorators</span>
+
+client = <span class="fn">MlflowClient</span>()
+
+<span class="c"># Сервис инференса: загрузка по алиасу @champion (вместо старого /Production)</span>
+champion = mlflow.pyfunc.<span class="fn">load_model</span>(<span class="str">"models:/churn_model@champion"</span>)
+
+
+@<span class="fn">dag</span>(schedule=<span class="str">"@daily"</span>, start_date=<span class="fn">datetime</span>(<span class="num">2026</span>, <span class="num">1</span>, <span class="num">1</span>), catchup=<span class="kw">False</span>)
+<span class="kw">def</span> <span class="fn">churn_retrain_dag</span>():                   <span class="c"># schedule вместо schedule_interval</span>
+    @<span class="fn">task</span>
+    <span class="kw">def</span> <span class="fn">train_and_register</span>() -> <span class="fn">dict</span>:
+        <span class="kw">with</span> mlflow.<span class="fn">start_run</span>():
+            mlflow.<span class="fn">log_params</span>({<span class="str">"max_depth"</span>: <span class="num">6</span>, <span class="str">"lr"</span>: <span class="num">0.05</span>})
+            auc = <span class="num">0.874</span>
+            mlflow.<span class="fn">log_metric</span>(<span class="str">"roc_auc"</span>, auc)
+            info = mlflow.sklearn.<span class="fn">log_model</span>(
+                sk_model=model, name=<span class="str">"model"</span>, registered_model_name=<span class="str">"churn_model"</span>
+            )
+            <span class="kw">return</span> {<span class="str">"version"</span>: info.registered_model_version, <span class="str">"auc"</span>: auc}
+
+    @<span class="fn">task</span>
+    <span class="kw">def</span> <span class="fn">promote_champion</span>(res: <span class="fn">dict</span>) -> <span class="kw">None</span>:
+        <span class="kw">if</span> res[<span class="str">"auc"</span>] >= <span class="num">0.860</span>:            <span class="c"># откат — такой же вызов на прошлую v!</span>
+            client.<span class="fn">set_registered_model_alias</span>(<span class="str">"churn_model"</span>, <span class="str">"champion"</span>, res[<span class="str">"version"</span>])
+
+    <span class="fn">promote_champion</span>(<span class="fn">train_and_register</span>())
+
+<span class="fn">churn_retrain_dag</span>()`;
+
+const MLOPS_LESSONS = [];
+applyMeta(MLOPS0_SCENES, MLOPS0_META);
+MLOPS_LESSONS.push({ short:'О модуле', title:'О модуле: жизнь модели после ноутбука', isIntro:true,
+  intro:{ eyebrow:'Тема 01 из 05 · MLOps', title:'От ноутбука к конвейеру в проде',
+          text:'Почему ручной Jupyter-ноутбук теряет контекст и ломается на ежедневных данных, как MLflow 3 и Airflow 3 делят память экспериментов и расписание, что обновилось в API v3 и связь с ML System Design.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'От ноутбука к конвейеру', text:'Живая модель стареет без регулярного обновления. MLflow 3 хранит параметры, метрики и артефакты каждого запуска и переключает версии через алиас @champion, а Airflow 3 по расписанию крутит DAG переобучения и проверки качества.',
+        rule:'MLflow хранит память и алиасы версий, Airflow ведёт расписание конвейера.' },
+  legend:[['#86A8F0', 'данные · Airflow DAG'], ['#F4A766', 'проверки · расписание'], ['#B7A1EC', 'реестр MLflow'], ['#3A9E4F', '@champion в проде']],
+  cheat:MLOPS0_CHEAT,
+  scenes:MLOPS0_SCENES });
+
+const MLOPS_UPCOMING = [
+  [1, 'MLflow Tracking: эксперименты под контролем'],
+  [2, 'MLflow Models и Model Registry'],
+  [3, 'Airflow: пайплайны как код'],
+  [4, 'Итоговый проект: автоматическое переобучение']
+];
+/* END_MLOPS_MODULE */
+
 const UPCOMING = [];
+const TRACKS = [
+  { id:'base', title:'01 · База', nav:'База', navShort:'База', sub:'Математика, Python, данные, SQL, Git и классическое машинное обучение' },
+  { id:'spec', title:'02 · Специализация', nav:'Специализация', navShort:'Спец.', sub:'Deep Learning на PyTorch, обработка текста (NLP) и контур AI Engineering' },
+  { id:'arch', title:'03 · Архитектура и интервью', nav:'Архитектура', navShort:'Архитектура', sub:'MLOps-конвейеры в проде; далее в треке — ML/AI System Design и A/B-тестирование' }
+];
 const MODULES = [
-  { name:'Math', hash:'math', lessons:MATH_LESSONS, upcoming:MATH_UPCOMING },
-  { name:'Python', hash:'py', lessons:PY_LESSONS, upcoming:PY_UPCOMING },
-  { name:'NumPy', hash:'l', lessons:LESSONS, upcoming:UPCOMING },
-  { name:'Pandas', hash:'pd', lessons:PD_LESSONS, upcoming:PD_UPCOMING },
-  { name:'Matplotlib', hash:'mpl', lessons:MPL_LESSONS, upcoming:MPL_UPCOMING },
-  { name:'SQL', hash:'sql', lessons:SQL_LESSONS, upcoming:SQL_UPCOMING },
-  { name:'Git', hash:'git', lessons:GIT_LESSONS, upcoming:GIT_UPCOMING },
-  { name:'ML', hash:'ml', lessons:ML_LESSONS, upcoming:ML_UPCOMING },
-  { name:'DL', hash:'dl', lessons:DL_LESSONS, upcoming:DL_UPCOMING },
-  { name:'NLP', hash:'nlp', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING },
-  { name:'AI', hash:'ai', lessons:AI_LESSONS, upcoming:AI_UPCOMING }
+  { name:'Math', hash:'math', track:'base', lessons:MATH_LESSONS, upcoming:MATH_UPCOMING },
+  { name:'Python', hash:'py', track:'base', lessons:PY_LESSONS, upcoming:PY_UPCOMING },
+  { name:'NumPy', hash:'l', track:'base', lessons:LESSONS, upcoming:UPCOMING },
+  { name:'Pandas', hash:'pd', track:'base', lessons:PD_LESSONS, upcoming:PD_UPCOMING },
+  { name:'Matplotlib', hash:'mpl', track:'base', lessons:MPL_LESSONS, upcoming:MPL_UPCOMING },
+  { name:'SQL', hash:'sql', track:'base', lessons:SQL_LESSONS, upcoming:SQL_UPCOMING },
+  { name:'Git', hash:'git', track:'base', lessons:GIT_LESSONS, upcoming:GIT_UPCOMING },
+  { name:'ML', hash:'ml', track:'base', lessons:ML_LESSONS, upcoming:ML_UPCOMING },
+  { name:'DL', hash:'dl', track:'spec', lessons:DL_LESSONS, upcoming:DL_UPCOMING },
+  { name:'NLP', hash:'nlp', track:'spec', lessons:NLP_LESSONS, upcoming:NLP_UPCOMING },
+  { name:'AI', hash:'ai', track:'spec', lessons:AI_LESSONS, upcoming:AI_UPCOMING },
+  { name:'MLOps', hash:'mlops', track:'arch', lessons:MLOPS_LESSONS, upcoming:MLOPS_UPCOMING }
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
@@ -30067,10 +30398,10 @@ const ui = { code:$id('code'), hud:$id('hud'), cap:$id('caption'), keycard:$id('
              nEye:$id('n-eyebrow'), nTitle:$id('n-title'), nIntro:$id('n-intro'), nBeats:$id('n-beats'), nKey:$id('n-key'), nKeyText:$id('n-keytext'), nTerms:$id('n-terms'),
              speed:$id('speed'), voice:$id('voice'), vsel:$id('voicesel'), vhint:$id('vhint'), scenePlay:$id('sceneplay'), scenePlayText:$id('sceneplaytext'),
              topics:$id('topics'), title:$id('title'), iEye:$id('i-eyebrow'), iTitle:$id('i-title'), iText:$id('i-text'), iMeta:$id('i-meta'),
-             eTitle:$id('e-title'), eText:$id('e-text'), eDone:$id('e-done'), eRule:$id('e-rule'), nextLesson:$id('nextlesson'), again:$id('again'), topractice:$id('topractice'), legend:$id('legend'), cheat:$id('cheatcode'), modules:$id('modules') };
+             eTitle:$id('e-title'), eText:$id('e-text'), eDone:$id('e-done'), eRule:$id('e-rule'), nextLesson:$id('nextlesson'), again:$id('again'), topractice:$id('topractice'), legend:$id('legend'), cheat:$id('cheatcode'), navstrip:$id('navstrip'), tracks:$id('tracks'), modules:$id('modules') };
 const ICON_PLAY = '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/>';
 const ICON_PAUSE = '<rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/>';
-let mod = 0, lesson = 0, SCENES = LESSONS[0].scenes, LAST = SCENES.length - 1;
+let mod = 0, lesson = 0, curTrack = 'base', SCENES = LESSONS[0].scenes, LAST = SCENES.length - 1;
 const CUR = () => MODULES[mod].lessons;
 let idx = 0, t = 0, playing = false, started = false, spoken = -1, lastK = -2, beatShownAt = 0;
 let phase = 'play', outroAt = 0, ovKey = '', lastHud = null, beatUtt = 0, outroUtt = 0;
@@ -30173,16 +30504,40 @@ function begin(){
   if (started) return;
   started = true; ui.intro.hidden = true; ovKey = '';
 }
+function trackTarget(tid){
+  const r = parseKey(PROG.byTrack && PROG.byTrack[tid]);
+  if (r && MODULES[r.m].track === tid) return r;
+  const fi = MODULES.findIndex(M => M.track === tid);
+  return { m:Math.max(0, fi), l:0 };
+}
 function renderModules(){
   const cur = homeOn ? -1 : mod;
-  ui.modules.innerHTML = MODULES.map((M, i) => `<button class="mod${i === cur ? ' on' : ''}" data-m="${i}"${i === cur ? ' aria-current="page"' : ''}>${esc(M.name)}</button>`).join('');
+  if (ui.tracks){
+    ui.tracks.innerHTML = TRACKS.map(T => {
+      const on = T.id === curTrack;
+      const lbl = T.navShort && T.navShort !== T.nav ? `<span class="trk-f">${esc(T.nav)}</span><span class="trk-s">${esc(T.navShort)}</span>` : esc(T.nav);
+      return `<button class="trk${on ? ' on' : ''}" data-t="${T.id}"${on ? ' aria-pressed="true"' : ' aria-pressed="false"'} title="${esc(T.title)}">${lbl}</button>`;
+    }).join('');
+    ui.tracks.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const tid = b.dataset.t, dst = trackTarget(tid);
+      if (homeOn) location.hash = '#' + lkey(dst.m, dst.l);
+      else if (tid !== curTrack) openLesson(dst.l, true, dst.m);
+    }));
+  }
+  ui.modules.innerHTML = MODULES.map((M, i) => M.track !== curTrack ? '' : `<button class="mod${i === cur ? ' on' : ''}" data-m="${i}"${i === cur ? ' aria-current="page"' : ''}>${esc(M.name)}</button>`).join('');
   ui.modules.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (homeOn) location.hash = '#' + lkey(+b.dataset.m, 0); else if (+b.dataset.m !== mod) openLesson(0, true, +b.dataset.m); }));
-  const on = ui.modules.querySelector('.mod.on');
-  if (on && ui.modules.scrollWidth > ui.modules.clientWidth) ui.modules.scrollLeft = Math.max(0, on.offsetLeft - (ui.modules.clientWidth - on.offsetWidth) / 2);
+  if (ui.navstrip){
+    const on = !homeOn && ui.modules.querySelector('.mod.on');
+    if (on && ui.navstrip.scrollWidth > ui.navstrip.clientWidth){
+      const r = on.offsetLeft + on.offsetWidth, cw = ui.navstrip.clientWidth;
+      ui.navstrip.scrollLeft = r <= cw - 8 ? 0 : Math.max(0, on.offsetLeft - (cw - on.offsetWidth) / 2);
+    } else ui.navstrip.scrollLeft = 0;
+  }
 }
 function openLesson(li, scroll, m, quiet){
   setHome(false);
   if (m !== undefined) mod = clamp(m, 0, MODULES.length - 1);
+  curTrack = MODULES[mod].track;
   lesson = clamp(li, 0, CUR().length - 1);
   const L = CUR()[lesson];
   SCENES = L.scenes; LAST = SCENES.length - 1;
@@ -30203,7 +30558,7 @@ function openLesson(li, scroll, m, quiet){
   renderModules(); renderTopics(); renderStrip(); load(0, false);
   fitStage();
   // quiet = background init under the home screen: no hash rewrite, no 'last' update
-  if (!quiet){ try { history.replaceState(null, '', '#' + lkey(mod, lesson)); } catch (e) {} PROG.last = lkey(mod, lesson); saveProg(); }
+  if (!quiet){ const lk = lkey(mod, lesson); try { history.replaceState(null, '', '#' + lk); } catch (e) {} PROG.last = lk; PROG.byTrack[curTrack] = lk; saveProg(); }
   if (scroll) window.scrollTo({ top:0, behavior:reduceMotion ? 'auto' : 'smooth' });
 }
 function startOutro(now){
@@ -30380,13 +30735,19 @@ const PKEY = 'mlnp-progress';
 const PROG = (() => {
   let p = {};
   try { p = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { p = {}; }
-  const done = {}, prac = {};
+  const done = {}, prac = {}, byTrack = {};
   if (p.done && typeof p.done === 'object') for (const k of Object.keys(p.done)) if (p.done[k] === true && parseKey(k)) done[k] = true;
   if (p.prac && typeof p.prac === 'object') for (const k of Object.keys(p.prac)){
     const m = /^([a-z]+\d+):(\d+)$/.exec(k);
     if (m && p.prac[k] === true && parseKey(m[1])) prac[k] = true;
   }
-  return { last:typeof p.last === 'string' && parseKey(p.last) ? p.last : '', done, prac };
+  if (p.byTrack && typeof p.byTrack === 'object') for (const tid of Object.keys(p.byTrack)){
+    const r = parseKey(p.byTrack[tid]);
+    if (r && MODULES[r.m].track === tid) byTrack[tid] = p.byTrack[tid];
+  }
+  const lastOk = typeof p.last === 'string' && parseKey(p.last) ? p.last : '';
+  if (lastOk){ const r = parseKey(lastOk); if (!byTrack[MODULES[r.m].track]) byTrack[MODULES[r.m].track] = lastOk; }
+  return { last:lastOk, byTrack, done, prac };
 })();
 const saveProg = () => { try { localStorage.setItem(PKEY, JSON.stringify(PROG)); } catch (e) {} };
 
@@ -32376,7 +32737,8 @@ const DESC = {
   ml:'Классические модели: регрессии, соседи, деревья, кластеризация и PCA.',
   dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.',
   nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.',
-  ai:'AI Engineering: от LLM API, промптинга и RAG до агентов, LangGraph, MCP, Evals и продакшен-сервиса.'
+  ai:'AI Engineering: от LLM API, промптинга и RAG до агентов, LangGraph, MCP, Evals и продакшен-сервиса.',
+  mlops:'Жизнь модели после ноутбука: учёт экспериментов и реестр версий в MLflow 3, регулярные пайплайны в Airflow 3.'
 };
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + ' ' + (d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c); };
 const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
@@ -32398,7 +32760,7 @@ function renderHome(){
     ? `<a class="go" href="#${lkey(nx.m, nx.l)}">${PLAY_SVG}<span>Продолжить: ${esc(MODULES[nx.m].name + ' · ' + MODULES[nx.m].lessons[nx.l].title)}</span></a><a class="pill" href="#${lkey(0, 0)}">Начать с нуля</a>`
     : `<a class="go" href="#${lkey(0, 0)}">${PLAY_SVG}<span>Начать с нуля</span></a>`;
   const wide = window.matchMedia('(min-width:641px)').matches;
-  $id('h-map').innerHTML = MODULES.map((M, mi) => {
+  const renderModCard = (M, mi) => {
     const n = M.lessons.length, d = M.lessons.filter((_, l) => PROG.done[lkey(mi, l)]).length;
     const items = M.lessons.map((L, l) => { const lk = lkey(mi, l), ok = PROG.done[lk];
       const hp = L.practice && L.practice.length, pok = hp && L.practice.every((_, ti) => PROG.prac[lk + ':' + ti]);
@@ -32409,17 +32771,26 @@ function renderHome(){
       + `<p class="h-mdesc">${esc(DESC[M.hash] || '')}</p>`
       + `<div class="h-bar" role="progressbar" aria-label="Прогресс: ${esc(M.name)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${(d / n * 100).toFixed(1)}%"></i></div>`
       + `<details class="h-ls"${wide ? ' open' : ''}><summary>Уроки · ${n}${M.upcoming.length ? ' + ' + M.upcoming.length + ' скоро' : ''}</summary><ol>${items}</ol></details></article>`;
+  };
+  $id('h-map').innerHTML = TRACKS.map(T => {
+    const tMods = MODULES.map((M, mi) => [M, mi]).filter(([M]) => M.track === T.id);
+    const tTotal = tMods.reduce((s, [M]) => s + M.lessons.length, 0), tSoon = tMods.reduce((s, [M]) => s + M.upcoming.length, 0);
+    const tDone = tMods.reduce((s, [M, mi]) => s + M.lessons.filter((_, l) => PROG.done[lkey(mi, l)]).length, 0);
+    const allOk = tTotal > 0 && tDone === tTotal && !tSoon;
+    const badge = `${plural(tMods.length, 'модуль', 'модуля', 'модулей')} · пройдено ${tDone} из ${tTotal}${tSoon ? ' · +' + tSoon + ' скоро' : ''}`;
+    return `<section class="h-track" aria-label="${esc(T.title)}"><div class="h-thead"><div class="h-ttitle"><h3>${esc(T.title)}</h3><span class="h-tsub">${esc(T.sub)}</span></div><span class="h-tcount${allOk ? ' ok' : ''}">${esc(badge)}</span></div><div class="h-tgrid">${tMods.map(([M, mi]) => renderModCard(M, mi)).join('')}</div></section>`;
   }).join('');
   $id('h-reset').hidden = !(nDone || Object.keys(PROG.prac).length || last);
 }
 $id('h-reset').addEventListener('click', () => {
   if (!confirm('Сбросить прогресс? Отметки о пройденных уроках, решённых задачах и место, где вы остановились, удалятся.')) return;
-  PROG.last = ''; PROG.done = {}; PROG.prac = {};
+  PROG.last = ''; PROG.byTrack = {}; PROG.done = {}; PROG.prac = {};
   try { localStorage.removeItem(PKEY); } catch (e) {}
   renderHome(); renderTopics();
 });
 function showHome(){
   setPlaying(false); tts.cancel();
+  const last = parseKey(PROG.last); curTrack = last ? MODULES[last.m].track : 'base';
   setHome(true); renderModules(); renderHome();
   document.title = 'ML на пальцах — машинное обучение с нуля';
   window.scrollTo(0, 0);
@@ -32428,7 +32799,7 @@ function showHome(){
 function route(first){
   const r = parseKey(location.hash);
   if (r){ openLesson(r.l, false, r.m); if (!first) window.scrollTo(0, 0); }
-  else { if (first) openLesson(0, false, 0, true); showHome(); }
+  else { const last = parseKey(PROG.last); if (first) openLesson(last ? last.l : 0, false, last ? last.m : 0, true); showHome(); }
 }
 window.addEventListener('hashchange', () => route(false));
 route(true);
