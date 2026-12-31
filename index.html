@@ -28982,7 +28982,7 @@ const SQL_UPCOMING = [];
 /* BEGIN_GIT_MODULE */
 /* =========================================================================
    GIT — Module: Git и GitHub для работы с заданиями
-   (#git0 Intro + #git1..#git2 + GIT_UPCOMING 3..4)
+   (#git0 Intro + #git1..#git4, GIT_UPCOMING = [])
    ========================================================================= */
 const gitCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.28, w:7.75, h:7.4 });
 function gitIntroMap(D, t, items, lit, o = {}){
@@ -29081,8 +29081,8 @@ const GIT0_SCENES = [
     gitIntroMap(D, t, [
       ['Git и GitHub', 'репозиторий · commit'],
       ['Базовый рабочий цикл', 'status · add · push'],
-      ['Как сдавать задания', 'ветки · PR · ревью'],
-      ['.gitignore', 'без .env и датасетов']
+      ['Сдача и Pull Request', 'ветки · PR · ревью'],
+      ['.gitignore и ключи', 'без .env и датасетов']
     ], i => seg(t, T0[i], T0[i] + .6), { color:0xC9EBD5 });
   } }
 ];
@@ -29544,10 +29544,439 @@ GIT_LESSONS.push({ short:'Рабочий цикл', title:'Базовый раб
   cheat:GIT2_CHEAT,
   scenes:GIT2_SCENES });
 
-const GIT_UPCOMING = [
-  [3, 'Как сдавать задания'],
-  [4, '.gitignore']
+const GIT3_SCENES = [
+{ title:'Чистый .ipynb и .py', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Уложи решение в понятную структуру: ноутбук или скрипт .py, список пакетов requirements.txt и короткий README.md.', code:'hw_01/  solution.ipynb  README.md' },
+    { t:6.4, text:'В Jupyter опасно гонять ячейки вразнобой: старая переменная живёт в RAM, а на чистом запуске упадёт NameError.', code:'[7] -> [2] -> [14]  # NameError ✗', hold:3.8 },
+    { t:12.6, text:'Перед коммитом выполни Restart Kernel & Run All: ячейки пройдут сверху вниз [1]..[N] со свежими графиками!', code:'Kernel -> Restart & Run All  # [1..N]' }],
+  hud:t => t < 6.4 ? [['структура', 'код · пакеты · README']] : t < 12.6 ? [['вразнобой', '[7]→[2]→[14] · сбой ✗', 'i']] : [['Run All', '[1]..[N] сверху вниз ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2, xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.28 : 2.04) * s;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Аккуратная структура папки решения hw_01/ перед коммитом' : 'Чистая папка решения hw_01/', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const rw = wd ? 5.95 : 5.05;
+      dl8Tag(D, 0, 3.00, rw, wd ? 'hw_01/solution.ipynb · чистый ноутбук (или main.py)' : 'solution.ipynb · код / .py', p0, { mono:true, size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, 0, 2.48, rw, wd ? 'hw_01/requirements.txt · нужные библиотеки и версии' : 'requirements.txt · пакеты', p0 * seg(t, .5, 1.0), { mono:true, size:11, fill:0xFBD9B5, h:.42 });
+      dl8Tag(D, 0, 1.96, rw, wd ? 'hw_01/README.md · суть задачи, запуск и краткий вывод' : 'README.md · запуск и вывод', p0 * seg(t, .7, 1.2), { mono:true, size:11, fill:0xC9EBD5, h:.42 });
+      mtChip(D, 0, 1.20, wd ? 'ревьюер сразу видит точку входа, зависимости и описание решения' : 'понятная папка без черновиков и мусора', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Ловушка скрытого состояния ядра: запуск ячеек вразнобой' : 'Ячейки вразнобой → скрытый сбой ✗', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      [['In [7]:', 'df = load()', 0xBFD3F7], ['In [2]:', 'X удалена!', 0xFBD9B5], ['In [14]:', 'NameError ✗', 0xFAD4D0]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 6.4 + i * .25, 7.0 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, mono:i !== 1, weight:700, color:i === 2 ? '#B4573A' : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.50, .06], b:[xs[i] - cw / 2 - .06, 2.50, .06], color:'#B4573A', alpha:kp });
+      });
+      mtChip(D, 0, 1.20, wd ? 'в твоём RAM старая переменная жива, а у ревьюера ноутбук упадёт ✗' : 'скрытая память ядра ломает чужой запуск ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Золотое правило Jupyter: Kernel → Restart & Run All' : 'Restart & Run All перед коммитом ✓', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [['In [1]:', 'импорты ✓', 0xC9EBD5], ['In [2]:', wd ? 'данные + фичи' : 'признаки ✓', 0xC9EBD5], ['In [3]:', wd ? 'метрики + plot' : 'графики ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.6 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.70, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.30, z:.14, text:sb, size:11, weight:700, color:GREEN_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, 2.50, .06], b:[xs[i] - cw / 2 - .06, 2.50, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.20, wd ? 'нумерация строго [1]..[N] сверху вниз, все выводы и графики свежие ✓' : 'чистый прогон [1]..[N] без скрытых ошибок ✓', p2 * seg(t, 13.2, 13.8), { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+{ title:'Ветки и ревью в PR', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'В личном учебном репо ты коммитишь в main и сдаёшь прямую ссылку на проверенный файл решения, а не корень профиля.', code:'.../blob/main/hw_01/solution.ipynb' },
+    { t:6.6, text:'В команде править общую main напрямую нельзя: под задачу создают отдельную ветку через git switch -c feat/logreg.', code:'git switch -c feat/logreg  # ветка', hold:3.8 },
+    { t:13.0, text:'Ветку пушат на GitHub и открывают Pull Request: коллеги видят diff, проводят код-ревью и чисто вливают код в main!', code:'git push -u origin feat/logreg -> PR' }],
+  hud:t => t < 6.6 ? [['личное ДЗ', 'прямой URL файла в main']] : t < 13.0 ? [['в команде', 'ветка feat/logreg', 'i']] : [['код-ревью', 'Pull Request → main ✓', 'f']],
+  frame:t => gitCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7), p0 = a0 * (1 - k1);
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Личное задание: прямая ссылка на проверенный файл в main' : 'Личное ДЗ: прямая ссылка на файл', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const rw = wd ? 6.20 : 5.08;
+      dl8Tag(D, 0, 2.86, rw, wd ? '✗ github.com/user · корень профиля без пути к решению' : '✗ github.com/user · где файл?', p0, { mono:true, size:11, fill:0xFAD4D0, color:'#B4573A', h:.46 });
+      dl8Tag(D, 0, 2.16, rw, wd ? '✓ .../ml-hw/blob/main/hw_01/solution.ipynb' : '✓ .../blob/main/hw_01/hw.ipynb', p0 * seg(t, .6, 1.2), { mono:true, size:11, fill:0xC9EBD5, color:GREEN_INK, h:.46 });
+    }
+    if (k1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k2 > .5 ? (wd ? 'Командный поток: Pull Request, ревью diff и слияние в main' : 'Pull Request: ревью и слияние в main ✓') : (wd ? 'Изоляция задачи: ветка feat/logreg не ломает общую main' : 'Отдельная ветка feat/logreg от main'), size:11.5, weight:700, color:C.ink, alpha:k1 });
+      const xOff = (wd ? 1.84 : 1.70) * s, bw = (wd ? 3.12 : 2.70) * s, yT = 2.90, yB = 1.96;
+      const NODES = [
+        [-xOff, yT, wd ? '1 · main (база)' : '1 · main', wd ? 'общий рабочий код' : 'общая база', 0xBFD3F7, 6.6],
+        [-xOff, yB, wd ? '2 · feat/logreg' : '2 · ветка', 'git switch -c', 0xFBD9B5, 7.0],
+        [xOff, yB, wd ? '3 · Pull Request' : '3 · PR ревью', wd ? 'diff + код-ревью' : 'diff + ревью', 0xDCCDF5, 13.0],
+        [xOff, yT, wd ? '4 · Merge в main' : '4 · в main ✓', wd ? 'чистое слияние ✓' : 'влито чисто ✓', 0xC9EBD5, 13.4]
+      ];
+      NODES.forEach(([x, y, hd, sb, col, t0], i) => {
+        const p = seg(t, t0, t0 + .55); if (p < .01) return;
+        D.box({ x, y, z:0, w:bw, h:.70, d:.10, round:.32, shadow:false, color:col, alpha:p });
+        D.text({ x, y:y + .16, z:.12, text:hd, size:11, mono:i <= 1 && wd, weight:700, color:C.ink, alpha:p });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, mono:i === 1, weight:600, color:i === 3 ? GREEN_INK : BLUE_INK, alpha:p });
+      });
+      const a1 = seg(t, 7.0, 7.5), a2 = seg(t, 13.0, 13.5), a3 = seg(t, 13.4, 13.9);
+      if (a1 > .01) D.arrow({ a:[-xOff, yT - .37, .06], b:[-xOff, yB + .37, .06], color:'#7D869B', alpha:a1 });
+      if (a2 > .01) D.arrow({ a:[-xOff + bw / 2 + .05, yB, .06], b:[xOff - bw / 2 - .05, yB, .06], color:'#7D869B', alpha:a2 });
+      if (a3 > .01){
+        D.arrow({ a:[xOff, yB + .37, .06], b:[xOff, yT - .37, .06], color:'#3A9E4F', alpha:a3 });
+        D.arrow({ a:[-xOff + bw / 2 + .05, yT, .06], b:[xOff - bw / 2 - .05, yT, .06], color:'#3A9E4F', alpha:a3 });
+      }
+    }
+    const msg = k2 > .5 ? (wd ? 'в Pull Request проверяют diff и тесты до попадания кода в общую main ✓' : 'PR защищает main: ревью и тесты до слияния ✓')
+              : k1 > .5 ? (wd ? 'эксперимент в ветке изолирован: основная ветка main всегда в строю ✓' : 'правки идут в ветке, не ломая общую main ✓')
+              : (wd ? 'в личном задании прямая ссылка сразу открывает проверяющему нужный файл ✓' : 'прямая ссылка открывает файл в один клик ✓');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 || p0 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 || p0 > .5 ? PILL_OK : TAG });
+  } },
+{ title:'Глазами ревьюера', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Сразу после git push открой репозиторий в браузере: убедись, что файл в нужной ветке, а графики в .ipynb читаются.', code:'github.com/.../solution.ipynb  # ОК' },
+    { t:6.4, text:'Проверь видимость репо: закрытый статус Private скрыт от внешнего ревьюера глухой ошибкой 404 — включи Public!', code:'Private -> 404 ✗ | Public -> 200 ✓', hold:3.8 },
+    { t:12.6, text:'В Google Colab и Kaggle открой чтение по ссылке (Viewer / Public) или сохрани копию через Save a copy in GitHub!', code:'Colab: Viewer | Save copy in GitHub' }],
+  hud:t => t < 6.4 ? [['на GitHub', 'файл + рендер .ipynb']] : t < 12.6 ? [['видимость', 'Public · без 404 ✓', 'i']] : [['Colab / Kaggle', 'Viewer · копия в GitHub ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2, xL = -2.08 * s, xR = 2.08 * s, cw = (wd ? 2.86 : 2.34) * s;
+    if (p0 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'После git push проверяем веб-страницу GitHub глазами ревьюера' : 'После push проверь репо в браузере', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:1.34, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xBFD3F7, .62), alpha:p0 });
+      D.text({ x:xL, y:2.92, z:.14, text:wd ? 'Терминал (локально)' : 'Терминал', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.52, z:.14, text:wd ? 'git push -u origin ...' : 'git push ✓', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p0 });
+      D.text({ x:xL, y:2.14, z:.14, text:wd ? 'status: clean ✓' : 'status: ОК ✓', size:11, weight:600, color:GREEN_INK, alpha:p0 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:1.34, d:.12, round:.34, shadow:false, color:mixHex(0xFFFFFF, 0xC9EBD5, .62), alpha:p0 });
+      D.text({ x:xR, y:2.92, z:.14, text:wd ? 'Страница на GitHub' : 'В браузере', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xR, y:2.52, z:.14, text:wd ? '✓ solution.ipynb дошёл' : '✓ файл в ветке', size:11, weight:700, color:GREEN_INK, alpha:p0 });
+      D.text({ x:xR, y:2.14, z:.14, text:wd ? '✓ графики и таблицы ОК' : '✓ графики ОК', size:11, weight:600, color:GREEN_INK, alpha:p0 });
+      D.arrow({ a:[xL + cw / 2 + .08, 2.50, .06], b:[xR - cw / 2 - .08, 2.50, .06], color:'#3A9E4F', alpha:p0 });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Видимость репозитория: почему проверяющий видит 404 Not Found' : 'Статус репозитория: Private vs Public', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:1.34, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p1 });
+      D.text({ x:xL, y:2.92, z:.14, text:wd ? 'Repo: Private ✗' : 'Private ✗', size:11.5, mono:true, weight:700, color:'#B4573A', alpha:p1 });
+      D.text({ x:xL, y:2.52, z:.14, text:wd ? 'виден только автору' : 'только тебе', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:2.14, z:.14, text:wd ? '✗ у ревьюера: 404!' : '✗ чужим: 404!', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:1.34, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p1 });
+      D.text({ x:xR, y:2.92, z:.14, text:wd ? 'Repo: Public ✓' : 'Public ✓', size:11.5, mono:true, weight:700, color:GREEN_INK, alpha:p1 });
+      D.text({ x:xR, y:2.52, z:.14, text:wd ? 'открыт для чтения всем' : 'чтение всем', size:11, weight:600, color:C.ink, alpha:p1 });
+      D.text({ x:xR, y:2.14, z:.14, text:wd ? '✓ ревью и портфолио ОК' : '✓ ревью ОК', size:11, weight:700, color:GREEN_INK, alpha:p1 });
+    }
+    if (p2 > .01){
+      const sc = wd ? 1.02 : .96, xs = [-2.78 * sc, 0, 2.78 * sc], bw = wd ? 2.38 : 2.16, cy = 2.48;
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Облачные ноутбуки Colab и Kaggle: доступ и копия в GitHub' : 'Доступ в Colab/Kaggle и экспорт', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [['Google Colab', 'Share → Link', wd ? 'роль: Viewer' : 'роль: Viewer', wd ? 'только чтение ✓' : 'чтение ОК ✓', 0xFBD9B5, 12.6],
+       [wd ? 'Kaggle Notebook' : 'Kaggle', 'режим Public', wd ? 'Save Version' : 'Save Version', wd ? 'виден по ссылке ✓' : 'открыт всем ✓', 0xBFD3F7, 12.85],
+       [wd ? 'Копия в GitHub' : 'В свой GitHub', wd ? 'Save in GitHub' : 'в репо GitHub', wd ? 'коммит .ipynb' : 'коммит .ipynb', wd ? 'единое портфолио ✓' : 'портфолио ✓', 0xC9EBD5, 13.1]].forEach(([hd, l1, l2, l3, col, t0], i) => {
+        const p = clamp01(seg(t, t0, t0 + .6, backOut)); if (p <= .003) return;
+        const ta = clamp01((p - .45) / .55);
+        D.box({ x:xs[i], y:cy, z:-.08, w:bw * p, h:1.72 * p, d:.10, round:.34, shadow:false, color:mixHex(0xFFFFFF, col, .58), alpha:p, layer:0 });
+        D.text({ x:xs[i], y:cy + .54, z:.12, text:hd, size:11.5, weight:700, color:C.ink, alpha:ta });
+        D.text({ x:xs[i], y:cy + .16, z:.12, text:l1, size:11, mono:true, weight:700, color:BLUE_INK, alpha:ta });
+        D.text({ x:xs[i], y:cy - .20, z:.12, text:l2, size:11, weight:600, color:C.ink, alpha:ta });
+        D.text({ x:xs[i], y:cy - .54, z:.12, text:l3, size:11, weight:600, color:GREEN_INK, alpha:ta });
+      });
+    }
+    const msg = k2 > .5 ? (wd ? 'давай права Viewer или сразу сохраняй ноутбук из Colab в свой GitHub ✓' : 'роль Viewer или копия в свой репо GitHub ✓')
+              : k1 > .5 ? (wd ? 'GitHub скрывает чужие Private-репозитории страницей 404 ради приватности' : 'для открытой проверки включай статус Public ✓')
+              : (wd ? 'открытие страницы на GitHub сразу покажет, дошёл ли файл и виден ли график' : 'в браузере сразу виден рендер графиков .ipynb ✓');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+  } },
+{ title:'Чек-лист сдачи', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Финальный ритуал из 4 шагов: сначала локально проверь прогон Restart & Run All с нуля и чистый git status -sb.', code:'Run All [1..N] && git status -sb' },
+    { t:6.4, text:'Затем открой файл или Pull Request на GitHub: проверь, что все модули доехали, а графики в .ipynb отрендерились.', code:'GitHub: файлы + графики .ipynb ОК ✓', hold:3.8 },
+    { t:12.6, text:'И решающий тест — открой ссылку в окне инкогнито без своих паролей: нет 404 и Access Denied — смело отправляй!', code:'Инкогнито: 200 OK без 404 и логина' }],
+  hud:t => t < 6.4 ? [['шаги 1–2', 'Run All + чистый status']] : t < 12.6 ? [['шаг 3', 'рендер файла на GitHub', 'i']] : [['шаг 4', 'инкогнито · без 404 ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Финальный чек-лист: 4 проверки перед отправкой ссылки' : '4 проверки перед отправкой ссылки', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const cw = (wd ? 3.18 : 2.72) * s, xOff = (wd ? 1.80 : 1.70) * s;
+    [[wd ? '1 · Restart & Run All' : '1 · Run All ✓', wd ? 'ячейки [1]..[N] с нуля ✓' : 'ячейки [1]..[N]', 0xC9EBD5, .3],
+     [wd ? '2 · Чистый git status' : '2 · status ОК ✓', wd ? 'ветка синхронна с origin ✓' : 'push в origin', 0xBFD3F7, .7],
+     [wd ? '3 · Рендер на GitHub' : '3 · Рендер репо', wd ? 'файлы и графики видны ✓' : 'графики видны ✓', 0xFBD9B5, 6.4],
+     [wd ? '4 · Окно инкогнито' : '4 · Инкогнито ✓', wd ? 'без 404 и Access Denied ✓' : 'ссылка 200 OK ✓', 0xC9EBD5, 12.6]].forEach(([hd, sb, col, t0], i) => {
+      const p = seg(t, t0, t0 + .55); if (p < .01) return;
+      const x = i % 2 ? xOff : -xOff, y = i < 2 ? 2.88 : 1.98;
+      D.box({ x, y, z:0, w:cw, h:.72, d:.10, round:.32, shadow:false, color:k2 > .5 ? 0xC9EBD5 : col, alpha:p });
+      D.text({ x, y:y + .16, z:.12, text:hd, size:11, mono:!wd && i === 1, weight:700, color:C.ink, alpha:p });
+      D.text({ x, y:y - .16, z:.12, text:sb, size:11, weight:600, color:k2 > .5 || i === 0 || i === 3 ? GREEN_INK : BLUE_INK, alpha:p });
+    });
+    const msg = k2 > .5 ? (wd ? 'инкогнито проверяет ссылку без твоих сессий — ревьюер увидит то же самое ✓' : 'открылось в инкогнито без 404 — готово к отправке ✓')
+              : k1 > .5 ? (wd ? 'проверка страницы на GitHub ловит битый JSON и забытые локальные модули' : 'визуально проверь графики и файлы в браузере')
+              : (wd ? 'чистый прогон ядра и пустой git status гарантируют воспроизводимость кода' : 'сперва проверь Run All и синхронность с origin');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 ? GREEN_INK : BLUE_INK, bg:k2 > .5 ? PILL_OK : TAG });
+  } }
 ];
+
+const GIT3_META = [
+  { intro:'Структура папки ML-решения и проверка ноутбука через Restart Kernel & Run All.',
+    key:'Чистое решение — это понятная папка проекта и ноутбук, прогнанный сверху вниз через Restart & Run All ([1]..[N]).',
+    keySay:'Главное. Чистое решение — это аккуратная папка проекта и ноутбук, полностью перезапущенный сверху вниз командой Рестарт Кернел энд Ран Олл.',
+    says:['Когда код готов, посмотри на папку решения глазами ревьюера: внутри должны лежать аккуратный ноутбук или скрипт на Питоне, файл реквайрментс со списком пакетов и короткий ридми с описанием.',
+          'Главная ловушка Юпитер-ноутбуков — скрытое состояние ядра. Если гонять ячейки вверх-вниз вразнобой, давно стёртая переменная остаётся жить в оперативной памяти, но при чистом запуске у ревьюера упадёт Нейм-Эррор.',
+          'Поэтому перед каждым коммитом обязательно нажимай Рестарт Кернел энд Ран Олл: память очистится, ячейки пройдут строго по порядку с первой до последней, а свежие графики сохранятся внутри файла!'],
+    terms:[['Restart & Run All', 'полный перезапуск ядра и всех ячеек'], ['Скрытое состояние', 'переменные в RAM от удалённых ячеек'], ['requirements.txt', 'список библиотек для воспроизведения']] },
+  { intro:'Прямая ссылка для личного ДЗ и командная сдача через ветку и Pull Request.',
+    key:'В личном репо сдают прямую ссылку на файл в main, а в команде код пишут в отдельной ветке и открывают Pull Request на ревью.',
+    keySay:'Главное. В личном репозитории отправляют прямую ссылку на проверенный файл в ветке мэйн, а в командных проектах под задачу создают отдельную ветку и открывают Пулл Реквест на ревью.',
+    says:['В личном учебном репозитории всё просто: закоммитил решение в ветку мэйн и скопировал прямую ссылку именно на файл ноутбука или папку задания, а не на общий корень профиля.',
+          'Но в реальной команде пушить сырой код напрямую в общую ветку мэйн нельзя, чтобы не сломать сборку коллегам. Под каждую новую задачу отводят изолированную ветку командой гит свитч минус си, например фит слэш логрег.',
+          'Когда задача готова, ветку выгружают на ГитХаб и открывают Пулл Реквест — заявку на слияние. Коллеги читают дифф изменений, оставляют комментарии ревью и только после проверки чисто вливают код в мэйн!'],
+    terms:[['git switch -c <ветка>', 'создать новую ветку и перейти в неё'], ['Pull Request (PR)', 'заявка на код-ревью и вливание в main'], ['Прямая ссылка', 'точный URL файла решения в репозитории']] },
+  { intro:'Проверка страницы репозитория после push и доступ к облачным ноутбукам Colab и Kaggle.',
+    key:'После git push проверь рендер .ipynb и статус Public на GitHub, а в Colab и Kaggle открой чтение Viewer или сохрани копию в репо.',
+    keySay:'Главное. Сразу после гит пуш проверь на ГитХабе рендер графиков и открытый статус Паблик, а в Гугл Колаб и Каггл включи доступ на чтение Вьюер или сохрани копию в репозиторий.',
+    says:['Успешный гит пуш в терминале ещё не финал: сразу открой страницу репозитория в браузере и убедись, что файл попал в нужную ветку, а таблицы и графики внутри ноутбука отображаются без ошибок.',
+          'Второй обязательный взгляд — на статус репозитория. Если остался закрытый режим Прайват, любой проверяющий без личного приглашения увидит по твоей ссылке глухую страницу ошибки четыреста четыре.',
+          'А при расчётах на облачном GPU в Гугл Колаб или Каггл не забывай, что ноутбуки там по умолчанию закрыты: включи в меню Шэйр доступ по ссылке с ролью Вьюер или сохрани копию прямо в свой ГитХаб!'],
+    terms:[['Рендер .ipynb', 'просмотр кода и графиков прямо в вебе'], ['Public vs Private', 'открытый репо или 404 для внешних'], ['Роль Viewer', 'доступ по ссылке строго на чтение']] },
+  { intro:'Финальный чек-лист из четырёх быстрых проверок перед отправкой ссылки.',
+    key:'Четыре шага перед сдачей: Run All с нуля, чистый git status -sb, рендер файла на GitHub и проверка ссылки в окне инкогнито.',
+    keySay:'Главное. Четыре проверки перед отправкой: чистый прогон Ран Олл, пустой гит статус, рендер файла на ГитХабе и открытие ссылки в приватном окне инкогнито.',
+    says:['Соберём короткий инженерный чек-лист перед отправкой любой работы или тестового задания. Первые два пункта проверяем локально: чистый прогон Рестарт энд Ран Олл с нуля и синхронный гит статус без забытых файлов.',
+          'Третий пункт проверяем глазами на ГитХабе: все модули проекта доехали в ветку или Пулл Реквест, а графики в ноутбуке аккуратно отрендерились.',
+          'И четвёртый, контрольный выстрел — открой финальную ссылку в приватном окне инкогнито без своих куки и паролей. Если страница открылась сразу без логина и ошибки четыреста четыре — смело отправляй!'],
+    terms:[['git status -sb', 'краткая сводка чистоты и синхронизации'], ['Окно инкогнито', 'тест ссылки глазами внешнего человека'], ['Воспроизводимость', 'запуск кода с нуля без скрытых ошибок']] }
+];
+
+const GIT3_CHEAT = `<span class="c"># 1. Перед коммитом: Kernel -&gt; Restart &amp; Run All ([1]..[N] сверху вниз)</span>
+hw_01/
+  solution.ipynb                       <span class="c"># чистый порядок ячеек + свежие графики</span>
+  requirements.txt                     <span class="c"># зависимости (numpy, pandas, scikit-learn)</span>
+  README.md                            <span class="c"># краткое описание задачи и запуска</span>
+
+<span class="c"># 2. Ветка под задачу и отправка на Pull Request (командный стандарт)</span>
+<span class="kw">git</span> <span class="fn">switch</span> -c feat/logreg              <span class="c"># создать ветку от main и перейти в неё</span>
+<span class="kw">git</span> <span class="fn">add</span> hw_01/ && <span class="kw">git</span> <span class="fn">commit</span> -m <span class="str">"Add logreg baseline"</span>
+<span class="kw">git</span> <span class="fn">push</span> -u origin feat/logreg         <span class="c"># запушить ветку -&gt; открыть PR на GitHub</span>
+
+<span class="c"># 3. Проверка чистоты перед отправкой прямой ссылки (тест в инкогнито!)</span>
+<span class="kw">git</span> <span class="fn">status</span> -sb                         <span class="c"># ## feat/logreg...origin/feat/logreg (чисто)</span>
+<span class="kw">git</span> <span class="fn">log</span> -n <span class="num">1</span> --stat                    <span class="c"># какие файлы вошли в последний коммит</span>
+<span class="kw">git</span> <span class="fn">remote</span> get-url origin              <span class="c"># проверить URL репо (открой в инкогнито!)</span>`;
+
+applyMeta(GIT3_SCENES, GIT3_META);
+GIT_LESSONS.push({ short:'Сдача и PR', title:'Публикация решений и Pull Request',
+  intro:{ eyebrow:'Тема 03 из 04 · Git и GitHub', title:'Чистый ноутбук, ветки и ревью',
+          text:'Подготовка .ipynb и .py через Restart & Run All, ветки и Pull Request в командах, проверка рендера и доступа в GitHub и Colab, чек-лист в инкогнито.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'Решение глазами ревьюера', text:'Инженерная сдача кода не заканчивается на git push: прогони ноутбук с нуля через Restart & Run All, изолируй командные задачи в ветке и Pull Request, проверь рендер графиков на GitHub и открой ссылку в режиме инкогнито.',
+        rule:'Перед отправкой прогони Run All и открой свою ссылку в окне инкогнито.' },
+  legend:[['#86A8F0', 'файлы · main'], ['#F4A766', 'ветка · Colab'], ['#B7A1EC', 'Pull Request · ревью'], ['#3A9E4F', 'Run All · 200 OK']],
+  cheat:GIT3_CHEAT,
+  scenes:GIT3_SCENES });
+
+const GIT4_SCENES = [
+{ title:'Что нельзя в Git', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Первое табу в Git — секреты: файлы .env, API-ключи, токены и пароли БД в публичном репо крадут за считанные секунды.', code:'✗ .env  API_KEY  DB_PASS  token.json' },
+    { t:6.4, text:'Второе табу — чужое окружение и кэш: папки .venv, __pycache__, чекпоинты Jupyter и .DS_Store ломают запуск у коллег.', code:'✗ .venv/  __pycache__/  .DS_Store', hold:3.8 },
+    { t:12.6, text:'Третье и четвёртое табу — тяжёлые датасеты, веса моделей .pt и логи: GitHub режет файлы >100 МБ, а история пухнет!', code:'✗ data/*.csv  *.parquet  *.pt  *.log' }],
+  hud:t => t < 6.4 ? [['группа 1', 'секреты · .env · ключи']] : t < 12.6 ? [['группа 2', '.venv · кэш · чекпоинты', 'i']] : [['группы 3–4', 'данные · веса .pt · логи ✗', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.1), k2 = seg(t, 12.6, 13.3);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? '4 группы файлов, которым строго не место в Git-репозитории' : '4 запрещённые группы файлов в Git', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const cw = (wd ? 3.22 : 2.72) * s, xOff = (wd ? 1.82 : 1.70) * s;
+    [[wd ? '1 · Секреты и пароли ✗' : '1 · Секреты ✗', wd ? '.env · API-ключи · токены' : '.env · API-ключи', 0xFAD4D0, .3],
+     [wd ? '2 · Окружение и кэш ✗' : '2 · .venv и кэш ✗', wd ? '.venv/ · __pycache__/' : '.venv · __pycache__', 0xFBD9B5, 6.4],
+     [wd ? '3 · Данные и веса (>100MB)' : '3 · Данные и веса ✗', wd ? 'data/*.csv · *.parquet · *.pt' : '*.csv · *.parquet · *.pt', 0xDCCDF5, 12.6],
+     [wd ? '4 · Логи и мусор ОС ✗' : '4 · Логи запуска ✗', wd ? 'logs/*.log · .DS_Store' : 'logs/ · *.log', 0xE9ECF2, 13.0]].forEach(([hd, sb, col, t0], i) => {
+      const p = seg(t, t0, t0 + .55); if (p < .01) return;
+      const x = i % 2 ? xOff : -xOff, y = i < 2 ? 2.88 : 1.98;
+      D.box({ x, y, z:0, w:cw, h:.74, d:.10, round:.32, shadow:false, color:col, alpha:p });
+      D.text({ x, y:y + .16, z:.12, text:hd, size:11, weight:700, color:i === 0 ? '#B4573A' : C.ink, alpha:p });
+      D.text({ x, y:y - .16, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 0 ? '#B4573A' : BLUE_INK, alpha:p });
+    });
+    const msg = k2 > .5 ? (wd ? 'Git создан для текстового кода — гигабайты CSV и .pt раздувают .git/ ✗' : 'GitHub блокирует push файлов крупнее 100 МБ ✗')
+              : k1 > .5 ? (wd ? 'вместо тысяч файлов .venv/ в репозиторий кладут лёгкий requirements.txt ✓' : 'вместо папки .venv коммить requirements.txt ✓')
+              : (wd ? 'боты сканируют свежие коммиты GitHub и крадут ключи из .env за секунды ✗' : 'секреты в публичном Git крадут за секунды ✗');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k1 > .5 && k2 < .5 ? GREEN_INK : '#B4573A', bg:k1 > .5 && k2 < .5 ? PILL_OK : PILL_BAD });
+  } },
+{ title:'.gitignore и .env', dur:19.5, poster:16.5,
+  beats:[
+    { t:.3, text:'Текстовый файл .gitignore в корне проекта задаёт маски игнорирования: папки со слешем и расширения через звёздочку.', code:'.env  .venv/  data/  *.pt  *.log' },
+    { t:6.4, text:'С настроенным .gitignore команда git add . перестаёт замечать мусор и секреты — в индекс попадает только чистый код.', code:'git add .  # мусор и .env скрыты ✓', hold:3.8 },
+    { t:12.6, text:'Инженерный стандарт конфигов: боевой .env с ключами держи локально, а в Git закоммить пустой шаблон .env.example!', code:'API_KEY=   # шаблон в .env.example' }],
+  hud:t => t < 6.4 ? [['.gitignore', 'маски папок и файлов']] : t < 12.6 ? [['git add .', 'мусор отфильтрован ✓', 'i']] : [['конфиги', '.env на ПК · .env.example в Git ✓', 'f']],
+  frame:t => gitCam(t, 19.5),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.4, 7.2), k2 = seg(t, 12.6, 13.4);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:k1 > .5 ? (wd ? 'Фильтр в деле: git add . берёт только чистый код проекта' : 'git add . видит только чистый код ✓') : (wd ? 'Файл .gitignore в корне отсекает мусор по маскам имён' : 'Маски в .gitignore скрывают мусор'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.28 : 2.04) * s, yM = 2.52;
+      [[wd ? 'Папка на диске' : 'На диске', 'train.py · .env', '.venv/ · *.pt', 0xBFD3F7, .3],
+       ['.gitignore', '.env  .venv/', 'data/  *.pt', 0xFBD9B5, .6],
+       [wd ? 'Индекс Staging' : 'В git add .', '✓ train.py', wd ? '0 секретов ✓' : 'без мусора ✓', 0xC9EBD5, 6.4]].forEach(([hd, l1, l2, col, t0], i) => {
+        const kp = p01 * seg(t, t0, t0 + .55); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .36, z:.14, text:hd, size:11, mono:i === 1, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:true, weight:700, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yM - .35, z:.14, text:l2, size:11, mono:i < 2, weight:600, color:i === 2 ? GREEN_INK : M_MUTED, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .06, yM, .06], b:[xs[i] - cw / 2 - .06, yM, .06], color:i === 2 ? '#3A9E4F' : '#7D869B', alpha:kp });
+      });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Паттерн конфигурации: локальный .env и шаблон .env.example' : 'Боевой .env vs шаблон .env.example', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = -2.08 * s, xR = 2.08 * s, cw = (wd ? 2.86 : 2.34) * s;
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:1.38, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p2 });
+      D.text({ x:xL, y:2.94, z:.14, text:wd ? '.env (боевой ключ)' : '.env (ключи)', size:11.5, mono:true, weight:700, color:'#B4573A', alpha:p2 });
+      D.text({ x:xL, y:2.58, z:.14, text:wd ? 'API_KEY="sk-9f8a..."' : 'API_KEY="sk-9..."', size:11, mono:true, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.24, z:.14, text:wd ? 'вписан в .gitignore' : 'в .gitignore', size:11, weight:600, color:M_MUTED, alpha:p2 });
+      D.text({ x:xL, y:1.92, z:.14, text:wd ? 'живёт только на ПК ✗' : 'только на ПК ✗', size:11, weight:700, color:'#B4573A', alpha:p2 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:1.38, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.94, z:.14, text:'.env.example', size:11.5, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.58, z:.14, text:'API_KEY=', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xR, y:2.24, z:.14, text:wd ? 'только имена без ключей' : 'пустой шаблон', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:1.92, z:.14, text:wd ? '✓ коммитим в GitHub' : '✓ едет в Git', size:11, weight:700, color:GREEN_INK, alpha:p2 });
+    }
+    const msg = k2 > .5 ? (wd ? 'коллега выполнит cp .env.example .env и впишет свой ключ локально ✓' : 'cp .env.example .env — быстрый старт без утечек ✓')
+              : k1 > .5 ? (wd ? 'игнорируемые файлы даже не шумят красным в выводе git status ✓' : 'в git status остаётся только чистый код ✓')
+              : (wd ? 'слеш venv/ закрывает всю папку, а маска *.pt — все файлы весов' : 'папки пишут со слешем, расширения — через *');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+  } },
+{ title:'Кэш Git и утечки', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'Ловушка новичка: .gitignore действует только на новые untracked файлы! Если файл уже был в коммите, Git следит за ним.', code:'tracked .venv/ -> .gitignore молчит!' },
+    { t:6.6, text:'Чтобы вычистить папку из индекса Git, сохранив её на диске, выполни git rm -r --cached и зафиксируй удаление коммитом.', code:'git rm -r --cached .venv && commit', hold:3.8 },
+    { t:13.0, text:'Но если секретный ключ уже улетел в git push, удаление файла не спасёт: боты читают историю — ключ сразу перевыпусти!', code:'Утечка в push -> Revoke & Rotate! ⚠' }],
+  hud:t => t < 6.6 ? [['ловушка', 'tracked-файл не игнорится']] : t < 13.0 ? [['спасение кэша', 'git rm -r --cached ✓', 'i']] : [['утечка ключа', 'Revoke & Rotate сразу! ⚠', 'f']],
+  frame:t => gitCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .9), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    const p01 = a0 * (1 - k2), p2 = k2, xL = -2.08 * s, xR = 2.08 * s, cw = (wd ? 2.86 : 2.34) * s;
+    if (p01 > .01){
+      const fix = k1 > .5;
+      D.text({ x:0, y:3.58, z:.1, text:fix ? (wd ? 'Снятие с учёта без удаления с диска: git rm -r --cached' : 'Снятие из индекса: git rm --cached ✓') : (wd ? 'Ловушка: .gitignore не скрывает уже закоммиченный файл!' : 'Уже в коммите → .gitignore молчит ✗'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      D.box({ x:xL, y:2.50, z:0, w:cw, h:1.36, d:.12, round:.34, shadow:false, color:fix ? 0xBFD3F7 : 0xFAD4D0, alpha:p01 });
+      D.text({ x:xL, y:2.92, z:.14, text:fix ? (wd ? 'git rm -r --cached' : 'rm --cached') : (wd ? 'Уже tracked в Git' : 'Уже в коммите'), size:11.5, mono:fix, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xL, y:2.52, z:.14, text:fix ? (wd ? 'убирает из индекса Git' : 'чистит индекс') : (wd ? '.venv попал в commit 1' : '.venv в истории'), size:11, weight:600, color:fix ? BLUE_INK : '#B4573A', alpha:p01 });
+      D.text({ x:xL, y:2.14, z:.14, text:fix ? (wd ? 'файл на диске ЦЕЛ ✓' : 'на диске цел ✓') : (wd ? '✗ Git продолжает слежку' : '✗ слежка идёт'), size:11, weight:700, color:fix ? GREEN_INK : '#B4573A', alpha:p01 });
+      D.box({ x:xR, y:2.50, z:0, w:cw, h:1.36, d:.12, round:.34, shadow:false, color:fix ? 0xC9EBD5 : 0xFBD9B5, alpha:p01 });
+      D.text({ x:xR, y:2.92, z:.14, text:fix ? (wd ? 'После git commit' : 'После commit') : (wd ? 'Вписали в .gitignore' : 'В .gitignore'), size:11.5, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xR, y:2.52, z:.14, text:fix ? (wd ? '.gitignore вступил в силу' : 'фильтр активен') : (wd ? 'правило .venv/ добавлено' : 'правило есть'), size:11, weight:600, color:fix ? GREEN_INK : C.ink, alpha:p01 });
+      D.text({ x:xR, y:2.14, z:.14, text:fix ? (wd ? '✓ больше не лезет в Git!' : '✓ чисто в status!') : (wd ? '✗ всё равно в git status!' : '✗ лезет в status!'), size:11, weight:700, color:fix ? GREEN_INK : '#B4573A', alpha:p01 });
+      D.arrow({ a:[xL + cw / 2 + .08, 2.50, .06], b:[xR - cw / 2 - .08, 2.50, .06], color:fix ? '#3A9E4F' : '#B4573A', alpha:p01 });
+    }
+    if (p2 > .01){
+      const xs = [-2.76 * s, 0, 2.76 * s], bw = (wd ? 2.28 : 2.04) * s;
+      D.text({ x:0, y:3.58, z:.1, text:wd ? 'Если реальный API-ключ улетел в git push: план спасения' : 'Ключ попал в push → Revoke & Rotate!', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      [[wd ? '1 · Ключ в push' : '1 · Утечка', wd ? 'боты парсят GitHub' : 'боты нашли', wd ? 'за 5–10 секунд! ✗' : 'за секунды! ✗', 0xFAD4D0],
+       [wd ? '2 · git rm мало!' : '2 · rm мало!', wd ? 'ключ остаётся виден' : 'виден в логе', wd ? 'в старом коммите ✗' : 'в истории ✗', 0xFAD4D0],
+       ['3 · Revoke!', wd ? 'отозвать старый ключ' : 'отозвать ключ', wd ? 'выпустить новый ✓' : 'новый токен ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p2 * seg(t, 13.0 + i * .25, 13.6 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:2.50, z:0, w:bw, h:1.16, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:2.84, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:2.50, z:.14, text:l1, size:11, weight:600, color:i === 2 ? BLUE_INK : '#B4573A', alpha:kp });
+        D.text({ x:xs[i], y:2.16, z:.14, text:l2, size:11, weight:700, color:i === 2 ? GREEN_INK : '#B4573A', alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + bw / 2 + .06, 2.50, .06], b:[xs[i] - bw / 2 - .06, 2.50, .06], color:i === 2 ? '#3A9E4F' : '#B4573A', alpha:kp });
+      });
+    }
+    const msg = k2 > .5 ? (wd ? 'любой засвеченный в git push секрет мгновенно блокируй (Revoke & Rotate) ✓' : 'утекший в push ключ сразу блокируй в сервисе ✓')
+              : k1 > .5 ? (wd ? 'флаг --cached чистит только индекс Git, не стирая твой локальный .env ✓' : '--cached убирает файл из Git, оставляя на ПК ✓')
+              : (wd ? '.gitignore фильтрует только файлы со статусом untracked (новые для Git)' : '.gitignore игнорирует только untracked-файлы');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : '#B4573A', bg:k1 > .5 ? PILL_OK : PILL_BAD });
+  } },
+{ title:'Чистый репо с нуля', dur:20.0, poster:17.0,
+  beats:[
+    { t:.3, text:'Идеальный старт ML-проекта: создай репозиторий на GitHub, склонируй его и первым же шагом положи .gitignore и шаблон.', code:'git clone <url> -> .gitignore первыми' },
+    { t:6.6, text:'Когда защита стоит с первой минуты, смело создавай .venv, клади данные и пиши код: status → add → commit → push.', code:'код -> status -> add -> commit -> push', hold:3.8 },
+    { t:13.0, text:'Дальше проект растёт чистыми коммитами или ветками с PR: на GitHub лежит лёгкий воспроизводимый код без единой утечки!', code:'commit 1 -> commit 2 -> чистый GitHub' }],
+  hud:t => t < 6.6 ? [['шаги 1–2', 'clone → .gitignore первыми']] : t < 13.0 ? [['шаги 3–4', 'код → status / commit / push', 'i']] : [['итог Git', 'чистая история на GitHub ✓', 'f']],
+  frame:t => gitCam(t, 20.0),
+  draw(t, D){
+    const wd = pd6Wide(), s = wd ? 1 : .90, a0 = seg(t, .2, .8), k1 = seg(t, 6.6, 7.3), k2 = seg(t, 13.0, 13.7);
+    D.text({ x:0, y:3.58, z:.1, text:wd ? 'Порядок запуска чистого ML-репозитория с первой минуты' : 'Чистый старт ML-проекта за 6 шагов', size:11.5, weight:700, color:C.ink, alpha:a0 });
+    const xs = [-2.76 * s, 0, 2.76 * s], cw = (wd ? 2.26 : 2.02) * s, y1 = 2.88, y2 = 1.96;
+    [[0, y1, wd ? '1 · Репо + clone' : '1 · clone', wd ? 'папка + origin' : 'связь с GitHub', 0xBFD3F7, .3],
+     [1, y1, '2 · .gitignore', '+ .env.example', 0xFBD9B5, .7],
+     [2, y1, wd ? '3 · Код и Run All' : '3 · Код ML', wd ? '.venv и data скрыты' : 'мусор скрыт ✓', 0xBFD3F7, 6.6],
+     [0, y2, wd ? '4 · status + add' : '4 · status', wd ? 'радар без мусора ✓' : 'чистая сцена ✓', 0xC9EBD5, 7.1],
+     [1, y2, wd ? '5 · commit + push' : '5 · push', wd ? 'шаг 1 → шаг 2 → PR' : 'лента шагов ✓', 0xC9EBD5, 13.0],
+     [2, y2, wd ? '6 · Чистый GitHub' : '6 · GitHub ✓', wd ? '0 ключей · 200 OK ✓' : '0 утечек ✓', 0xC9EBD5, 13.5]].forEach(([ci, y, hd, sb, col, t0], i) => {
+      const p = seg(t, t0, t0 + .55); if (p < .01) return;
+      D.box({ x:xs[ci], y, z:0, w:cw, h:.72, d:.10, round:.32, shadow:false, color:col, alpha:p });
+      D.text({ x:xs[ci], y:y + .16, z:.12, text:hd, size:11, mono:i === 1, weight:700, color:C.ink, alpha:p });
+      D.text({ x:xs[ci], y:y - .16, z:.12, text:sb, size:11, mono:i === 1, weight:600, color:i >= 3 ? GREEN_INK : BLUE_INK, alpha:p });
+      if (ci > 0) D.arrow({ a:[xs[ci - 1] + cw / 2 + .05, y, .06], b:[xs[ci] - cw / 2 - .05, y, .06], color:y === y2 ? '#3A9E4F' : '#7D869B', alpha:p });
+    });
+    const msg = k2 > .5 ? (wd ? 'весь модуль Git в одной системе: история, цикл, PR и надёжная защита ключей ✓' : 'чистая история, понятные PR и ноль утечек ключей ✓')
+              : k1 > .5 ? (wd ? 'с готовым .gitignore окружение .venv и локальный .env никогда не попадут в индекс' : '.venv и .env защищены ещё до первой строки кода')
+              : (wd ? 'настраивай .gitignore первым коммитом — тогда чистить историю не придётся ✓' : 'первый коммит нового репо — всегда .gitignore ✓');
+    mtChip(D, 0, 1.20, msg, a0, { mono:false, size:11, color:k2 > .5 || a0 > .5 ? GREEN_INK : BLUE_INK, bg:PILL_OK });
+  } }
+];
+
+const GIT4_META = [
+  { intro:'Четыре категории файлов в ML-проекте, которые нельзя отправлять в Git.',
+    key:'В Git запрещены 4 группы: секреты (.env, ключи), окружения и кэш (.venv, __pycache__), тяжёлые данные/веса и логи.',
+    keySay:'Главное. В Гит никогда не хранят четыре группы файлов: секреты и ключи из точка энв, локальное окружение и кэш, тяжёлые датасеты с весами моделей и рабочие логи.',
+    says:['Прежде чем делать гит эдд с точкой в проекте машинного обучения, запомни четыре строгих табу. Первое и самое опасное — секреты: файлы точка энв, ключи платных API, токены и пароли баз данных крадут из публичных репозиториев автоматические боты за считанные секунды.',
+          'Второе табу — виртуальное окружение точка венв, байткод пай-кэш, черновые чекпоинты Юпитера и системные файлы вроде Ди-Эс-Стор. Они привязаны к твоему ноутбуку и только ломают запуск у коллег — вместо них коммитят лёгкий реквайрментс точка тэ-икс-тэ.',
+          'Третье и четвёртое табу — гигабайты таблиц си-эс-ви и паркет, бинарные веса нейросетей и локальные логи. ГитХаб отклонит пуш файла крупнее ста мегабайт, а история репозитория безнадёжно распухнет!'],
+    terms:[['Секреты (.env)', 'ключи API, токены и пароли доступа'], ['Артефакты среды', '.venv/, __pycache__/, чекпоинты Jupyter'], ['Лимит GitHub', 'жёсткий запрет на файлы свыше 100 МБ']] },
+  { intro:'Как маски в .gitignore фильтруют git add . и зачем нужен шаблон .env.example.',
+    key:'Правила в .gitignore скрывают мусор от git add .; реальный .env живёт только локально, а в репо коммитят .env.example.',
+    keySay:'Главное. Правила в файле гит-игнор скрывают мусор и секреты от гит эдд, боевой файл точка энв остаётся только на компьютере, а в репозиторий кладут безопасный шаблон точка энв точка экзампл.',
+    says:['Чтобы не выбирать файлы по одному вручную, в корне проекта создают текстовый файл точка гит-игнор. Каждая строчка в нём — простая маска: имя со слешем закрывает целую папку, а звёздочка отсекает все файлы нужного расширения, например все веса точка пи-ти.',
+          'Как только гит-игнор настроен, команда гит эдд с точкой перестаёт замечать запрещённые папки и секреты — они даже не шумят красным цветом в выводе гит статус.',
+          'А как тогда передать коллегам список нужных переменных окружения без самих паролей? Инженерный стандарт прост: реальный точка энв вписан в гит-игнор и живёт строго на твоём диске, а в Гит отправляется пустой шаблон точка энв точка экзампл!'],
+    terms:[['Маски .gitignore', 'правила фильтрации вроде .venv/ и *.pt'], ['.env (локальный)', 'боевые ключи, закрытые в .gitignore'], ['.env.example', 'безопасный шаблон имён переменных в Git']] },
+  { intro:'Почему .gitignore не действует на старые коммиты и что делать при утечке ключа.',
+    key:'.gitignore работает только для untracked-файлов: старый кэш снимают через git rm -r --cached, а утекший ключ сразу отзывают!',
+    keySay:'Главное. Гит-игнор действует только на неотслеживаемые файлы: уже закоммиченный мусор снимают с учёта командой гит эр-эм минус эр кэшд, а утекший в пуш ключ немедленно отзывают и перевыпускают.',
+    says:['Вот критическая ловушка, в которую попадают почти все: гит-игнор фильтрует только новые, ещё неотслеживаемые файлы! Если ты случайно закоммитил папку точка венв или точка энв вчера, а сегодня дописал их в гит-игнор — Гит продолжит следить за ними.',
+          'Чтобы разорвать слежку и не стереть нужный файл с ноутбука, выполни гит эр-эм минус эр минус-минус кэшд и запиши коммит: файл исчезнет из индекса Гита, останется целым на диске и тут же попадёт под защиту гит-игнор.',
+          'Но запомни железное правило безопасности: если настоящий API-ключ хотя бы на секунду улетел в гит пуш на ГитХаб, удаление файла и даже перезапись коммита уже не спасут! Боты мгновенно читают поток коммитов, поэтому такой ключ нужно немедленно заблокировать в личном кабинете сервиса и выпустить новый — ревок энд ротейт!'],
+    terms:[['git rm -r --cached', 'убрать из индекса Git, сохранив на диске'], ['Tracked vs Untracked', 'уже под слежкой Git или новый файл'], ['Revoke & Rotate', 'немедленный отзыв и перевыпуск ключа']] },
+  { intro:'Правильный порядок запуска чистого ML-репозитория с нуля — итог модуля Git.',
+    key:'Старт без боли: создать репо → clone → первыми закоммитить .gitignore и .env.example → писать код → status / commit / push.',
+    keySay:'Главное. Правильный старт любого проекта: создаём и клонируем репозиторий, первым же шагом настраиваем гит-игнор и шаблон энв-экзампл, и только затем спокойно пишем и пушим код.',
+    says:['Подведём итог всего модуля и соберём идеальный старт любого проекта с нуля. Создаём репозиторий на ГитХабе, клонируем его на ноутбук и самым первым шагом, ещё до скачивания датасетов и создания ключей, кладём в корень гит-игнор и шаблон энв-экзампл.',
+          'Когда защитный фильтр стоит с первой минуты, можно спокойно разворачивать окружение точка венв, загружать гигабайты данных, писать ноутбуки, проверять их через Ран Олл и вести по циклу статус, эдд, коммит и пуш.',
+          'Дальше проект растёт аккуратной цепочкой коммитов и понятными Пулл Реквестами: на ГитХабе лежит лёгкий, воспроизводимый и полностью безопасный код — отличная инженерная привычка на всю карьеру!'],
+    terms:[['Первый коммит', '.gitignore + .env.example + README.md'], ['Чистая история', 'только код и конфиги без данных и ключей'], ['Инженерный цикл', 'защита → Run All → status → commit → push']] }
+];
+
+const GIT4_CHEAT = `<span class="c"># 1. Базовый .gitignore для ML / Python проекта (создаём ПЕРВЫМ шагом!)</span>
+.env                                   <span class="c"># секреты, API-ключи и пароли БД</span>
+.venv/                                 <span class="c"># виртуальное окружение Python</span>
+__pycache__/                           <span class="c"># байткод Python</span>
+.ipynb_checkpoints/                    <span class="c"># автосохранения Jupyter</span>
+data/                                  <span class="c"># сырые датасеты (CSV, Parquet, архивы)</span>
+*.pt                                   <span class="c"># тяжёлые веса моделей (*.ckpt, *.safetensors)</span>
+*.log                                  <span class="c"># локальные логи и системный .DS_Store</span>
+.DS_Store
+
+<span class="c"># 2. Шаблон .env.example (идёт в Git) -&gt; локальный .env (в .gitignore)</span>
+<span class="c"># В .env.example пишем пустые ключи: OPENAI_API_KEY=   DB_URL=</span>
+cp .env.example .env                   <span class="c"># локально заполняем реальными секретами</span>
+
+<span class="c"># 3. Если мусор или .env УЖЕ попали в прошлый коммит</span>
+<span class="kw">git</span> <span class="fn">rm</span> -r --cached .venv .env          <span class="c"># убрать из индекса Git (на диске файлы целы!)</span>
+<span class="kw">git</span> <span class="fn">commit</span> -m <span class="str">"Stop tracking .venv and .env"</span>
+<span class="c"># ВАЖНО: если реальный ключ уже улетел в git push -&gt; сразу Revoke &amp; Rotate!</span>
+
+<span class="c"># 4. Чистый старт нового ML-репозитория с нуля</span>
+<span class="kw">git</span> <span class="fn">clone</span> <span class="str">https://github.com/user/ml-project.git</span> && cd ml-project
+<span class="kw">git</span> <span class="fn">add</span> .gitignore .env.example README.md
+<span class="kw">git</span> <span class="fn">commit</span> -m <span class="str">"Configure .gitignore and project skeleton"</span> && <span class="kw">git</span> <span class="fn">push</span>`;
+
+applyMeta(GIT4_SCENES, GIT4_META);
+GIT_LESSONS.push({ short:'.gitignore и ключи', title:'.gitignore и защита секретов',
+  intro:{ eyebrow:'Тема 04 из 04 · Git и GitHub', title:'Чистый репозиторий без мусора и утечек',
+          text:'Четыре группы запрещённых файлов в ML, правила .gitignore и шаблон .env.example, снятие файлов с учёта git rm --cached, реакция на утечку ключа и чистый старт проекта.',
+          meta:'4 сцены · около 3 минут в спокойном темпе' },
+  end:{ title:'Гигиена и защита проекта', text:'Настраивай .gitignore и шаблон .env.example первым коммитом до данных и ключей. Случайно закоммиченный кэш убирай через git rm -r --cached, а любой утекший в облако токен немедленно отзывай и перевыпускай.',
+        rule:'Первым шагом в новом репо настрой .gitignore; утекший ключ сразу перевыпусти.' },
+  legend:[['#E06C65', 'секреты · утечки'], ['#F4A766', '.gitignore · кэш'], ['#B7A1EC', 'данные · веса .pt'], ['#3A9E4F', '.env.example · чистый репо']],
+  cheat:GIT4_CHEAT,
+  scenes:GIT4_SCENES });
+
+const GIT_UPCOMING = [];
 /* END_GIT_MODULE */
 
 const UPCOMING = [];
