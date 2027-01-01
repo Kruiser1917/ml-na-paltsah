@@ -30005,7 +30005,8 @@ const GIT_UPCOMING = [];
 /* =========================================================================
    MLOPS — Module 12 (Track 03 · Архитектура и интервью):
    #mlops0 Intro (Тема 1 из 5), #mlops1 MLflow Tracking (Тема 2 из 5),
-   #mlops2 MLflow Models & Registry (Тема 3 из 5) + MLOPS_UPCOMING (Темы 4–5)
+   #mlops2 MLflow Models & Registry (Тема 3 из 5), #mlops3 Airflow 3 (Тема 4 из 5)
+   + MLOPS_UPCOMING (Тема 5)
    ========================================================================= */
 const mlopsCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.35, w:6.35, h:7.6 });
 
@@ -31052,8 +31053,379 @@ MLOPS_LESSONS.push({ short:'Models и Registry', title:'MLflow Models и Model R
   cheat:MLOPS2_CHEAT,
   scenes:MLOPS2_SCENES });
 
+/* =========================================================================
+   MLOPS — Lesson 3 (#mlops3): Airflow: пайплайны как код (Тема 4 из 5)
+   ========================================================================= */
+const MLOPS3_SCENES = [
+{ title:'От cron к Airflow', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Слепой cron запускает скрипты по часам: у него нет ни зависимостей шагов, ни автоповторов, ни истории отказов.', code:'0 6 * * * train.py  # а ETL жив? ✗' },
+    { t:6.4, text:'В Airflow пайплайн описан как DAG из узлов Tasks и шаблонов Operators, а каждый запуск создаёт запись DAG Run.', code:'load >> feat >> train  # DAG Run', hold:3.8 },
+    { t:12.6, text:'Scheduler парсит графы и ставит шаги в очередь, Executor и Workers их выполняют, а Metadata DB хранит статусы!', code:'Scheduler -> Workers <-> Meta DB' }],
+  hud:t => t < 6.4 ? [['слепой cron', 'нет графа и ретраев ✗']] : t < 12.6 ? [['модель графа', 'DAG · Tasks · DAG Run', 'i']] : [['ядро Airflow', 'Scheduler · Workers · DB ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему слепой cron ломается на многошаговом ML-пайплайне' : 'Три слепых пятна cron в проде', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.42 : -1.78, wL = wd ? 2.24 : 1.72, xR = wd ? 1.46 : 1.08, wR = wd ? 3.72 : 2.64;
+      D.box({ x:xL, y:2.46, z:0, w:wL, h:.96, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.74, z:.14, text:'crontab', size:11.5, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.44, z:.14, text:'05:00 etl.py', size:11, mono:true, weight:600, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.16, z:.14, text:'06:00 train.py', size:11, mono:true, weight:600, color:'#B4573A', alpha:p0 });
+      [[2.96, .45, wd ? '✗ Нет связей: train стартует при упавшем ETL' : '✗ Старт при упавшем ETL'],
+       [2.46, .75, wd ? '✗ Нет ретраев: мигнула сеть — потерян весь день' : '✗ Нет повторов при сбое'],
+       [1.96, 1.05, wd ? '✗ Нет истории: логи разбросаны без статусов' : '✗ Нет истории отказов']].forEach(([y, t0, lb]) => {
+        const kp = p0 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        D.arrow({ a:[xL + wL / 2 + .05, 2.46, .06], b:[xR - wR / 2 - .05, y, .06], color:'#D9534A', alpha:kp });
+        dl8Tag(D, xR, y, wR, lb, kp, { size:11, fill:0xFBD9B5, h:.40, color:'#B4573A' });
+      });
+      mtChip(D, 0, 1.18, wd ? 'cron хорош для одного скрипта, но слеп для цепочки ML-шагов ✗' : 'слепой будильник не видит связей и падений ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Граф DAG (Tasks + Operators) и экземпляр запуска DAG Run' : 'DAG, узлы Tasks и запись DAG Run', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.10, wd ? 4.80 : 4.20, wd ? 'DAG Run · 2026-10-15 (экземпляр запуска)' : 'DAG Run · 2026-10-15', p1, { mono:true, size:11, fill:0xDCCDF5, h:.38 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yT = 2.08;
+      [[wd ? 'Task 1 · extract' : '1 · extract', wd ? 'Operator / @task' : 'Operator', 'success ✓', 0xC9EBD5, GREEN_INK],
+       [wd ? 'Task 2 · features' : '2 · features', wd ? 'Operator / @task' : 'Operator', 'running…', 0xBFD3F7, BLUE_INK],
+       [wd ? 'Task 3 · train' : '3 · train', wd ? 'ждёт Task 2' : 'ожидание', 'queued', 0xE9ECF2, M_MUTED]].forEach(([hd, l1, l2, col, ac], i) => {
+        const kp = p1 * seg(t, 6.5 + i * .25, 7.05 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yT, z:0, w:cw, h:.88, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yT + .26, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yT, z:.14, text:l1, size:11, weight:600, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yT - .26, z:.14, text:l2, size:11, mono:true, weight:700, color:ac, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yT, .06], b:[xs[i] - cw / 2 - .04, yT, .06], color:'#7D869B', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'Operator задаёт шаблон шага, Task — узел в графе, DAG Run — запуск' : 'DAG — чертёж графа, DAG Run — конкретный прогон', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Архитектура Airflow: планировщик, база состояний и воркеры' : 'Компоненты кластера Airflow', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.10, wd ? 5.60 : 4.96, wd ? 'Metadata DB (PostgreSQL) · статусы DAG Runs, Tasks и XCom' : 'Metadata DB (Postgres) · все статусы', p2, { size:11, fill:0xDCCDF5, h:.38 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yB = 2.06;
+      [['Scheduler', wd ? 'парсит DAG .py' : 'парсит .py', wd ? 'расписание' : 'расписание', 0xBFD3F7],
+       ['Executor', wd ? 'держит очередь' : 'очередь', wd ? 'раздаёт слоты' : 'раздаёт шаги', 0xFBD9B5],
+       ['Workers', wd ? 'крутят код @task' : 'код @task', wd ? 'шлют статус ✓' : 'исполнение ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.line({ a:[xs[i], 2.90, .04], b:[xs[i], yB + .45, .04], color:'#7D869B', width:.022, alpha:kp });
+        D.box({ x:xs[i], y:yB, z:0, w:cw, h:.86, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yB + .25, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yB, z:.14, text:l1, size:11, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yB - .25, z:.14, text:l2, size:11, weight:700, color:i === 2 ? GREEN_INK : C.ink, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yB, .06], b:[xs[i] - cw / 2 - .04, yB, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'Scheduler не крутит обучение сам — тяжёлый код уходит на Workers ✓' : 'Scheduler планирует, Workers исполняют код ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'TaskFlow: XCom и S3', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'В Airflow 3 граф пишут обычными функциями с декораторами @dag и @task из пакета airflow.sdk — это TaskFlow API.', code:'from airflow.sdk import dag, task' },
+    { t:6.4, text:'Когда одна @task возвращает словарь и передаёт его следующей, Airflow сохраняет результат в Metadata DB через XCom.', code:'meta = build_feat(); train(meta)', hold:3.8 },
+    { t:12.6, text:'Не клади DataFrame в XCom — это перегрузит БД: передавай только лёгкие URI и run_id, а датасеты и веса храни в S3!', code:'return {"uri": s3_uri, "id": rid}' }],
+  hud:t => t < 6.4 ? [['TaskFlow API', '@dag и @task (SDK v3)']] : t < 12.6 ? [['связь задач', 'return → XCom в БД', 'i']] : [['граница данных', 'XCom: URI | S3: файлы ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'TaskFlow API в Airflow 3: вызов Python-функций сразу строит граф' : 'TaskFlow API: @dag и @task в коде', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.68 : 2.72, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xDCCDF5, alpha:p0 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:'@dag(schedule="@daily")', size:11, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:yM, z:.14, text:'from airflow.sdk', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p0 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'контур и расписание графа' : 'каркас конвейера', size:11, weight:600, color:C.ink, alpha:p0 });
+      const kr = p0 * seg(t, .6, 1.15);
+      D.arrow({ a:[xL + cw / 2 + .05, yM, .06], b:[xR - cw / 2 - .05, yM, .06], color:'#3A9E4F', alpha:kr });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:kr });
+      D.text({ x:xR, y:yM + .34, z:.14, text:'@task def build():', size:11, mono:true, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:'train(build())', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'автоматически строит ребро ✓' : 'строит ребро DAG ✓', size:11, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'вместо громоздких XCom-вызовов аргументы передаются как в Python' : 'передача аргумента между @task сама строит граф', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему нельзя возвращать DataFrame или веса модели через return' : 'Опасность больших объектов в XCom', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.44;
+      [[wd ? 'Worker A · @task' : 'Worker A', wd ? 'return df (500 МБ)' : 'df 500 МБ ✗', wd ? 'сериализация' : 'в return', 0xFAD4D0],
+       [wd ? 'XCom (Postgres)' : 'XCom в БД', wd ? 'запись блоба в БД' : 'блоб в БД ✗', wd ? 'перегруз и OOM ✗' : 'лимит и OOM', 0xFAD4D0],
+       [wd ? 'Worker B · @task' : 'Worker B', wd ? 'долгое чтение' : 'тормозит ✗', wd ? 'страдает кластер' : 'сбой шага', 0xFBD9B5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p1 * seg(t, 6.45 + i * .25, 7.0 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.94, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .28, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:wd && i === 0, weight:600, color:'#B4573A', alpha:kp });
+        D.text({ x:xs[i], y:yM - .28, z:.14, text:l2, size:11, weight:700, color:'#B4573A', alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:'#D9534A', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'XCom живёт в таблице Metadata DB — гигабайты данных положат базу ✗' : 'XCom пишет в БД Airflow — датасетам там не место ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Инженерная граница: лёгкие метаданные в XCom, файлы — в S3' : 'Два контура: лёгкий XCom и S3', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.84 : -2.04, xR = wd ? 2.84 : 2.04, wT = wd ? 1.88 : 1.44, wM = wd ? 3.24 : 2.24;
+      D.box({ x:xL, y:2.46, z:0, w:wT, h:1.12, d:.12, round:.32, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.66, z:.14, text:'@task', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.28, z:.14, text:'features', size:11, mono:true, weight:700, color:C.ink, alpha:p2 });
+      D.box({ x:xR, y:2.46, z:0, w:wT, h:1.12, d:.12, round:.32, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:2.66, z:.14, text:'@task', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:2.28, z:.14, text:'train', size:11, mono:true, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 2.92, wM, wd ? 'XCom (байты): URI + run_id + AUC' : 'XCom: URI + run_id', p2, { size:11, fill:0xDCCDF5, h:.42 });
+      D.arrow({ a:[xL + wT / 2 + .04, 2.76, .06], b:[-wM / 2 - .04, 2.92, .06], color:BLUE_INK, alpha:p2 });
+      D.arrow({ a:[wM / 2 + .04, 2.92, .06], b:[xR - wT / 2 - .04, 2.76, .06], color:BLUE_INK, alpha:p2 });
+      const ks = p2 * seg(t, 12.95, 13.5);
+      if (ks > .01){
+        dl8Tag(D, 0, 1.98, wM, wd ? 'S3 / MinIO (МБ–ГБ): parquet и веса' : 'S3: parquet и веса', ks, { size:11, fill:0xFBD9B5, h:.42 });
+        D.arrow({ a:[xL + wT / 2 + .04, 2.16, .06], b:[-wM / 2 - .04, 1.98, .06], color:'#C87A28', alpha:ks });
+        D.arrow({ a:[wM / 2 + .04, 1.98, .06], b:[xR - wT / 2 - .04, 2.16, .06], color:'#3A9E4F', alpha:ks });
+      }
+      mtChip(D, 0, 1.18, wd ? 'XCom передаёт лёгкий адрес файла, а воркер читает parquet напрямую из S3 ✓' : 'в XCom — только URI, сам датасет лежит в S3 ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+{ title:'Дата ds и Backfill', dur:19.6, poster:16.8,
+  beats:[
+    { t:.3, text:'Вызов datetime.now() внутри задачи ломает ретрай за вчера: код молча прочитает сегодняшние данные вместо вчерашних.', code:'datetime.now()  # ломает ретрай ✗' },
+    { t:6.4, text:'Бери дату интервала из контекста запуска — logical_date или ds: тогда backfill за прошлую неделю пройдёт день в день.', code:'s3_path = f"s3://ml/dt={ds}/f.pq"', hold:3.8 },
+    { t:12.6, text:'Сделай шаг идемпотентным: перезаписывай партицию dt=ds вместо append, пиши ds в путь и не храни стейт на воркере!', code:'df.to_parquet(uri)  # overwrite ✓' }],
+  hud:t => t < 6.4 ? [['ошибка времени', 'datetime.now() ≠ срез ✗']] : t < 12.6 ? [['контекст + backfill', 'logical_date / ds', 'i']] : [['идемпотентность', '3 правила повтора ✓', 'f']],
+  frame:t => mlopsCam(t, 19.6),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему datetime.now() портит данные при повторе упавшей задачи' : 'Ловушка datetime.now() при ретрае', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.68 : 2.72, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:'DAG Run за 12 окт', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'ночной сбой источника' : 'ночной сбой сети', size:11, weight:600, color:BLUE_INK, alpha:p0 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:'ретрай утром 14 окт', size:11, weight:700, color:C.ink, alpha:p0 });
+      const kr = p0 * seg(t, .6, 1.15);
+      D.arrow({ a:[xL + cw / 2 + .05, yM, .06], b:[xR - cw / 2 - .05, yM, .06], color:'#D9534A', alpha:kr });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:kr });
+      D.text({ x:xR, y:yM + .34, z:.14, text:'datetime.now() ✗', size:11.5, mono:true, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'вернул 14 окт вместо 12 окт' : 'вернул 14 окт!', size:11, weight:600, color:'#B4573A', alpha:kr });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'чужие данные в старом срезе ✗' : 'чужой срез данных ✗', size:11, weight:700, color:'#B4573A', alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'системные часы знают момент запуска, но не дату окна данных ✗' : 'часы сервера не знают дату нужного среза ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Контекст logical_date / ds позволяет делать честный Backfill' : 'Параметр ds и пересчёт Backfill', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.10, wd ? 5.50 : 4.86, wd ? 'Контекст запуска хранит дату интервала: logical_date / ds' : 'Контекст даёт точную дату среза: ds', p1, { size:11, fill:0xDCCDF5, h:.38 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yB = 2.08;
+      [[wd ? 'ds = 2026-10-11' : '10-11 · ds', wd ? 'dt=2026-10-11' : 'dt=10-11', 'свой срез ✓'],
+       [wd ? 'ds = 2026-10-12' : '10-12 · ds', wd ? 'dt=2026-10-12' : 'dt=10-12', 'свой срез ✓'],
+       [wd ? 'ds = 2026-10-13' : '10-13 · ds', wd ? 'dt=2026-10-13' : 'dt=10-13', 'свой срез ✓']].forEach(([hd, l1, l2], i) => {
+        const kp = p1 * seg(t, 6.5 + i * .25, 7.05 + i * .25); if (kp < .01) return;
+        D.line({ a:[0, 2.90, .04], b:[xs[i], yB + .45, .04], color:'#3A9E4F', width:.022, alpha:kp });
+        D.box({ x:xs[i], y:yB, z:0, w:cw, h:.86, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kp });
+        D.text({ x:xs[i], y:yB + .25, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yB, z:.14, text:l1, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yB - .25, z:.14, text:l2, size:11, weight:700, color:GREEN_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'backfill за прошлую неделю прогонит каждый день строго по его ds' : 'backfill пересчитает каждый день ровно по его ds', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Три правила идемпотентности: повтор шага не плодит дублей' : 'Три правила идемпотентной задачи', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const rw = wd ? 6.40 : 5.46;
+      dl8Tag(D, 0, 2.98, rw, wd ? '1 · Overwrite партиции за ds вместо слепого append в конец ✓' : '1 · Overwrite партиции за ds вместо append ✓', p2, { size:11, fill:0xC9EBD5, h:.42, color:GREEN_INK });
+      dl8Tag(D, 0, 2.46, rw, wd ? '2 · Дата интервала в пути файла: s3://ml/features/dt={{ ds }}/ ✓' : '2 · Дата ds в пути файла: …/dt={{ ds }}/ ✓', p2 * seg(t, 12.85, 13.35), { size:11, fill:0xC9EBD5, h:.42, color:GREEN_INK });
+      dl8Tag(D, 0, 1.94, rw, wd ? '3 · Без локального диска: следующий ретрай уйдёт на другой Worker ✓' : '3 · Без локального стейта на диске воркера ✓', p2 * seg(t, 13.15, 13.65), { size:11, fill:0xE1F4E8, h:.42, color:GREEN_INK });
+      mtChip(D, 0, 1.18, wd ? 'идемпотентный шаг даёт один и тот же чистый результат с любой попытки ✓' : 'повторный запуск не создаёт дублей и мусора ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Assets: старт по данным', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Если ETL идёт в 05:00, а ретрейн стоит на 06:00, задержка выгрузки пустит обучение на вчерашних или неполных данных.', code:'# ETL опоздал -> train на старом ✗' },
+    { t:6.4, text:'В Airflow 3 витрину объявляют объектом Asset, а в задаче подготовки признаков указывают параметр outlets=[features].', code:'@task(outlets=[features]) # готов', hold:3.8 },
+    { t:12.6, text:'Отдельный DAG обучения ставит schedule=[features] и стартует ровно в момент обновления витрины — без гонок по часам!', code:'@dag(schedule=[features]) # старт ✓' }],
+  hud:t => t < 6.4 ? [['гонка по часам', 'ETL опоздал к 06:00 ✗']] : t < 12.6 ? [['Airflow 3 Asset', 'outlets=[features]', 'i']] : [['событийный старт', 'schedule=[features] ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Риск запуска по будильнику, когда витрина признаков задержалась' : 'Гонка по часам при задержке ETL', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.68 : 2.72, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xFBD9B5, alpha:p0 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:'ETL DAG (05:00)', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'затянулся до 06:25…' : 'идёт до 06:25…', size:11, weight:600, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'витрина ещё пишется' : 'витрина не готова', size:11, weight:600, color:C.ink, alpha:p0 });
+      const kr = p0 * seg(t, .6, 1.15);
+      D.text({ x:0, y:yM, z:.16, text:'≠', size:14, weight:700, color:'#B4573A', alpha:kr });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:kr });
+      D.text({ x:xR, y:yM + .34, z:.14, text:'Train DAG (06:00) ✗', size:11.5, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'старт строго по часам' : 'старт по часам', size:11, weight:600, color:'#B4573A', alpha:kr });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'учит вчерашний срез ✗' : 'старые данные ✗', size:11, weight:700, color:'#B4573A', alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'жёсткий сдвиг по времени не гарантирует, что свежие фичи уже в S3 ✗' : 'гадать запас минут между ETL и обучением опасно ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Airflow 3 Asset: задача-производитель публикует факт готовности' : 'Объявление Asset и outlets=[features]', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.10, wd ? 5.60 : 4.96, wd ? 'features = Asset("s3://ml/features/churn.parquet")' : 'Asset("s3://ml/…/churn.parquet")', p1, { mono:true, size:11, fill:0xDCCDF5, h:.38 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.56 : 2.58, yM = 2.16;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:xL, y:yM + .28, z:.14, text:'DAG 1 · features_etl', size:11, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:yM, z:.14, text:'outlets=[features]', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p1 });
+      D.text({ x:xL, y:yM - .28, z:.14, text:wd ? 'пишет parquet в S3' : 'пишет файл в S3', size:11, weight:600, color:C.ink, alpha:p1 });
+      const kr = p1 * seg(t, 6.75, 7.3);
+      D.arrow({ a:[xL + cw / 2 + .05, yM, .06], b:[xR - cw / 2 - .05, yM, .06], color:'#3A9E4F', alpha:kr });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:yM + .28, z:.14, text:'Событие Asset ✓', size:11, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'отметка в Metadata DB' : 'событие в БД', size:11, weight:600, color:BLUE_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .28, z:.14, text:wd ? 'витрина обновлена ✓' : 'данные готовы ✓', size:11, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'в Airflow 3 единый класс Asset заменил устаревший Dataset из v2' : 'Asset в Airflow 3 заменил старый Dataset из v2', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Событийная связка двух DAG: обучение стартует сразу за витриной' : 'Цепочка двух DAG через Asset', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.44;
+      [[wd ? 'Producer DAG' : '1 · ETL DAG', wd ? 'outlets=[feat]' : 'outlets', wd ? 'обновил S3 ✓' : 'обновил S3 ✓', 0xBFD3F7],
+       [wd ? 'Asset (витрина)' : '2 · Asset', wd ? 'churn.parquet' : 'churn.pq', wd ? 'событие в БД' : 'триггер', 0xDCCDF5],
+       [wd ? 'Consumer DAG' : '3 · Retrain', wd ? 'schedule=[feat]' : 'schedule', wd ? 'старт обучения ✓' : 'старт сразу ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.94, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .28, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yM - .28, z:.14, text:l2, size:11, weight:700, color:i === 1 ? C.ink : GREEN_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'команды данных и ML держат разные DAG, но связаны по факту готовности ✓' : 'ретрейн стартует ровно по готовности витрины ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+{ title:'Надёжность и 3 запрета', dur:19.6, poster:16.8,
+  beats:[
+    { t:.3, text:'Боевой DAG страхуют от сбоев: retries и retry_delay гасят мигание сети, а timeout снимает намертво зависшие задачи.', code:'retries=2, execution_timeout=t_max' },
+    { t:6.4, text:'При падении on_failure_callback шлёт алерт команде, а после починки backfill чисто пересчитывает пропущенные дни.', code:'on_failure_callback=alert_oncall', hold:3.8 },
+    { t:12.6, text:'Три табу в DAG: тяжёлый код на верхнем уровне .py (парсер читает его постоянно!), датасеты в XCom и секреты в коде!', code:'Variable.get("mlflow_uri") # @task' }],
+  hud:t => t < 6.4 ? [['защита шага', 'retries + timeout']] : t < 12.6 ? [['реакция на сбой', 'алерты + backfill', 'i']] : [['3 запрета DAG', 'top-level · XCom · секреты ✓', 'f']],
+  frame:t => mlopsCam(t, 19.6),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Четыре пояса защиты промышленного ML-пайплайна' : 'Четыре пояса надёжности DAG', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const dx = wd ? 1.90 : 1.45, cw = wd ? 3.48 : 2.72;
+      [['1 · retries + delay', wd ? '2–3 повтора с паузой 5 мин' : 'повторы с паузой', 0xBFD3F7, .35],
+       ['2 · execution_timeout', wd ? 'снимает зависший шаг' : 'стоп зависшим шагам', 0xBFD3F7, .65],
+       ['3 · Алерты (callback)', wd ? 'сигнал дежурному в чат' : 'сигнал дежурному', 0xFBD9B5, 6.45],
+       ['4 · Честный Backfill', wd ? 'догрузка дней по ds ✓' : 'догрузка по ds ✓', 0xC9EBD5, 6.75]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p01 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        const x = i % 2 ? dx : -dx, y = i < 2 ? 2.84 : 1.98;
+        D.box({ x, y, z:0, w:cw, h:.68, d:.10, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x, y:y + .15, z:.12, text:hd, size:11, mono:i < 2, weight:700, color:C.ink, alpha:kp });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, weight:600, color:i === 3 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      const chipTxt = k1 > .5
+        ? (wd ? 'после починки источника backfill догрузит пропущенные партиции без дублей' : 'алерт будит инженера, backfill догружает дни')
+        : (wd ? 'без execution_timeout один зависший сокет займёт слот воркера навечно' : 'retries гасят сбои сети, timeout спасает слоты');
+      mtChip(D, 0, 1.18, chipTxt, p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Три антипаттерна в DAG-файлах, которые кладут весь Airflow' : 'Три запрета в коде DAG-файлов', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const rw = wd ? 6.40 : 5.46;
+      dl8Tag(D, 0, 2.98, rw, wd ? '✗ SQL и тяжёлый код вне @task — парсер крутит .py каждые 30 с!' : '✗ Тяжёлый код вне @task (тормозит парсер!)', p2, { size:11, fill:0xFAD4D0, h:.42, color:'#B4573A' });
+      dl8Tag(D, 0, 2.46, rw, wd ? '✗ Датасеты и веса в XCom — кладут БД (передавай только URI в S3!)' : '✗ Большие данные в XCom (храни файлы в S3!)', p2 * seg(t, 12.85, 13.35), { size:11, fill:0xFAD4D0, h:.42, color:'#B4573A' });
+      dl8Tag(D, 0, 1.94, rw, wd ? '✗ Секреты в .py — храни в Connections / Variables / Secrets Backend' : '✗ Пароли в коде (бери из Connections / Vault)', p2 * seg(t, 13.15, 13.65), { size:11, fill:0xFBD9B5, h:.42, color:'#B4573A' });
+      mtChip(D, 0, 1.18, wd ? 'верхний уровень .py файла должен только объявлять лёгкий каркас графа ✓' : 'на верхнем уровне .py — только лёгкий граф ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const MLOPS3_META = [
+  { intro:'Почему слепого расписания cron не хватает для ML-пайплайна и как устроен кластер Airflow.',
+    key:'Airflow описывает конвейер как DAG и разделяет планирование (Scheduler), базу (Metadata DB) и исполнение (Workers).',
+    keySay:'Главное. В отличие от слепого крона, Эйр-флоу строит направленный граф зависимостей даг и разделяет планирование в Скедьюлере, хранение статусов в Метадейта Ди-Би и вычисления на Воркерах.',
+    says:['Почему для боевого конвейера машинного обучения не подходит обычный системный будильник крон? Крон запускает скрипты вслепую по часам: он не знает, завершилась ли выгрузка данных, не умеет повторять упавший шаг и не хранит историю отказов.',
+          'В Эйр-флоу весь пайплайн описывают кодом как направленный ациклический граф даг из узлов Таскс и шаблонов действий Оперейторс, а каждый конкретный запуск графа по расписанию создаёт отдельную запись Даг Ран.',
+          'Под капотом обязанности строго разделены: Скедьюлер читает питон-файлы графов и ставит готовые шаги в очередь, Экзекьютор и Воркеры крутят сам код обучения, а база Метадейта Ди-Би на Постгрес хранит статусы всех запусков!'],
+    terms:[['DAG и DAG Run', 'граф шагов и экземпляр его запуска'], ['Scheduler', 'парсер графов и диспетчер расписания'], ['Executor + Workers', 'очередь и узлы исполнения задач']] },
+  { intro:'Как писать граф декораторами @dag и @task из airflow.sdk и где проходит граница между XCom и S3.',
+    key:'В XCom передают только лёгкие метаданные (URI, run_id, метрики), а датасеты и веса хранят в S3.',
+    keySay:'Главное. Таск-Флоу Эй-Пи-Ай связывает задачи обычными вызовами функций, но через Икс-Ком в базу метаданных передают только лёгкие адреса и ран-ай-ди, а сами таблицы и модели кладут в Эс-три.',
+    says:['В Эйр-флоу три конвейер пишут чистыми питон-функциями с декораторами даг и таск из единого пакета эйр-флоу эс-ди-кей. Достаточно передать вызов одной функции в аргумент другой, и Таск-Флоу Эй-Пи-Ай сам построит ребро графа.',
+          'Но соседние задачи часто исполняются на совершенно разных серверах-воркерах. Поэтому всё, что функция возвращает через ретёрн, Эйр-флоу сериализует и записывает в таблицу базы метаданных через механизм Икс-Ком.',
+          'База метаданных — это сердце кластера, а не файловый склад: попытка вернуть через Икс-Ком Пандас ДатаФрейм или веса модели быстро положит Постгрес. Возвращай в Икс-Ком только лёгкие строки — адрес файла в Эс-три, ран-ай-ди и метрику!'],
+    terms:[['TaskFlow API', 'описание графа через @dag и @task'], ['XCom', 'обмен лёгкими метаданными через БД'], ['S3 / Object Store', 'хранилище датасетов и весов моделей']] },
+  { intro:'Почему datetime.now() ломает повторы и backfill и как сделать каждую задачу идемпотентной.',
+    key:'Бери дату окна из контекста (logical_date / ds) и перезаписывай партицию вместо append.',
+    keySay:'Главное. Никогда не вызывай дейт-тайм нау внутри задачи: бери дату среза лоджикал-дейт или ди-эс из контекста запуска и перезаписывай партицию в Эс-три целиком, чтобы любой повтор был идемпотентным.',
+    says:['Классическая ошибка новичка — вызвать внутри задачи текущее время дейт-тайм нау. Если ночной запуск за двенадцатое октября упал из-за сети, а инженер перезапустил его утром четырнадцатого, скрипт молча прочитает сегодняшние данные вместо старых!',
+          'Вместо системных часов всегда бери дату окна данных из контекста Эйр-флоу — лоджикал-дейт или готовую строку ди-эс. Тогда и одиночный ретрай, и массовый дорасчёт бэкфилл за прошлую неделю пройдут строго день в день.',
+          'Чтобы повтор не плодил дубликатов, соблюдай три правила идемпотентности: перезаписывай партицию за дату ди-эс вместо дозаписи аппенд в конец, включай ди-эс в путь файла и никогда не храни состояние на локальном диске воркера!'],
+    terms:[['logical_date / ds', 'дата интервала данных из контекста'], ['Backfill', 'пересчёт графа за прошлые интервалы'], ['Идемпотентность', 'повтор шага без дублей и побочных сбоев']] },
+  { intro:'Как в Airflow 3 связать DAG подготовки признаков и DAG обучения через событийные Assets.',
+    key:'Задача ETL обновляет Asset (outlets=[features]), а DAG обучения стартует по schedule=[features].',
+    keySay:'Главное. Чтобы обучение не стартовало раньше задержавшейся выгрузки, в Эйр-флоу три витрину объявляют объектом Ассет: даг признаков помечает аутлетс, а даг переобучения стартует по скедьюл от этого Ассета.',
+    says:['Представь, что сбор витрины признаков стоит в расписании на пять утра, а переобучение модели — на шесть. Стоит ночной выгрузке задержаться на полчаса, и модель в шесть ноль-ноль вслепую обучится на вчерашних или неполных данных.',
+          'В Эйр-флоу три эту гонку по будильнику решают объекты данных Ассетс, пришедшие на смену старым Датасетс. Мы объявляем Ассет с адресом паркет-файла витрины и помечаем финальную задачу подготовки признаков параметром аутлетс.',
+          'А в отдельном даге переобучения вместо крон-строки пишем скедьюл равно список из нашего Ассета. Как только витрина реально обновилась в Эс-три, Эйр-флоу мгновенно запускает обучение — ни минутой раньше и без пустого ожидания!'],
+    terms:[['Asset (Airflow 3)', 'объект данных (бывший Dataset в v2)'], ['outlets=[asset]', 'отметка задачи, обновляющей витрину'], ['schedule=[asset]', 'запуск DAG сразу по готовности данных']] },
+  { intro:'Четыре механизма защиты боевого пайплайна и три антипаттерна, убивающих Airflow.',
+    key:'Защищай шаги retries и timeout, а на верхнем уровне .py файла DAG не пиши запросов, XCom-блобов и секретов.',
+    keySay:'Главное. Страхуй задачи ретраями, таймаутами и алертами, не клади большие данные в Икс-Ком, прячь пароли в Коннекшенс или Сикретс Бэкенд и никогда не запускай тяжёлый код на верхнем уровне питон-файла дага.',
+    says:['Чтобы конвейер переживал реальную жизнь в продакшене, каждому шагу задают ретрайс с паузой ретрай-дилэй от кратких сбоев сети и жёсткий экзекьюшен-таймаут, чтобы зависший запрос не заморозил слот воркера навечно.',
+          'При окончательном падении колбэк он-фейлюр отправляет алерт дежурному инженеру в чат, а после починки источника идемпотентный бэкфилл аккуратно пересчитывает все пропущенные дни.',
+          'И запомни три главных запрета в файлах дагов! Первое: никаких запросов к базе и тяжёлых вычислений на верхнем уровне питон-файла — парсер перечитывает все даги каждые тридцать секунд! Второе: никаких датасетов в Икс-Ком. Третье: никаких паролей в коде — только Коннекшенс, Вэриаблс или внешний Сикретс Бэкенд!'],
+    terms:[['retries + timeout', 'автоповторы с паузой и лимит времени'], ['Top-level код DAG', 'антипаттерн: грузит парсер каждые 30 с'], ['Secrets Backend', 'хранение доступов вне кода .py']] }
+];
+const MLOPS3_CHEAT = `<span class="c"># Продакшен-шаблон Airflow 3: связка ETL и переобучения через Asset + лёгкий XCom</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta
+<span class="kw">from</span> airflow.sdk <span class="kw">import</span> Asset, Variable, dag, get_current_context, task
+
+<span class="c"># На верхнем уровне .py — только лёгкие константы (без SQL-запросов и секретов!)</span>
+features = <span class="fn">Asset</span>(<span class="str">"s3://ml/features/churn.parquet"</span>)
+TASK_POLICY = {
+    <span class="str">"retries"</span>: <span class="num">2</span>,
+    <span class="str">"retry_delay"</span>: <span class="fn">timedelta</span>(minutes=<span class="num">5</span>),
+    <span class="str">"execution_timeout"</span>: <span class="fn">timedelta</span>(minutes=<span class="num">30</span>),
+}
+
+
+<span class="c"># 1. DAG-производитель: идемпотентная запись партиции по ds и сигнал в Asset</span>
+@<span class="fn">dag</span>(schedule=<span class="str">"@daily"</span>, start_date=<span class="fn">datetime</span>(<span class="num">2026</span>, <span class="num">1</span>, <span class="num">1</span>), catchup=<span class="kw">False</span>)
+<span class="kw">def</span> <span class="fn">churn_features_etl</span>():
+    @<span class="fn">task</span>(outlets=[features], **TASK_POLICY)
+    <span class="kw">def</span> <span class="fn">build_features</span>() -&gt; <span class="fn">str</span>:
+        ds = <span class="fn">get_current_context</span>()[<span class="str">"ds"</span>]          <span class="c"># дата интервала, не datetime.now()!</span>
+        part_uri = <span class="str">f"s3://ml/features/dt={ds}/churn.parquet"</span>
+        df = <span class="fn">extract_events_for_day</span>(ds)
+        df.<span class="fn">to_parquet</span>(part_uri, index=<span class="kw">False</span>)      <span class="c"># overwrite партиции вместо append</span>
+        df.<span class="fn">to_parquet</span>(features.uri, index=<span class="kw">False</span>)  <span class="c"># обновляем витрину Asset в S3</span>
+        <span class="kw">return</span> part_uri                           <span class="c"># в XCom уходит только строка URI</span>
+
+    <span class="fn">build_features</span>()
+
+
+<span class="c"># 2. DAG переобучения: стартует сразу после обновления Asset(features)</span>
+@<span class="fn">dag</span>(schedule=[features], start_date=<span class="fn">datetime</span>(<span class="num">2026</span>, <span class="num">1</span>, <span class="num">1</span>), catchup=<span class="kw">False</span>)
+<span class="kw">def</span> <span class="fn">churn_retrain_pipeline</span>():
+    @<span class="fn">task</span>(**TASK_POLICY)
+    <span class="kw">def</span> <span class="fn">train_model</span>() -&gt; <span class="fn">dict</span>:
+        <span class="kw">import</span> mlflow                             <span class="c"># тяжёлые импорты и секреты — в @task</span>
+        mlflow.<span class="fn">set_tracking_uri</span>(Variable.<span class="fn">get</span>(<span class="str">"mlflow_uri"</span>))
+        <span class="kw">with</span> mlflow.<span class="fn">start_run</span>() <span class="kw">as</span> run:
+            auc = <span class="fn">fit_and_eval_from_s3</span>(features.uri)
+            mlflow.<span class="fn">log_metric</span>(<span class="str">"val_roc_auc"</span>, auc)
+            <span class="kw">return</span> {<span class="str">"data_uri"</span>: features.uri, <span class="str">"run_id"</span>: run.info.run_id, <span class="str">"val_auc"</span>: auc}
+
+    @<span class="fn">task</span>(**TASK_POLICY)
+    <span class="kw">def</span> <span class="fn">register_candidate</span>(meta: <span class="fn">dict</span>) -&gt; <span class="kw">None</span>:
+        <span class="kw">if</span> meta[<span class="str">"val_auc"</span>] &gt;= <span class="num">0.860</span>:              <span class="c"># XCom несёт лишь URI, run_id и AUC</span>
+            <span class="fn">promote_run_to_registry</span>(meta[<span class="str">"run_id"</span>], meta[<span class="str">"data_uri"</span>])
+
+    <span class="fn">register_candidate</span>(<span class="fn">train_model</span>())
+
+
+<span class="fn">churn_features_etl</span>()
+<span class="fn">churn_retrain_pipeline</span>()`;
+
+applyMeta(MLOPS3_SCENES, MLOPS3_META);
+MLOPS_LESSONS.push({ short:'Airflow и DAG', title:'Airflow: пайплайны как код',
+  intro:{ eyebrow:'Тема 04 из 05 · MLOps', title:'От слепого cron к оркестрации в Airflow 3',
+          text:'Почему cron хрупок для ML-конвейера, как устроены DAG, Scheduler и Workers, передача лёгких URI в XCom вместо датасетов, идемпотентный backfill по logical_date, запуск по Assets и три запрета в DAG-файлах.',
+          meta:'5 сцен · около 3,5 минут в спокойном темпе' },
+  end:{ title:'Конвейер под контролем', text:'Airflow 3 превращает разрозненные скрипты в управляемый граф: XCom переносит только лёгкие URI и run_id, тяжёлые данные лежат в S3, партиции пишутся идемпотентно по ds, а обучение стартует по готовности Asset.',
+        rule:'Держи код DAG лёгким, пиши идемпотентно по ds и передавай данные через S3.' },
+  legend:[['#86A8F0', 'DAG · TaskFlow (@task)'], ['#F4A766', 'S3 · партиции по ds'], ['#B7A1EC', 'Metadata DB · Assets'], ['#3A9E4F', 'идемпотентный запуск']],
+  cheat:MLOPS3_CHEAT,
+  scenes:MLOPS3_SCENES });
+
 const MLOPS_UPCOMING = [
-  [3, 'Airflow: пайплайны как код'],
   [4, 'Итоговый проект: автоматическое переобучение']
 ];
 /* END_MLOPS_MODULE */
