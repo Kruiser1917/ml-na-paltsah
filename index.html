@@ -30004,7 +30004,8 @@ const GIT_UPCOMING = [];
 /* BEGIN_MLOPS_MODULE */
 /* =========================================================================
    MLOPS — Module 12 (Track 03 · Архитектура и интервью):
-   #mlops0 Intro (Тема 1 из 5) + MLOPS_UPCOMING (Темы 2–5)
+   #mlops0 Intro (Тема 1 из 5), #mlops1 MLflow Tracking (Тема 2 из 5)
+   + MLOPS_UPCOMING (Темы 3–5)
    ========================================================================= */
 const mlopsCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.35, w:6.35, h:7.6 });
 
@@ -30296,8 +30297,395 @@ MLOPS_LESSONS.push({ short:'О модуле', title:'О модуле: жизнь
   cheat:MLOPS0_CHEAT,
   scenes:MLOPS0_SCENES });
 
+/* =========================================================================
+   MLOPS — Lesson 1 (#mlops1): MLflow Tracking (Тема 2 из 5)
+   ========================================================================= */
+const MLOPS1_EP = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const MLOPS1_SCENES = [
+{ title:'Experiment и Run', dur:19.2, poster:16.4,
+  beats:[
+    { t:.3, text:'Experiment группирует запуски одной задачи, например оттока клиентов, а каждая попытка обучения — отдельный Run.', code:'mlflow.set_experiment("churn")' },
+    { t:6.3, text:'Внутри Run хранятся входные Parameters (C, lr, max_depth) и числовые Metrics, включая пошаговые кривые step=epoch.', code:'log_metric("val_loss", v, step=ep)', hold:3.8 },
+    { t:12.5, text:'Паспорт дополняют файловые Artifacts (графики, матрица и примеры ошибок, модель) и Tags: git_commit, data и author.', code:'set_tags({"git_commit": sha, ...})' }],
+  hud:t => t < 6.3 ? [['Experiment', '"churn" (3 Runs)']] : t < 12.5 ? [['Metrics', 'step=epoch', 'i']] : [['паспорт Run', '4 секции ✓', 'f']],
+  frame:t => mlopsCam(t, 19.2),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.3, 6.9), k2 = seg(t, 12.5, 13.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Experiment группирует все запуски (Runs) одной задачи' : 'Experiment "churn" и его запуски', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.08, wd ? 3.80 : 3.24, 'Experiment: "churn"', p0, { mono:true, size:11.5, fill:0xDCCDF5, h:.40 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.80, yR = 2.12;
+      [[wd ? 'Run #1 · logreg' : 'Run #1', wd ? 'C=1.0 · AUC 0,81' : 'AUC = 0,81', 0xE9ECF2],
+       [wd ? 'Run #2 · lgbm_d4' : 'Run #2', wd ? 'lr=0.1 · AUC 0,85' : 'AUC = 0,85', 0xBFD3F7],
+       [wd ? 'Run #3 · lgbm_d6' : 'Run #3', wd ? 'lr=0.05 · AUC 0,88 ✓' : 'AUC = 0,88 ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p0 * seg(t, .45 + i * .25, 1.0 + i * .25); if (kp < .01) return;
+        D.line({ a:[0, 2.88, .04], b:[xs[i], yR + .44, .04], color:'#7D869B', width:.022, alpha:kp });
+        D.box({ x:xs[i], y:yR, z:0, w:cw, h:.84, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yR + .18, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yR - .18, z:.14, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'не сваливай разные задачи в Default — заводи свой Experiment' : 'одна задача = один свой Experiment', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Внутри Run: входные Parameters и динамика Metrics по шагам' : 'Parameters и пошаговые Metrics', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.28 : -1.68, cw = wd ? 3.12 : 2.30, yM = 2.42;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.24, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:xL, y:yM + .36, z:.14, text:'Parameters (вход)', size:11, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:yM + .02, z:.14, text:wd ? 'C = 1.0 · lr = 0.05' : 'C=1.0 · lr=0.05', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p1 });
+      D.text({ x:xL, y:yM - .32, z:.14, text:'max_depth = 6', size:11, mono:true, weight:600, color:C.ink, alpha:p1 });
+      const A = mAx(wd ? .48 : .42, 1.80, wd ? 3.30 : 2.40, 1.20, [1, 10], [.2, .8]);
+      mFrame(D, A, { a:p1, spines:{ l:1, b:1 }, xt:[1, 5, 10], yt:[.3, .7], grid:.35 });
+      D.text({ x:A.cx, y:A.y1 + .22, z:.1, text:wd ? 'Metrics · val_loss (step)' : 'val_loss (step)', size:11, weight:700, color:C.ink, alpha:p1 });
+      mLine(D, A, MLOPS1_EP, MLOPS1_EP.map(e => .26 + .50 * Math.exp(-(e - 1) / 3.2)), { c:1, k:seg(t, 6.7, 9.5), a:p1 });
+      mtChip(D, 0, 1.18, wd ? 'Parameters задают вход до старта, Metrics пишут числа и кривые' : 'Parameters — вход, Metrics — числа и step', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Полный паспорт одного Run: 4 секции метаданных и файлов' : 'Паспорт одного Run: 4 секции', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const dx = wd ? 1.90 : 1.45, cw = wd ? 3.48 : 2.72;
+      [['1 · Parameters', wd ? 'C · lr=0.05 · max_depth=6' : 'C · lr · max_depth', 0xBFD3F7, 12.55],
+       ['2 · Metrics', wd ? 'val_auc=0,88 · step=epoch' : 'val_auc · step=ep', 0xC9EBD5, 12.8],
+       ['3 · Artifacts', wd ? 'графики · матрица · ошибки · веса' : 'графики · ошибки · веса', 0xFBD9B5, 13.05],
+       ['4 · Tags', wd ? 'git_commit · data_v2 · author' : 'git · data · author', 0xDCCDF5, 13.3]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p2 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        const x = i % 2 ? dx : -dx, y = i < 2 ? 2.84 : 1.98;
+        D.box({ x, y, z:0, w:cw, h:.68, d:.10, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x, y:y + .15, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, mono:i !== 2, weight:600, color:i === 1 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'один Run связывает настройки, кривые, разбор ошибок и коммит ✓' : 'настройки, метрики, файлы и теги вместе ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Хранилища MLflow', dur:19.2, poster:16.4,
+  beats:[
+    { t:.3, text:'Локально трекинг стартует одной командой поверх SQLite и папки mlruns, но соседний ноутбук этих записей не увидит.', code:'mlflow ui  # sqlite:///mlflow.db' },
+    { t:6.3, text:'В команде поднимают общий Tracking Server, который делит данные между быстрой реляционной БД и хранилищем файлов.', code:'set_tracking_uri("http://mlflow")', hold:3.8 },
+    { t:12.5, text:'PostgreSQL хранит лёгкие params, metrics и tags для быстрого поиска, а S3 или MinIO — тяжёлые веса и графики.', code:'# Postgres: мета | S3: веса и PNG' }],
+  hud:t => t < 6.3 ? [['локально', 'SQLite + mlruns']] : t < 12.5 ? [['команда', 'Tracking Server', 'i']] : [['2 контура', 'Postgres + S3 ✓', 'f']],
+  frame:t => mlopsCam(t, 19.2),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.3, 6.9), k2 = seg(t, 12.5, 13.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Локальный режим: быстрый старт, но история заперта на диске' : 'Локальный старт: изолирован на диске', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.10 : -1.52, xR = wd ? 2.10 : 1.52, cw = wd ? 3.36 : 2.54, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.12, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xL, y:yM + .32, z:.14, text:wd ? 'Ноутбук автора' : 'Ноутбук 1', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:yM, z:.14, text:'SQLite: mlflow.db', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p0 });
+      D.text({ x:xL, y:yM - .32, z:.14, text:wd ? 'файлы в ./mlruns/' : 'папка ./mlruns/', size:11, mono:true, weight:600, color:C.ink, alpha:p0 });
+      D.text({ x:0, y:yM, z:.16, text:'✗', size:14, weight:700, color:'#B4573A', alpha:p0 * seg(t, .6, 1.1) });
+      const kr = p0 * seg(t, .6, 1.15);
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.12, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:kr });
+      D.text({ x:xR, y:yM + .32, z:.14, text:wd ? 'Коллега / CI-раннер' : 'Коллега / CI', size:11.5, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'нет доступа к файлу БД' : 'нет доступа ✗', size:11, weight:600, color:'#B4573A', alpha:kr });
+      D.text({ x:xR, y:yM - .32, z:.14, text:wd ? 'история запусков пуста ✗' : 'пустой журнал', size:11, weight:600, color:'#B4573A', alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'SQLite удобен для личной разведки, но команде нужен общий сервер' : 'SQLite хорош лично, команде нужен сервер', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Командный Tracking Server разделяет метаданные и файлы' : 'Tracking Server и два хранилища', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const x0 = wd ? -2.86 : -2.02, w0 = wd ? 1.94 : 1.52, x1 = wd ? -.28 : -.22, w1 = wd ? 2.16 : 1.64, x2 = wd ? 2.58 : 1.86, w2 = wd ? 2.44 : 1.94;
+      D.box({ x:x0, y:2.48, z:0, w:w0, h:.86, d:.12, round:.32, shadow:false, color:0xE9ECF2, alpha:p1 });
+      D.text({ x:x0, y:2.66, z:.14, text:'Код / DAG', size:11, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:x0, y:2.30, z:.14, text:wd ? 'mlflow client' : 'клиент', size:11, mono:wd, weight:600, color:BLUE_INK, alpha:p1 });
+      D.arrow({ a:[x0 + w0 / 2 + .04, 2.48, .06], b:[x1 - w1 / 2 - .04, 2.48, .06], color:'#7D869B', alpha:p1 });
+      D.box({ x:x1, y:2.48, z:0, w:w1, h:.94, d:.12, round:.32, shadow:false, color:0xDCCDF5, alpha:p1 });
+      D.text({ x:x1, y:2.67, z:.14, text:'Tracking', size:11, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:x1, y:2.29, z:.14, text:'Server', size:11, weight:700, color:BLUE_INK, alpha:p1 });
+      const kb = p1 * seg(t, 6.65, 7.2), ka = p1 * seg(t, 7.0, 7.55);
+      if (kb > .01){
+        D.arrow({ a:[x1 + w1 / 2 + .04, 2.66, .06], b:[x2 - w2 / 2 - .04, 2.92, .06], color:BLUE_INK, alpha:kb });
+        D.box({ x:x2, y:2.92, z:0, w:w2, h:.70, d:.12, round:.32, shadow:false, color:0xBFD3F7, alpha:kb });
+        D.text({ x:x2, y:3.08, z:.14, text:wd ? 'Backend Store' : 'Backend БД', size:11, weight:700, color:C.ink, alpha:kb });
+        D.text({ x:x2, y:2.76, z:.14, text:'PostgreSQL', size:11, mono:true, weight:600, color:BLUE_INK, alpha:kb });
+      }
+      if (ka > .01){
+        D.arrow({ a:[x1 + w1 / 2 + .04, 2.30, .06], b:[x2 - w2 / 2 - .04, 2.02, .06], color:'#C87A28', alpha:ka });
+        D.box({ x:x2, y:2.02, z:0, w:w2, h:.70, d:.12, round:.32, shadow:false, color:0xFBD9B5, alpha:ka });
+        D.text({ x:x2, y:2.18, z:.14, text:wd ? 'Artifact Store' : 'Artifact S3', size:11, weight:700, color:C.ink, alpha:ka });
+        D.text({ x:x2, y:1.86, z:.14, text:'S3 / MinIO', size:11, mono:true, weight:600, color:'#B4573A', alpha:ka });
+      }
+      mtChip(D, 0, 1.18, wd ? 'единый URI сервера собирает эксперименты всей команды в одном месте' : 'общий URI собирает запуски всей команды', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему таблицы метаданных и тяжёлые файлы хранят раздельно' : 'Зачем делить БД и объектное хранилище', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.06 : -1.48, xR = wd ? 2.06 : 1.48, cw = wd ? 3.72 : 2.74;
+      dl8Tag(D, xL, 3.12, cw, wd ? 'Backend Store · PostgreSQL' : 'Backend · Postgres', p2, { size:11, fill:0xBFD3F7, h:.38 });
+      dl8Tag(D, xR, 3.12, cw, wd ? 'Artifact Store · S3 / MinIO' : 'Artifact · S3/MinIO', p2, { size:11, fill:0xFBD9B5, h:.38 });
+      [[2.62, 12.6, wd ? 'params · metrics · tags' : 'params · metrics', wd ? 'веса .pt/.pkl · графики PNG' : 'веса .pt · графики', false],
+       [2.14, 12.9, wd ? 'килобайты · строгие таблицы' : 'КБ · таблицы SQL', wd ? 'мегабайты и ГБ · блобы' : 'МБ и ГБ · объекты', false],
+       [1.66, 13.2, wd ? 'фильтр и сортировка за мс ✓' : 'SQL-поиск за мс ✓', wd ? 'дёшево и не раздувает БД ✓' : 'не раздувает БД ✓', true]].forEach(([y, t0, lS, rS, ok]) => {
+        const kp = p2 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        dl8Tag(D, xL, y, cw, lS, kp, { size:11, fill:ok ? 0xC9EBD5 : 0xE8EFFC, h:.40, color:ok ? GREEN_INK : C.ink });
+        dl8Tag(D, xR, y, cw, rS, kp, { size:11, fill:ok ? 0xC9EBD5 : 0xFDF0E1, h:.40, color:ok ? GREEN_INK : C.ink });
+      });
+      mtChip(D, 0, 1.18, wd ? 'Postgres мгновенно ищет лучший Run, а S3 отдаёт его веса по URI ✓' : 'Postgres ищет Run за мс, S3 хранит веса ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'start_run и autolog', dur:19.2, poster:16.4,
+  beats:[
+    { t:.3, text:'Блок with mlflow.start_run() надёжно закрывает запуск, а если обучение упадёт с ошибкой — сам выставит статус FAILED.', code:'with mlflow.start_run(run_name=nm):' },
+    { t:6.3, text:'Вызов mlflow.autolog() для sklearn, LightGBM и PyTorch перехватывает fit() и на старте снимает рутину параметров.', code:'mlflow.autolog()  # до model.fit()', hold:3.8 },
+    { t:12.5, text:'Но ключевые целевые метрики на validation всегда пиши явно через log_metric — так их имена и срез под твоим контролем!', code:'mlflow.log_metric("val_roc_auc", v)' }],
+  hud:t => t < 6.3 ? [['контекст', 'with start_run()']] : t < 12.5 ? [['автосбор', 'mlflow.autolog()', 'i']] : [['баланс', 'явный val log_metric ✓', 'f']],
+  frame:t => mlopsCam(t, 19.2),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.3, 6.9), k2 = seg(t, 12.5, 13.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Контекст with mlflow.start_run(): честный статус при любом исходе' : 'Блок with mlflow.start_run()', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.42 : -1.78, wL = wd ? 2.28 : 1.72, xR = wd ? 1.52 : 1.10, wR = wd ? 3.56 : 2.52;
+      D.box({ x:xL, y:2.48, z:0, w:wL, h:.86, d:.12, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xL, y:2.66, z:.14, text:'with start_run()', size:11, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.30, z:.14, text:'RUNNING', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p0 });
+      const kOk = p0 * seg(t, .55, 1.1), kEr = p0 * seg(t, .95, 1.5);
+      if (kOk > .01){
+        D.arrow({ a:[xL + wL / 2 + .05, 2.64, .06], b:[xR - wR / 2 - .05, 2.88, .06], color:'#3A9E4F', alpha:kOk });
+        dl8Tag(D, xR, 2.88, wR, wd ? 'штатный выход → FINISHED ✓' : 'выход → FINISHED ✓', kOk, { mono:true, size:11, fill:0xC9EBD5, h:.50, color:GREEN_INK });
+      }
+      if (kEr > .01){
+        D.arrow({ a:[xL + wL / 2 + .05, 2.32, .06], b:[xR - wR / 2 - .05, 2.04, .06], color:'#D9534A', alpha:kEr });
+        dl8Tag(D, xR, 2.04, wR, wd ? 'исключение / OOM → FAILED ✗' : 'ошибка → FAILED ✗', kEr, { mono:true, size:11, fill:0xFAD4D0, h:.50, color:'#B4573A' });
+      }
+      mtChip(D, 0, 1.18, wd ? 'без блока with упавший скрипт оставит зависший RUNNING навсегда' : 'блок with закроет Run даже при падении кода ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'mlflow.autolog(): быстрый автосбор на старте исследования' : 'mlflow.autolog() на вызове fit()', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.36, 0, 2.36] : [-1.88, 0, 1.88], bw = wd ? 2.04 : 1.66;
+      ['scikit-learn', 'LightGBM', 'PyTorch'].forEach((lb, i) => {
+        const kp = p1 * seg(t, 6.35 + i * .2, 6.85 + i * .2);
+        dl8Tag(D, xs[i], 3.04, bw, lb, kp, { mono:true, size:11, fill:0xDCCDF5, h:.42 });
+      });
+      const km = p1 * seg(t, 6.85, 7.4), kw = p1 * seg(t, 7.3, 7.85);
+      dl8Tag(D, 0, 2.42, wd ? 5.80 : 5.20, wd ? 'fit() → сам пишет все параметры, train-скор и модель' : 'fit() → параметры + модель + train', km, { size:11, fill:0xBFD3F7, h:.44 });
+      dl8Tag(D, 0, 1.82, wd ? 5.80 : 5.20, wd ? '⚠ шум из десятков автополей и нет контроля над val-срезом' : '⚠ шум автополей без целевой val-метрики', kw, { size:11, fill:0xFBD9B5, h:.44, color:'#B4573A' });
+      mtChip(D, 0, 1.18, wd ? 'удобно для быстрой разведки, но имена метрик диктует библиотека' : 'удобно на старте, но val-метрику нужно знать точно', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Инженерный баланс: черновая рутина + явные метрики на validation' : 'Стандарт: autolog() + явный log_metric', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.06 : -1.48, xR = wd ? 2.06 : 1.48, cw = wd ? 3.68 : 2.74, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xE9ECF2, alpha:p2 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:'autolog() · рутина', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'дефолтные параметры fit()' : 'параметры fit()', size:11, weight:600, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'версии пакетов и схема' : 'схема и версии', size:11, weight:600, color:C.ink, alpha:p2 });
+      D.text({ x:0, y:yM, z:.16, text:'+', size:14, weight:700, color:GREEN_INK, alpha:p2 });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xR, y:yM + .34, z:.14, text:wd ? 'log_metric() · явно ✓' : 'log_metric() ✓', size:11.5, mono:true, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'строго на X_val, y_val' : 'строго на validation', size:11, weight:600, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'val_roc_auc · val_pr_auc' : 'val_roc_auc · pr_auc', size:11, mono:true, weight:700, color:GREEN_INK, alpha:p2 });
+      mtChip(D, 0, 1.18, wd ? 'единые имена val-метрик позволяют сравнивать любые фреймворки ✓' : 'единые val-метрики для сравнения любых моделей ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'6 столпов запуска', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Первые три столпа честного Run: все меняющиеся гиперпараметры, версия или хеш датасета со схемой split и git commit.', code:'set_tags({"git": sha, "data": h})' },
+    { t:6.4, text:'Вторая тройка: единый random seed, честные метрики именно на validation (а не только train!) и артефакты анализа ошибок.', code:'log_params({"seed": 42}) # + val/cm', hold:3.8 },
+    { t:12.6, text:'Критерий качества прост: если по одной карточке Run можно с нуля точно повторить обучение — трекинг настроен верно!', code:'Run -> git + data + seed -> повтор' }],
+  hud:t => t < 6.4 ? [['столпы 1–3', 'params · data · git']] : t < 12.6 ? [['столпы 4–6', 'seed · val · ошибки', 'i']] : [['критерий', 'точный повтор по Run ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Шесть столпов воспроизводимого Run: обязательный минимум' : '6 столпов воспроизводимого Run', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const items = [
+        ['1 · Гиперпараметры', 'lr · depth · C · дерева', 0xBFD3F7, .35],
+        ['2 · Данные и split', 'data_hash · 80/10/10', 0xBFD3F7, .80],
+        ['3 · Код: git commit', 'git_sha = a8f3c1d', 0xDCCDF5, 1.25],
+        ['4 · Фиксация seed', 'seed = 42 везде', 0xDCCDF5, 6.45],
+        ['5 · Метрики на val', 'val_auc (не train!)', 0xC9EBD5, 6.90],
+        ['6 · Разбор ошибок', 'cm.png · top_errors', 0xFBD9B5, 7.35]
+      ];
+      items.forEach(([hd, sb, col, t0], i) => {
+        const L = seg(t, t0, t0 + .55);
+        if (wd){
+          const x = (i % 3 - 1) * 2.76, y = i < 3 ? 2.84 : 1.96;
+          D.box({ x, y, z:.14 * hop(L), w:2.44, h:.72, d:.12, round:.32, shadow:false, color:mixHex(0xE6EAF2, col, L), alpha:p01 });
+          D.text({ x, y:y + .16, z:.28, text:hd, size:11, weight:700, color:L > .4 ? C.ink : M_MUTED, alpha:p01 });
+          D.text({ x, y:y - .16, z:.28, text:sb, size:11, mono:true, weight:600, color:L > .4 ? (i === 4 ? GREEN_INK : BLUE_INK) : M_MUTED, alpha:p01 });
+        } else {
+          const x = i % 2 ? 1.46 : -1.46, y = 3.04 - Math.floor(i / 2) * .66;
+          D.box({ x, y, z:.14 * hop(L), w:2.74, h:.52, d:.10, round:.30, shadow:false, color:mixHex(0xE6EAF2, col, L), alpha:p01 });
+          D.text({ x, y, z:.26, text:hd, size:11, weight:700, color:L > .4 ? C.ink : M_MUTED, alpha:p01 });
+        }
+      });
+      const chipTxt = k1 > .5
+        ? (wd ? 'метрика только на train скрывает переобучение — фиксируй val и ошибки!' : 'оценивай на validation и сохраняй ошибки!')
+        : (wd ? 'параметры без хеша выборки и git commit не позволят повторить опыт' : 'фиксируй параметры, срез данных и git commit');
+      mtChip(D, 0, 1.18, chipTxt, p01, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Главный тест: повтор обучения с нуля по одной карточке Run' : 'Тест: повтор обучения по карточке Run', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.02, 0, 2.02], cw = wd ? 2.36 : 1.68, yM = 2.46;
+      [[wd ? 'Карточка Run #3' : 'Run #3', wd ? '6 столпов записаны' : '6 столпов', wd ? 'git + data + seed' : 'git+data', 0xBFD3F7],
+       [wd ? 'Чистый запуск' : 'Повтор', wd ? 'ноутбук коллеги / CI' : 'коллега / CI', wd ? 'тот же срез и код' : 'тот же код', 0xDCCDF5],
+       [wd ? 'Тот же результат' : 'Результат', wd ? 'val_auc = 0,882' : 'AUC = 0,882', wd ? 'совпадение 1-в-1 ✓' : 'совпало ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:1.04, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .31, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:i === 2, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yM - .31, z:.14, text:l2, size:11, mono:i === 0, weight:700, color:i === 2 ? GREEN_INK : C.ink, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .03, yM, .06], b:[xs[i] - cw / 2 - .03, yM, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'если одной записи Run достаточно для точного повтора — цель достигнута ✓' : 'одной записи Run хватает для повтора 1-в-1 ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'search_runs и TB', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Лучшую конфигурацию ищут фильтром в UI или кодом через mlflow.search_runs(), получая готовую таблицу Pandas DataFrame.', code:'df = mlflow.search_runs(order_by=..)' },
+    { t:6.4, text:'Вспомни TensorBoard из DL: он даёт микроскоп внутри обучения одной нейросети — кривые батчей, градиенты и веса слоёв.', code:'# TensorBoard: внутри 1 нейросети', hold:3.8 },
+    { t:12.6, text:'MLflow же сравнивает десятки запусков разных моделей в общей базе и передаёт лучший run_id в реестр версий и продакшен!', code:'best_id = df.iloc[0]["run_id"]' }],
+  hud:t => t < 6.4 ? [['поиск кодом', 'search_runs() → df']] : t < 12.6 ? [['масштаб', 'TB (1 сеть) vs MLflow', 'i']] : [['в продакшен', 'best run_id → Registry ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'mlflow.search_runs(): программный отбор лучшего запуска в DataFrame' : 'search_runs() → Pandas DataFrame', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const cx = wd ? [-2.55, -.75, .95, 2.48] : [-2.05, -.58, .82, 2.08];
+      const rows = [
+        ['run_name', 'модель', 'val_auc', 'статус'],
+        [wd ? 'lgbm_d6_s42' : 'lgbm_d6', 'LightGBM', '0,882 ★', wd ? 'FINISHED' : 'OK ✓'],
+        [wd ? 'cat_lr003' : 'cat_003', 'CatBoost', '0,876', wd ? 'FINISHED' : 'OK'],
+        [wd ? 'mlp_2x128' : 'mlp_128', 'PyTorch', '0,861', wd ? 'FINISHED' : 'OK'],
+        [wd ? 'logreg_c1' : 'logreg', 'Sklearn', '0,814', wd ? 'FINISHED' : 'OK']
+      ];
+      D.box({ x:0, y:2.76, z:-.06, w:wd ? 6.50 : 5.36, h:.32, d:.04, round:.28, shadow:false, color:0xC9EBD5, alpha:p0 * seg(t, 1.1, 1.6) });
+      D.line({ a:[wd ? -3.20 : -2.64, 2.96, .04], b:[wd ? 3.20 : 2.64, 2.96, .04], color:M_GRID, width:.02, alpha:p0 });
+      rows.forEach((r, i) => {
+        const y = 3.14 - i * .38, ka = p0 * seg(t, .3 + i * .18, .75 + i * .18);
+        r.forEach((v, j) => {
+          const top = i === 1;
+          D.text({ x:cx[j], y, z:.1, text:v, size:11, mono:i > 0 && j !== 1, weight:i === 0 || top ? 700 : 600,
+                   color:i === 0 ? M_MUTED : top && j >= 2 ? GREEN_INK : C.ink, alpha:ka });
+        });
+      });
+      mtChip(D, 0, 1.18, wd ? 'первая строка df.iloc[0]["run_id"] сразу отдаёт победителя пайплайну' : 'df.iloc[0]["run_id"] отдаёт победителя коду ✓', p0, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'TensorBoard (из DL #dl8) и MLflow работают на разных уровнях' : 'TensorBoard (#dl8) против MLflow', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.06 : -1.48, xR = wd ? 2.06 : 1.48, cw = wd ? 3.68 : 2.74, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.24, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:xL, y:yM + .35, z:.14, text:'TensorBoard (#dl8)', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:yM + .01, z:.14, text:wd ? 'телеметрия внутри 1 нейросети' : 'внутри 1 нейросети', size:11, weight:600, color:BLUE_INK, alpha:p1 });
+      D.text({ x:xL, y:yM - .33, z:.14, text:wd ? 'батчи · градиенты · гистограммы' : 'батчи и градиенты', size:11, weight:600, color:C.ink, alpha:p1 });
+      const kr = p1 * seg(t, 7.0, 7.6);
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.24, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:yM + .35, z:.14, text:'MLflow Tracking', size:11.5, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM + .01, z:.14, text:wd ? 'сравнение десятков запусков' : 'десятки разных опытов', size:11, weight:600, color:GREEN_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .33, z:.14, text:wd ? 'бустинг + sklearn + нейросети' : 'любые модели → прод', size:11, weight:600, color:C.ink, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'TensorBoard отлаживает слои одной сети, MLflow выбирает чемпиона' : 'TB — микроскоп для сети, MLflow — выбор чемпиона', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Финал трекинга: отбор лучшего Run и передача модели в продакшен' : 'Итог: от десятков опытов в продакшен', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.04 : -1.46, xR = wd ? 2.04 : 1.46, tw = wd ? 3.64 : 2.72;
+      dl8Tag(D, xL, 3.08, tw, wd ? 'TensorBoard: внутри 1 нейросети' : 'TB: внутри 1 сети', p2, { size:11, fill:0xE9ECF2, h:.38 });
+      dl8Tag(D, xR, 3.08, tw, wd ? 'MLflow: отбор из всех моделей ✓' : 'MLflow: отбор в прод ✓', p2, { size:11, fill:0xC9EBD5, h:.38, color:GREEN_INK });
+      const xs = wd ? [-2.76, 0, 2.76] : [-2.02, 0, 2.02], cw = wd ? 2.34 : 1.68, yB = 2.14;
+      [[wd ? '1 · Десятки Runs' : '1 · Опыты', wd ? 'Postgres + S3' : 'БД + S3', 0xBFD3F7],
+       [wd ? '2 · search_runs()' : '2 · Отбор', wd ? 'лучший по val_auc' : 'top val_auc', 0xDCCDF5],
+       [wd ? '3 · В продакшен' : '3 · В прод', wd ? 'run_id → Registry ✓' : '→ Registry ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yB, z:0, w:cw, h:.86, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yB + .18, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yB - .18, z:.14, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .03, yB, .06], b:[xs[i] - cw / 2 - .03, yB, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'в следующей теме упакуем лучший Run в Model Registry с @champion →' : 'дальше: упаковка лучшего Run в Model Registry →', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const MLOPS1_META = [
+  { intro:'Как MLflow группирует опыты по задаче и из каких 4 секций состоит карточка Run.',
+    key:'Experiment объединяет опыты задачи, а паспорт Run хранит Parameters, Metrics, Artifacts и Tags.',
+    keySay:'Главное. Эксперимент объединяет запуски одной задачи, а карточка каждого Рана связывает входные Параметерс, числовые Метрикс по шагам, файловые Артифактс и служебные Тэгс.',
+    says:['В Эм-Эль-флоу все запуски группируют по бизнес-задаче в отдельный Эксперимент — например, прогноз оттока чёрн. Каждая попытка обучить модель внутри него становится отдельной записью Ран.',
+          'В паспорт Рана записывают входные настройки Параметерс — регуляризацию си, шаг обучения и глубину дерева — а также числовые Метрикс, включая пошаговую динамику по эпохам через аргумент степ.',
+          'Рядом прикрепляют файловые Артифактс — графики, матрицу ошибок, таблицу худших промахов и саму модель — плюс служебные Тэгс: хеш гит-коммита, версию датасета и имя автора!'],
+    terms:[['Experiment', 'папка всех запусков одной задачи'], ['Run (запуск)', 'паспорт одной попытки обучения'], ['step=epoch', 'запись кривой метрики по шагам']] },
+  { intro:'Чем локальный старт на SQLite отличается от командного сервера с PostgreSQL и S3.',
+    key:'Backend Store (PostgreSQL) индексирует params, metrics и tags, а Artifact Store (S3/MinIO) хранит файлы.',
+    keySay:'Главное. В командном контуре Бэкенд Стор на Постгрес хранит лёгкие табличные метаданные для мгновенного поиска, а Артифакт Стор в Эс-три или Мин-Ай-Оу бережёт тяжёлые веса и графики.',
+    says:['Для личных проб Эм-Эль-флоу запускают локально одной командой поверх базы Эс-Кью-Лайт и папки эм-эль-ранс. Это удобно на старте, но коллеги и сервер автопереобучения твой ноутбук не видят.',
+          'Поэтому в команде поднимают общий Трэкинг Сервер, и все скрипты подключаются к его адресу. Сам сервер принципиально разделяет хранение на два независимых контура.',
+          'Лёгкие строки и числа — параметры, метрики и теги — ложатся в таблицы Постгрес для фильтрации за миллисекунды. А тяжёлые веса моделей и картинки уходят в объектное хранилище Эс-три или Мин-Ай-Оу, не раздувая базу!'],
+    terms:[['Backend Store', 'БД (SQLite/Postgres) для метаданных'], ['Artifact Store', 'S3 / MinIO для весов и графиков'], ['Tracking Server', 'единая точка записи опытов команды']] },
+  { intro:'Контекст with start_run() и баланс между autolog() и явной записью метрик.',
+    key:'Оборачивай опыт в with start_run(), а целевые метрики на val пиши явно.',
+    keySay:'Главное. Всегда оборачивай обучение в контекст виз старт-ран для корректного закрытия и статуса фейлд при сбое, а ключевые бизнес-метрики на валидации записывай явно через лог-метрик.',
+    says:['В коде запуск открывают через контекстный менеджер виз эм-эль-флоу старт-ран. При нормальном выходе он закроет запись статусом финишд, а при любом исключении честно отметит падение статусом фейлд.',
+          'Чтобы не переписывать десятки параметров вручную, на старте помогает эм-эль-флоу автолог: для сайкит-лёрн, Лайт-Джи-Би-Эм и ПайТорч он сам перехватывает вызов фит и сохраняет настройки.',
+          'Однако автолог пишет десятки технических полей под именами конкретной библиотеки и не знает твою бизнес-метрику. Поэтому целевые метрики на отложенной валидации всегда дублируй явно через лог-метрик!'],
+    terms:[['with start_run()', 'контекст с автозакрытием и FAILED'], ['mlflow.autolog()', 'автосбор параметров и весов на fit'], ['log_metric()', 'явная запись целевой val-метрики']] },
+  { intro:'Обязательный минимум из 6 элементов для воспроизводимого запуска.',
+    key:'Минимум Run: параметры, срез данных, git commit, seed, val-метрики и ошибки.',
+    keySay:'Главное. Воспроизводимый запуск держится на шести столпах: все гиперпараметры, версия выборки со схемой разбиения, гит-коммит, сид, честные метрики на валидации и сохранённый разбор ошибок.',
+    says:['Что обязан содержать любой рабочий Ран? Первые три столпа — это все меняющиеся гиперпараметры модели, хеш или версия датасета вместе со схемой разбиения на трейн, вал и тест, плюс точный гит-коммит кода.',
+          'Вторая тройка — зафиксированный рандом сид, честные метрики именно на валидации, потому что трейн легко зазубрить, и файловые артефакты разбора ошибок: матрица путаницы и примеры промахов.',
+          'Проверить дисциплину легко одним вопросом: сможет ли другой инженер открыть только эту карточку Рана и с нуля повторить обучение один в один? Если да — эксперимент действительно под контролем!'],
+    terms:[['data_hash + split', 'точный срез данных и схема долей'], ['git_commit + seed', 'версия кода и генератора случайности'], ['val + ошибки', 'честная оценка без переобучения']] },
+  { intro:'Отбор победителя через search_runs() и разница между MLflow и TensorBoard.',
+    key:'TensorBoard смотрит внутрь одной сети, а MLflow выбирает лучшую модель в прод.',
+    keySay:'Главное. ТензорБорд служит микроскопом внутри обучения одной нейросети, а Эм-Эль-флоу через сёрч-ранс сравнивает десятки запусков любых алгоритмов и передаёт лучший ран-ай-ди в продакшен.',
+    says:['Когда в эксперименте накопились десятки попыток, лучшую находят сортировкой в веб-интерфейсе или одной строкой кода эм-эль-флоу сёрч-ранс — она возвращает привычный Пандас ДатаФрейм для автопайплайна.',
+          'Чем это отличается от знакомого по модулю Дип Лёрнинг ТензорБорда? ТензорБорд — это детальная телеметрия внутри обучения одной конкретной нейросети: лосс по батчам, гистограммы весов и затухание градиентов.',
+          'А Эм-Эль-флоу стоит этажом выше: он сравнивает между собой градиентный бустинг, линейные модели и нейросети по единой метрике на валидации и передаёт ай-ди победителя в реестр моделей для выкатки в прод!'],
+    terms:[['search_runs()', 'запрос запусков в Pandas DataFrame'], ['TensorBoard', 'телеметрия внутри одной нейросети'], ['MLflow Tracking', 'отбор лучшей модели из десятков опытов']] }
+];
+
+const MLOPS1_CHEAT = `<span class="c"># Продакшен-шаблон MLflow Tracking: воспроизводимый Run + отбор через search_runs()</span>
+<span class="kw">import</span> hashlib, subprocess
+<span class="kw">import</span> mlflow
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> ConfusionMatrixDisplay, average_precision_score, roc_auc_score
+
+mlflow.<span class="fn">set_tracking_uri</span>(<span class="str">"http://mlflow.internal:5000"</span>)   <span class="c"># Postgres + S3/MinIO</span>
+exp = mlflow.<span class="fn">set_experiment</span>(<span class="str">"churn_prediction"</span>)
+
+git_sha = subprocess.<span class="fn">check_output</span>([<span class="str">"git"</span>, <span class="str">"rev-parse"</span>, <span class="str">"--short"</span>, <span class="str">"HEAD"</span>], text=<span class="kw">True</span>).<span class="fn">strip</span>()
+data_hash = hashlib.<span class="fn">sha256</span>(parquet_path.<span class="fn">read_bytes</span>()).<span class="fn">hexdigest</span>()[:<span class="num">12</span>]
+params = {<span class="str">"model"</span>: <span class="str">"lgbm"</span>, <span class="str">"lr"</span>: <span class="num">0.05</span>, <span class="str">"max_depth"</span>: <span class="num">6</span>, <span class="str">"n_estimators"</span>: <span class="num">400</span>, <span class="str">"seed"</span>: <span class="num">42</span>}
+
+<span class="kw">with</span> mlflow.<span class="fn">start_run</span>(run_name=<span class="str">"lgbm_d6_s42"</span>):           <span class="c"># автозакрытие и FAILED при сбое</span>
+    mlflow.<span class="fn">set_tags</span>({<span class="str">"git_sha"</span>: git_sha, <span class="str">"data_hash"</span>: data_hash, <span class="str">"split"</span>: <span class="str">"time_80_10_10"</span>})
+    mlflow.<span class="fn">log_params</span>(params)
+
+    model.<span class="fn">fit</span>(X_train, y_train)
+    val_proba = model.<span class="fn">predict_proba</span>(X_val)[:, <span class="num">1</span>]
+    mlflow.<span class="fn">log_metrics</span>({                                 <span class="c"># целевые метрики на val — явно!</span>
+        <span class="str">"val_roc_auc"</span>: <span class="fn">roc_auc_score</span>(y_val, val_proba),
+        <span class="str">"val_pr_auc"</span>: <span class="fn">average_precision_score</span>(y_val, val_proba),
+    })
+
+    disp = ConfusionMatrixDisplay.<span class="fn">from_predictions</span>(y_val, val_proba >= <span class="num">0.5</span>)
+    mlflow.<span class="fn">log_figure</span>(disp.figure_, <span class="str">"plots/confusion_matrix.png"</span>)
+    mlflow.<span class="fn">log_artifact</span>(<span class="str">"reports/top_val_errors.csv"</span>, artifact_path=<span class="str">"errors"</span>)
+
+<span class="c"># Программный отбор лучшего завершённого запуска для передачи в Model Registry</span>
+runs_df = mlflow.<span class="fn">search_runs</span>(
+    experiment_ids=[exp.experiment_id],
+    filter_string=<span class="str">"attributes.status = 'FINISHED' and metrics.val_roc_auc > 0.85"</span>,
+    order_by=[<span class="str">"metrics.val_roc_auc DESC"</span>],
+    max_results=<span class="num">5</span>,
+)
+best_run_id = runs_df.iloc[<span class="num">0</span>][<span class="str">"run_id"</span>]`;
+
+applyMeta(MLOPS1_SCENES, MLOPS1_META);
+MLOPS_LESSONS.push({ short:'MLflow Tracking', title:'MLflow Tracking: эксперименты под контролем',
+  intro:{ eyebrow:'Тема 02 из 05 · MLOps', title:'Инженерная память каждого эксперимента',
+          text:'Анатомия Experiment и паспорта Run, разделение PostgreSQL и S3 в Tracking Server, баланс start_run с autolog(), шесть столпов воспроизводимости и отбор лучшей модели через search_runs().',
+          meta:'5 сцен · около 3,5 минут в спокойном темпе' },
+  end:{ title:'Контроль над запусками', text:'MLflow связывает каждый Run с точным кодом, срезом данных, сидом, честными метриками на validation и разбором ошибок. PostgreSQL мгновенно ищет запуски для search_runs(), а S3 хранит тяжёлые графики и модели.',
+        rule:'Фиксируй git, хеш данных и seed; отбирай лучший Run явно по метрикам на val.' },
+  legend:[['#86A8F0', 'Parameters · Postgres'], ['#3A9E4F', 'Metrics (val) · лучший Run'], ['#F4A766', 'Artifacts · S3 / MinIO'], ['#B7A1EC', 'Experiment · Tags (git/seed)']],
+  cheat:MLOPS1_CHEAT,
+  scenes:MLOPS1_SCENES });
+
 const MLOPS_UPCOMING = [
-  [1, 'MLflow Tracking: эксперименты под контролем'],
   [2, 'MLflow Models и Model Registry'],
   [3, 'Airflow: пайплайны как код'],
   [4, 'Итоговый проект: автоматическое переобучение']
