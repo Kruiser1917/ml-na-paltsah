@@ -30005,8 +30005,8 @@ const GIT_UPCOMING = [];
 /* =========================================================================
    MLOPS — Module 12 (Track 03 · Архитектура и интервью):
    #mlops0 Intro (Тема 1 из 5), #mlops1 MLflow Tracking (Тема 2 из 5),
-   #mlops2 MLflow Models & Registry (Тема 3 из 5), #mlops3 Airflow 3 (Тема 4 из 5)
-   + MLOPS_UPCOMING (Тема 5)
+   #mlops2 MLflow Models & Registry (Тема 3 из 5), #mlops3 Airflow 3 (Тема 4 из 5),
+   #mlops4 Continuous Training: Airflow & MLflow (Тема 5 из 5)
    ========================================================================= */
 const mlopsCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.35, w:6.35, h:7.6 });
 
@@ -31425,9 +31425,458 @@ MLOPS_LESSONS.push({ short:'Airflow и DAG', title:'Airflow: пайплайны 
   cheat:MLOPS3_CHEAT,
   scenes:MLOPS3_SCENES });
 
-const MLOPS_UPCOMING = [
-  [4, 'Итоговый проект: автоматическое переобучение']
+/* =========================================================================
+   MLOPS — Lesson 4 (#mlops4): Автоматическое переобучение: Airflow и MLflow (Тема 5 из 5)
+   ========================================================================= */
+const MLOPS4_GRID = Array.from({ length:41 }, (_, i) => +(i * .25).toFixed(2));
+
+const MLOPS4_SCENES = [
+{ title:'Контур CT: 7 шагов', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Контур Continuous Training объединяет 7 шагов: выгрузка по ds, Data Gate, фичи и split, обучение, дуэль, алиас и отчёт.', code:'extract >> gate >> split >> train' },
+    { t:6.4, text:'Airflow дирижирует графом и кладёт срезы в S3, а MLflow фиксирует опыт кандидата и сверяет его с боевым @champion.', code:'train >> duel_vs_champion >> report', hold:3.8 },
+    { t:12.6, text:'Для сквозной трассировки каждый Run помечают тегами dag_run_id, ds и data_version — от модели виден весь лог DAG!', code:'set_tags({"dag_run_id": rid, ...})' }],
+  hud:t => t < 6.4 ? [['конвейер CT', '7 этапов DAG']] : t < 12.6 ? [['связка v3', 'Airflow + S3 + MLflow', 'i']] : [['трассировка', 'dag_run_id · ds · data ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Сквозной DAG автопереобучения (Continuous Training): 7 этапов' : 'Сквозной DAG авторетрейна: 7 шагов', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      if (wd){
+        const xsT = [-2.85, -.95, .95, 2.85], twT = 1.76, yT = 2.90;
+        [['1 · Выгрузка ds', 0xE9ECF2, .30],
+         ['2 · Data Gate', 0xFBD9B5, .52],
+         ['3 · Фичи + split', 0xBFD3F7, .74],
+         ['4 · Challenger', 0xDCCDF5, .96]].forEach(([lb, col, t0], i) => {
+          const kp = p0 * seg(t, t0, t0 + .45); if (kp < .01) return;
+          dl8Tag(D, xsT[i], yT, twT, lb, kp, { size:11, fill:col, h:.44 });
+          if (i > 0) D.arrow({ a:[xsT[i - 1] + twT / 2 + .04, yT, .06], b:[xsT[i] - twT / 2 - .04, yT, .06], color:'#7D869B', alpha:kp });
+        });
+        const xsB = [-2.52, 0, 2.52], twB = 2.22, yB = 1.98;
+        const k5 = p0 * seg(t, 1.18, 1.65);
+        if (k5 > .01){
+          D.line({ a:[xsT[3], yT - .24, .05], b:[xsT[3], 2.44, .05], color:'#7D869B', width:.022, alpha:k5 });
+          D.line({ a:[xsT[3], 2.44, .05], b:[xsB[0], 2.44, .05], color:'#7D869B', width:.022, alpha:k5 });
+          D.arrow({ a:[xsB[0], 2.44, .05], b:[xsB[0], yB + .24, .05], color:'#7D869B', alpha:k5 });
+        }
+        [['5 · Дуэль на test', 0xFBD9B5, 1.18],
+         ['6 · Алиас @champion', 0xC9EBD5, 1.40],
+         ['7 · Отчёт в чат ✓', 0xC9EBD5, 1.62]].forEach(([lb, col, t0], i) => {
+          const kp = p0 * seg(t, t0, t0 + .45); if (kp < .01) return;
+          dl8Tag(D, xsB[i], yB, twB, lb, kp, { size:11, fill:col, h:.44, color:i > 0 ? GREEN_INK : C.ink });
+          if (i > 0) D.arrow({ a:[xsB[i - 1] + twB / 2 + .04, yB, .06], b:[xsB[i] - twB / 2 - .04, yB, .06], color:'#3A9E4F', alpha:kp });
+        });
+      } else {
+        [[-1.42, 3.04, 2.60, '1 · Выгрузка ds', 0xE9ECF2, .30],
+         [1.42, 3.04, 2.60, '2 · Data Gate', 0xFBD9B5, .50],
+         [-1.42, 2.48, 2.60, '3 · Фичи + split', 0xBFD3F7, .70],
+         [1.42, 2.48, 2.60, '4 · Challenger', 0xDCCDF5, .90],
+         [-1.96, 1.90, 1.74, '5 · Дуэль', 0xFBD9B5, 1.10],
+         [0, 1.90, 1.74, '6 · Алиас', 0xC9EBD5, 1.30],
+         [1.96, 1.90, 1.74, '7 · Отчёт ✓', 0xC9EBD5, 1.50]].forEach(([x, y, w, lb, col, t0], i) => {
+          const kp = p0 * seg(t, t0, t0 + .45); if (kp < .01) return;
+          dl8Tag(D, x, y, w, lb, kp, { size:11, fill:col, h:.38, color:i >= 5 ? GREEN_INK : C.ink });
+        });
+      }
+      mtChip(D, 0, 1.18, wd ? 'ни один шаг не пропускается: от сырой партиции ds до карточки релиза' : 'от партиции ds до решения и отчёта в чат', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Как Airflow 3, S3 и MLflow 3 делят зоны внутри контура CT' : 'Три зоны контура: S3, Tracking, Registry', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.10, wd ? 5.80 : 5.10, wd ? 'Airflow 3 DAG · дирижирует шагами 1–7 по расписанию или Asset' : 'Airflow 3 DAG · дирижёр шагов 1–7', p1, { size:11, fill:0xDCCDF5, h:.36 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yB = 2.08;
+      [[wd ? 'Шаги 1–3 · Данные' : 'Шаги 1–3', wd ? 'Data Gate + split' : 'Gate + split', wd ? 'S3: dt=ds ✓' : 'в S3 ✓', 0xBFD3F7],
+       [wd ? 'Шаг 4 · Обучение' : 'Шаг 4', wd ? 'MLflow Tracking' : 'MLflow Run', wd ? 'метрики + пакет' : 'пакет модели', 0xDCCDF5],
+       [wd ? 'Шаги 5–7 · Релиз' : 'Шаги 5–7', wd ? 'vs @champion' : 'vs @champion', wd ? 'алиас + отчёт ✓' : 'отчёт ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p1 * seg(t, 6.5 + i * .25, 7.05 + i * .25); if (kp < .01) return;
+        D.line({ a:[xs[i], 2.90, .04], b:[xs[i], yB + .45, .04], color:'#7D869B', width:.022, alpha:kp });
+        D.box({ x:xs[i], y:yB, z:0, w:cw, h:.86, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yB + .25, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yB, z:.14, text:l1, size:11, mono:i === 2, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yB - .25, z:.14, text:l2, size:11, mono:i === 0 && wd, weight:700, color:i !== 1 ? GREEN_INK : C.ink, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yB, .06], b:[xs[i] - cw / 2 - .04, yB, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'в XCom ходят только URI и run_id, срезы лежат в S3, а опыт — в MLflow' : 'XCom несёт URI и run_id, опыт лежит в MLflow', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Сквозная трассировка: три обязательных тега каждого MLflow Run' : 'Сквозные теги связи Airflow ↔ MLflow', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.38 : -1.76, wL = wd ? 2.44 : 1.84, xR = wd ? 1.46 : 1.12, wR = wd ? 3.72 : 2.64;
+      D.box({ x:xL, y:2.44, z:0, w:wL, h:.98, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p2 });
+      D.text({ x:xL, y:2.73, z:.14, text:wd ? 'Airflow DAG Run' : 'DAG Run', size:11, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.44, z:.14, text:wd ? 'scheduled__10-15' : 'run_10_15', size:11, mono:true, weight:700, color:BLUE_INK, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:wd ? 'ds = 2026-10-15' : '2026-10-15', size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+      [[2.96, 12.65, wd ? 'dag_run_id = scheduled__10-15' : 'dag_run_id = run_10_15', 0xDCCDF5],
+       [2.44, 12.90, wd ? 'ds = 2026-10-15 (окно выборки)' : 'ds = 2026-10-15', 0xC9EBD5],
+       [1.92, 13.15, wd ? 'data_version = sha256:e41b90' : 'data_version = e41b90', 0xFBD9B5]].forEach(([y, t0, lb, col]) => {
+        const kp = p2 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        D.arrow({ a:[xL + wL / 2 + .05, 2.44, .06], b:[xR - wR / 2 - .05, y, .06], color:'#3A9E4F', alpha:kp });
+        dl8Tag(D, xR, y, wR, lb, kp, { mono:true, size:11, fill:col, h:.38 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'по боевой версии в Registry за секунду находим лог DAG и срез данных ✓' : 'от версии в проде за 1 клик виден лог DAG ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Data Gate и Drift', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Учить модель на битой выгрузке опасно: входной Data Gate до обучения проверяет число строк, долю NULL и диапазоны.', code:'assert rows >= 50_000 and nulls<.02' },
+    { t:6.4, text:'Даже без пропусков признаки могут уплыть: Data Drift ловят сравнением свежего среза ds с прошлым окном по PSI и KS.', code:'if calc_psi(cur, ref) > 0.20: fail', hold:3.8 },
+    { t:12.6, text:'При сбое данных DAG падает на раннем шаге и шлёт алерт дежурному — GPU не тратятся, а в бою остаётся живой @champion!', code:'raise ValueError("Data Gate stop")' }],
+  hud:t => t < 6.4 ? [['Data Gate', 'объём · NULL · границы']] : t < 12.6 ? [['Data Drift', 'PSI = 0,34 > 0,20 ✗', 'i']] : [['ранний стоп', '@champion защищён ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Входной Data Gate: три жёстких барьера до запуска обучения' : 'Входной Data Gate: 3 проверки среза', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.46;
+      [[wd ? '1 · Объём среза' : '1 · Объём', wd ? 'rows >= 50 000' : 'rows >= 50k', wd ? 'нет обрыва ETL' : 'полный срез', 0xBFD3F7],
+       [wd ? '2 · Доля NULL' : '2 · Пропуски', wd ? 'null_rate <= 2%' : 'NULL <= 2%', wd ? 'живые джойны' : 'без пустот', 0xDCCDF5],
+       [wd ? '3 · Диапазоны' : '3 · Границы', wd ? 'age ∈ [18..100]' : 'age 18..100', wd ? 'spend >= 0 ✓' : 'spend >= 0 ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p0 * seg(t, .35 + i * .25, .9 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .29, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yM - .29, z:.14, text:l2, size:11, mono:i === 2, weight:700, color:i === 2 ? GREEN_INK : C.ink, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'фильтр отсекает сломанную выгрузку ещё до старта тяжёлого fit()' : 'битая выгрузка отсекается до запуска fit()', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Data Drift: распределение признака уплыло относительно эталона' : 'Data Drift: сдвиг свежего окна ds', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xP = wd ? 1.72 : 1.32, wP = wd ? 2.74 : 2.38;
+      dl8Tag(D, -xP, 3.20, wP, wd ? 'Эталонное окно (t − 7д)' : 'Эталон t−7д', p1, { size:11, fill:0xBFD3F7, h:.30 });
+      dl8Tag(D, xP, 3.20, wP, wd ? 'Свежий ds · PSI = 0,34 ✗' : 'PSI = 0,34 > 0,2 ✗', p1, { size:11, fill:0xFAD4D0, h:.30, color:'#B4573A' });
+      const A = mAx(wd ? -3.10 : -2.40, 1.80, wd ? 6.20 : 4.80, 1.14, [0, 10], [0, 1.05]);
+      mFrame(D, A, { a:p1, spines:{ l:1, b:1 }, xt:[0, 5, 10], yt:[], grid:.3 });
+      mLine(D, A, MLOPS4_GRID, MLOPS4_GRID.map(x => .92 * Math.exp(-((x - 3.2) ** 2) / 1.8)), { c:0, a:p1 });
+      const sh = lerp(3.4, 6.8, seg(t, 6.8, 8.6, easeOut));
+      mLine(D, A, MLOPS4_GRID, MLOPS4_GRID.map(x => .88 * Math.exp(-((x - sh) ** 2) / 2.0)), { css:'#D9534A', a:p1 });
+      if (sh > 4.6) D.arrow({ a:[A.X(3.5), A.Y(.72), .08], b:[A.X(sh - .25), A.Y(.72), .08], color:'#D9534A', alpha:p1 });
+      mtChip(D, 0, 1.18, wd ? 'скачок PSI > 0,20 сигналит о смене трафика или баге в источнике ✗' : 'PSI > 0,20 ловит резкий сдвиг признака ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Ранний стоп пайплайна: алерт команде и защита живого @champion' : 'Ранний стоп спасает прод и ресурсы', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.46;
+      [[wd ? 'Битый срез ds ✗' : 'Срез ds ✗', wd ? 'NULL 18% / Drift' : 'Drift / NULL', wd ? 'аномалия входа' : 'сбой входа', 0xFAD4D0, '#B4573A'],
+       [wd ? 'Data Gate: СТОП' : 'Gate: СТОП', wd ? 'обучение отменено' : 'без обучения', wd ? 'алерт дежурному!' : 'алерт в чат!', 0xFBD9B5, '#B4573A'],
+       [wd ? 'Боевой сервис' : 'Прод цел ✓', wd ? '@champion жив ✓' : '@champion', wd ? 'трафик защищён' : 'работает ✓', 0xC9EBD5, GREEN_INK]].forEach(([hd, l1, l2, col, ac], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .29, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:i === 2, weight:600, color:ac, alpha:kp });
+        D.text({ x:xs[i], y:yM - .29, z:.14, text:l2, size:11, weight:700, color:ac, alpha:kp });
+        if (i === 1) D.arrow({ a:[xs[0] + cw / 2 + .04, yM, .06], b:[xs[1] - cw / 2 - .04, yM, .06], color:'#D9534A', alpha:kp });
+        if (i === 2) D.text({ x:(xs[1] + xs[2]) / 2, y:yM, z:.16, text:'∥', size:13, mono:true, weight:700, color:GREEN_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'лучше пропустить один цикл ретрейна, чем выкатить сломанную модель ✓' : 'лучше стоп с алертом, чем битая модель в бою ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Fan-out и Docker', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'На новых данных лидер меняется: DAG параллельно учит несколько кандидатов (Fan-out), а узел отбора сводит их (Fan-in).', code:'[lgbm, cat, mlp] >> pick_best_run' },
+    { t:6.4, text:'Ставить PyTorch, XGBoost и CUDA внутрь окружения Airflow опасно: тяжёлые пакеты конфликтуют и засоряют воркеры.', code:'# Airflow venv != PyTorch + CUDA ✗', hold:3.8 },
+    { t:12.6, text:'DockerOperator запускает обучение в изолированном контейнере модели — его легко воспроизвести локально через docker run!', code:'DockerOperator(image="ml-train:v4")' }],
+  hud:t => t < 6.4 ? [['параллельность', 'Fan-out → Fan-in']] : t < 12.6 ? [['конфликт сред', 'Airflow venv ≠ CUDA ✗', 'i']] : [['изоляция шага', 'DockerOperator ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Параллельное обучение кандидатов (Fan-out) и узел отбора (Fan-in)' : 'Схема Fan-out / Fan-in для 3 моделей', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.86 : -2.12, wL = wd ? 1.70 : 1.24, wM = wd ? 2.74 : 2.06, xR = wd ? 2.86 : 2.12;
+      D.box({ x:xL, y:2.46, z:0, w:wL, h:.86, d:.12, round:.32, shadow:false, color:0xBFD3F7, alpha:p0 });
+      D.text({ x:xL, y:2.64, z:.14, text:wd ? 'split_data' : 'split', size:11, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.28, z:.14, text:wd ? 'S3: dt=ds' : 'dt=ds', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p0 });
+      const kr = p0 * seg(t, 1.0, 1.55);
+      D.box({ x:xR, y:2.46, z:0, w:wL, h:.86, d:.12, round:.32, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:2.64, z:.14, text:wd ? 'pick_best' : 'отбор', size:11, mono:wd, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:2.28, z:.14, text:'lgbm ★', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kr });
+      [[2.98, .45, wd ? 'train_lgbm · val 0,884 ★' : 'lgbm · 0,884 ★', 0xC9EBD5, GREEN_INK],
+       [2.46, .68, wd ? 'train_catboost · val 0,879' : 'cat · 0,879', 0xDCCDF5, C.ink],
+       [1.94, .91, wd ? 'train_pytorch · val 0,868' : 'mlp · 0,868', 0xDCCDF5, C.ink]].forEach(([y, t0, lb, col, tc]) => {
+        const kp = p0 * seg(t, t0, t0 + .48); if (kp < .01) return;
+        D.arrow({ a:[xL + wL / 2 + .04, 2.46, .06], b:[-wM / 2 - .04, y, .06], color:'#7D869B', alpha:kp });
+        dl8Tag(D, 0, y, wM, lb, kp, { mono:true, size:11, fill:col, h:.38, color:tc });
+        if (kr > .01) D.arrow({ a:[wM / 2 + .04, y, .06], b:[xR - wL / 2 - .04, 2.46, .06], color:'#3A9E4F', alpha:kr });
+      });
+      mtChip(D, 0, 1.18, wd ? 'три модели учатся одновременно на разных воркерах, экономя время окна' : 'модели учатся параллельно, Fan-in берёт лидера', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему тяжёлые ML-библиотеки изолируют от окружения Airflow' : 'Конфликт пакетов vs Docker-изоляция', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.68 : 2.72, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p1 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:'PythonOperator ✗', size:11.5, mono:true, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'Airflow + PyTorch + CUDA' : 'Airflow + CUDA', size:11, mono:true, weight:600, color:'#B4573A', alpha:p1 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'конфликт версий в одном venv ✗' : 'конфликт пакетов ✗', size:11, weight:700, color:'#B4573A', alpha:p1 });
+      const kr = p1 * seg(t, 6.85, 7.4);
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.20, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:yM + .34, z:.14, text:'DockerOperator ✓', size:11.5, mono:true, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'образ ml-train:v4 отдельно' : 'свой образ v4', size:11, mono:true, weight:600, color:BLUE_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'воркеры Airflow остаются чистыми ✓' : 'полная изоляция ✓', size:11, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'у каждой модели свой Dockerfile с точными версиями пакетов и CUDA' : 'у каждой модели свой изолированный контейнер', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Как работает шаг обучения в DockerOperator (и локальная отладка)' : 'Контур запуска в DockerOperator', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.46;
+      [[wd ? 'Airflow Worker' : 'Worker', wd ? 'передаёт ENV:' : 'передаёт ENV', wd ? 'DS · S3 · MLFLOW' : 'DS · S3_URI', 0xBFD3F7],
+       [wd ? 'ml-train:v4' : 'Docker v4', wd ? 'PyTorch / XGBoost' : 'код + GPU', wd ? 'локально: docker run' : 'docker run ✓', 0xDCCDF5],
+       [wd ? 'MLflow + S3' : 'MLflow + S3', wd ? 'пишет Run и веса' : 'Run + веса', wd ? 'auto_remove ✓' : 'чистый выход ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .29, z:.14, text:hd, size:11, mono:i === 1 && wd, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yM - .29, z:.14, text:l2, size:11, mono:true, weight:700, color:i > 0 ? GREEN_INK : C.ink, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'тот же образ ml-train:v4 запускается на ноутбуке одной командой docker run ✓' : 'тот же контейнер легко отладить через docker run ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Дуэль на срезах', dur:19.6, poster:16.8,
+  beats:[
+    { t:.3, text:'Прошломесячный скор чемпиона устарел: честная дуэль прогоняет и challenger, и текущий @champion на одном свежем test.', code:'auc_new, auc_cur = eval_both(X_tst)' },
+    { t:6.4, text:'Средний рост коварен: модель может прибавить на массе клиентов, но тихо обвалиться на VIP-сегменте или новом регионе.', code:'# общий +0.012, а срез VIP -0.078 ✗', hold:3.8 },
+    { t:12.6, text:'В прод пускает двойной фильтр: общий выигрыш Δ >= min_delta плюс slice guardrails по важным сегментам и p99 времени!', code:'ok = d_all>=.005 and d_vip>=-.003' }],
+  hud:t => t < 6.4 ? [['честный тест', 'обе модели на свежем test']] : t < 12.6 ? [['ловушка среднего', 'VIP-срез −0,078 ✗', 'i']] : [['двойной гейт', 'min_delta + Guardrails ✓', 'f']],
+  frame:t => mlopsCam(t, 19.6),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему старую метрику чемпиона пересчитывают на свежем X_test' : 'Дуэль на одном свежем срезе X_test', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      dl8Tag(D, 0, 3.10, wd ? 5.80 : 5.10, wd ? 'Свежий отложенный X_test за ds (обе модели видят его впервые)' : 'Единый свежий X_test за сегодня', p0, { size:11, fill:0xE9ECF2, h:.36 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yB = 2.08;
+      [[wd ? '@champion (v4)' : '@champion', wd ? 'месяц назад: 0,885' : 'было: 0,885', wd ? 'сегодня: 0,869' : 'тест: 0,869', 0xBFD3F7],
+       [wd ? '@challenger (v5)' : '@challenger', wd ? 'учился на окне ds' : 'свежий ds', wd ? 'сегодня: 0,881' : 'тест: 0,881', 0xDCCDF5],
+       [wd ? 'Честная разница' : 'Дельта Δ', 'Δ = +0,012', wd ? '>= min_delta ✓' : '>= 0,005 ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p0 * seg(t, .4 + i * .25, .95 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yB, z:0, w:cw, h:.88, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yB + .26, z:.14, text:hd, size:11, mono:i < 2, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yB, z:.14, text:l1, size:11, mono:i !== 1, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yB - .26, z:.14, text:l2, size:11, mono:true, weight:700, color:i === 2 ? GREEN_INK : C.ink, alpha:kp });
+        if (i === 1) D.text({ x:(xs[0] + xs[1]) / 2, y:yB, z:.16, text:'vs', size:11, mono:true, weight:700, color:'#7D869B', alpha:kp });
+        if (i === 2) D.arrow({ a:[xs[1] + cw / 2 + .03, yB, .06], b:[xs[2] - cw / 2 - .03, yB, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'сравнение со старым числом 0,885 ошибочно отвергло бы сильную модель!' : 'старый скор чемпиона врёт — тестируй на свежем!', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Ловушка средней метрики: общий плюс скрывает провал на сегменте' : 'Как среднее скрывает провал на VIP', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const rw = wd ? 6.40 : 5.46;
+      dl8Tag(D, 0, 2.98, rw, wd ? 'Все клиенты (100% test): 0,869 → 0,881 (Δ = +0,012 — кажется рост)' : 'Весь test: 0,869 → 0,881 (Δ +0,012)', p1, { size:11, fill:0xBFD3F7, h:.42 });
+      dl8Tag(D, 0, 2.46, rw, wd ? 'Массовый сегмент (85%): 0,865 → 0,886 (Δ = +0,021 — тянет среднее)' : 'Массовый (85%): 0,865 → 0,886 (+0,021)', p1 * seg(t, 6.75, 7.25), { size:11, fill:0xE1F4E8, h:.42, color:GREEN_INK });
+      dl8Tag(D, 0, 1.94, rw, wd ? '✗ Ключевой срез VIP (15%): 0,890 → 0,812 (Δ = −0,078 — обвал!)' : '✗ Срез VIP (15%): 0,890 → 0,812 (−0,078!)', p1 * seg(t, 7.05, 7.55), { size:11, fill:0xFAD4D0, h:.42, color:'#B4573A' });
+      mtChip(D, 0, 1.18, wd ? 'выпуск такой модели в бой ударит по самой доходной группе клиентов ✗' : 'средний рост маскирует удар по VIP-клиентам ✗', p1, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Релизный гейт продакшена: общий выигрыш + Slice Guardrails + SLA' : 'Три замка релизного гейта в прод', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.46;
+      [[wd ? '1 · Общий тест' : '1 · Весь test', 'Δ >= +0,005', wd ? 'выше порога шума ✓' : 'выше шума ✓'],
+       [wd ? '2 · Guardrails' : '2 · Срезы', wd ? 'VIP Δ >= −0,003' : 'VIP >= −0,003', wd ? 'регионы без ям ✓' : 'без просадок ✓'],
+       [wd ? '3 · SLA ответа' : '3 · Скорость', 'p99 <= 40 мс', wd ? 'память в норме ✓' : 'SLA в норме ✓']].forEach(([hd, l1, l2], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kp });
+        D.text({ x:xs[i], y:yM + .29, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:true, weight:600, color:BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yM - .29, z:.14, text:l2, size:11, weight:700, color:GREEN_INK, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'провал хотя бы одного guardrail блокирует релиз и бережёт @champion ✓' : 'только победа по всем 3 замкам меняет @champion ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Релиз и интервью', dur:19.6, poster:16.8,
+  beats:[
+    { t:.3, text:'После гейта DAG переносит @champion (или оставляет старый) и шлёт карточку-отчёт: срез, метрики, решение и причина.', code:'set_alias("champion", v5); notify()' },
+    { t:6.4, text:'Если просадка всплыла уже в онлайне, возврат @champion на прошлую версию откатывает прод за секунду без нового ретрейна.', code:'set_alias("champion", prev_ver) #1с', hold:3.8 },
+    { t:12.6, text:'На ML System Design интервью веди ответ по 5 шагам: триггер → Data Gate → обучение в Docker → Guardrails → @champion!', code:'# Триггер->Gate->Train->Duel->Alias' }],
+  hud:t => t < 6.4 ? [['промоушен', '@champion + отчёт в чат']] : t < 12.6 ? [['онлайн-откат', 'возврат алиаса за 1 с', 'i']] : [['System Design', '5 блоков ответа ✓', 'f']],
+  frame:t => mlopsCam(t, 19.6),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Автопромоушен и карточка отчёта о переобучении для команды' : 'Карточка отчёта DAG после релиза', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const dx = wd ? 1.90 : 1.44, cw = wd ? 3.48 : 2.68;
+      [['1 · Срез и Data Gate', wd ? 'ds=2026-10-15 · PSI = 0,06 ✓' : 'ds=10-15 · PSI OK ✓', 0xBFD3F7, .35],
+       ['2 · Дуэль на test', wd ? 'v5: 0,881 vs v4: 0,869 (+0,012)' : '0,881 vs 0,869 ✓', 0xDCCDF5, .60],
+       ['3 · Slice Guardrails', wd ? 'VIP +0,004 · p99 = 18 мс ✓' : 'VIP OK · 18 мс ✓', 0xFBD9B5, .85],
+       ['4 · Решение и причина', wd ? '@champion → v5 (рост + срезы ✓)' : '@champion → v5 ✓', 0xC9EBD5, 1.10]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p0 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        const x = i % 2 ? dx : -dx, y = i < 2 ? 2.84 : 1.98;
+        D.box({ x, y, z:0, w:cw, h:.68, d:.10, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x, y:y + .15, z:.12, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, mono:true, weight:600, color:i === 3 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'даже если кандидат проиграл, отчёт фиксирует причину отказа от релиза' : 'отчёт шлётся всегда — и при релизе, и при отказе', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Реакция на сбой в онлайне: быстрый откат алиасом и разбор по тегам' : 'Онлайн-сбой: откат за 1 с + разбор', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yM = 2.46;
+      [[wd ? 'Сигнал в проде' : 'Алерт прода', wd ? 'просела конверсия' : 'сбой метрики', wd ? 'на новой версии v5' : 'на версии v5 ✗', 0xFAD4D0, '#B4573A'],
+       [wd ? 'Откат за 1 сек' : 'Откат за 1 с', wd ? '@champion: v5 → v4' : 'v5 → v4', wd ? 'без ретрейна ✓' : 'алиас назад ✓', 0xC9EBD5, GREEN_INK],
+       [wd ? 'Разбор причины' : 'Разбор', wd ? 'тег dag_run_id' : 'dag_run_id', wd ? 'лог DAG и среза ✓' : 'лог и срез ✓', 0xBFD3F7, BLUE_INK]].forEach(([hd, l1, l2, col, ac], i) => {
+        const kp = p1 * seg(t, 6.5 + i * .25, 7.05 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.96, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .29, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:i > 0, weight:600, color:ac, alpha:kp });
+        D.text({ x:xs[i], y:yM - .29, z:.14, text:l2, size:11, weight:700, color:ac, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:i === 1 ? '#3A9E4F' : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'сначала за секунду спасаем трафик откатом на v4, затем спокойно ищем баг' : 'сначала откат алиаса за 1 с, потом спокойный разбор', p1, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Каркас ответа на ML System Design интервью: 5 блоков контура MLOps' : 'Шпаргалка ML System Design: 5 блоков', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const blocks = [
+        ['1 · Триггер CT', '@weekly / Asset', 0xBFD3F7, 12.65],
+        ['2 · Data Gate', 'NULL · границы · PSI', 0xFBD9B5, 12.90],
+        ['3 · Обучение', 'Docker + теги Run', 0xDCCDF5, 13.15],
+        ['4 · Отбор и срезы', 'test + Guardrails', 0xC9EBD5, 13.40],
+        ['5 · Релиз и откат', '@champion · 1 сек ✓', 0xC9EBD5, 13.65]
+      ];
+      blocks.forEach(([hd, sb, col, t0], i) => {
+        const kp = p2 * seg(t, t0, t0 + .48); if (kp < .01) return;
+        if (wd){
+          const x = i < 3 ? (i - 1) * 2.74 : (i - 3.5) * 2.74, y = i < 3 ? 2.84 : 1.92;
+          D.box({ x, y, z:0, w:2.42, h:.76, d:.12, round:.32, shadow:false, color:col, alpha:kp });
+          D.text({ x, y:y + .17, z:.14, text:hd, size:11.5, weight:700, color:C.ink, alpha:kp });
+          D.text({ x, y:y - .17, z:.14, text:sb, size:11, mono:true, weight:600, color:i >= 3 ? GREEN_INK : BLUE_INK, alpha:kp });
+        } else {
+          const x = i < 4 ? (i % 2 ? 1.44 : -1.44) : 0, y = i < 2 ? 3.02 : i < 4 ? 2.38 : 1.74, cw = i < 4 ? 2.68 : 3.70;
+          D.box({ x, y, z:0, w:cw, h:.50, d:.10, round:.30, shadow:false, color:col, alpha:kp });
+          D.text({ x, y, z:.14, text:i === 4 ? '5 · Релиз и откат @champion ✓' : hd, size:11, weight:700, color:i === 4 ? GREEN_INK : C.ink, alpha:kp });
+        }
+      });
+      mtChip(D, 0, 1.18, wd ? 'модуль MLOps пройден: у тебя готов полный боевой конвейер и план ответа ✓' : 'модуль MLOps пройден: конвейер в проде собран ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
 ];
+
+const MLOPS4_META = [
+  { intro:'Как семь шагов сквозного DAG объединяют Airflow 3 и MLflow 3 в контур Continuous Training.',
+    key:'Контур CT ведёт 7 шагов от выгрузки по ds до отчёта, а теги dag_run_id и ds связывают MLflow с логами Airflow.',
+    keySay:'Главное. Контур автопереобучения проводит модель через семь шагов от выгрузки по ди-эс до отчёта, а теги даг-ран-ай-ди, ди-эс и дейта-вёршен намертво связывают карточку в Эм-Эль-флоу с запуском в Эйр-флоу.',
+    says:['В финальной теме модуля соберём замкнутый контур Континиус Трейнинг из семи шагов: выгрузка данных за дату ди-эс, входной Дейта Гейт, расчёт признаков со сплитом, обучение претендента, дуэль на тесте, переключение алиаса и отчёт.',
+          'Обязанности внутри графа разделены без пересечений: Эйр-флоу три ведёт расписание и складывает проверенные срезы в Эс-три, а Эм-Эль-флоу три сохраняет опыт кандидата и сверяет его с текущим чемпионом в реестре.',
+          'Чтобы не терять связь между двумя системами, каждый Ран в Эм-Эль-флоу помечают тремя сквозными тегами: даг-ран-ай-ди, датой окна ди-эс и хешем дейта-вёршен — от любой боевой модели за секунду открываются логи нужного запуска дага!'],
+    terms:[['Continuous Training', 'автоконтур регулярного ретрейна'], ['dag_run_id в Tags', 'ссылка из MLflow на прогон DAG'], ['data_version + ds', 'точный срез и окно обучения']] },
+  { intro:'Почему перед обучением нужен жёсткий Data Gate на объём, пропуски, границы и Data Drift.',
+    key:'Data Gate проверяет строки, NULL, диапазоны и сдвиг распределений до обучения, останавливая DAG при сбое.',
+    keySay:'Главное. Входной Дейта Гейт проверяет объём выборки, долю пропусков, границы признаков и сдвиг распределений ещё до обучения: при аномалии даг падает рано с алертом, не трогая живого чемпиона.',
+    says:['Главная угроза автоматического ретрейна — обучить модель на сломанной ночной выгрузке. Поэтому перед расчётом фич ставят жёсткий Дейта Гейт: он проверяет минимальное число строк, долю пустых налл и физические границы признаков.',
+          'Но даже без пропусков данные могут тихо уплыть из-за бага в мобильном клиенте или скачка цен. Такой Дейта Дрифт ловят статистически — сравнивают распределение свежего среза ди-эс с прошлым окном через индекс Пи-Эс-Ай или тест Колмогорова — Смирнова.',
+          'Если любой барьер провален, задача намеренно бросает ошибку: даг останавливается на раннем шаге, дежурный получает алерт, дорогие видеокарты не тратятся впустую, а пользователей в бою спокойно обслуживает прежний чемпион!'],
+    terms:[['Data Gate', 'фильтр качества данных до fit()'], ['Data Drift (PSI)', 'сдвиг распределений нового окна'], ['Ранний стоп DAG', 'падение с алертом без порчи боя']] },
+  { intro:'Зачем запускать кандидатов параллельно (Fan-out / Fan-in) и упаковывать обучение в DockerOperator.',
+    key:'Fan-out параллельно учит кандидатов до узла отбора, а DockerOperator изолирует тяжёлые библиотеки от Airflow.',
+    keySay:'Главное. Схема фэн-аут и фэн-ин параллельно обучает несколько кандидатов с последующим отбором лучшего, а Докер-Оперейтор изолирует тяжёлые зависимости моделей от Эйр-флоу и упрощает локальную отладку.',
+    says:['На свежих данных вчерашний лидер может уступить другому семейству моделей. Поэтому после сплита граф расходится веером фэн-аут на параллельное обучение нескольких кандидатов, а узел сведения фэн-ин ждёт всех и выбирает лучшего на валидации.',
+          'Крутить тяжёлое обучение прямо внутри Пайтон-Оперейтор — плохая идея: библиотеки вроде ПайТорч, Икс-Джи-Буст и драйверов Куда быстро вступают в конфликт с пакетами самого Эйр-флоу и превращают обновление кластера в боль.',
+          'Инженерное решение — Докер-Оперейтор или запуск пода в Кубернетес: модель упакована в собственный образ со своим окружением, получает от воркера только переменные среды с адресом Эс-три, и точно так же запускается локально через докер ран!'],
+    terms:[['Fan-out / Fan-in', 'параллельные ветки и узел сбора'], ['DockerOperator', 'запуск шага в отдельном образе'], ['Изоляция среды', 'PyTorch/CUDA не ломают Airflow']] },
+  { intro:'Как устроена честная дуэль Challenger против Champion и зачем нужны срезовые Guardrails.',
+    key:'Обе модели сравнивают на одном свежем test: нужен общий прирост Δ >= min_delta и отсутствие просадок на срезах.',
+    keySay:'Главное. Претендента и текущего чемпиона прогоняют строго на одном свежем тестовом наборе, требуя одновременно общего прироста выше мин-дельта и соблюдения защитных гардрейлс на ключевых бизнес-сегментах и скорости ответа.',
+    says:['Сравнивать метрику новой модели со старым числом чемпиона из прошлого месяца нельзя — структура трафика уже сдвинулась! В честной дуэли обе модели загружают и прогоняют бок о бок на одном сегодняшнем отложенном срезе тест.',
+          'Однако одна средняя метрика по всей базе легко обманывает: кандидат может слегка подрасти на массовом трафике, но при этом катастрофически провалиться на пятнадцати процентах ви-ай-пи клиентов или в важном регионе.',
+          'Поэтому перед продом ставят двойной замок: во-первых, общий выигрыш не ниже порога шума мин-дельта; во-вторых, защитные слайс-гардрейлс — ни один ключевой сегмент не просел сильнее допуска, а задержка ответа пи-девяносто-девять в рамках нормы!'],
+    terms:[['Свежий единый test', 'оценка обеих моделей на 1 срезе'], ['Slice Guardrails', 'защита от просадки важных групп'], ['SLA латентности', 'контроль времени ответа p99']] },
+  { intro:'Автопромоушен с отчётом, мгновенный откат в онлайне и структура ответа на ML System Design.',
+    key:'DAG переключает @champion с отчётом в чат, откат возвращает прошлую версию за секунду, а 5 шагов CT дают ответ на интервью.',
+    keySay:'Главное. Финальный шаг перевешивает алиас чемпион и публикует прозрачный отчёт, при сбое в онлайне возвращает прошлую версию за секунду, а вся пятёрка этапов образует готовый каркас ответа на Эм-Эль Систем Дизайн интервью.',
+    says:['Когда оба замка пройдены, даг автоматически перевешивает алиас чемпион на новую версию — или оставляет старую при отказе — и обязательно шлёт карточку-отчёт в чат команды: на каком срезе учили, цифры дуэли, срезы и причина решения.',
+          'Если же скрытая проблема проявилась только на живых пользователях по онлайн-метрикам, ждать нового переобучения не нужно: один вызов возвращает алиас чемпион на предыдущую версию в реестре, а по тегу даг-ран-ай-ди легко найти причину сбоя.',
+          'Поздравляю с финишем модуля! На собеседовании по Эм-Эль Систем Дизайн описывай жизнь модели в проде ровно по этим пяти блокам: триггер по данным, входной Дейта Гейт с дрейфом, обучение в Докере с тегами, дуэль со срезовыми гардрейлс и релиз с откатом через чемпион!'],
+    terms:[['Карточка отчёта', 'метрики, срезы и причина релиза'], ['Онлайн-откат 1 с', 'возврат @champion без ретрейна'], ['Каркас интервью', '5 блоков: триггер→гейт→докер→срезы→алиас']] }
+];
+
+const MLOPS4_CHEAT = `<span class="c"># Продакшен-контур Continuous Training: Airflow 3 (@dag + DockerOperator) + MLflow 3</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+<span class="kw">from</span> airflow.providers.docker.operators.docker <span class="kw">import</span> DockerOperator
+<span class="kw">from</span> airflow.sdk <span class="kw">import</span> Variable, dag, get_current_context, task
+
+MODEL_NAME = <span class="str">"churn-classifier"</span>
+MIN_DELTA, MAX_VIP_DROP, MAX_PSI = <span class="num">0.005</span>, <span class="num">0.003</span>, <span class="num">0.20</span>
+
+
+@<span class="fn">dag</span>(schedule=<span class="str">"@weekly"</span>, start_date=<span class="fn">datetime</span>(<span class="num">2026</span>, <span class="num">1</span>, <span class="num">1</span>), catchup=<span class="kw">False</span>)
+<span class="kw">def</span> <span class="fn">churn_continuous_training</span>():
+    <span class="c"># 1. Входной Data Gate: объём, пропуски, диапазоны и Data Drift до обучения</span>
+    @<span class="fn">task</span>
+    <span class="kw">def</span> <span class="fn">validate_data</span>() -&gt; <span class="fn">dict</span>:
+        ds = <span class="fn">get_current_context</span>()[<span class="str">"ds"</span>]
+        uri, ref_uri = <span class="str">f"s3://ml/churn/dt={ds}/data.parquet"</span>, <span class="str">"s3://ml/churn/ref.parquet"</span>
+        df, ref_df = <span class="fn">read_parquet</span>(uri), <span class="fn">read_parquet</span>(ref_uri)
+        null_rate, psi = df.<span class="fn">isna</span>().<span class="fn">mean</span>().<span class="fn">max</span>(), <span class="fn">calc_max_psi</span>(df, ref_df)
+        <span class="kw">if</span> <span class="fn">len</span>(df) &lt; <span class="num">50_000</span> <span class="kw">or</span> null_rate &gt; <span class="num">0.02</span> <span class="kw">or</span> <span class="kw">not</span> df[<span class="str">"age"</span>].<span class="fn">between</span>(<span class="num">18</span>, <span class="num">100</span>).<span class="fn">all</span>():
+            <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Data Gate failed on {ds}: rows={len(df)}, nulls={null_rate:.3f}"</span>)
+        <span class="kw">if</span> psi &gt; MAX_PSI:
+            <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Data Drift stop on {ds}: max PSI={psi:.3f} &gt; {MAX_PSI}"</span>)
+        <span class="kw">return</span> {<span class="str">"uri"</span>: uri, <span class="str">"ds"</span>: ds, <span class="str">"data_version"</span>: <span class="fn">sha256_s3</span>(uri)}
+
+    <span class="c"># 2a. Обучение кандидата со сквозными тегами трассировки Airflow &lt;-&gt; MLflow</span>
+    @<span class="fn">task</span>
+    <span class="kw">def</span> <span class="fn">train_challenger</span>(meta: <span class="fn">dict</span>, kind: <span class="fn">str</span>) -&gt; <span class="fn">str</span>:
+        <span class="kw">import</span> mlflow
+        ctx = <span class="fn">get_current_context</span>()
+        mlflow.<span class="fn">set_tracking_uri</span>(Variable.<span class="fn">get</span>(<span class="str">"mlflow_uri"</span>))
+        <span class="kw">with</span> mlflow.<span class="fn">start_run</span>(run_name=<span class="str">f"{kind}_{meta['ds']}"</span>) <span class="kw">as</span> run:
+            mlflow.<span class="fn">set_tags</span>({
+                <span class="str">"dag_run_id"</span>: ctx[<span class="str">"dag_run"</span>].run_id,
+                <span class="str">"ds"</span>: meta[<span class="str">"ds"</span>],
+                <span class="str">"data_version"</span>: meta[<span class="str">"data_version"</span>],
+            })
+            val_auc = <span class="fn">fit_and_log_candidate</span>(meta[<span class="str">"uri"</span>], kind)
+            mlflow.<span class="fn">log_metric</span>(<span class="str">"val_roc_auc"</span>, val_auc)
+            <span class="kw">return</span> run.info.run_id
+
+    <span class="c"># 2b. Тяжёлый PyTorch/CUDA-кандидат в изолированном контейнере (Fan-out ветка)</span>
+    train_dl = <span class="fn">DockerOperator</span>(
+        task_id=<span class="str">"train_pytorch_gpu"</span>,
+        image=<span class="str">"registry.internal/ml-train-pytorch:v4"</span>,
+        auto_remove=<span class="str">"success"</span>,
+        environment={<span class="str">"DS"</span>: <span class="str">"{{ ds }}"</span>, <span class="str">"DAG_RUN_ID"</span>: <span class="str">"{{ run_id }}"</span>},
+    )
+
+    <span class="c"># 3. Fan-in: дуэль с @champion на свежем test + Slice Guardrail + отчёт</span>
+    @<span class="fn">task</span>
+    <span class="kw">def</span> <span class="fn">evaluate_and_promote</span>(meta: <span class="fn">dict</span>, run_ids: <span class="fn">list</span>[<span class="fn">str</span>]) -&gt; <span class="fn">dict</span>:
+        <span class="kw">import</span> mlflow
+        <span class="kw">from</span> mlflow <span class="kw">import</span> MlflowClient
+        client = <span class="fn">MlflowClient</span>()
+        X_test, y_test = <span class="fn">load_fresh_test_split</span>(meta[<span class="str">"uri"</span>])
+        best_id = <span class="fn">pick_best_challenger</span>(run_ids, meta[<span class="str">"ds"</span>])
+        challenger = mlflow.pyfunc.<span class="fn">load_model</span>(<span class="str">f"runs:/{best_id}/model"</span>)
+        champion = mlflow.pyfunc.<span class="fn">load_model</span>(<span class="str">f"models:/{MODEL_NAME}@champion"</span>)
+
+        delta, vip_delta = <span class="fn">compare_all_and_vip</span>(challenger, champion, X_test, y_test)
+        promoted = (delta &gt;= MIN_DELTA) <span class="kw">and</span> (vip_delta &gt;= -MAX_VIP_DROP)
+        <span class="kw">if</span> promoted:
+            mv = mlflow.<span class="fn">register_model</span>(<span class="str">f"runs:/{best_id}/model"</span>, MODEL_NAME)
+            client.<span class="fn">set_registered_model_alias</span>(MODEL_NAME, <span class="str">"champion"</span>, mv.version)
+        report = {<span class="str">"ds"</span>: meta[<span class="str">"ds"</span>], <span class="str">"delta"</span>: delta, <span class="str">"vip_delta"</span>: vip_delta, <span class="str">"promoted"</span>: promoted}
+        <span class="fn">send_release_report</span>(report)
+        <span class="kw">return</span> report
+
+    checked = <span class="fn">validate_data</span>()
+    gbm_runs = [<span class="fn">train_challenger</span>(checked, k) <span class="kw">for</span> k <span class="kw">in</span> (<span class="str">"lgbm"</span>, <span class="str">"catboost"</span>)]
+    checked &gt;&gt; train_dl &gt;&gt; <span class="fn">evaluate_and_promote</span>(checked, gbm_runs)
+
+
+<span class="fn">churn_continuous_training</span>()`;
+
+applyMeta(MLOPS4_SCENES, MLOPS4_META);
+MLOPS_LESSONS.push({ short:'Автопереобучение', title:'Автоматическое переобучение: Airflow и MLflow',
+  intro:{ eyebrow:'Тема 05 из 05 · MLOps', title:'Замкнутый конвейер Continuous Training',
+          text:'Сквозной DAG из 7 шагов со связкой Airflow 3 и MLflow 3, ранний Data Gate и проверка дрейфа, параллельное обучение в DockerOperator, дуэль на свежем test со срезовыми guardrails и каркас ответа для ML System Design.',
+          meta:'5 сцен · около 3,5 минут в спокойном темпе' },
+  end:{ title:'Модуль MLOps завершён', text:'Ты собрал полный контур жизни модели в проде: входной Data Gate отсекает поломки и дрейф, Docker изолирует обучение, MLflow хранит родословную запусков, а в @champion проходят только модели, победившие на свежем test и срезах.',
+        rule:'Проверяй данные до обучения, тестируй срезы и переключай прод через @champion.' },
+  legend:[['#86A8F0', 'DAG · Data Gate'], ['#B7A1EC', 'Docker · теги MLflow'], ['#F4A766', 'Drift · Guardrails'], ['#3A9E4F', '@champion · отчёт']],
+  cheat:MLOPS4_CHEAT,
+  scenes:MLOPS4_SCENES });
+
+const MLOPS_UPCOMING = [];
 /* END_MLOPS_MODULE */
 
 const UPCOMING = [];
@@ -33864,7 +34313,7 @@ const DESC = {
   dl:'Нейросети на PyTorch: обучение, CNN, RNN и трансформеры.',
   nlp:'От очистки текста, TF-IDF и эмбеддингов до Transformers, NER и семантического поиска.',
   ai:'AI Engineering: от LLM API, промптинга и RAG до агентов, LangGraph, MCP, Evals и продакшен-сервиса.',
-  mlops:'Жизнь модели после ноутбука: учёт экспериментов и реестр версий в MLflow 3, регулярные пайплайны в Airflow 3.'
+  mlops:'Жизнь модели после ноутбука: трекинг и реестр версий в MLflow 3, пайплайны в Airflow 3 и контур автопереобучения.'
 };
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + ' ' + (d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c); };
 const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
