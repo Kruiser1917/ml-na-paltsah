@@ -30004,8 +30004,8 @@ const GIT_UPCOMING = [];
 /* BEGIN_MLOPS_MODULE */
 /* =========================================================================
    MLOPS — Module 12 (Track 03 · Архитектура и интервью):
-   #mlops0 Intro (Тема 1 из 5), #mlops1 MLflow Tracking (Тема 2 из 5)
-   + MLOPS_UPCOMING (Темы 3–5)
+   #mlops0 Intro (Тема 1 из 5), #mlops1 MLflow Tracking (Тема 2 из 5),
+   #mlops2 MLflow Models & Registry (Тема 3 из 5) + MLOPS_UPCOMING (Темы 4–5)
    ========================================================================= */
 const mlopsCam = (t, dur) => mtCam(t, dur, pd6Wide() ? {} : { y:2.35, w:6.35, h:7.6 });
 
@@ -30685,8 +30685,374 @@ MLOPS_LESSONS.push({ short:'MLflow Tracking', title:'MLflow Tracking: экспе
   cheat:MLOPS1_CHEAT,
   scenes:MLOPS1_SCENES });
 
+/* =========================================================================
+   MLOPS — Lesson 2 (#mlops2): MLflow Models и Model Registry (Тема 3 из 5)
+   ========================================================================= */
+const MLOPS2_SCENES = [
+{ title:'Пакет и pyfunc', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'Голый файл весов model.pkl в проде хрупок: он не помнит ни версий библиотек, ни формата входа, ни метода вызова.', code:'pickle.load(f)  # какой sklearn? ✗' },
+    { t:6.4, text:'Пакет MLflow Model — это папка с манифестом MLmodel, весами, requirements.txt, примером входа и родным flavor.', code:'mlflow.sklearn.log_model(m, ...)', hold:3.8 },
+    { t:12.6, text:'Поверх любого flavor работает единый контракт mlflow.pyfunc.predict(), включая свой PythonModel для Transformers!', code:'mlflow.pyfunc.load_model(uri)' }],
+  hud:t => t < 6.4 ? [['голый файл', 'model.pkl хрупок ✗']] : t < 12.6 ? [['пакет MLflow', '4 файла + flavor', 'i']] : [['контракт', 'pyfunc.predict() ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему голого файла model.pkl или weights.pt мало для прода' : 'Голый файл весов хрупок в проде', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.42 : -1.78, wL = wd ? 2.24 : 1.72, xR = wd ? 1.46 : 1.08, wR = wd ? 3.72 : 2.64;
+      D.box({ x:xL, y:2.46, z:0, w:wL, h:.96, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:2.74, z:.14, text:'model.pkl', size:11.5, mono:true, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:2.44, z:.14, text:'weights.pt', size:11, mono:true, weight:600, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:2.16, z:.14, text:wd ? 'только байты' : 'без меты ✗', size:11, weight:600, color:'#B4573A', alpha:p0 });
+      [[2.96, .45, wd ? '✗ Нет версий пакетов (sklearn 1.3 vs 1.6)' : '✗ Нет версий библиотек'],
+       [2.46, .75, wd ? '✗ Нет имён, порядка и типов колонок входа' : '✗ Нет схемы входных фич'],
+       [1.96, 1.05, wd ? '✗ Разный API: predict_proba vs forward()' : '✗ Разный метод вызова']].forEach(([y, t0, lb]) => {
+        const kp = p0 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        D.arrow({ a:[xL + wL / 2 + .05, 2.46, .06], b:[xR - wR / 2 - .05, y, .06], color:'#D9534A', alpha:kp });
+        dl8Tag(D, xR, y, wR, lb, kp, { size:11, fill:0xFBD9B5, h:.40, color:'#B4573A' });
+      });
+      mtChip(D, 0, 1.18, wd ? 'голый бинарник без окружения и контракта падает при деплое ✗' : 'файл весов без окружения ломается в проде ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Папка MLflow Model: самодостаточный пакет из 4 частей' : 'Состав папки MLflow Model', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const dx = wd ? 1.90 : 1.45, cw = wd ? 3.48 : 2.72;
+      [['1 · MLmodel (YAML)', wd ? 'flavors: sklearn + pyfunc' : 'flavors + pyfunc', 0xDCCDF5, 6.45],
+       ['2 · Веса модели', wd ? 'model.pkl · model.pt' : 'model.pkl / .pt', 0xBFD3F7, 6.70],
+       ['3 · requirements.txt', wd ? 'python_env · точные версии' : 'версии библиотек', 0xFBD9B5, 6.95],
+       ['4 · input_example', wd ? 'образец входа + signature' : 'образец входа ✓', 0xC9EBD5, 7.20]].forEach(([hd, sb, col, t0], i) => {
+        const kp = p1 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        const x = i % 2 ? dx : -dx, y = i < 2 ? 2.84 : 1.98;
+        D.box({ x, y, z:0, w:cw, h:.68, d:.10, round:.32, shadow:false, color:col, alpha:kp });
+        D.text({ x, y:y + .15, z:.12, text:hd, size:11, mono:i === 2 || i === 3, weight:700, color:C.ink, alpha:kp });
+        D.text({ x, y:y - .16, z:.12, text:sb, size:11, mono:i < 2, weight:600, color:i === 3 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'родной flavor хранит детали библиотеки, а манифест связывает пакет' : 'манифест MLmodel связывает веса и окружение', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Единый контракт mlflow.pyfunc для любой библиотеки и кастомного кода' : 'Единый вызов через mlflow.pyfunc', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.28 : -1.66, wL = wd ? 2.80 : 2.22, xR = wd ? 1.84 : 1.40, wR = wd ? 3.36 : 2.48;
+      [[2.98, 12.65, wd ? 'sklearn · XGBoost' : 'sklearn · XGBoost', 0xBFD3F7],
+       [2.46, 12.90, wd ? 'PyTorch · LightGBM' : 'PyTorch · LightGBM', 0xBFD3F7],
+       [1.94, 13.15, wd ? 'PythonModel (HF Transformers)' : 'PythonModel (HF)', 0xDCCDF5]].forEach(([y, t0, lb, col]) => {
+        const kp = p2 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        dl8Tag(D, xL, y, wL, lb, kp, { size:11, fill:col, h:.40 });
+        D.arrow({ a:[xL + wL / 2 + .05, y, .06], b:[xR - wR / 2 - .05, 2.46, .06], color:'#3A9E4F', alpha:kp });
+      });
+      const kr = p2 * seg(t, 12.8, 13.4);
+      D.box({ x:xR, y:2.46, z:0, w:wR, h:1.22, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:2.81, z:.14, text:'mlflow.pyfunc', size:11.5, mono:true, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:2.46, z:.14, text:wd ? 'load_context() + predict()' : 'load_context()', size:11, mono:true, weight:600, color:BLUE_INK, alpha:kr });
+      D.text({ x:xR, y:2.11, z:.14, text:wd ? 'model.predict(df) ✓' : 'predict(df) ✓', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'сервис всегда вызывает pyfunc.predict(df), не зная фреймворка внутри ✓' : 'сервис вызывает pyfunc.predict(df) одинаково ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Signature и схема', dur:19.2, poster:16.4,
+  beats:[
+    { t:.3, text:'Без контракта схемы модель молча проглотит перепутанные числа или неверный тип и вернёт правдоподобный мусор.', code:'model.predict(bad_df) # мусор 0.73!' },
+    { t:6.3, text:'Функция infer_signature(X_val, preds) снимает имена и типы всех колонок входа и выхода, а input_example даёт тест.', code:'sig = infer_signature(X_val, preds)', hold:3.8 },
+    { t:12.5, text:'На входе pyfunc сверяет запрос с Signature: пропавшая колонка или строка вместо числа падают сразу с ясной ошибкой!', code:'MlflowException: missing col "age"' }],
+  hud:t => t < 6.3 ? [['без схемы', 'тихий мусор 0.73 ✗']] : t < 12.5 ? [['контракт', 'Signature + example', 'i']] : [['валидация', 'ранний стоп ошибки ✓', 'f']],
+  frame:t => mlopsCam(t, 19.2),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.3, 6.9), k2 = seg(t, 12.5, 13.1);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Тихая поломка без схемы: перепутаны колонки → ложный скор' : 'Без схемы: тихий мусор на выходе', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.98, 0, 1.98], cw = wd ? 2.34 : 1.72, yM = 2.46;
+      [[wd ? 'Битый запрос' : 'Вход ✗', wd ? 'age ↔ income' : 'колонки ↔', wd ? 'перепутаны поля' : 'перепутаны', 0xFAD4D0],
+       [wd ? 'Голый .predict()' : 'predict()', wd ? 'нет проверки имён' : 'без схемы', wd ? 'берёт массив чисел' : 'массив чисел', 0xFBD9B5],
+       [wd ? 'Тихий мусор ✗' : 'Мусор ✗', 'score = 0.73', wd ? 'HTTP 200 без сбоя!' : 'HTTP 200 ✗', 0xFAD4D0]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p0 * seg(t, .35 + i * .25, .9 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yM, z:0, w:cw, h:.98, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yM + .30, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yM, z:.14, text:l1, size:11, mono:i !== 1, weight:600, color:'#B4573A', alpha:kp });
+        D.text({ x:xs[i], y:yM - .30, z:.14, text:l2, size:11, weight:700, color:i === 2 ? '#B4573A' : C.ink, alpha:kp });
+        if (i > 0) D.arrow({ a:[xs[i - 1] + cw / 2 + .04, yM, .06], b:[xs[i] - cw / 2 - .04, yM, .06], color:'#D9534A', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'тихая выдача мусорных предсказаний в проде опаснее явного падения ✗' : 'тихий мусор в ответе опаснее явного падения ✗', p0, { mono:false, size:11, color:'#B4573A', bg:PILL_BAD });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'infer_signature(X_val, preds) + input_example фиксируют контракт' : 'Контракт Signature и input_example', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      const xL = wd ? -2.08 : -1.50, xR = wd ? 2.08 : 1.50, cw = wd ? 3.56 : 2.58, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p1 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:wd ? 'Inputs + input_example' : 'Inputs + example', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'age: long · tenure: long' : 'age: long · tenure', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p1 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'spend: double (3 строки)' : 'spend: double', size:11, mono:true, weight:600, color:C.ink, alpha:p1 });
+      const kr = p1 * seg(t, 6.7, 7.3);
+      D.arrow({ a:[xL + cw / 2 + .05, yM, .06], b:[xR - cw / 2 - .05, yM, .06], color:'#3A9E4F', alpha:kr });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:yM + .34, z:.14, text:wd ? 'Outputs (Signature)' : 'Outputs (схема)', size:11.5, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'tensor / float64 [N, 2]' : 'float64 [N, 2]', size:11, mono:true, weight:600, color:GREEN_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'тест прогона при записи ✓' : 'самопроверка ✓', size:11, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'при log_model() MLflow сам проверяет input_example по схеме Signature' : 'MLflow проверяет input_example уже при записи', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Щит pyfunc на входе: ловит 3 вида поломок до вызова модели' : 'Валидация Signature ловит 3 сбоя', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const rw = wd ? 6.40 : 5.46;
+      dl8Tag(D, 0, 2.98, rw, wd ? '1 · Пропущена колонка ("tenure") → MlflowException сразу ✓' : '1 · Пропущена колонка → явная ошибка ✓', p2, { size:11, fill:0xC9EBD5, h:.42, color:GREEN_INK });
+      dl8Tag(D, 0, 2.46, rw, wd ? '2 · Неверный тип ("25k" вместо double) → отказ до инференса ✓' : '2 · Неверный тип строки → стоп на входе ✓', p2 * seg(t, 12.8, 13.3), { size:11, fill:0xC9EBD5, h:.42, color:GREEN_INK });
+      dl8Tag(D, 0, 1.94, rw, wd ? '3 · Перепутаны колонки DataFrame → сборка строго по именам ✓' : '3 · Перепутаны колонки → сборка по именам ✓', p2 * seg(t, 13.1, 13.6), { size:11, fill:0xE1F4E8, h:.42, color:GREEN_INK });
+      mtChip(D, 0, 1.18, wd ? 'валидация схемы отсекает битый вход с понятной ошибкой вместо мусора ✓' : 'понятная ошибка на входе вместо тихого мусора ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Registry и Lineage', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'В Tracking копятся сотни черновых опытов, но в прод идут единицы — их переводят в витрину релизов Model Registry.', code:'MODEL = "churn-classifier" # реестр' },
+    { t:6.4, text:'Внутри модели churn-classifier версии нумеруются строго подряд: v1 — базовый логрег, v2 и v3 — релизы бустинга.', code:'log_model(..., name="model") # ->v3', hold:3.8 },
+    { t:12.6, text:'Каждая версия хранит сквозной Lineage — прямую ссылку на исходный Run с его параметрами, метриками, git и данными!', code:'mv.run_id -> git_sha + data_hash' }],
+  hud:t => t < 6.4 ? [['из 120 Runs', '3 релиза в Registry']] : t < 12.6 ? [['churn-classifier', 'версии v1 · v2 · v3', 'i']] : [['Lineage', 'v3 → Run + git + data ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Воронка отбора: сотни черновых Runs → витрина Model Registry' : 'Из черновых Runs в Model Registry', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.08 : -1.50, xR = wd ? 2.08 : 1.50, cw = wd ? 3.56 : 2.58, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.18, d:.12, round:.34, shadow:false, color:0xE9ECF2, alpha:p0 });
+      D.text({ x:xL, y:yM + .33, z:.14, text:'MLflow Tracking', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? '120+ черновых запусков' : '120+ черновых Runs', size:11, weight:600, color:BLUE_INK, alpha:p0 });
+      D.text({ x:xL, y:yM - .33, z:.14, text:wd ? 'поиск фич и гипотез' : 'пробы и гипотезы', size:11, weight:600, color:M_MUTED, alpha:p0 });
+      const kr = p0 * seg(t, .6, 1.15);
+      D.arrow({ a:[xL + cw / 2 + .05, yM, .06], b:[xR - cw / 2 - .05, yM, .06], color:'#3A9E4F', alpha:kr });
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.18, d:.12, round:.34, shadow:false, color:0xDCCDF5, alpha:kr });
+      D.text({ x:xR, y:yM + .33, z:.14, text:'Model Registry', size:11.5, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:'churn-classifier', size:11, mono:true, weight:700, color:BLUE_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .33, z:.14, text:wd ? 'только релизы v1, v2, v3 ✓' : 'релизы v1 · v2 · v3 ✓', size:11, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'Tracking хранит весь поиск, а Registry — только проверенных кандидатов' : 'Registry хранит только кандидатов в релиз', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Зарегистрированная модель churn-classifier и её версии' : 'Модель churn-classifier: v1..v3', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.08, wd ? 4.30 : 3.60, 'Model: "churn-classifier"', p1, { mono:true, size:11.5, fill:0xDCCDF5, h:.40 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.32 : 1.74, yR = 2.12;
+      [[wd ? 'Version 1 · logreg' : 'Version 1', wd ? 'база · AUC 0,81' : 'AUC = 0,81', 0xE9ECF2],
+       [wd ? 'Version 2 · lgbm_d4' : 'Version 2', wd ? 'релиз · AUC 0,86' : 'AUC = 0,86', 0xBFD3F7],
+       [wd ? 'Version 3 · lgbm_d6' : 'Version 3', wd ? 'новый · AUC 0,88 ✓' : 'AUC = 0,88 ✓', 0xC9EBD5]].forEach(([hd, sb, col], i) => {
+        const kp = p1 * seg(t, 6.5 + i * .25, 7.05 + i * .25); if (kp < .01) return;
+        D.line({ a:[0, 2.88, .04], b:[xs[i], yR + .44, .04], color:'#7D869B', width:.022, alpha:kp });
+        D.box({ x:xs[i], y:yR, z:0, w:cw, h:.84, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yR + .18, z:.14, text:hd, size:11, mono:true, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yR - .18, z:.14, text:sb, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'каждая регистрация получает следующий неизменяемый номер версии' : 'версии v1, v2, v3 неизменяемы после записи', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Сквозной Lineage: родословная каждой версии до кода и данных' : 'Сквозной Lineage версии v3', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      const xL = wd ? -2.42 : -1.78, wL = wd ? 2.36 : 1.84, xR = wd ? 1.48 : 1.12, wR = wd ? 3.72 : 2.64;
+      D.box({ x:xL, y:2.44, z:0, w:wL, h:.98, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:p2 });
+      D.text({ x:xL, y:2.73, z:.14, text:wd ? 'churn-classifier' : 'Registry', size:11, mono:wd, weight:700, color:C.ink, alpha:p2 });
+      D.text({ x:xL, y:2.44, z:.14, text:'Version 3', size:11.5, weight:700, color:GREEN_INK, alpha:p2 });
+      D.text({ x:xL, y:2.15, z:.14, text:'run: 9f4c…', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p2 });
+      [[3.04, 12.65, wd ? 'Params: lr=0.05 · max_depth=6' : 'Params: lr=0.05, d=6', 0xBFD3F7],
+       [2.64, 12.85, wd ? 'Metrics: val_auc=0,882 · test' : 'Metrics: AUC = 0,882', 0xC9EBD5],
+       [2.24, 13.05, wd ? 'Git commit: sha a8f3c1d' : 'Git: commit a8f3c1d', 0xDCCDF5],
+       [1.84, 13.25, wd ? 'Dataset: oct_2026 (hash e41b)' : 'Data: hash e41b90', 0xFBD9B5]].forEach(([y, t0, lb, col]) => {
+        const kp = p2 * seg(t, t0, t0 + .5); if (kp < .01) return;
+        D.arrow({ a:[xL + wL / 2 + .05, 2.44, .06], b:[xR - wR / 2 - .05, y, .06], color:'#3A9E4F', alpha:kp });
+        dl8Tag(D, xR, y, wR, lb, kp, { size:11, fill:col, h:.32 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'в любой момент видно, из какого коммита и среза данных родилась боевая v3 ✓' : 'полная родословная от боя до git и данных ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Aliases и откат', dur:19.4, poster:16.6,
+  beats:[
+    { t:.3, text:'В MLflow 3 жёсткие Stages ушли в прошлое: вместо них версиям вешают гибкие указатели-алиасы @champion и @challenger.', code:'models:/churn-classifier@champion' },
+    { t:6.4, text:'Код сервиса не хардкодит путь к S3 или номер v2 — он читает @champion, поэтому релиз v3 сводится к переносу метки.', code:'set_registered_model_alias(m, ...)', hold:3.8 },
+    { t:12.6, text:'Если в бою всплыла аномалия, перенос @champion обратно с v3 на v2 откатывает модель за секунду без редеплоя сервиса!', code:'# откат: @champion v3 -> v2 за 1 с' }],
+  hud:t => t < 6.4 ? [['MLflow 3', '@champion вместо Stage']] : t < 12.6 ? [['выкат релиза', '@champion: v2 → v3', 'i']] : [['аварийный откат', 'v3 ⇄ v2 без редеплоя ✓', 'f']],
+  frame:t => mlopsCam(t, 19.4),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p0 = a0 * (1 - k1), p1 = k1 * (1 - k2), p2 = k2;
+    if (p0 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Почему сервис читает алиас @champion, а не путь или номер v2' : 'URI с алиасом вместо хардкода пути', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.68 : 2.72, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xFAD4D0, alpha:p0 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:wd ? 'Хардкод / старый Stage ✗' : 'Хардкод и Stages ✗', size:11.5, weight:700, color:C.ink, alpha:p0 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 's3://…/v2.pkl · /Production' : 's3://…/v2.pkl', size:11, mono:true, weight:600, color:'#B4573A', alpha:p0 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'релиз требует правки кода ✗' : 'нужен редеплой ✗', size:11, weight:600, color:'#B4573A', alpha:p0 });
+      const kr = p0 * seg(t, .6, 1.15);
+      D.box({ x:xR, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xC9EBD5, alpha:kr });
+      D.text({ x:xR, y:yM + .34, z:.14, text:'Алиасы MLflow 3 ✓', size:11.5, weight:700, color:C.ink, alpha:kr });
+      D.text({ x:xR, y:yM, z:.14, text:wd ? 'churn-classifier@champion' : '@champion · @challenger', size:11, mono:true, weight:700, color:GREEN_INK, alpha:kr });
+      D.text({ x:xR, y:yM - .34, z:.14, text:wd ? 'код сервиса неизменен ✓' : 'код не меняется ✓', size:11, weight:700, color:GREEN_INK, alpha:kr });
+      mtChip(D, 0, 1.18, wd ? 'алиас — именованный указатель в реестре, как тег или ветка в Git' : 'алиас — лёгкий указатель на версию в реестре', p0, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p1 > .01){
+      const sw = seg(t, 7.6, 8.4, easeOut), xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.30 : 1.74, yV = 1.98;
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Выкат релиза: перенос указателя @champion с v2 на v3' : 'Релиз: перенос @champion v2 → v3', size:11.5, weight:700, color:C.ink, alpha:p1 });
+      dl8Tag(D, 0, 3.12, wd ? 5.30 : 4.70, wd ? 'Сервис читает: models:/churn-classifier@champion' : 'URI: churn-classifier@champion', p1, { mono:true, size:11, fill:0xBFD3F7, h:.36 });
+      const xPtr = lerp(xs[1], xs[2], sw);
+      D.arrow({ a:[0, 2.92, .06], b:[xPtr, yV + .46, .06], color:'#3A9E4F', alpha:p1 });
+      [['Version 1', 'AUC = 0,81', 'архив', 0xE9ECF2, M_MUTED],
+       ['Version 2', 'AUC = 0,86', sw < .5 ? '@champion ✓' : 'резерв', mixHex(0xC9EBD5, 0xBFD3F7, sw), sw < .5 ? GREEN_INK : BLUE_INK],
+       ['Version 3', 'AUC = 0,88', sw < .5 ? '@challenger' : '@champion ✓', mixHex(0xDCCDF5, 0xC9EBD5, sw), sw < .5 ? BLUE_INK : GREEN_INK]].forEach(([hd, sc, al, col, ac], i) => {
+        D.box({ x:xs[i], y:yV, z:0, w:cw, h:.86, d:.12, round:.34, shadow:false, color:col, alpha:p1 });
+        D.text({ x:xs[i], y:yV + .25, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:p1 });
+        D.text({ x:xs[i], y:yV, z:.14, text:sc, size:11, mono:true, weight:600, color:C.ink, alpha:p1 });
+        D.text({ x:xs[i], y:yV - .25, z:.14, text:al, size:11, mono:true, weight:700, color:ac, alpha:p1 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'один вызов set_registered_model_alias переключает прод на новую v3' : 'один вызов API переключает прод на v3 ✓', p1, { mono:false, size:11, color:BLUE_INK, bg:TAG });
+    }
+    if (p2 > .01){
+      const rb = seg(t, 13.6, 14.4, easeOut), xs = wd ? [-2.76, 0, 2.76] : [-1.96, 0, 1.96], cw = wd ? 2.30 : 1.74, yV = 1.98;
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Аварийный откат: возврат @champion с v3 на v2 за 1 секунду' : 'Откат за 1 с: @champion v3 → v2', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.12, wd ? 5.60 : 4.96, wd ? 'Аномалия в бою на v3 → возврат указателя @champion на v2' : 'Сбой v3 → возврат @champion на v2', p2, { size:11, fill:0xFBD9B5, h:.36, color:'#B4573A' });
+      const xPtr = lerp(xs[2], xs[1], rb);
+      D.arrow({ a:[0, 2.92, .06], b:[xPtr, yV + .46, .06], color:rb > .5 ? '#3A9E4F' : '#D9534A', alpha:p2 });
+      [['Version 1', 'AUC = 0,81', 'архив', 0xE9ECF2, M_MUTED],
+       ['Version 2', 'AUC = 0,86', rb < .5 ? 'резерв' : '@champion ✓', mixHex(0xBFD3F7, 0xC9EBD5, rb), rb < .5 ? BLUE_INK : GREEN_INK],
+       ['Version 3', 'AUC = 0,88', rb < .5 ? '@champion' : 'отключена ✗', mixHex(0xFBD9B5, 0xFAD4D0, rb), '#B4573A']].forEach(([hd, sc, al, col, ac], i) => {
+        D.box({ x:xs[i], y:yV, z:0, w:cw, h:.86, d:.12, round:.34, shadow:false, color:col, alpha:p2 });
+        D.text({ x:xs[i], y:yV + .25, z:.14, text:hd, size:11, weight:700, color:C.ink, alpha:p2 });
+        D.text({ x:xs[i], y:yV, z:.14, text:sc, size:11, mono:true, weight:600, color:C.ink, alpha:p2 });
+        D.text({ x:xs[i], y:yV - .25, z:.14, text:al, size:11, mono:true, weight:700, color:ac, alpha:p2 });
+      });
+      mtChip(D, 0, 1.18, wd ? 'ни git revert, ни пересборка Docker не нужны — только перенос алиаса ✓' : 'мгновенный откат без пересборки сервиса ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } },
+
+{ title:'Serving и гейт', dur:19.6, poster:16.8,
+  beats:[
+    { t:.3, text:'Команда mlflow models serve поднимает локальный REST-эндпоинт /invocations за минуту — идеально для быстрой проверки.', code:'mlflow models serve -m models:/...' },
+    { t:6.4, text:'В боевом контуре модель грузят через pyfunc внутри своего FastAPI и Docker, добавляя авторизацию, логи и метрики.', code:'app.state.m = pyfunc.load_model(u)', hold:3.8 },
+    { t:12.6, text:'А в @champion пускает строгий гейт: @challenger обязан победить на едином отложенном test с запасом Δ >= min_delta!', code:'if auc_new - auc_cur >= min_delta:' }],
+  hud:t => t < 6.4 ? [['быстрый тест', 'mlflow models serve']] : t < 12.6 ? [['боевой прод', 'FastAPI + Docker + pyfunc', 'i']] : [['гейт релиза', 'Δ test >= min_delta ✓', 'f']],
+  frame:t => mlopsCam(t, 19.6),
+  draw(t, D){
+    const wd = pd6Wide(), a0 = seg(t, .2, .8), k1 = seg(t, 6.4, 7.0), k2 = seg(t, 12.6, 13.2);
+    const p01 = a0 * (1 - k2), p2 = k2;
+    if (p01 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Два способа поднять модель: быстрый стенд vs боевой сервис' : 'Serving: быстрый стенд vs боевой прод', size:11.5, weight:700, color:C.ink, alpha:p01 });
+      const xL = wd ? -2.06 : -1.46, xR = wd ? 2.06 : 1.46, cw = wd ? 3.68 : 2.72, yM = 2.46;
+      D.box({ x:xL, y:yM, z:0, w:cw, h:1.22, d:.12, round:.34, shadow:false, color:0xBFD3F7, alpha:p01 });
+      D.text({ x:xL, y:yM + .34, z:.14, text:'mlflow models serve', size:11.5, mono:true, weight:700, color:C.ink, alpha:p01 });
+      D.text({ x:xL, y:yM, z:.14, text:wd ? 'готовый POST /invocations' : 'POST /invocations', size:11, mono:true, weight:600, color:BLUE_INK, alpha:p01 });
+      D.text({ x:xL, y:yM - .34, z:.14, text:wd ? 'быстрый smoke-тест за 1 мин' : 'быстрый тест и демо', size:11, weight:600, color:C.ink, alpha:p01 });
+      D.box({ x:xR, y:yM, z:.14 * hop(k1), w:cw, h:1.22, d:.12, round:.34, shadow:false, color:mixHex(0xE6EAF2, 0xC9EBD5, k1), alpha:p01 });
+      D.text({ x:xR, y:yM + .34, z:.28, text:'FastAPI + Docker', size:11.5, weight:700, color:k1 > .4 ? C.ink : M_MUTED, alpha:p01 });
+      D.text({ x:xR, y:yM, z:.28, text:wd ? 'pyfunc.load_model(@champion)' : 'pyfunc + @champion', size:11, mono:true, weight:600, color:k1 > .4 ? GREEN_INK : M_MUTED, alpha:p01 });
+      D.text({ x:xR, y:yM - .34, z:.28, text:wd ? 'авторизация · SLA · логи ✓' : 'SLA · логи · прод ✓', size:11, weight:700, color:k1 > .4 ? GREEN_INK : M_MUTED, alpha:p01 });
+      const chipTxt = k1 > .5
+        ? (wd ? 'в проде свой FastAPI-сервис даёт полный контроль над SLA, кэшем и логами' : 'в проде свой FastAPI даёт SLA, логи и защиту')
+        : (wd ? 'встроенный сервер удобен для мгновенной проверки схемы без лишнего кода' : 'быстрый стенд для проверки схемы и ответа');
+      mtChip(D, 0, 1.18, chipTxt, p01, { mono:false, size:11, color:k1 > .5 ? GREEN_INK : BLUE_INK, bg:k1 > .5 ? PILL_OK : TAG });
+    }
+    if (p2 > .01){
+      D.text({ x:0, y:3.56, z:.1, text:wd ? 'Детерминированный гейт промоушена на едином отложенном test' : 'Гейт релиза: Δ >= min_delta на test', size:11.5, weight:700, color:C.ink, alpha:p2 });
+      dl8Tag(D, 0, 3.10, wd ? 5.60 : 4.96, wd ? 'Единый отложенный X_test, y_test (ни одна модель его не видела)' : 'Единый отложенный срез X_test, y_test', p2, { size:11, fill:0xE9ECF2, h:.36 });
+      const xs = wd ? [-2.76, 0, 2.76] : [-1.98, 0, 1.98], cw = wd ? 2.34 : 1.72, yB = 2.12;
+      [[wd ? '@champion (v2)' : '@champion', wd ? 'AUC = 0,868' : 'v2 · 0,868', wd ? 'текущий бой' : 'текущий бой', 0xBFD3F7],
+       [wd ? '@challenger (v3)' : '@challenger', wd ? 'AUC = 0,882' : 'v3 · 0,882', wd ? 'претендент' : 'претендент', 0xDCCDF5],
+       [wd ? 'Проверка гейта' : 'Гейт Δ', 'Δ = +0,014', wd ? '>= 0,005 → ПРОД ✓' : '>= 0,005 ✓', 0xC9EBD5]].forEach(([hd, l1, l2, col], i) => {
+        const kp = p2 * seg(t, 12.65 + i * .25, 13.2 + i * .25); if (kp < .01) return;
+        D.box({ x:xs[i], y:yB, z:0, w:cw, h:.90, d:.12, round:.34, shadow:false, color:col, alpha:kp });
+        D.text({ x:xs[i], y:yB + .27, z:.14, text:hd, size:11, mono:i < 2, weight:700, color:C.ink, alpha:kp });
+        D.text({ x:xs[i], y:yB, z:.14, text:l1, size:11, mono:true, weight:600, color:i === 2 ? GREEN_INK : BLUE_INK, alpha:kp });
+        D.text({ x:xs[i], y:yB - .27, z:.14, text:l2, size:11, mono:i === 2, weight:700, color:i === 2 ? GREEN_INK : C.ink, alpha:kp });
+        if (i === 1) D.text({ x:(xs[0] + xs[1]) / 2, y:yB, z:.16, text:'vs', size:11, mono:true, weight:700, color:'#7D869B', alpha:kp });
+        if (i === 2) D.arrow({ a:[xs[1] + cw / 2 + .03, yB, .06], b:[xs[2] - cw / 2 - .03, yB, .06], color:'#3A9E4F', alpha:kp });
+      });
+      mtChip(D, 0, 1.18, wd ? 'порог min_delta защищает прод от случайного шума и лишних выкаток ✓' : 'min_delta отсекает шум и пускает только рост ✓', p2, { mono:false, size:11, color:GREEN_INK, bg:PILL_OK });
+    }
+  } }
+];
+
+const MLOPS2_META = [
+  { intro:'Почему одного файла весов мало для прода и как устроен пакет MLflow Model с контрактом pyfunc.',
+    key:'Пакет MLflow Model хранит MLmodel, веса, окружение и пример входа с единым вызовом pyfunc.predict().',
+    keySay:'Главное. Пакет Эм-Эль-флоу Модел объединяет манифест, веса, версии библиотек и пример входа, а поверх любого фреймворка даёт единый контракт вызова пай-фанк предикт.',
+    says:['Почему нельзя просто скопировать на сервер голый файл модел-точка-пикл или веса ПайТорч? Такой бинарник не помнит ни точных версий библиотек, ни порядка входных признаков, ни даже имени метода предсказания.',
+          'Поэтому Эм-Эль-флоу упаковывает модель в самодостаточную папку: внутри лежат манифест Эм-Эль-модел, сами веса, список зависимостей реквайрментс-тэ-икс-тэ, пример входа и нативный флейвор конкретной библиотеки.',
+          'А поверх любого флейвора — будь то сайкит-лёрн, Икс-Джи-Буст, ПайТорч или свой класс Пайтон-Модел с методами лоуд-контекст и предикт для трансформеров Хаггинг Фейс — работает единый контракт эм-эль-флоу пай-фанк!'],
+    terms:[['MLflow Model', 'папка: MLmodel, веса, env и пример'], ['Flavor (флейвор)', 'адаптер библиотеки + общий pyfunc'], ['PythonModel', 'класс load_context + predict для HF']] },
+  { intro:'Как Signature и input_example защищают сервис от тихой выдачи мусорных предсказаний.',
+    key:'infer_signature фиксирует имена и типы колонок, чтобы pyfunc сразу отвергал битые запросы.',
+    keySay:'Главное. Функция инфер-сигначур фиксирует имена и типы всех входных и выходных полей, благодаря чему пай-фанк ловит битые данные сразу на входе вместо тихой выдачи мусора.',
+    says:['Самый коварный баг в проде — тихая поломка данных. Если клиентский сервис случайно поменяет местами возраст и доход или пришлёт строку вместо числа, голая модель молча вернёт правдоподобный мусор со статусом двести.',
+          'Чтобы поставить жёсткий щит, при сохранении вызывают инфер-сигначур на валидационной выборке и ответах модели, а рядом передают инпут-экзампл из нескольких реальных строк для автоматического дымового теста.',
+          'Теперь при каждом вызове пай-фанк сверяет входной запрос со схемой Сигначур: пропущенная колонка или неверный тип мгновенно остановят запрос с понятной ошибкой, а переставленные колонки соберутся строго по именам!'],
+    terms:[['Signature', 'схема имён и типов входа и выхода'], ['infer_signature()', 'автоснятие схемы по X_val и preds'], ['input_example', 'тестовый пример входа внутри пакета']] },
+  { intro:'Зачем нужен Model Registry поверх Tracking и что даёт сквозной Lineage каждой версии.',
+    key:'Model Registry ведёт релизные версии модели и связывает каждую с исходным Run, кодом и данными.',
+    keySay:'Главное. Модел Реджистри отделяет проверенные релизные версии от сотен черновых опытов и сохраняет сквозной лайнидж каждой версии вплоть до исходного Рана, гит-коммита и среза данных.',
+    says:['В Трэкинге быстро накапливаются сотни черновых запусков с битыми гипотезами и пробными признаками. Сервису в продакшене этот шум не нужен — ему нужна чистая витрина готовых к бою моделей Модел Реджистри.',
+          'Когда мы регистрируем модель под именем чёрн-классифайер, реестр выдаёт ей строгие порядковые номера версий: вэ-один для базовой регрессии, вэ-два и вэ-три для проверенных релизов градиентного бустинга.',
+          'При этом каждая версия хранит сквозной лайнидж — прямую ссылку на породивший её Ран со всеми гиперпараметрами, метриками, хешем гит-коммита и версией выборки. Родословная боевой модели прозрачна за один клик!'],
+    terms:[['Model Registry', 'реестр релизных версий v1, v2, v3'], ['Версия модели', 'неизменяемый снимок пакета в реестре'], ['Lineage', 'связь версии с Run, git и данными']] },
+  { intro:'Как алиасы @champion и @challenger в MLflow 3 позволяют выкатывать и откатывать модели за секунду.',
+    key:'Код сервиса грузит models:/churn-classifier@champion, а релиз и откат меняют только указатель алиаса.',
+    keySay:'Главное. Боевой сервис обращается к модели по имени и алиасу чемпион, поэтому выкат новой версии и аварийный откат выполняются мгновенным переносом указателя без пересборки кода.',
+    says:['В Эм-Эль-флоу три устаревшие фиксированные стадии Стейджинг и Продакшен уступили место гибким алиасам — именованным указателям вроде чемпион для основной боевой версии и челленджер для нового кандидата.',
+          'Код сервиса инференса никогда не хардкодит путь к бакету Эс-три или номер версии вэ-два: он запрашивает адрес моделс-двоеточие-чёрн-классифайер-собака-чемпион. Выкат релиза вэ-три сводится к переносу этой метки!',
+          'А если на живом трафике у третьей версии всплыла аномалия, одна команда перевешивает алиас чемпион обратно с вэ-три на вэ-два — без правок гита и пересборки Докер-образа модель откатывается за секунду!'],
+    terms:[['@champion', 'алиас текущей боевой версии модели'], ['@challenger', 'алиас кандидата на проверку и релиз'], ['Откат алиасом', 'перенос @champion на прошлую версию']] },
+  { intro:'Разница между mlflow models serve и своим FastAPI-сервисом и правило продвижения новой версии.',
+    key:'В проде pyfunc оборачивают в FastAPI + Docker, а в @champion пускает только выигрыш Δ >= min_delta на test.',
+    keySay:'Главное. Встроенный эм-эль-флоу сёрв удобен для быстрой проверки, в проде пай-фанк грузят внутри своего Фаст-Эй-Пи-Ай в Докере, а промоушен в чемпион требует выигрыша не ниже мин-дельта на едином тесте.',
+    says:['Как поднять модель по сети? Команда эм-эль-флоу моделс сёрв за минуту разворачивает готовый эндпоинт инвокейшенс — это отличный стенд, чтобы быстро проверить схему запроса и глазами увидеть ответы.',
+          'Но для реального продакшена модель загружают через пай-фанк внутри собственного сервиса на Фаст-Эй-Пи-Ай, упакованного в Докер: так команда полностью контролирует авторизацию, таймауты, логирование и бизнес-метрики.',
+          'И главное правило автоконвейера: челленджер забирает титул чемпион только через детерминированный гейт — когда на едином отложенном тестовом наборе он обгоняет текущего чемпиона минимум на порог мин-дельта!'],
+    terms:[['models serve', 'быстрый REST-стенд /invocations'], ['FastAPI + pyfunc', 'боевой сервис с логами и контролем SLA'], ['Гейт min_delta', 'порог прироста на едином test-срезе']] }
+];
+
+const MLOPS2_CHEAT = `<span class="c"># Продакшен-шаблон MLflow 3: Signature + Model Registry + гейт @challenger -&gt; @champion</span>
+<span class="kw">import</span> mlflow
+<span class="kw">from</span> mlflow <span class="kw">import</span> MlflowClient
+<span class="kw">from</span> mlflow.models <span class="kw">import</span> infer_signature
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> roc_auc_score
+
+MODEL_NAME = <span class="str">"churn-classifier"</span>
+MIN_DELTA = <span class="num">0.005</span>
+client = <span class="fn">MlflowClient</span>()
+
+<span class="c"># 1. Упаковка модели со схемой входа/выхода и регистрация версии в Model Registry</span>
+val_proba = model.<span class="fn">predict_proba</span>(X_val)
+signature = <span class="fn">infer_signature</span>(X_val, val_proba)
+
+<span class="kw">with</span> mlflow.<span class="fn">start_run</span>(run_name=<span class="str">"lgbm_d6_release"</span>):
+    info = mlflow.sklearn.<span class="fn">log_model</span>(
+        sk_model=model,
+        name=<span class="str">"model"</span>,                            <span class="c"># MLflow 3: name вместо artifact_path</span>
+        pyfunc_predict_fn=<span class="str">"predict_proba"</span>,
+        signature=signature,
+        input_example=X_val.iloc[:<span class="num">3</span>],
+        registered_model_name=MODEL_NAME,
+    )
+
+new_ver = info.registered_model_version
+client.<span class="fn">set_registered_model_alias</span>(MODEL_NAME, <span class="str">"challenger"</span>, new_ver)
+
+<span class="c"># 2. Детерминированный гейт промоушена на едином отложенном X_test, y_test</span>
+challenger = mlflow.pyfunc.<span class="fn">load_model</span>(<span class="str">f"models:/{MODEL_NAME}@challenger"</span>)
+champion = mlflow.pyfunc.<span class="fn">load_model</span>(<span class="str">f"models:/{MODEL_NAME}@champion"</span>)
+
+auc_new = <span class="fn">roc_auc_score</span>(y_test, challenger.<span class="fn">predict</span>(X_test)[:, <span class="num">1</span>])
+auc_cur = <span class="fn">roc_auc_score</span>(y_test, champion.<span class="fn">predict</span>(X_test)[:, <span class="num">1</span>])
+
+<span class="kw">if</span> auc_new - auc_cur >= MIN_DELTA:               <span class="c"># откат — тот же вызов на прошлую версию!</span>
+    client.<span class="fn">set_registered_model_alias</span>(MODEL_NAME, <span class="str">"champion"</span>, new_ver)
+
+<span class="c"># 3. Загрузка боевой модели внутри сервиса инференса (FastAPI + Docker)</span>
+prod_model = mlflow.pyfunc.<span class="fn">load_model</span>(<span class="str">f"models:/{MODEL_NAME}@champion"</span>)
+churn_proba = prod_model.<span class="fn">predict</span>(incoming_df)[:, <span class="num">1</span>]`;
+
+applyMeta(MLOPS2_SCENES, MLOPS2_META);
+MLOPS_LESSONS.push({ short:'Models и Registry', title:'MLflow Models и Model Registry',
+  intro:{ eyebrow:'Тема 03 из 05 · MLOps', title:'От файла весов к реестру боевых версий',
+          text:'Состав пакета MLflow Model и единый контракт pyfunc, защита входа через Signature, сквозной Lineage в Model Registry, переключение и мгновенный откат через алиас @champion и гейт промоушена на test.',
+          meta:'5 сцен · около 3,5 минут в спокойном темпе' },
+  end:{ title:'Пакет, реестр и алиасы', text:'Пакет MLflow Model объединяет веса, окружение, Signature и контракт pyfunc, отсекая битые входы до инференса. Model Registry хранит родословную версий, а алиас @champion переключает и откатывает релизы без правки сервиса.',
+        rule:'Грузи сервис по @champion и обновляй его только при выигрыше Δ >= min_delta.' },
+  legend:[['#86A8F0', 'пакет · Signature'], ['#B7A1EC', 'Registry · Lineage'], ['#F4A766', '@challenger · гейт test'], ['#3A9E4F', 'pyfunc · @champion']],
+  cheat:MLOPS2_CHEAT,
+  scenes:MLOPS2_SCENES });
+
 const MLOPS_UPCOMING = [
-  [2, 'MLflow Models и Model Registry'],
   [3, 'Airflow: пайплайны как код'],
   [4, 'Итоговый проект: автоматическое переобучение']
 ];
